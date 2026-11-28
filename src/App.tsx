@@ -253,7 +253,7 @@ export default function App() {
         </div>
       </header>
       {!panel && !immersed && <div className="experience-observation" data-sky-obstruction>
-        <p>{state.current.source.label}{state.current.source.kind === 'example' ? ' · 示例' : ''}</p>
+        <p>{state.current.source.kind === 'example' ? '观测示例' : state.current.source.label}</p>
         <p>{formatCivilDate(state.current.civilDate)} · {state.current.clock} · {state.current.source.kind === 'history'
           ? observerPlaceLabel(state.current.observer) : state.current.observer.name}</p>
         {view === 'sky' && state.moonPlacement === 'portrait' && <small className="experience-moon-bearing">
