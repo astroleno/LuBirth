@@ -1,3 +1,5 @@
+import { logger } from '../utils/logger';
+
 // 天文常数配置文件
 // 包含所有关键天文常数和验证函数
 
@@ -47,7 +49,7 @@ export function validateAstronomicalConstants(): boolean {
     return false;
   }
   
-  console.log('✅ 天文常数验证通过');
+  logger.log('✅ 天文常数验证通过');
   return true;
 }
 

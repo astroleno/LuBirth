@@ -21,6 +21,7 @@ import { CulturePicker } from './components/experience/CulturePicker';
 import { AstronomicalCalendar } from './components/experience/AstronomicalCalendar';
 import type { EarthUIActions, ExperiencePanelKind, SceneSection, SceneUIHost } from './components/experience/SceneUI';
 import { assetUrl } from './utils/assetUrl';
+import { logger } from './utils/logger';
 import { formatCivilDate } from './utils/formatCivilDate';
 import { skyLight } from './spikes/sky/skyLight';
 import './history/journey.css';
@@ -195,9 +196,7 @@ export default function App() {
     };
   }, []);
   React.useEffect(() => {
-    try { 
-      console.log('[App] mounted - using SimpleTest scene'); 
-    } catch {}
+    logger.log('[App] mounted - using SimpleTest scene');
   }, []);
 
   // 使用 SimpleTest 组件作为主场景

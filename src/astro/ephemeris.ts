@@ -77,7 +77,7 @@ function solarAltAz(dateUtc: Date, latDeg: number, lonDeg: number) {
   const epsilonRad = epsilon * Math.PI / 180;
   
   // 调试信息
-  console.log(`[solarAltAz] 地球自转轴倾角: ${epsilon.toFixed(6)}° (T=${T.toFixed(6)})`);
+  if (logger.isEnabled()) logger.log(`[solarAltAz] 地球自转轴倾角: ${epsilon.toFixed(6)}° (T=${T.toFixed(6)})`);
   
   // 7. 太阳赤经和赤纬（黄道→赤道坐标转换）- 修复：使用正确的转换公式
   // 太阳赤经计算
@@ -90,7 +90,7 @@ function solarAltAz(dateUtc: Date, latDeg: number, lonDeg: number) {
   const delta = Math.asin(sinDelta);  // 太阳赤纬
   
   // 调试信息
-  console.log(`[solarAltAz] 太阳位置: 黄经=${L.toFixed(2)}°, 赤经=${(alpha * 180 / Math.PI).toFixed(2)}°, 赤纬=${(delta * 180 / Math.PI).toFixed(2)}°`);
+  if (logger.isEnabled()) logger.log(`[solarAltAz] 太阳位置: 黄经=${L.toFixed(2)}°, 赤经=${(alpha * 180 / Math.PI).toFixed(2)}°, 赤纬=${(delta * 180 / Math.PI).toFixed(2)}°`);
   
   // 8. 格林威治平恒星时（地球自转）- 修复：使用标准天文公式
   // 格林威治平恒星时 = 格林威治恒星时 + 地球自转修正
@@ -121,15 +121,15 @@ function solarAltAz(dateUtc: Date, latDeg: number, lonDeg: number) {
   while (H < -Math.PI) H += 2 * Math.PI;
   
   // 调试信息
-  console.log(`[solarAltAz] 时角: ${(H * 180 / Math.PI).toFixed(2)}° (范围: -180° 到 +180°, 0°=正午)`);
+  if (logger.isEnabled()) logger.log(`[solarAltAz] 时角: ${(H * 180 / Math.PI).toFixed(2)}° (范围: -180° 到 +180°, 0°=正午)`);
   
   // 验证：时角应该在合理范围内
   if (Math.abs(H * 180 / Math.PI) > 180) {
-    console.log(`[solarAltAz] 🚨 时角异常！时角应为-180°到+180°，实际为${(H * 180 / Math.PI).toFixed(2)}°`);
+    if (logger.isEnabled()) logger.log(`[solarAltAz] 🚨 时角异常！时角应为-180°到+180°，实际为${(H * 180 / Math.PI).toFixed(2)}°`);
   }
   
   // 调试信息
-  console.log(`[solarAltAz] 恒星时: 格林威治=${theta0Deg.toFixed(2)}°, 经度=${lonDeg.toFixed(2)}°`);
+  if (logger.isEnabled()) logger.log(`[solarAltAz] 恒星时: 格林威治=${theta0Deg.toFixed(2)}°, 经度=${lonDeg.toFixed(2)}°`);
   
 
   
@@ -145,8 +145,8 @@ function solarAltAz(dateUtc: Date, latDeg: number, lonDeg: number) {
   if (azimuth < 0) azimuth += 2 * Math.PI;
   
   // 调试信息
-  console.log(`[solarAltAz] 地平坐标: 高度角=${(altitude * 180 / Math.PI).toFixed(2)}°, 方位角=${(azimuth * 180 / Math.PI).toFixed(2)}°`);
-  console.log(`[solarAltAz] 计算参数: φ=${(φ * 180 / Math.PI).toFixed(2)}°, δ=${(delta * 180 / Math.PI).toFixed(2)}°, H=${(H * 180 / Math.PI).toFixed(2)}°`);
+  if (logger.isEnabled()) logger.log(`[solarAltAz] 地平坐标: 高度角=${(altitude * 180 / Math.PI).toFixed(2)}°, 方位角=${(azimuth * 180 / Math.PI).toFixed(2)}°`);
+  if (logger.isEnabled()) logger.log(`[solarAltAz] 计算参数: φ=${(φ * 180 / Math.PI).toFixed(2)}°, δ=${(delta * 180 / Math.PI).toFixed(2)}°, H=${(H * 180 / Math.PI).toFixed(2)}°`);
   
   const result = { 
     azDeg: azimuth * 180 / Math.PI,    // 0°=北，顺时针
@@ -449,8 +449,8 @@ export function toUTCFromLocal(localISO: string, lon: number): Date {
   utc.setUTCHours(h, mi, 0, 0);
   utc.setTime(utc.getTime() - offset * 3_600_000);
   
-  console.log(`[toUTCFromLocal] ${localISO} (lon:${lon}) -> UTC: ${utc.toISOString()} (offset: ${offset}h)`);
-  console.log(`[toUTCFromLocal] 注意：UTC时间${utc.getUTCHours()}:${utc.getUTCMinutes()} 对应本地时间${h}:${mi}`);
+  logger.log(`[toUTCFromLocal] ${localISO} (lon:${lon}) -> UTC: ${utc.toISOString()} (offset: ${offset}h)`);
+  logger.log(`[toUTCFromLocal] 注意：UTC时间${utc.getUTCHours()}:${utc.getUTCMinutes()} 对应本地时间${h}:${mi}`);
   return utc;
 }
 
@@ -464,7 +464,7 @@ export function toUTCFromLocal(localISO: string, lon: number): Date {
 export function calculateTerminatorLongitude(dateUtc: Date, latDeg: number, lonDeg: number): number {
   try {
     // 启用临时日志来调试
-    console.log('[TerminatorDebug] Starting calculation:', { dateUtc: dateUtc.toISOString(), latDeg, lonDeg });
+    logger.log('[TerminatorDebug] Starting calculation:', { dateUtc: dateUtc.toISOString(), latDeg, lonDeg });
     
     // 黄昏点定义为太阳高度角为0°（刚好在地平线）的点
     // 我们需要找到当前时刻地球上哪些位置的太阳高度角为0°
@@ -472,14 +472,14 @@ export function calculateTerminatorLongitude(dateUtc: Date, latDeg: number, lonD
     const observer = new (Observer as unknown as { new(lat:number, lon:number, height:number): Observer })(latDeg, lonDeg, 0);
     const time = new AstroTime(dateUtc);
     
-    console.log('[TerminatorDebug] Astronomy objects created:', { observer: typeof observer, time: typeof time });
+    if (logger.isEnabled()) logger.log('[TerminatorDebug] Astronomy objects created:', { observer: typeof observer, time: typeof time });
     
     // 首先获取太阳在观测者位置的高度角
     const sunEquator = (EquatorFn as unknown as (body: Body, time: AstroTime, observer?: Observer, ofdate?: boolean, aberration?: boolean) => any)(Body.Sun, time, observer, true, true);
     const sunRa = sunEquator.ra as number;
     const sunDec = sunEquator.dec as number;
     
-    console.log('[TerminatorDebug] Sun equatorial coordinates:', { sunRa: sunRa * 180 / Math.PI, sunDec: sunDec * 180 / Math.PI });
+    if (logger.isEnabled()) logger.log('[TerminatorDebug] Sun equatorial coordinates:', { sunRa: sunRa * 180 / Math.PI, sunDec: sunDec * 180 / Math.PI });
     
     // 黄昏点经度是太阳位置经度减去90°（黄昏线在太阳子午线西侧90°）
     // 但这是近似值，准确的计算需要考虑地球曲率和大气折射
@@ -494,7 +494,7 @@ export function calculateTerminatorLongitude(dateUtc: Date, latDeg: number, lonD
     if (terminatorLon > 180) terminatorLon -= 360;
     if (terminatorLon < -180) terminatorLon += 360;
     
-    console.log('[TerminatorDebug] Calculation result:', {
+    if (logger.isEnabled()) logger.log('[TerminatorDebug] Calculation result:', {
       sunRa: +(sunRa * 180 / Math.PI).toFixed(2),
       sunGst: +sunGst.toFixed(2),
       sunLongitude: +sunLongitude.toFixed(2),
@@ -514,7 +514,7 @@ export function calculateTerminatorLongitude(dateUtc: Date, latDeg: number, lonD
     logger.warn('terminator/calculation-error', String(error));
     
     // 回退到基于太阳方向的简单计算
-    console.log('[TerminatorDebug] Falling back to simple calculation');
+    logger.log('[TerminatorDebug] Falling back to simple calculation');
     try {
       // 使用太阳方向向量计算黄昏点（简化版本）
       // 太阳的方位角 + 90° = 黄昏点经度（近似）

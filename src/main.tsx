@@ -3,9 +3,11 @@ import { createRoot } from 'react-dom/client';
 import App from './App';
 import { EarthScene } from './EarthScene';
 import { ViewBoundary } from './components/experience/ViewBoundary';
+import { initializeBrowserLogger } from './utils/logger';
 import './glass.css';
 
 const params = new URLSearchParams(window.location.search);
+initializeBrowserLogger(window, import.meta.env.DEV, params);
 const standaloneEarth = params.get('dev') === '1';
 createRoot(document.getElementById('root')!).render(standaloneEarth
   ? <ViewBoundary earth onBack={() => window.location.reload()}>

@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
+import { logger } from '../../../../utils/logger';
 
 // 大气辉光增强组件 - A1任务：更自然与近地渐变
 // 
@@ -506,7 +507,7 @@ export function setupAtmosphereConsoleCommands(
   (window as any).setAtmosphereIntensity = (intensity: number) => { 
     try { 
       setComposition((prev: any) => ({ ...prev, atmoIntensity: intensity })); 
-      console.log('[Atmosphere] Intensity set to', intensity); 
+      logger.log('[Atmosphere] Intensity set to', intensity);
     } catch {} 
   };
 
@@ -514,7 +515,7 @@ export function setupAtmosphereConsoleCommands(
   (window as any).setAtmosphereBlendUseAlpha = (enabled: boolean) => {
     try {
       setComposition((prev: any) => ({ ...prev, atmoBlendUseAlpha: enabled }));
-      console.log('[Atmosphere] Blend use alpha =', enabled);
+      logger.log('[Atmosphere] Blend use alpha =', enabled);
     } catch {}
   };
 
@@ -522,35 +523,35 @@ export function setupAtmosphereConsoleCommands(
   (window as any).setAtmosphereScaleHeight = (h: number) => {
     try {
       setComposition((prev: any) => ({ ...prev, atmoScaleHeight: h }));
-      console.log('[Atmosphere] Scale height =', h);
+      logger.log('[Atmosphere] Scale height =', h);
     } catch {}
   };
   
   (window as any).setAtmosphereThickness = (thickness: number) => { 
     try { 
       setComposition((prev: any) => ({ ...prev, atmoThickness: thickness })); 
-      console.log('[Atmosphere] Thickness set to', thickness); 
+      logger.log('[Atmosphere] Thickness set to', thickness);
     } catch {} 
   };
   
   (window as any).setAtmosphereColor = (r: number, g: number, b: number) => { 
     try { 
       setComposition((prev: any) => ({ ...prev, atmoColor: [r, g, b] })); 
-      console.log('[Atmosphere] Color set to', r, g, b); 
+      logger.log('[Atmosphere] Color set to', r, g, b);
     } catch {} 
   };
   
   (window as any).setAtmosphereFresnelPower = (power: number) => { 
     try { 
       setComposition((prev: any) => ({ ...prev, atmoFresnelPower: power })); 
-      console.log('[Atmosphere] Fresnel power set to', power); 
+      logger.log('[Atmosphere] Fresnel power set to', power);
     } catch {} 
   };
 
   (window as any).setAtmosphereContrast = (c: number) => {
     try {
       setComposition((prev: any) => ({ ...prev, atmoContrast: c }));
-      console.log('[Atmosphere] Main contrast =', c);
+      logger.log('[Atmosphere] Main contrast =', c);
     } catch {}
   };
 
@@ -558,7 +559,7 @@ export function setupAtmosphereConsoleCommands(
   (window as any).setAtmosphereSoftBoundary = (delta: number) => {
     try {
       setComposition((prev: any) => ({ ...prev, atmoSoftBoundary: delta }));
-      console.log('[Atmosphere] Soft boundary delta =', delta);
+      logger.log('[Atmosphere] Soft boundary delta =', delta);
     } catch {}
   };
 
@@ -566,35 +567,35 @@ export function setupAtmosphereConsoleCommands(
   (window as any).setAtmospherePerceptualFloor = (t: number) => {
     try {
       setComposition((prev: any) => ({ ...prev, atmoPerceptualFloor: t }));
-      console.log('[Atmosphere] Perceptual floor =', t);
+      logger.log('[Atmosphere] Perceptual floor =', t);
     } catch {}
   };
   
   (window as any).setAtmosphereNearShell = (enabled: boolean) => { 
     try { 
       setComposition((prev: any) => ({ ...prev, atmoNearShell: enabled })); 
-      console.log('[Atmosphere] Near shell', enabled ? 'enabled' : 'disabled'); 
+      logger.log('[Atmosphere] Near shell', enabled ? 'enabled' : 'disabled');
     } catch {} 
   };
 
   (window as any).setNearShellStrength = (v: number) => {
     try {
       setComposition((prev: any) => ({ ...prev, atmoNearStrength: v }));
-      console.log('[Atmosphere] Near shell strength =', v);
+      logger.log('[Atmosphere] Near shell strength =', v);
     } catch {}
   };
 
   (window as any).setNearShellThicknessFactor = (f: number) => {
     try {
       setComposition((prev: any) => ({ ...prev, atmoNearThickness: f }));
-      console.log('[Atmosphere] Near shell thickness factor =', f);
+      logger.log('[Atmosphere] Near shell thickness factor =', f);
     } catch {}
   };
 
   (window as any).setNearShellContrast = (c: number) => {
     try {
       setComposition((prev: any) => ({ ...prev, atmoNearContrast: c }));
-      console.log('[Atmosphere] Near shell contrast =', c);
+      logger.log('[Atmosphere] Near shell contrast =', c);
     } catch {}
   };
   

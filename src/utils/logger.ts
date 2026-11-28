@@ -1,15 +1,17 @@
-// Lightweight logger with in-memory buffer and toggleable output
+// Keep recent diagnostics for inspection without copying the buffer on writes.
+const MAX_BUFFER_ENTRIES = 1000;
 
 type LogEntry = {
   ts: string;
   tag: string;
-  data: any;
+  data: unknown;
   level: 'log' | 'warn' | 'error';
 };
 
 class Logger {
   private enabled = false;
   private buffer: LogEntry[] = [];
+  private nextEntry = 0;
 
   setEnabled(on: boolean) {
     this.enabled = on;
@@ -21,35 +23,40 @@ class Logger {
 
   clear() {
     this.buffer = [];
+    this.nextEntry = 0;
   }
 
   getBuffer() {
-    return this.buffer.slice();
+    return this.buffer.slice(this.nextEntry).concat(this.buffer.slice(0, this.nextEntry));
   }
 
-  log(tag: string, data?: any) {
-    if (!this.enabled) return;
-    const entry: LogEntry = { ts: new Date().toISOString(), tag, data, level: 'log' };
-    this.buffer.push(entry);
-    try { (window as any).__LuBirthLogs = this.getBuffer(); } catch {}
-    try { console.log(`[LuBirth] ${tag}`, data); } catch {}
+  log(tag: string, ...args: unknown[]) {
+    this.write('log', tag, args);
   }
 
-  warn(tag: string, data?: any) {
-    if (!this.enabled) return;
-    const entry: LogEntry = { ts: new Date().toISOString(), tag, data, level: 'warn' };
-    this.buffer.push(entry);
-    try { (window as any).__LuBirthLogs = this.getBuffer(); } catch {}
-    try { console.warn(`[LuBirth] ${tag}`, data); } catch {}
+  warn(tag: string, ...args: unknown[]) {
+    this.write('warn', tag, args);
   }
 
-  error(tag: string, data?: any) {
+  error(tag: string, ...args: unknown[]) {
+    this.write('error', tag, args);
+  }
+
+  private write(level: LogEntry['level'], tag: string, args: unknown[]) {
     if (!this.enabled) return;
-    const entry: LogEntry = { ts: new Date().toISOString(), tag, data, level: 'error' };
-    this.buffer.push(entry);
-    try { (window as any).__LuBirthLogs = this.getBuffer(); } catch {}
-    try { console.error(`[LuBirth] ${tag}`, data); } catch {}
+    const data = args.length > 1 ? args : args[0];
+    this.buffer[this.nextEntry] = { ts: new Date().toISOString(), tag, data, level };
+    this.nextEntry = (this.nextEntry + 1) % MAX_BUFFER_ENTRIES;
+    try { console[level](`[LuBirth] ${tag}`, ...args); } catch {}
   }
 }
 
 export const logger = new Logger();
+
+export function initializeBrowserLogger(browser: Window, development: boolean, params = new URLSearchParams(browser.location.search)) {
+  logger.setEnabled(development || params.get('debug') === '1');
+  Object.defineProperty(browser, '__LuBirthLogs', {
+    configurable: true,
+    get: () => logger.getBuffer(),
+  });
+}

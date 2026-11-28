@@ -1,6 +1,7 @@
 import React, { useRef, useMemo, useEffect } from 'react';
 import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
+import { logger } from '../../../../utils/logger';
 
 // 性能监控工具
 class PerformanceMonitor {
@@ -754,7 +755,7 @@ export function Clouds({
                  THREE.NormalBlending,
       });
       
-      console.log('[Clouds] ✅ 云层材质创建成功');
+      logger.log('[Clouds] ✅ 云层材质创建成功');
       return material;
     } catch (error) {
       console.error('[Clouds] ❌ 云层材质创建失败:', error);
@@ -1150,12 +1151,13 @@ export function CloudsWithLayers({
 
   // 组件挂载时输出性能信息
   useEffect(() => {
-    console.log(`[CloudsWithLayers] 初始化 ${numLayers} 层云系统，层间距: ${layerSpacing}`);
+    if (logger.isEnabled()) logger.log(`[CloudsWithLayers] 初始化 ${numLayers} 层云系统，层间距: ${layerSpacing}`);
     
     // 5秒后输出性能报告
     const timer = setTimeout(() => {
+      if (!logger.isEnabled()) return;
       const stats = perfMonitor.getStats();
-      console.log(`[CloudsWithLayers] 性能报告 - FPS: ${stats.fps}, 内存: ${stats.avgMemory.toFixed(1)}MB`);
+      logger.log(`[CloudsWithLayers] 性能报告 - FPS: ${stats.fps}, 内存: ${stats.avgMemory.toFixed(1)}MB`);
     }, 5000);
     
     return () => clearTimeout(timer);

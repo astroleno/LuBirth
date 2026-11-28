@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
 import { LocationSelector } from './LocationSelector';
+import { logger } from '../../utils/logger';
 
 export const LocationSelectorDemo: React.FC = () => {
   const [selectedLocation, setSelectedLocation] = useState<any>(null);
 
   const handleLocationChange = (location: any) => {
     setSelectedLocation(location);
-    console.log('Selected location:', location);
+    logger.log('Selected location:', location);
   };
 
   return (

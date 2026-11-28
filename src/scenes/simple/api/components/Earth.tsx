@@ -2,6 +2,7 @@ import React, { useMemo, useEffect } from 'react';
 import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
 import { useEarthSurfaceCache } from './useEarthSurfaceCache';
+import { logger } from '../../../../utils/logger';
 
 // 共享的 1x1 纹理占位，避免 WebGL 报错（无图像数据）
 const SOLID = (() => {
@@ -963,8 +964,8 @@ export function Earth({
 
   // 调试信息
   useEffect(() => {
-    if (new URLSearchParams(location.search).get('debug') === '1') {
-      console.log('[SimpleEarth]', {
+    if (logger.isEnabled()) {
+      logger.log('[SimpleEarth]', {
         position,
         size,
         lightDirection: lightDirection.toArray(),

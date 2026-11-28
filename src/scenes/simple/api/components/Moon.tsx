@@ -11,6 +11,7 @@ import type { Frame3, Vec3 } from '../../../../astro/referenceFrames';
 import type { LunarShadow } from '../../../../astro/lunarShadow';
 import { SKY_ATMOSPHERE_GLSL } from '../../../../spikes/sky/skyLight';
 import type { SkyAtmosphere } from '../../../../spikes/sky/skyLight';
+import { logger } from '../../../../utils/logger';
 
 export type MoonCelestialLighting = {
   key: string; portraitLight: Vec3; phaseFraction: number; phaseAngleDeg: number; cycleAngleDeg: number;
@@ -35,8 +36,8 @@ function calculateUVRotation(moonYawDeg: number, lonDeg: number, latDeg: number)
   );
   
   // 调试输出
-  if (new URLSearchParams(location.search).get('debug') === '1') {
-    console.log('[UV Rotation Matrix Fixed]', {
+  if (logger.isEnabled()) {
+    logger.log('[UV Rotation Matrix Fixed]', {
       lonDeg,
       rotationRad: rotationRad * 180 / Math.PI,
       cos: cos.toFixed(3),
@@ -346,8 +347,8 @@ export function Moon({
       const dispScale = terrainReady ? 0 : Math.max(0, moonDisplacementScale) * 0.05;
       
       // 🔍 调试：确认使用自定义Shader
-      if (new URLSearchParams(location.search).get('debug') === '1') {
-        console.log('[Moon Material] Using custom ShaderMaterial with UV rotation');
+      if (logger.isEnabled()) {
+        logger.log('[Moon Material] Using custom ShaderMaterial with UV rotation');
       }
       
       return new THREE.ShaderMaterial({
@@ -766,8 +767,8 @@ export function Moon({
 
   // 详细调试信息
   useEffect(() => {
-    if (new URLSearchParams(location.search).get('debug') === '1') {
-      console.log('[SimpleMoon Debug]', {
+    if (logger.isEnabled()) {
+      logger.log('[SimpleMoon Debug]', {
         // 基础参数
         position,
         radius,
@@ -829,7 +830,7 @@ export function Moon({
           else if (Math.abs(chi) >= 135) accurateSide = '后方（满月）';
           else accurateSide = '左侧（下弦）';  // X轴翻转后，负角度对应左侧
           
-          console.log('[SimpleMoon Lighting Analysis]', {
+          logger.log('[SimpleMoon Lighting Analysis]', {
             sunDirection: sunDir.toArray(),
             x: sunDir.x.toFixed(3),
             y: sunDir.y.toFixed(3),

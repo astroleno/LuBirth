@@ -130,7 +130,7 @@ export function calculateCameraOrientationForBirthPoint(
             quatSource = 'earthRoot(local)';
           }
           worldBirthPoint = p.clone().applyQuaternion(qEarth);
-          console.log('[BirthPointAlignment] 读取地球姿态', {
+          if (logger.isEnabled()) logger.log('[BirthPointAlignment] 读取地球姿态', {
             source: quatSource,
             originalP: { x: +p.x.toFixed(4), y: +p.y.toFixed(4), z: +p.z.toFixed(4) },
             earthQuat: { x: +qEarth.x.toFixed(4), y: +qEarth.y.toFixed(4), z: +qEarth.z.toFixed(4), w: +qEarth.w.toFixed(4) },
@@ -168,20 +168,19 @@ export function calculateCameraOrientationForBirthPoint(
 
     const orientation: CameraOrientation = { yaw, pitch, roll };
 
-    console.log('[BirthPointAlignment] 相机对齐计算', {
-      params,
-      orientation,
-      originalP: { x:+p.x.toFixed(4), y:+p.y.toFixed(4), z:+p.z.toFixed(4) },
-      worldP: { x:+worldBirthPoint.x.toFixed(4), y:+worldBirthPoint.y.toFixed(4), z:+worldBirthPoint.z.toFixed(4) },
-      calculations: {
-        yaw: `atan2(${worldBirthPoint.x.toFixed(4)}, ${worldBirthPoint.z.toFixed(4)}) + 180 = ${(yawRawDeg + 180).toFixed(2)}° → normalized ${yaw.toFixed(2)}°`,
-        pitchBase: `-asin(${worldBirthPoint.y.toFixed(4)}) = ${(-THREE.MathUtils.radToDeg(Math.asin(THREE.MathUtils.clamp(worldBirthPoint.y, -1, 1)))).toFixed(2)}°`,
-        pitch: `pitchBase - ${alphaDeg}° = ${pitch.toFixed(2)}°`,
-        roll: 0
-      }
-    });
-
     if (logger.isEnabled()) {
+      logger.log('[BirthPointAlignment] 相机对齐计算', {
+        params,
+        orientation,
+        originalP: { x:+p.x.toFixed(4), y:+p.y.toFixed(4), z:+p.z.toFixed(4) },
+        worldP: { x:+worldBirthPoint.x.toFixed(4), y:+worldBirthPoint.y.toFixed(4), z:+worldBirthPoint.z.toFixed(4) },
+        calculations: {
+          yaw: `atan2(${worldBirthPoint.x.toFixed(4)}, ${worldBirthPoint.z.toFixed(4)}) + 180 = ${(yawRawDeg + 180).toFixed(2)}° → normalized ${yaw.toFixed(2)}°`,
+          pitchBase: `-asin(${worldBirthPoint.y.toFixed(4)}) = ${(-THREE.MathUtils.radToDeg(Math.asin(THREE.MathUtils.clamp(worldBirthPoint.y, -1, 1)))).toFixed(2)}°`,
+          pitch: `pitchBase - ${alphaDeg}° = ${pitch.toFixed(2)}°`,
+          roll: 0
+        }
+      });
       logger.log('birthPoint/cameraOrientation', {
         params,
         orientation,

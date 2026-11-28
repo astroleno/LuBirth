@@ -152,8 +152,8 @@ export function createSimpleLighting(
 // 光照调试信息
 export function useLightingDebug(lightDirection: THREE.Vector3, lightColor: THREE.Color, lightIntensity: number) {
   React.useEffect(() => {
-    if (new URLSearchParams(location.search).get('debug') === '1') {
-      console.log('[SimpleLighting]', {
+    if (logger.isEnabled()) {
+      logger.log('[SimpleLighting]', {
         direction: lightDirection.toArray(),
         color: lightColor.getHexString(),
         intensity: lightIntensity,

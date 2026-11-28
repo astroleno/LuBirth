@@ -1140,10 +1140,10 @@ export default function SimpleTest({ observation, observationControls, initialSt
       const params = new URLSearchParams(location.search);
       const devFlag = params.get('dev') === '1';
       if (!devFlag && !isAlignedAndZoomed) {
-        console.log('[ClientInit] 客户端模式未对齐，设置 viewOffsetY = 2.0');
+        logger.log('[ClientInit] 客户端模式未对齐，设置 viewOffsetY = 2.0');
         setComposition(prev => ({ ...prev, viewOffsetY: 2.0 }));
       } else {
-        console.log('[ClientInit] 跳过视口偏移设置, devFlag:', devFlag, 'isAlignedAndZoomed:', isAlignedAndZoomed);
+        logger.log('[ClientInit] 跳过视口偏移设置, devFlag:', devFlag, 'isAlignedAndZoomed:', isAlignedAndZoomed);
       }
     } catch (e) {
       console.warn('[ClientInit] 设置视口偏移失败:', e);
@@ -1307,17 +1307,12 @@ export default function SimpleTest({ observation, observationControls, initialSt
   
   // 新增：实时更新控制
   const [autoUpdate, setAutoUpdate] = useState<boolean>(false); // 🔧 默认禁用自动更新
-  const [debugEnabled, setDebugEnabled] = useState<boolean>(false);
+  const [debugEnabled, setDebugEnabled] = useState(() => logger.isEnabled());
   const [lastUpdateTime, setLastUpdateTime] = useState<string>('');
   const [realTimeUpdate, setRealTimeUpdate] = useState<boolean>(false); // 🔧 默认禁用实时时间更新
   const [realTimeInterval, setRealTimeInterval] = useState<number | null>(null);
   // 季相/仰角更新节流：分钟级即可，无需每帧
   const seasonalUpdateInfoRef = React.useRef<{ lastUpdateMs: number; observationKey: string }>({ lastUpdateMs: 0, observationKey: '' });
-
-  // 统一调试日志开关
-  React.useEffect(() => {
-    logger.setEnabled(debugEnabled);
-  }, [debugEnabled]);
 
   // 改进的光照更新函数 - 使用 useRef 避免无限循环
   const updateSunlight = React.useCallback(() => {
@@ -1971,7 +1966,11 @@ export default function SimpleTest({ observation, observationControls, initialSt
             </div>
             <div className="col">
               <label>
-                <input type="checkbox" checked={debugEnabled} onChange={(e)=>setDebugEnabled(e.target.checked)} /> 调试日志
+                <input type="checkbox" checked={debugEnabled} onChange={(e) => {
+                  const enabled = e.currentTarget.checked;
+                  logger.setEnabled(enabled);
+                  setDebugEnabled(enabled);
+                }} /> 调试日志
               </label>
               {debugEnabled && (
                 <>
@@ -3677,7 +3676,9 @@ export default function SimpleTest({ observation, observationControls, initialSt
                     });
 
                     // 误差自检：中心经度 = normalize(yaw + 180)
+                    if (!logger.isEnabled()) return;
                     requestAnimationFrame(() => {
+                      if (!logger.isEnabled()) return;
                       try {
                         const cam: any = (window as any).__R3F_Camera;
                         if (cam && cam.position) {
@@ -3688,7 +3689,7 @@ export default function SimpleTest({ observation, observationControls, initialSt
                           let centerLon2 = THREE.MathUtils.radToDeg(Math.atan2(forward2.x, forward2.z));
                           while (centerLon2 > 180) centerLon2 -= 360; while (centerLon2 < -180) centerLon2 += 360;
                           let expectedCenter = yaw + 180; while (expectedCenter > 180) expectedCenter -= 360; while (expectedCenter < -180) expectedCenter += 360;
-                          console.log('[AlignCheck:TermMinusBirth] center vs expected', {
+                          logger.log('[AlignCheck:TermMinusBirth] center vs expected', {
                             lonDusk: +lonDusk.toFixed(2), L, seam,
                             expectedCenterLon: +expectedCenter.toFixed(2),
                             centerLon1: +centerLon1.toFixed(2), centerLon2: +centerLon2.toFixed(2),
@@ -3796,20 +3797,20 @@ export default function SimpleTest({ observation, observationControls, initialSt
                       // 使用输入缓冲，不立刻写入全局 dateISO，避免首字符被格式化覆盖
                       const v = e.target.value;
                       setClientTimeInput(v);
-                      console.log('[ClientTimeInput] 输入缓冲变更:', v);
+                      logger.log('[ClientTimeInput] 输入缓冲变更:', v);
                     } catch (err) {
                       console.error('[ClientTimeInput] 输入缓冲失败:', err);
                     }
                   }}
                   onBlur={(e) => {
                     // 失去焦点时进行计算
-                    console.log('[ClientTimeInput] 时间输入完成，开始计算:', e.target.value);
+                    logger.log('[ClientTimeInput] 时间输入完成，开始计算:', e.target.value);
                     
                     const newTime = clientTimeInput != null ? clientTimeInput : e.target.value;
                     if (!newTime) return;
                     
                     try {
-                      console.log('[ClientTimeUpdate] 计算时间:', newTime);
+                      logger.log('[ClientTimeUpdate] 计算时间:', newTime);
                       
                       // 使用函数式更新获取最新composition状态
                       setComposition(prev => {
@@ -3829,7 +3830,7 @@ export default function SimpleTest({ observation, observationControls, initialSt
                           newEarthRotation = 0;
                         }
                         
-                        console.log(`[ClientTimeUpdate] 自转更新: 时间=${newTime}, 经度=${bLon}°, 自转=${newEarthRotation.toFixed(1)}°`);
+                        logger.log(`[ClientTimeUpdate] 自转更新: 时间=${newTime}, 经度=${bLon}°, 自转=${newEarthRotation.toFixed(1)}°`);
                         
                         return {
                           ...prev,

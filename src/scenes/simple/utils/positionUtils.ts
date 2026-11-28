@@ -1,6 +1,7 @@
 import React from 'react';
 import * as THREE from 'three';
 import { useThree } from '@react-three/fiber';
+import { logger } from '../../../utils/logger';
 
 // 相机控制工具 - 移除分层渲染逻辑
 export function useCameraControl(
@@ -93,18 +94,16 @@ export function useCameraControl(
       
       camera.updateProjectionMatrix();
 
-      // 明确的相机应用日志（用于确认“写入就必转”）
-      console.log('[CameraApply]', {
-        azDeg,
-        elDeg,
-        radius: R,
-        position: camera.position.toArray(),
-        lookAt: [lookAtX, lookAtY, lookAtZ]
-      });
-      
       // 调试信息
-      if (new URLSearchParams(location.search).get('debug') === '1') {
-        console.log('[SimpleCamera]', {
+      if (logger.isEnabled()) {
+        logger.log('[CameraApply]', {
+          azDeg,
+          elDeg,
+          radius: R,
+          position: camera.position.toArray(),
+          lookAt: [lookAtX, lookAtY, lookAtZ]
+        });
+        logger.log('[SimpleCamera]', {
           position: camera.position.toArray(),
           target: [lookAtX, lookAtY, lookAtZ],
           actualDistance: camera.position.length(),
@@ -219,8 +218,8 @@ export function useExposureControl(composition: any) {
         gl.toneMappingExposure = exposure;
       }
       
-      if (new URLSearchParams(location.search).get('debug') === '1') {
-        console.log('[SimpleExposure]', { exposure });
+      if (logger.isEnabled()) {
+        logger.log('[SimpleExposure]', { exposure });
       }
     } catch (error) {
       console.error('[SimpleExposure] Error:', error);
