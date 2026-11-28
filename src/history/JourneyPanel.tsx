@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { historyCatalog } from './historyCatalog';
-import type { HistoryRecord } from './historyModel';
+import { historyMoonPhase } from './historyMoonPhase';
 import type { Observation } from './observation';
 import { journeyStore, CULTURE_VERSIONS } from './journeyStore';
 import { CULTURE_INFO } from './cultureVersions';
@@ -12,7 +12,8 @@ import { formatCivilDate } from '../utils/formatCivilDate';
 
 export type JourneyTab = 'history' | 'birth' | 'cultures';
 const { records, periods: periodCounts } = historyCatalog;
-const FILTERS: [HistoryFilter, string][] = [['all','全部'],['birth','人物'],['event','事件'],['birthday','同月同日'],['season','相近时节'],['today','历史上的今天'],['saved','收藏']];
+const QUICK_FILTERS = [['today', '历史上的今天'], ['birthday', '同月同日']] as const;
+const FILTERS = [['all', '全部'], ['birth', '人物'], ['event', '事件'], ['season', '相近时节'], ['saved', '收藏']] as const;
 const earlyCount = selectHistory(records, { period: EARLY_PERIODS }).length;
 const DISCOVER: { filter: HistoryFilter; period: string; label: string; count: number }[] = [
   { filter: 'ready', period: 'all', label: '可直接看', count: selectHistory(records, { filter: 'ready' }).length },
@@ -29,7 +30,9 @@ export default function JourneyPanel({ initialTab = 'history', onClose, onObserv
   const tab = activeTab ?? localTab;
   const setTab = (next: JourneyTab) => { if (activeTab === undefined) setLocalTab(next); onTabChange?.(next); };
   const [period, setPeriod] = useState('all'), [selectedId, setSelectedId] = useState<string | null>(null);
-  const panel = useRef<HTMLElement>(null), scroll = useRef<HTMLDivElement>(null), search = useRef<HTMLInputElement>(null);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const panel = useRef<HTMLElement>(null), scroll = useRef<HTMLDivElement>(null);
+  const filterTrigger = useRef<HTMLButtonElement>(null), search = useRef<HTMLInputElement>(null);
   const selected = records.find(record => record.id === selectedId);
   const [draftCache] = useState(() => {
     try { return createHistoryDraftCache(window.sessionStorage); } catch { return createHistoryDraftCache(); }
@@ -51,14 +54,24 @@ export default function JourneyPanel({ initialTab = 'history', onClose, onObserv
   const matches = useMemo(() => selectHistory(records, { query, filter, period, birth: state.birth, favorites: state.favorites, today }),
     [query, filter, period, state.birth, state.favorites, today]);
   const filtered = filter !== 'all' || period !== 'all' || !!query.trim();
+  const disclosureFiltersActive = period !== 'all' || (filter !== 'all' && !QUICK_FILTERS.some(([key]) => key === filter));
   const selectDirectory = (nextFilter: HistoryFilter, nextPeriod: string) => {
     setFilter(nextFilter); setPeriod(nextPeriod); setQuery('');
+  };
+  const closeFilters = () => {
+    setFiltersOpen(false);
+    filterTrigger.current?.focus();
+  };
+  const clearFilters = () => {
+    selectDirectory('all', 'all');
+    search.current?.focus({ preventScroll: true });
   };
   const browsePeriod = (next: string) => {
     navigate(null);
     returnTarget.current = null;
     focusPeriod.current = true;
     positions.current.set(tab + ':directory', 0);
+    setFiltersOpen(true);
     selectDirectory('all', next);
   };
   useEffect(() => {
@@ -71,7 +84,6 @@ export default function JourneyPanel({ initialTab = 'history', onClose, onObserv
     const prior = document.activeElement as HTMLElement | null;
     panel.current?.focus();
     const key = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); onClose(); }
       if (event.key === 'Tab') {
         const items = [...(panel.current?.querySelectorAll<HTMLElement>('button:not(:disabled),input:not(:disabled),select:not(:disabled),a[href],summary,[tabindex="0"]') || [])]
           .filter(item => item.getClientRects().length);
@@ -84,7 +96,7 @@ export default function JourneyPanel({ initialTab = 'history', onClose, onObserv
     panel.current?.addEventListener('keydown', key);
     const current = panel.current;
     return () => { current?.removeEventListener('keydown', key); if (prior && document.contains(prior)) prior.focus(); };
-  }, [onClose, embedded]);
+  }, [embedded]);
   React.useLayoutEffect(() => {
     const host = scrollHost();
     if (!host) return;
@@ -107,14 +119,22 @@ export default function JourneyPanel({ initialTab = 'history', onClose, onObserv
       const neighbor = matches[Math.min(returnIndex.current, matches.length - 1)];
       const targets = [document.getElementById('history-record-'+returnTarget.current),
         neighbor ? document.getElementById('history-record-'+neighbor.id) : null,
-        panel.current?.querySelector<HTMLElement>('#history-search'), panel.current];
+        search.current, filterTrigger.current, panel.current];
       targets.find(target => target && target.getClientRects().length)?.focus({ preventScroll: true });
       returnTarget.current = null;
     } else panel.current?.focus({ preventScroll: true });
   }, [readingKey, selectedId, embedded]);
   const outdated = state.current.source.kind === 'history' && records.find(record => record.id === state.current.source.recordId)?.provenance.recordHash !== state.current.source.recordHash;
   const Root = embedded ? 'section' : 'aside';
-  return <Root ref={panel} className={embedded ? 'journey-content' : 'journey-panel'} role={embedded ? undefined : 'dialog'} aria-modal={embedded ? undefined : true} aria-labelledby={embedded ? undefined : 'journey-title'} tabIndex={-1}>
+  return <Root ref={panel} className={embedded ? 'journey-content' : 'journey-panel'} role={embedded ? undefined : 'dialog'} aria-modal={embedded ? undefined : true} aria-labelledby={embedded ? undefined : 'journey-title'} tabIndex={-1}
+    onKeyDown={event => {
+      if (event.key !== 'Escape' || event.defaultPrevented || event.nativeEvent.isComposing) return;
+      if (tab === 'history' && !selected && filtersOpen) {
+        event.preventDefault(); event.stopPropagation(); closeFilters();
+      } else if (!embedded) {
+        event.preventDefault(); event.stopPropagation(); onClose();
+      }
+    }}>
     {!embedded && <><header className="journey-heading"><div><p>LuBirth · 与古人同望</p><h2 id="journey-title">{tab === 'birth' ? '我的出生时刻' : tab === 'cultures' ? '古人的星空' : '古今同月'}</h2></div>
       <button onClick={onClose} aria-label="关闭古今同月面板">×</button></header>
     <nav className="journey-tabs" aria-label="联动内容">{([['history','人物与日期'],['cultures','古星图'],['birth','我的出生']] as const).map(([value,label]) =>
@@ -147,33 +167,54 @@ export default function JourneyPanel({ initialTab = 'history', onClose, onObserv
       </> : <>
         <label className="journey-sr-only" htmlFor="history-search">搜索人物、事件、地点、年代或出处</label>
         <input ref={search} id="history-search" type="search" placeholder="搜人物、事件、年代或出处" value={query} onChange={e => setQuery(e.target.value)} />
-        <div className="journey-discover" role="group" aria-label="快速浏览">
-          {DISCOVER.map(item => <button key={item.label} type="button"
-            aria-pressed={!query.trim() && filter === item.filter && period === item.period}
-            onClick={() => selectDirectory(item.filter, item.period)}>{item.label}<small>{item.count}</small></button>)}
+        <div className="journey-filter-bar" role="group" aria-label="筛选古今资料">
+          {QUICK_FILTERS.map(([key, name]) => <button key={key} type="button" aria-pressed={filter === key} onClick={() => setFilter(key)}>{name}</button>)}
+          <button ref={filterTrigger} type="button" className="journey-filter-trigger"
+            aria-expanded={filtersOpen} aria-controls="history-filter-options" data-active={disclosureFiltersActive || undefined}
+            onClick={() => filtersOpen ? closeFilters() : setFiltersOpen(true)}>筛选</button>
         </div>
-        <div className="journey-filters" aria-label="资料分类">{FILTERS.map(([key,name]) => <button key={key} aria-pressed={filter === key} onClick={() => setFilter(key)}>{name}</button>)}</div>
-        <div className="journey-list-heading"><label className="journey-sr-only" htmlFor="history-period">年代与地区</label><select id="history-period" value={period} onChange={e => setPeriod(e.target.value)}>
-          <option value="all">全部年代与地区</option>
-          <option value={EARLY_PERIODS}>魏晋至明 · {earlyCount}</option>
-          {Object.entries(periodCounts).map(([name,count]) => <option key={name} value={name}>{name} · {count}</option>)}</select></div>
+        <div className="journey-filter-options" id="history-filter-options" hidden={!filtersOpen}>
+          <div className="journey-discover" role="group" aria-label="快速浏览">
+            {DISCOVER.map(item => <button key={item.label} type="button"
+              aria-pressed={!query.trim() && filter === item.filter && period === item.period}
+              onClick={() => selectDirectory(item.filter, item.period)}>{item.label}<small>{item.count}</small></button>)}
+          </div>
+          <div className="journey-filters" role="group" aria-label="资料分类">
+            {FILTERS.map(([key, name]) => <button key={key} type="button" aria-pressed={filter === key} onClick={() => setFilter(key)}>{name}</button>)}
+          </div>
+          <div className="journey-list-heading"><label className="journey-sr-only" htmlFor="history-period">年代与地区</label><select id="history-period" value={period} onChange={e => setPeriod(e.target.value)}>
+            <option value="all">全部年代与地区</option>
+            <option value={EARLY_PERIODS}>魏晋至明 · {earlyCount}</option>
+            {Object.entries(periodCounts).map(([name,count]) => <option key={name} value={name}>{name} · {count}</option>)}</select></div>
+        </div>
         {filter === 'birthday' || filter === 'season' ? <p className="journey-hint">{state.birth ? filter === 'birthday' ? '按出生当地日期与资料换算公历的月日匹配，不混用原历生日。' : '按公历年内相距 14 天以内推荐，不表示月相或天象相同。' : '先保存你的出生时刻，才能查找日期上的联系。'}{!state.birth && <button className="journey-text-action" onClick={() => setTab('birth')}>填写出生信息 ↗</button>}</p>
           : filter === 'today' ? <p className="journey-hint">今天 {today} · 按你设备的当地月日匹配换算公历。</p> : null}
         <div className="journey-results-heading">
-          <p className="journey-list-count" role="status">{matches.length} 条结果</p>
-          {filtered && <button type="button" className="journey-text-action" onClick={() => {
-            selectDirectory('all', 'all');
-            search.current?.focus({ preventScroll: true });
-          }}>清除筛选</button>}
+          <div className="journey-results-summary">
+            <p className="journey-list-count" role="status">{matches.length} 条结果</p>
+            {matches.length > 0 && <span>月相含估算</span>}
+          </div>
+          {filtered && <button type="button" className="journey-text-action" onClick={clearFilters}>清除筛选</button>}
         </div>
         <div className="journey-records">{matches.map(record => {
           const needs = historyViewingNeeds(record);
           const preparation = needs.place && needs.clock ? '选地点和钟点' : needs.place ? '选地点' : needs.clock ? '选钟点' : '可直接看';
           const source = query.trim() ? matchedHistorySource(record, query) : undefined;
           const relation = relationLabel(record, state.birth);
+          const phase = historyMoonPhase(record);
           return <button key={record.id} id={'history-record-'+record.id} onClick={() => navigate(record.id)}>
             <span className="journey-record-name">{record.name}<span className="journey-record-condition">{preparation}</span></span>
-            <span className="journey-record-meta">{formatCivilDate(record.date.iso)} · {record.period} · {record.kind === 'birth' ? '出生' : '事件'}</span>
+            <span className="journey-record-date">
+              <span className="journey-record-meta">{formatCivilDate(record.date.iso)} · {record.period} · {record.kind === 'birth' ? '出生' : '事件'}</span>
+              <span className="journey-record-phase" title={phase.label}>
+                <svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20">
+                  <circle className="journey-phase-dark" cx="10" cy="10" r="8.5" />
+                  <path className="journey-phase-light" d={phase.illuminatedPath} />
+                  <circle className="journey-phase-outline" cx="10" cy="10" r="8.5" />
+                </svg>
+                <span className="journey-sr-only">{phase.label}</span>
+              </span>
+            </span>
             <span className="journey-record-meta">{record.place.original}</span>
             {source && <span className="journey-record-source">出处 · {source.title}</span>}
             {relation && <span className="journey-relation">{relation}</span>}

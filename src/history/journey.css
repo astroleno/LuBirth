@@ -54,6 +54,51 @@
 @media(max-width:600px){.journey-app[data-view=earth] .journey-return{max-width:calc(50vw - 36px)}.journey-app[data-view=earth] .journey-return p{text-wrap:balance}.journey-app[data-view=earth] .journey-return button{max-width:100%;font-size:11px}}
 @media(min-width:601px) and (max-height:500px){.journey-app[data-view=sky][data-history=true] .sky-heading{left:calc(50% + 12px);top:86px;max-width:calc(50% - 36px)}.journey-app[data-view=sky][data-history=true] .journey-return{max-width:calc(50vw - 48px)}}
 
+.journey-filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border-bottom: 1px solid #cfe1ff20;
+}
+.journey-filter-bar button {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 8px;
+  border: 0;
+  background: none;
+  color: #c0ccdc;
+  font-size: 12px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.journey-filter-bar button:first-child { padding-inline-start: 2px; }
+.journey-filter-bar button[aria-pressed=true] {
+  color: #f0d7ad;
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+.journey-filter-bar .journey-filter-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+  color: #d3bc96;
+}
+.journey-filter-trigger:is([aria-expanded=true], [data-active=true]) { color: #f0d7ad; }
+.journey-filter-trigger[data-active=true] { text-decoration: underline; text-underline-offset: 6px; }
+.journey-filter-trigger::after {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border: solid currentColor;
+  border-width: 0 1px 1px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+.journey-filter-trigger[aria-expanded=true]::after { transform: translateY(2px) rotate(225deg); }
+@media (hover:hover) {
+  .journey-filter-bar button:hover { color: #f7e4c1; }
+}
+.journey-filter-options { padding-block: 8px 12px; border-bottom: 1px solid #cfe1ff20; }
 .journey-discover {
   display: flex;
   flex-wrap: wrap;
@@ -72,11 +117,22 @@
 .journey-discover button[aria-pressed=true] { text-decoration: underline; text-underline-offset: 5px; }
 .journey-discover small { color: #9aacc3; margin-inline-start: 5px; font-variant-numeric: tabular-nums; }
 .journey-discover + .journey-filters { margin-top: 0; }
-.journey-results-heading { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
-.journey-results-heading .journey-list-count { margin: 0; }
+.journey-results-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; }
+.journey-results-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; color: #9fadc0; font-size: 11px; }
+.journey-scroll .journey-results-summary .journey-list-count { margin: 0; }
 .journey-results-heading button, .journey-related, .journey-reuse-place button { font-size: 12px; }
 .journey-records .journey-record-name { width: 100%; gap: 12px; }
 .journey-record-condition { flex: none; font-size: 11px; line-height: 1.9; color: #d3bc96; }
+.journey-record-date { display: flex; align-items: center; justify-content: space-between; width: 100%; gap: 8px; }
+.journey-record-phase { flex: none; display: inline-flex; }
+.journey-phase-dark { fill: #273244; }
+.journey-phase-light { fill: #f2deb0; }
+.journey-phase-outline { fill: none; stroke: #a79b83; stroke-width: .65; }
+@media (forced-colors: active) {
+  .journey-phase-dark { fill: Canvas; }
+  .journey-phase-light { fill: CanvasText; }
+  .journey-phase-outline { stroke: CanvasText; }
+}
 .journey-record-meta, .journey-record-source { overflow-wrap: anywhere; }
 .journey-record-source { color: #bdcde3; font-size: 11px; line-height: 1.65; }
 .journey-reuse-place .journey-hint { margin-bottom: 0; }

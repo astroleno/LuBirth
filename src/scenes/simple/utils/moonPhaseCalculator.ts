@@ -79,7 +79,7 @@ function getDayOfYear(date: Date): number {
 /**
  * 获取月相名称
  */
-function getMoonPhaseName(phaseAngle: number): string {
+export function getMoonPhaseName(phaseAngle: number): string {
   const phase = MOON_PHASES.find(p => phaseAngle >= p.minAngle && phaseAngle < p.maxAngle);
   return phase?.name || '未知';
 }
