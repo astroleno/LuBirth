@@ -1,3 +1,5 @@
+import { createCelestialState } from '../astro/celestialState';
+import { historyMoonPhase, moonCycleDistance } from './historyMoonPhase';
 import { historyEvidenceSources, ORIGINAL_CALENDAR_LABELS, type HistoryRecord } from './historyModel';
 import type { Observation } from './observation';
 import { civilDate } from './observation';
@@ -131,12 +133,15 @@ export function monthDayDistance(a: string, b: string) {
 
 export function selectHistory(records: HistoryRecord[], options: {
   query?: string; filter?: HistoryFilter; period?: string; birth?: Observation | null;
-  favorites?: string[]; today?: string;
+  favorites?: string[]; today?: string; similarMoonPhase?: boolean;
 }) {
   const terms = searchTerms(options.query || '');
   const hasTerms = terms.text.length > 0 || terms.dates.length > 0;
   const filter = options.filter || 'all';
   const birthDate = options.birth?.civilDate;
+  if (options.similarMoonPhase && !options.birth) return [];
+  const birthPhase = options.similarMoonPhase && options.birth
+    ? createCelestialState(options.birth.utc).cycleAngleDeg : undefined;
   const matchesFilter = (record: HistoryRecord, distance: number) => {
     if (filter === 'birth' || filter === 'event') return record.kind === filter;
     if (filter === 'ready') {
@@ -157,11 +162,20 @@ export function selectHistory(records: HistoryRecord[], options: {
 
     const rank = hasTerms ? rankSearchMatch(record, terms) : searchRank.record;
     if (rank === undefined) continue;
-    const distance = filter === 'season' && birthDate ? monthDayDistance(record.date.iso, birthDate) : 0;
-    if (matchesFilter(record, distance)) matches.push({ record, distance, rank });
+    const dateDistance = filter === 'season' && birthDate ? monthDayDistance(record.date.iso, birthDate) : 0;
+    if (!matchesFilter(record, dateDistance)) continue;
+
+    let distance = dateDistance;
+    if (birthPhase !== undefined) {
+      if (record.kind !== 'event' || historyViewingNeeds(record).place) continue;
+      const { cycleAngleDeg } = historyMoonPhase(record);
+      if ((cycleAngleDeg < 180) !== (birthPhase < 180)) continue;
+      distance = moonCycleDistance(cycleAngleDeg, birthPhase);
+    }
+    matches.push({ record, distance, rank });
   }
-  return matches.sort((a, b) => a.distance - b.distance || b.rank - a.rank || a.record.date.iso.localeCompare(b.record.date.iso))
-    .map(({ record }) => record);
+  matches.sort((a, b) => a.distance - b.distance || b.rank - a.rank || a.record.date.iso.localeCompare(b.record.date.iso));
+  return (options.similarMoonPhase ? matches.slice(0, 3) : matches).map(({ record }) => record);
 }
 
 export function relationLabel(record: HistoryRecord, birth: Observation | null) {

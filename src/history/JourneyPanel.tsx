@@ -30,6 +30,7 @@ export default function JourneyPanel({ initialTab = 'history', onClose, onObserv
   const tab = activeTab ?? localTab;
   const setTab = (next: JourneyTab) => { if (activeTab === undefined) setLocalTab(next); onTabChange?.(next); };
   const [period, setPeriod] = useState('all'), [selectedId, setSelectedId] = useState<string | null>(null);
+  const [similarMoonPhase, setSimilarMoonPhase] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const panel = useRef<HTMLElement>(null), scroll = useRef<HTMLDivElement>(null);
   const filterTrigger = useRef<HTMLButtonElement>(null), search = useRef<HTMLInputElement>(null);
@@ -51,10 +52,10 @@ export default function JourneyPanel({ initialTab = 'history', onClose, onObserv
     draftCache.flush(); setSelectedId(next);
   };
   const today = localToday();
-  const matches = useMemo(() => selectHistory(records, { query, filter, period, birth: state.birth, favorites: state.favorites, today }),
-    [query, filter, period, state.birth, state.favorites, today]);
-  const filtered = filter !== 'all' || period !== 'all' || !!query.trim();
-  const disclosureFiltersActive = period !== 'all' || (filter !== 'all' && !QUICK_FILTERS.some(([key]) => key === filter));
+  const matches = useMemo(() => selectHistory(records, { query, filter, period, birth: state.birth, favorites: state.favorites, today, similarMoonPhase }),
+    [query, filter, period, state.birth, state.favorites, today, similarMoonPhase]);
+  const filtered = similarMoonPhase || filter !== 'all' || period !== 'all' || !!query.trim();
+  const disclosureFiltersActive = similarMoonPhase || period !== 'all' || (filter !== 'all' && !QUICK_FILTERS.some(([key]) => key === filter));
   const selectDirectory = (nextFilter: HistoryFilter, nextPeriod: string) => {
     setFilter(nextFilter); setPeriod(nextPeriod); setQuery('');
   };
@@ -63,6 +64,7 @@ export default function JourneyPanel({ initialTab = 'history', onClose, onObserv
     filterTrigger.current?.focus();
   };
   const clearFilters = () => {
+    setSimilarMoonPhase(false);
     selectDirectory('all', 'all');
     search.current?.focus({ preventScroll: true });
   };
@@ -182,17 +184,23 @@ export default function JourneyPanel({ initialTab = 'history', onClose, onObserv
           <div className="journey-filters" role="group" aria-label="资料分类">
             {FILTERS.map(([key, name]) => <button key={key} type="button" aria-pressed={filter === key} onClick={() => setFilter(key)}>{name}</button>)}
           </div>
+          <div className="journey-filters" role="group" aria-label="月相筛选">
+            <button type="button" aria-pressed={similarMoonPhase} onClick={() => setSimilarMoonPhase(value => !value)}>与我出生那天月相相近</button>
+          </div>
           <div className="journey-list-heading"><label className="journey-sr-only" htmlFor="history-period">年代与地区</label><select id="history-period" value={period} onChange={e => setPeriod(e.target.value)}>
             <option value="all">全部年代与地区</option>
             <option value={EARLY_PERIODS}>魏晋至明 · {earlyCount}</option>
             {Object.entries(periodCounts).map(([name,count]) => <option key={name} value={name}>{name} · {count}</option>)}</select></div>
         </div>
-        {filter === 'birthday' || filter === 'season' ? <p className="journey-hint">{state.birth ? filter === 'birthday' ? '按出生当地日期与资料换算公历的月日匹配，不混用原历生日。' : '按公历年内相距 14 天以内推荐，不表示月相或天象相同。' : '先保存你的出生时刻，才能查找日期上的联系。'}{!state.birth && <button className="journey-text-action" onClick={() => setTab('birth')}>填写出生信息 ↗</button>}</p>
+        {similarMoonPhase && <p className="journey-hint">{state.birth
+          ? '按出生时刻的月相，显示盈亏方向相同且最相近的最多 3 条可直接观看事件。'
+          : <>保存出生时刻后即可查找月相相近的事件。<button className="journey-text-action" onClick={() => setTab('birth')}>填写出生信息 ↗</button></>}</p>}
+        {filter === 'birthday' || filter === 'season' ? <p className="journey-hint">{state.birth ? filter === 'birthday' ? '按出生当地日期与资料换算公历的月日匹配，不混用原历生日。' : '按公历年内相距 14 天以内推荐，不表示月相或天象相同。' : '先保存你的出生时刻，才能查找日期上的联系。'}{!state.birth && !similarMoonPhase && <button className="journey-text-action" onClick={() => setTab('birth')}>填写出生信息 ↗</button>}</p>
           : filter === 'today' ? <p className="journey-hint">今天 {today} · 按你设备的当地月日匹配换算公历。</p> : null}
         <div className="journey-results-heading">
           <div className="journey-results-summary">
             <p className="journey-list-count" role="status">{matches.length} 条结果</p>
-            {matches.length > 0 && <span>月相含估算</span>}
+            {matches.some(record => historyMoonPhase(record).estimated) && <span>月相含估算</span>}
           </div>
           {filtered && <button type="button" className="journey-text-action" onClick={clearFilters}>清除筛选</button>}
         </div>
@@ -209,7 +217,7 @@ export default function JourneyPanel({ initialTab = 'history', onClose, onObserv
               <span className="journey-record-phase" title={phase.label}>
                 <svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20">
                   <circle className="journey-phase-dark" cx="10" cy="10" r="8.5" />
-                  <path className="journey-phase-light" d={phase.illuminatedPath} />
+                  <path className="journey-phase-light" d={phase.illuminatedPath} transform={`rotate(${phase.rotationDeg} 10 10)`} />
                   <circle className="journey-phase-outline" cx="10" cy="10" r="8.5" />
                 </svg>
                 <span className="journey-sr-only">{phase.label}</span>
@@ -220,7 +228,7 @@ export default function JourneyPanel({ initialTab = 'history', onClose, onObserv
             {relation && <span className="journey-relation">{relation}</span>}
           </button>;
         })}</div>
-        {!matches.length && <p className="journey-empty">{filter === 'today' ? '这一天暂未收录资料。可以浏览全部人物与事件。' : filter === 'saved' ? '收藏感兴趣的人物或事件，稍后从这里继续。' : '没有符合条件的记录，试试其他关键词或年代。'}</p>}
+        {!matches.length && (!similarMoonPhase || state.birth) && <p className="journey-empty">{similarMoonPhase ? '当前筛选下暂无月相相近的事件。' : filter === 'today' ? '这一天暂未收录资料。可以浏览全部人物与事件。' : filter === 'saved' ? '收藏感兴趣的人物或事件，稍后从这里继续。' : '没有符合条件的记录，试试其他关键词或年代。'}</p>}
         <p className="journey-coverage">{historyCatalog.count} 条资料，覆盖 {historyCatalog.monthDays} 个公历月日。日期、时刻与地点依据见各条详情。</p>
       </>)}
     </div>

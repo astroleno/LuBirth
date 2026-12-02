@@ -19,6 +19,63 @@ try {
   const birth = { kind: 'birth', label: '我的出生时刻' };
   const offset = minutes => ({ kind: 'offset', offsetMinutes: minutes });
   const test = (name, fn) => { fn(); results.push(name); console.log('PASS', name); };
+  const { historyMoonPhase, moonCycleDistance } = await server.ssrLoadModule('/src/history/historyMoonPhase.ts');
+  const { createCelestialState, createObserverState } = await server.ssrLoadModule('/src/astro/celestialState.ts');
+  const { createHistoricalDraft } = await server.ssrLoadModule('/src/history/observationDraft.ts');
+  const { historyCatalog } = await server.ssrLoadModule('/src/history/historyCatalog.ts');
+  test('Historical Moon icons use the same observer and instant as the sky when documented', () => {
+    const precise = historyCatalog.records.find(record => record.place.observer && record.time.precision === 'point'
+      && record.time.scope === 'event' && record.time.clockBasis.kind === 'fixed-offset');
+    assert.ok(precise);
+    const observation = historyObservation(precise, { clock: precise.time.clock, observer: precise.place.observer,
+      timeBasis: offset(precise.time.clockBasis.offsetMinutes), dateAcknowledged: true, placeConfirmed: true });
+    const celestial = createCelestialState(observation.utc);
+    const observer = createObserverState(celestial, observation.observer);
+    const phase = historyMoonPhase(precise);
+    assert.equal(phase.estimated, false);
+    assert.equal(phase.illumination, observer.phaseFraction);
+    assert.equal(phase.rotationDeg, observer.brightLimbAngleDeg - 90);
+    assert.equal(historyMoonPhase({ ...precise, place: { ...precise.place, observer: null } }).estimated, true);
+    assert.equal(historyMoonPhase({ ...precise, time: { precision: 'date-only', note: '' } }).estimated, true);
+  });
+  test('All directly viewable icons reproduce the unedited history form defaults', () => {
+    const ready = selectHistory(historyCatalog.records, { filter: 'ready' });
+    assert.ok(ready.length >= 57);
+    for (const record of ready) {
+      const draft = createHistoricalDraft(record);
+      const observation = historyObservation(record, { ...draft.clockChoice, observer: record.place.observer,
+        timeBasis: draft.basis === 'recorded' ? offset(draft.offset) : { kind: 'local-mean-solar' },
+        dateAcknowledged: true, placeConfirmed: true });
+      const celestial = createCelestialState(observation.utc);
+      const observer = createObserverState(celestial, observation.observer);
+      const phase = historyMoonPhase(record);
+      assert.equal(phase.illumination, observer.phaseFraction, record.name);
+      assert.equal(phase.cycleAngleDeg, celestial.cycleAngleDeg, record.name);
+      if (phase.estimated) assert.ok(phase.label.includes(`默认演示钟点 ${observation.clock}`), record.name);
+    }
+    for (const [name, clock] of [['左宗棠', '04:00'], ['京师大学堂第一届运动会', '07:00']]) {
+      const record = ready.find(row => row.name === name);
+      assert.ok(record, name);
+      assert.ok(historyMoonPhase(record).label.includes(`默认演示钟点 ${clock}`), name);
+    }
+  });
+  test('Birth Moon filter ranks up to three eligible events after the existing filters', () => {
+    const savedBirth = resolveObservation('2000-01-01', '00:05', shanghai, offset(480), birth);
+    const angle = createCelestialState(savedBirth.utc).cycleAngleDeg;
+    const archive = historyCatalog.records;
+    const options = { birth: savedBirth, similarMoonPhase: true };
+    const candidates = archive.filter(record => record.kind === 'event' && record.place.observer
+      && (historyMoonPhase(record).cycleAngleDeg < 180) === (angle < 180));
+    const distance = record => moonCycleDistance(historyMoonPhase(record).cycleAngleDeg, angle);
+    const hits = selectHistory(archive, options);
+    assert.equal(hits.length, 3);
+    assert.ok(hits.every(record => candidates.includes(record)));
+    assert.deepEqual(hits.map(distance), candidates.map(distance).sort((a, b) => a - b).slice(0, 3));
+    assert.deepEqual(selectHistory(archive, { ...options, query: hits[0].id, period: hits[0].period, filter: 'saved', favorites: [hits[0].id] }), hits.slice(0, 1));
+    assert.deepEqual(selectHistory(archive, { ...options, filter: 'birth' }), []);
+    assert.deepEqual(selectHistory(archive, { ...options, birth: null }), []);
+    assert.equal(moonCycleDistance(359, 1), 2);
+  });
   test('UTC offsets cross civil dates without applying host timezone', () => {
     assert.equal(resolveObservation('2000-01-01', '00:30', shanghai, offset(480), birth).utc, '1999-12-31T16:30:00.000Z');
     assert.equal(resolveObservation('2000-12-31', '23:30', shanghai, offset(-300), birth).utc, '2001-01-01T04:30:00.000Z');

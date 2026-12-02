@@ -2,7 +2,7 @@ import { createLocationSearchDraft, type LocationSearchDraft } from '../componen
 import type { HistoryRecord, ObserverPlace } from './historyModel';
 import { exampleObservation, observationOffsetSeconds, validateObserver, type Observation } from './observation';
 import { isNamedTimeZone, type IanaTimeBasis } from './ianaTime';
-import { resolveHistoryChoices, restoreHistoryChoices, type HistoryClockChoice } from './historyObservationPolicy';
+import { defaultHistoryTimeBasis, resolveHistoryChoices, restoreHistoryChoices, type HistoryClockChoice } from './historyObservationPolicy';
 
 export type ObserverDraft = {
   selection: ObserverPlace | null;
@@ -71,7 +71,8 @@ export type HistoricalDraft = {
 };
 
 export function createHistoricalDraft(record: HistoryRecord, current?: Observation): HistoricalDraft {
-  const recordedBasis = record.time.precision !== 'date-only' && record.time.clockBasis.kind === 'fixed-offset' ? record.time.clockBasis : null;
+  const timeBasis = defaultHistoryTimeBasis(record);
+  const recordedBasis = timeBasis.kind === 'offset' ? timeBasis : null;
   const draft: HistoricalDraft = { clockChoice: resolveHistoryChoices(record), basis: recordedBasis ? 'recorded' : 'local-mean-solar', offset: recordedBasis?.offsetMinutes ?? 480,
     placeMode: record.place.observer ? 'record' : 'custom', custom: createObserverDraft(null), reusedPlace: null,
     reusedOrigin: '', placeBeforeEdit: null, placeOpen: !record.place.observer, adjusting: false, sourceOpen: false, watched: false };

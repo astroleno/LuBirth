@@ -1,8 +1,15 @@
 import type { HistoryRecord } from './historyModel';
-import type { TimeSelection } from './observation';
+import type { TimeBasis, TimeSelection } from './observation';
 
 export type HistoryClockChoice = { clock: string; timeSelection: TimeSelection };
 const userClockLabel = '自选演示钟点。';
+
+export function defaultHistoryTimeBasis(record: HistoryRecord): Extract<TimeBasis, { kind: 'offset' | 'local-mean-solar' }> {
+  const { time } = record;
+  if (time.precision !== 'date-only' && time.clockBasis.kind === 'fixed-offset')
+    return { kind: 'offset', offsetMinutes: time.clockBasis.offsetMinutes };
+  return { kind: 'local-mean-solar' };
+}
 
 export function resolveHistoryChoices(record: HistoryRecord, draft?: { clock: string; useDefault?: boolean }): HistoryClockChoice {
   const { time } = record;
