@@ -30,8 +30,11 @@ const normalizeSearch = (value: string) => value.normalize('NFKC').toLocaleLower
 // Partial dates and identifiers still use the existing text matching.
 const gregorianDateTerm = /(?:^|\s)(\d{1,4})(?:\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日|\s*([-\/])\s*(\d{1,2})\s*\4\s*(\d{1,2}))(?=\s|$)/g;
 
-function searchTerms(value: string) {
-  const dates: { literal: string; iso: string }[] = [];
+type SearchDate = { literal: string; iso: string };
+type SearchTerms = { text: string[]; dates: SearchDate[] };
+
+function searchTerms(value: string): SearchTerms {
+  const dates: SearchDate[] = [];
   const text = normalizeSearch(value).replace(gregorianDateTerm, (literal, year, chineseMonth, chineseDay, _separator, numericMonth, numericDay) => {
     const month = chineseMonth ?? numericMonth;
     const day = chineseDay ?? numericDay;
@@ -43,10 +46,17 @@ function searchTerms(value: string) {
 
 // 苏轼年谱简编 identifies his 字子瞻 and 號東坡 in the introduction
 // and 東坡居士 in the 1082 entry. https://fns.pdsu.edu.cn/info/1062/1655.htm
-const searchAliases = new Map([['dsh:H002', ['苏东坡', '东坡居士', '苏子瞻']]]);
+const searchAliases = new Map([
+  ['dsh:H002', ['苏东坡', '东坡居士', '苏子瞻']],
+  // 香港教育局《蘭亭集序（節錄）》背景資料 ties the preface to the gathering in 353.
+  // https://www.edb.gov.hk/attachment/tc/curriculum-development/kla/chi-edu/resources/primary/lang/jileiwen/jilei_wen_024.pdf
+  ['dsh:H031', ['兰亭集序']],
+]);
 
 type SearchEntry = {
+  place?: string;
   metadata: string;
+  aliases: string[] | undefined;
   sources: { text: string; source: HistoryRecord['sources'][number] }[];
 };
 
@@ -58,7 +68,7 @@ function searchEntry(record: HistoryRecord) {
   if (cached) return cached;
   const dateEvidence = record.date.evidence;
   const time = record.time.precision === 'date-only' ? undefined : record.time;
-  const entry = {
+  const entry: SearchEntry = {
     metadata: normalizeSearch([
       record.name, record.place.original, record.place.observer?.name, record.date.original,
       ORIGINAL_CALENDAR_LABELS[record.date.originalCalendar], dateEvidence?.originalLabel, dateEvidence?.calendarLabel,
@@ -66,22 +76,50 @@ function searchEntry(record: HistoryRecord) {
       ...(dateEvidence?.ganzhiDays?.map(day => `${day}日`) ?? []), time?.original,
       record.date.iso, record.id, record.originalId, record.period, record.region === 'china' ? '中国' : '世界 海外 境外',
     ].join(' ')),
+    aliases: searchAliases.get(record.id),
     sources: [...record.sources, ...historyEvidenceSources(record)].map(source => ({ source, text: normalizeSearch(source.title) })),
   };
   searchEntries.set(record, entry);
   return entry;
 }
 
+const matchesRecordText = (entry: SearchEntry, term: string) =>
+  entry.metadata.includes(term) || entry.aliases?.includes(term);
+
+const matchesRecordDate = (entry: SearchEntry, record: HistoryRecord, { literal, iso }: SearchDate) =>
+  record.date.iso === iso || entry.metadata.includes(literal);
+
+const searchRank = { source: 0, record: 1, place: 2 };
+
+function rankSearchMatch(record: HistoryRecord, terms: SearchTerms) {
+  const entry = searchEntry(record);
+  let requiresSource = false;
+  for (const term of terms.text) {
+    if (matchesRecordText(entry, term)) continue;
+    if (!entry.sources.some(({ text }) => text.includes(term))) return undefined;
+    requiresSource = true;
+  }
+  for (const date of terms.dates) {
+    if (matchesRecordDate(entry, record, date)) continue;
+    if (!entry.sources.some(({ text }) => text.includes(date.literal))) return undefined;
+    requiresSource = true;
+  }
+  // All terms must match. A term found only in a source lowers the entire result.
+  if (requiresSource) return searchRank.source;
+  if (!terms.text.length) return searchRank.record;
+  const place = entry.place ??= normalizeSearch([record.place.original, record.place.observer?.name].join(' '));
+  return terms.text.some(term => place.includes(term)) ? searchRank.place : searchRank.record;
+}
+
 export function matchedHistorySource(record: HistoryRecord, query: string) {
   const terms = searchTerms(query);
   if (!terms.text.length && !terms.dates.length) return undefined;
-  const { metadata, sources } = searchEntry(record);
-  const aliases = searchAliases.get(record.id);
-  const sourceTerms = terms.text.filter(term => !metadata.includes(term) && !aliases?.includes(term));
-  for (const { literal, iso } of terms.dates) {
-    if (record.date.iso !== iso && !metadata.includes(literal)) sourceTerms.push(literal);
+  const entry = searchEntry(record);
+  const sourceTerms = terms.text.filter(term => !matchesRecordText(entry, term));
+  for (const date of terms.dates) {
+    if (!matchesRecordDate(entry, record, date)) sourceTerms.push(date.literal);
   }
-  return sources.find(({ text }) => sourceTerms.some(term => text.includes(term)))?.source;
+  return entry.sources.find(({ text }) => sourceTerms.some(term => text.includes(term)))?.source;
 }
 
 export function monthDayDistance(a: string, b: string) {
@@ -96,33 +134,34 @@ export function selectHistory(records: HistoryRecord[], options: {
   favorites?: string[]; today?: string;
 }) {
   const terms = searchTerms(options.query || '');
+  const hasTerms = terms.text.length > 0 || terms.dates.length > 0;
   const filter = options.filter || 'all';
   const birthDate = options.birth?.civilDate;
-  const matches = records.filter(record => {
-    if (terms.text.length || terms.dates.length) {
-      const { metadata, sources } = searchEntry(record);
-      const matchesLiteral = (term: string) => metadata.includes(term) || sources.some(({ text }) => text.includes(term));
-      const aliases = searchAliases.get(record.id);
-      if (!terms.text.every(term => aliases?.includes(term) || matchesLiteral(term))) return false;
-      if (!terms.dates.every(({ literal, iso }) => record.date.iso === iso || matchesLiteral(literal))) return false;
-    }
-    if (options.period === EARLY_PERIODS) {
-      if (!earlyPeriods.has(record.period) || record.region !== 'china') return false;
-    } else if (options.period && options.period !== 'all' && record.period !== options.period) return false;
+  const matchesFilter = (record: HistoryRecord, distance: number) => {
     if (filter === 'birth' || filter === 'event') return record.kind === filter;
     if (filter === 'ready') {
       const needs = historyViewingNeeds(record);
       return !needs.place && !needs.clock;
     }
     if (filter === 'birthday') return !!birthDate && record.date.iso.slice(5) === birthDate.slice(5);
-    if (filter === 'season') return !!birthDate && monthDayDistance(record.date.iso, birthDate) <= 14;
+    if (filter === 'season') return !!birthDate && distance <= 14;
     if (filter === 'today') return !!options.today && record.date.iso.slice(5) === options.today.slice(5);
     if (filter === 'saved') return options.favorites?.includes(record.id);
     return true;
-  });
-  return matches.sort((a, b) => filter === 'season' && birthDate
-    ? monthDayDistance(a.date.iso, birthDate) - monthDayDistance(b.date.iso, birthDate) || a.date.iso.localeCompare(b.date.iso)
-    : a.date.iso.localeCompare(b.date.iso));
+  };
+  const matches: { record: HistoryRecord; distance: number; rank: number }[] = [];
+  for (const record of records) {
+    if (options.period === EARLY_PERIODS) {
+      if (!earlyPeriods.has(record.period) || record.region !== 'china') continue;
+    } else if (options.period && options.period !== 'all' && record.period !== options.period) continue;
+
+    const rank = hasTerms ? rankSearchMatch(record, terms) : searchRank.record;
+    if (rank === undefined) continue;
+    const distance = filter === 'season' && birthDate ? monthDayDistance(record.date.iso, birthDate) : 0;
+    if (matchesFilter(record, distance)) matches.push({ record, distance, rank });
+  }
+  return matches.sort((a, b) => a.distance - b.distance || b.rank - a.rank || a.record.date.iso.localeCompare(b.record.date.iso))
+    .map(({ record }) => record);
 }
 
 export function relationLabel(record: HistoryRecord, birth: Observation | null) {

@@ -65,6 +65,55 @@ const holdoutCases = [
   ['魯迅 1863/11/22', []],
 ];
 
+// These checks use the same evidence-enriched catalog as the directory. The
+// original 48 search cases above retain their fixed catalog and recall checks.
+async function checkEffectiveCatalog(server, selectHistory, matchedHistorySource) {
+  const { historyCatalog } = await server.ssrLoadModule('/src/history/historyCatalog.ts');
+  const { records } = historyCatalog;
+  assert.equal(records.length, 153);
+  const byId = new Map(records.map(record => [record.originalId, record]));
+  const ids = options => selectHistory(records, options).map(record => record.originalId);
+  const orderedQueries = [
+    ['上海', ['B04-08', 'N50-036', 'N50-039', 'X01-04', 'N50-005', 'N50-040', 'N50-037', 'S15-01',
+      'S15-08', 'S15-15', 'N50-024', 'N50-031', 'N50-044', 'N50-038', 'B03-03', 'N50-026']],
+    ['北京', ['H037', 'N50-049', 'N50-028', 'S15-09', 'S15-12', 'N50-035', 'H042', 'H059']],
+    ['观象台', ['S15-09', 'N50-039']], // Place before event title, despite the later date.
+    ['大学', ['S15-07', 'S15-12', 'N50-026', 'N50-032']], // Record titles before source titles.
+    ['州 文化', ['S15-15', 'H001', 'H059']], // Both terms in record metadata before place + source.
+    ['北京 廣州', ['H059']],
+    ['兰亭集序', ['H031']],
+    ['蘭亭集序', ['H031']],
+    ['蘭亭集序 紹興 0353 / 04 / 23', ['H031']],
+    ['蘭亭集序 北京', []],
+    ['蘭亭 集序', []],
+    ['集序', []],
+    ['書拓定武本蘭亭', []],
+  ];
+  for (const [query, expected] of orderedQueries) assert.deepEqual(ids({ query }), expected, query);
+  assert.match(matchedHistorySource(byId.get('N50-026'), '上海')?.title, /上海师范大学/);
+  assert.match(matchedHistorySource(byId.get('H059'), '北京 廣州')?.title, /北京路/);
+  assert.equal(matchedHistorySource(byId.get('H031'), '蘭亭集序'), undefined);
+
+  const favorites = [byId.get('N50-026').id, byId.get('N50-005').id];
+  const filterCases = [
+    [{ query: '上海', filter: 'saved', favorites }, ['N50-005', 'N50-026']],
+    [{ query: '上海', filter: 'today', today: '2026-12-05' }, ['N50-026']],
+    [{ query: '上海', filter: 'season', birth: { civilDate: '1990-12-05' } }, ['N50-026', 'N50-039', 'B03-03', 'S15-01']],
+    [{ query: '上海', filter: 'season', birth: { civilDate: '1990-12-03' } }, ['N50-039', 'N50-026', 'B03-03', 'S15-01']],
+    [{ query: '上海', filter: 'season' }, []],
+    [{ query: '蘭亭集序', filter: 'birthday', birth: { civilDate: '1990-04-23' } }, ['H031']],
+    [{ query: '蘭亭集序', filter: 'ready' }, ['H031']],
+    [{ query: '蘭亭集序', filter: 'birth' }, []],
+    [{ query: '蘭亭集序', filter: 'event', period: 'before-qing' }, ['H031']],
+    [{ query: '蘭亭集序', period: '世界其他地区' }, []],
+    [{ query: ' \t\n', filter: 'saved', favorites }, ['N50-026', 'N50-005']],
+  ];
+  for (const [options, expected] of filterCases) assert.deepEqual(ids(options), expected, JSON.stringify(options));
+  assert.deepEqual(ids({ query: ' \t\n' }), [...records].sort((a, b) => a.date.iso.localeCompare(b.date.iso)).map(record => record.originalId));
+
+  return { records: records.length, orderedQueries: orderedQueries.length, filterQueries: filterCases.length };
+}
+
 const modulePath = '/src/history/historyRelations.ts';
 const baseline = process.argv.includes('--baseline');
 const readBaseline = file => execFileSync('git', ['show', `529054b2:${file}`], { encoding: 'utf8' });
@@ -73,7 +122,7 @@ const records = JSON.parse(baseline ? readBaseline(recordsPath) : await fs.readF
 const server = await createServer({
   configFile: false,
   optimizeDeps: { noDiscovery: true, include: [] },
-  server: { middlewareMode: true, hmr: false },
+  server: { middlewareMode: true, hmr: false, ws: false },
   appType: 'custom',
   logLevel: 'error',
   plugins: baseline ? [{
@@ -140,12 +189,14 @@ try {
     sameQueryRuns.push((performance.now() - sameQueryStart) / 500);
   }
   const median = values => [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)];
+  const effectiveCatalog = baseline ? undefined : await checkEffectiveCatalog(server, selectHistory, matchedHistorySource);
   console.log(JSON.stringify({
     revision: baseline ? '529054b2' : 'working tree',
     records: records.length,
     targeted,
     regressions,
     holdout,
+    effectiveCatalog,
     medianFirstCatalogQueryMs: median(firstRuns),
     medianWarmQueryMs: median(warmRuns),
     medianWarmSameQueryMs: median(sameQueryRuns),
