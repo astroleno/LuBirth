@@ -7,6 +7,20 @@ import { captureIsReady, getSceneCapture, publishCaptureReady, type SceneCapture
 import { adaptResolution, resolutionCeiling, type ResolutionState } from './adaptiveResolution';
 import { FrameCadence, GpuTimer, percentile } from '../spikes/sky/skyPerformance';
 import type { Observation } from '../history/observation';
+import type { MoonPlacement } from '../history/journeyStore';
+
+export type EarthPresentationQuality = 'basic' | 'textured';
+
+export type EarthCompositionFrame = {
+  observation?: Observation | null;
+  frameKey: string;
+  observerKey: string;
+  moonPlacement: MoonPlacement;
+  expectsMoon: boolean;
+  expectsMarker: boolean;
+  previewReady: boolean;
+  baseMapsReady: boolean;
+};
 
 /** Drive only the requested frames; stop GPU work while the tab is hidden. */
 export function RenderRuntime({ profile, presentation, expectedBackgroundKey, onPresented, openingCover = false }: {
@@ -14,7 +28,7 @@ export function RenderRuntime({ profile, presentation, expectedBackgroundKey, on
   // Undefined preserves standalone scene callers; null means the requested composition is pending.
   presentation?: Observation | null;
   expectedBackgroundKey?: string | null;
-  onPresented?: (observation: Observation) => void;
+  onPresented?: (observation: Observation, quality: EarthPresentationQuality) => void;
   openingCover?: boolean;
 }) {
   const { gl, scene, camera, invalidate, setFrameloop, setDpr, size } = useThree();
@@ -22,7 +36,7 @@ export function RenderRuntime({ profile, presentation, expectedBackgroundKey, on
   const sceneStats = useRef({ triangles: 0, calls: 0 });
   const frames = useRef(0);
   const captureRef = useRef<SceneCapture | null>(null);
-  const publishedObservation = useRef<Observation | null>(null);
+  const publishedPresentation = useRef<{ observation: Observation; quality: EarthPresentationQuality } | null>(null);
   const resolution = useRef<ResolutionState>({ dpr: 1, slow: 0, fast: 0 });
   const sample = useRef({ since: 0, frames: 0, fps: 0 });
   const booting = useRef(openingCover && !(window as any).__lubirthOverlayFading);
@@ -76,7 +90,7 @@ export function RenderRuntime({ profile, presentation, expectedBackgroundKey, on
     return () => { glass.current?.dispose(); glass.current = null; };
   }, [gl]);
   useLayoutEffect(() => {
-    publishedObservation.current = null;
+    publishedPresentation.current = null;
     if (captureRef.current && getSceneCapture() === captureRef.current) publishCaptureReady(false);
     invalidate();
   }, [presentation, expectedBackgroundKey, invalidate]);
@@ -96,16 +110,17 @@ export function RenderRuntime({ profile, presentation, expectedBackgroundKey, on
     }
     const renderStart = performance.now();
     const rendered = renderScene();
+    const earthDrawn = scene.userData.earthDrawnFrame === gl.info.render.frame;
     const background = scene.userData.astronomicalBackground?.scene as THREE.Scene | undefined;
     const renderedBackgroundKey = background?.userData.frameKey ?? null;
-    scene.userData.renderedSpatialFrameKey = renderedBackgroundKey;
     frames.current++;
     sceneStats.current.triangles = rendered.triangles;
     sceneStats.current.calls = rendered.calls;
+    const moon = scene.getObjectByName('moonMesh');
     glass.current?.render(gl, camera, {
       uiGlass: profile.quality !== 'battery',
       highQualityMarker: !profile.mobile && profile.quality !== 'battery',
-      moon: scene.getObjectByName('moonMesh'),
+      moon,
     });
     if (validationTimer.current) {
       validationTimer.current.end();
@@ -114,13 +129,23 @@ export function RenderRuntime({ profile, presentation, expectedBackgroundKey, on
     }
     const backgroundMatches = expectedBackgroundKey === undefined || (renderedBackgroundKey === expectedBackgroundKey
       && (expectedBackgroundKey === null || background?.getObjectByName('skyStars')?.userData.frameKey === expectedBackgroundKey));
-    const presented = presentation === undefined
-      || (presentation !== null && backgroundMatches && scene.userData.baseMapsSettled === true && rendered.calls > 0);
-    if (presented) {
-      if (captureRef.current && getSceneCapture() === captureRef.current && !captureIsReady()) publishCaptureReady(true);
-      if (presentation && publishedObservation.current !== presentation) {
-        publishedObservation.current = presentation;
-        onPresented?.(presentation);
+    const earthFrame = scene.userData.earthCompositionFrame as EarthCompositionFrame | undefined;
+    const geometryReady = presentation !== null && !!earthFrame && earthFrame.observation === presentation
+      && backgroundMatches && earthDrawn && earthFrame.previewReady
+      && (!earthFrame.expectsMoon || (moon?.userData.frameKey === earthFrame.observerKey
+        && moon?.userData.placement === earthFrame.moonPlacement))
+      && (!earthFrame.expectsMarker || !!glass.current?.stats.markerDraws);
+    const textureReady = geometryReady && earthFrame.baseMapsReady;
+    scene.userData.presentedEarthFrameKey = geometryReady ? earthFrame.frameKey : null;
+    const captureReady = presentation === undefined || textureReady;
+    if (captureRef.current && getSceneCapture() === captureRef.current && captureReady !== captureIsReady()) {
+      publishCaptureReady(captureReady);
+    }
+    if (presentation && geometryReady) {
+      const quality = textureReady ? 'textured' : 'basic';
+      if (publishedPresentation.current?.observation !== presentation || publishedPresentation.current.quality !== quality) {
+        publishedPresentation.current = { observation: presentation, quality };
+        onPresented?.(presentation, quality);
       }
     }
     const now = performance.now();

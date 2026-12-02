@@ -14,6 +14,7 @@ import { apparentHorizonDisk } from './astro/apparentHorizon';
 import { createViewTransfer, observationKey } from './history/viewBridge';
 import type { ViewTransfer } from './history/viewBridge';
 import { SpatialValidationProbe } from './performance/SpatialValidationProbe';
+import type { EarthPresentationQuality } from './performance/RenderRuntime';
 import { SceneScreenshot } from './components/SceneScreenshot';
 import { ExperiencePanel } from './components/experience/ExperiencePanel';
 import { ViewBoundary } from './components/experience/ViewBoundary';
@@ -61,21 +62,21 @@ export default function App() {
   const [earthHidden, setEarthHidden] = React.useState(false);
   const [initialEarthOpening] = React.useState(view === 'earth');
   const [earthOpeningComplete, setEarthOpeningComplete] = React.useState(false);
-  const [earthPresented, setEarthPresented] = React.useState<Observation | null>(null);
+  const [earthPresented, setEarthPresented] = React.useState<{ observation: Observation; quality: EarthPresentationQuality } | null>(null);
   const [showAligning, setShowAligning] = React.useState(false);
   const finishEarthOpening = React.useCallback(() => setEarthOpeningComplete(true), []);
   const opening = initialEarthOpening && view === 'earth' && !earthOpeningComplete;
   const [transfer, setTransfer] = React.useState<ViewTransfer | undefined>();
   const [earthTransfer, setEarthTransfer] = React.useState<ViewTransfer | undefined>();
   const activeEarthTransfer = earthTransfer?.observationKey === observationKey(state.current) ? earthTransfer : undefined;
-  const earthPending = view === 'earth' && (earthPresented !== state.current || !!activeEarthTransfer);
+  const earthPending = view === 'earth' && (earthPresented?.observation !== state.current || !!activeEarthTransfer);
   React.useEffect(() => {
     if (!earthPending || opening) { setShowAligning(false); return; }
     const timer = setTimeout(() => setShowAligning(true), 350);
     return () => clearTimeout(timer);
   }, [earthPending, opening]);
-  const onEarthPresented = React.useCallback((observation: Observation) => {
-    if (journeyStore.getSnapshot().current === observation) setEarthPresented(observation);
+  const onEarthPresented = React.useCallback((observation: Observation, quality: EarthPresentationQuality) => {
+    if (journeyStore.getSnapshot().current === observation) setEarthPresented({ observation, quality });
   }, []);
   const celestial = React.useMemo(() => createCelestialState(state.current.utc), [state.current.utc]);
   const observer = React.useMemo(() => createObserverState(celestial, state.current.observer),
@@ -212,6 +213,7 @@ export default function App() {
         fadeMs={mobile ? 380 : 600}
         prewarmFrames={1}
         presentationReady={!earthPending}
+        appearanceReady={earthPresented?.quality === 'textured'}
         onComplete={finishEarthOpening}
       /></div>}
       <div className="journey-scene" {...(opening ? { inert: '' } : {})} aria-hidden={opening || undefined}>

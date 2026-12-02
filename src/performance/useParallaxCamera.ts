@@ -16,7 +16,8 @@ export function useParallaxCamera(
   const right = React.useMemo(() => new THREE.Vector3(), []);
   const up = React.useMemo(() => new THREE.Vector3(), []);
 
-  React.useEffect(() => {
+  // The camera layout hook applies the new pose before we copy its base.
+  React.useLayoutEffect(() => {
     base.current.copy(camera.position);
     rotation.current.copy(camera.quaternion);
     current.current = { x: 0, y: 0 };

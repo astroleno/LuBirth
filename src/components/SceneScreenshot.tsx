@@ -85,9 +85,9 @@ export function SceneScreenshot({ label = '截图', unified = false, blocked = f
           throw new Error('画面正在切换，请在就绪后留念。');
         if (!captured.original) throw new Error('画面尚未准备好，请稍后重试。');
         try {
+          const renderedObservation = (window as any).getLuBirthSpatialState?.() ?? null;
           setDraft(captureKeepsakeDraft({ image: captured.original, cleanImage: captured.clean, observation: state.current, moonPlacement: state.moonPlacement,
-            renderedFrameKey: (window as any).getLuBirthPerformance?.()?.backgroundFrameKey ?? null,
-            renderedObservation: (window as any).getLuBirthSpatialState?.() ?? null }));
+            renderedFrameKey: renderedObservation?.renderedEarthFrameKey ?? null, renderedObservation }));
           setDraftError('');
         } catch (reason) { setDraft(null); setDraftError((reason as Error).message); }
         setEditing(false);

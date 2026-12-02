@@ -14,6 +14,7 @@ interface LoadingOverlayProps {
   // 预热帧数：收到就绪后先渲染几帧再淡出
   prewarmFrames?: number;
   presentationReady?: boolean;
+  appearanceReady?: boolean;
   // 黑底完全退场后再显示应用操作界面。
   onComplete?: () => void;
 }
@@ -26,6 +27,7 @@ export default function LoadingOverlay(props: LoadingOverlayProps) {
     readyEventName = 'lubirth:assets-ready',
     prewarmFrames = 3,
     presentationReady = true,
+    appearanceReady = true,
     onComplete
   } = props;
   const reducedMotion = useReducedMotion();
@@ -39,6 +41,7 @@ export default function LoadingOverlay(props: LoadingOverlayProps) {
   const [slow, setSlow] = React.useState(false);
   const [failed, setFailed] = React.useState(false);
   const [sceneReady, setSceneReady] = React.useState(false);
+  const [skipOpening, setSkipOpening] = React.useState(false);
   const [handwritingComplete, setHandwritingComplete] = React.useState(false);
   const completeHandwriting = React.useCallback(() => setHandwritingComplete(true), []);
   React.useEffect(() => {
@@ -85,9 +88,9 @@ export default function LoadingOverlay(props: LoadingOverlayProps) {
     };
   }, [durationMs, readyEventName]);
 
-  // Reveal only after both are complete; never cut a fast-load animation short.
+  // Even manual entry requires a frame for the requested observation.
   React.useEffect(() => {
-    if (!sceneReady || !handwritingComplete || !presentationReady) return;
+    if (!presentationReady || (!skipOpening && (!sceneReady || !handwritingComplete || !appearanceReady))) return;
     let rafId: number;
     let prewarmCount = 0;
     const pump = () => {
@@ -97,7 +100,7 @@ export default function LoadingOverlay(props: LoadingOverlayProps) {
     const timer = setTimeout(() => { rafId = requestAnimationFrame(pump); },
       Math.max(0, minShowMs - (performance.now() - mountedAtRef.current)));
     return () => { clearTimeout(timer); cancelAnimationFrame(rafId); };
-  }, [sceneReady, handwritingComplete, presentationReady, minShowMs, prewarmFrames, startFadeOut]);
+  }, [sceneReady, handwritingComplete, presentationReady, appearanceReady, skipOpening, minShowMs, prewarmFrames, startFadeOut]);
 
   if (!visible) return null;
 
@@ -114,9 +117,10 @@ export default function LoadingOverlay(props: LoadingOverlayProps) {
         <span className="sr-only">地月基础画面已加载 {progress.loaded} / {progress.total}。</span>
       </div>
       {(failed || slow) && !clearing && <div className="loading-feedback">
-        <p>{failed ? '部分画面未能加载' : sceneReady ? '开场文字仍在准备…' : '连接较慢，地月画面仍在加载…'}</p>
+        <p>{skipOpening || (sceneReady && !presentationReady) ? '正在对齐地月…'
+          : failed ? '部分画面细节未能加载' : sceneReady ? '开场文字仍在准备…' : '连接较慢，画面细节仍在加载…'}</p>
         <div className="loading-actions"><button onClick={() => window.location.reload()}>重新加载</button>
-          <button onClick={startFadeOut}>先进入场景</button></div>
+          <button disabled={skipOpening} onClick={() => setSkipOpening(true)}>先进入场景</button></div>
       </div>}
     </div>
   );

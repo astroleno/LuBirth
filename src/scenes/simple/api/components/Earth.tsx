@@ -101,6 +101,7 @@ export function Earth({
   earthNormal,
   earthSpecular,
   earthDisplacement,
+  onDrawn,
   children,
 }: {
   position: [number, number, number];
@@ -181,6 +182,7 @@ export function Earth({
   earthNormal?: THREE.Texture;
   earthSpecular?: THREE.Texture;
   earthDisplacement?: THREE.Texture;
+  onDrawn?: () => void;
   children?: React.ReactNode;
 }) {
   const rotationRef = React.useRef<THREE.Group>(null);
@@ -993,6 +995,7 @@ export function Earth({
       {/* 地球核心 */}
       <mesh castShadow={receiveShadows} receiveShadow={receiveShadows}
         name="earthSurface"
+        onAfterRender={onDrawn}
         // 为阴影接收附加自定义深度材质（支持高度置换）
         customDepthMaterial={receiveShadows ? depthMaterial : undefined}
       >

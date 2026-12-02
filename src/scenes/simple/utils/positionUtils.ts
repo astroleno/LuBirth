@@ -21,7 +21,7 @@ export function useCameraControl(
     return () => { controlledCamera.manual = wasManual; };
   }, [camera]);
 
-  React.useEffect(() => {
+  React.useLayoutEffect(() => {
     try {
       // 相机极坐标（最小接入）
       const R = composition?.cameraDistance ?? 12.0;

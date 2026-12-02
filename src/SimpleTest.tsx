@@ -4,7 +4,7 @@ import { Canvas, useThree, useFrame } from '@react-three/fiber';
 import { Stars, OrbitControls } from '@react-three/drei';
 import * as THREE from 'three';
 import { createRenderProfile, useMobileLayout, useReducedMotion, type Quality, type RenderProfile } from './performance/renderProfile';
-import { RenderRuntime } from './performance/RenderRuntime';
+import { RenderRuntime, type EarthCompositionFrame, type EarthPresentationQuality } from './performance/RenderRuntime';
 import { useParallaxInput, type ParallaxOffset } from './performance/useParallaxInput';
 import { useParallaxCamera } from './performance/useParallaxCamera';
 import { SceneScreenshot } from './components/SceneScreenshot';
@@ -339,6 +339,7 @@ function SceneContent({
   spatialFrame,
   moonPlacement,
   cultureVersion,
+  presentation,
 }: { 
   composition: SimpleComposition;
   mode: 'debug' | 'celestial';
@@ -375,6 +376,7 @@ function SceneContent({
   spatialFrame: EarthSceneFrame;
   moonPlacement: MoonPlacement;
   cultureVersion: CultureVersion;
+  presentation?: Observation | null;
 }): JSX.Element {
   const { camera, scene, size, gl, invalidate } = useThree();
   const reducedMotion = useReducedMotion();
@@ -463,8 +465,13 @@ function SceneContent({
       }) : [];
       const earthMaterial = earth?.material instanceof THREE.ShaderMaterial ? earth.material : undefined;
       const moonMaterial = moon?.material instanceof THREE.ShaderMaterial ? moon.material : undefined;
+      const presentedFrameKey = scene.userData.presentedEarthFrameKey ?? null;
+      const baseMapsReady = scene.userData.earthCompositionFrame?.baseMapsReady === true;
       return { key: celestial.key, observerKey: observerState.key, utc: celestial.utc, observer: observerState.location,
-        earthReady: gl.info.render.frame > 0 && scene.userData.renderedSpatialFrameKey === spatialFrame.key && !!earthMaterial,
+        earthReady: presentedFrameKey === spatialFrame.key && baseMapsReady && (!!earthMaterial || !composition.useTextures),
+        geometryReady: presentedFrameKey === spatialFrame.key,
+        baseMapsReady,
+        renderedEarthFrameKey: presentedFrameKey,
         frame: spatialFrame, backgroundKey: background?.scene.userData.frameKey ?? null, starFrameKey: stars?.userData.frameKey,
         placement: moonPlacement, starSamples: samples, starCount: positions?.count ?? 0,
         backgroundCulture: background?.scene.userData.culture,
@@ -524,7 +531,7 @@ function SceneContent({
       if ((window as any).runFixedSunAzimuthLockTest === azTest) delete (window as any).runFixedSunAzimuthLockTest;
       if ((window as any).runSeasonalAutoTest === seasonTest) delete (window as any).runSeasonalAutoTest;
     };
-  }, [scene, camera, celestial, observerState, spatialFrame, moonPlacement, earthInfo.size]);
+  }, [scene, camera, celestial, observerState, spatialFrame, moonPlacement, earthInfo.size, composition.useTextures]);
   
   // 相机控制
   useCameraControl({ ...composition, cameraViewPitchDeg: viewPitchDeg, cameraFar: physicalFar }, frame, lensShift);
@@ -541,6 +548,8 @@ function SceneContent({
   const moonInfo = useMoonPosition(composition, camera);
   
   // 纹理加载 - 统一在顶层获取，传递给子组件
+  const expectsMoon = (composition.showMoon ?? true) && !validationMoonSuppressed;
+  const expectsMarker = isAlignedAndZoomed && !!composition.showBirthPointMarker;
   const textureConfig = {
     useTextures: composition.useTextures,
     useClouds: composition.useClouds,
@@ -559,7 +568,8 @@ function SceneContent({
   };
   
   const {
-    baseMapsSettled,
+    baseMapsReady,
+    previewReady,
     earthMap,
     earthNight, 
     earthNormal,
@@ -572,9 +582,15 @@ function SceneContent({
     starsMilky
   } = useTextureLoader(textureConfig);
   React.useLayoutEffect(() => {
-    scene.userData.baseMapsSettled = baseMapsSettled;
+    const frame: EarthCompositionFrame = { observation: presentation, frameKey: spatialFrame.key, observerKey: observerState.key,
+      moonPlacement, expectsMoon, expectsMarker, previewReady, baseMapsReady };
+    scene.userData.earthCompositionFrame = frame;
     invalidate();
-  }, [scene, baseMapsSettled, invalidate]);
+  }, [scene, presentation, spatialFrame.key, observerState.key, moonPlacement, expectsMoon, expectsMarker,
+    previewReady, baseMapsReady, invalidate]);
+  const recordEarthDraw = React.useCallback(() => {
+    scene.userData.earthDrawnFrame = gl.info.render.frame;
+  }, [gl, scene]);
   
   // 调试信息（统一经 logger 输出）
   React.useEffect(() => {
@@ -695,6 +711,7 @@ function SceneContent({
       >
         {/* 地球核心 */}
         <Earth 
+          onDrawn={recordEarthDraw}
           position={[0, 0, 0]}
           size={earthInfo.size}
           segments={(composition.useSegLOD && (isAlignedAndZoomed || earthInfo.screenSize >= (composition.segLODTriggerSize ?? 1.0))) ? Math.min(composition.earthSegmentsHigh ?? 288, profile.earthSegmentsHigh) : Math.min(composition.earthSegmentsBase ?? 144, profile.earthSegments)}
@@ -762,7 +779,7 @@ function SceneContent({
           directionalShadowSharpness={demParams.directionalShadowSharpness}
           directionalShadowContrast={demParams.directionalShadowContrast}
         >
-          {isAlignedAndZoomed && composition.showBirthPointMarker && <BirthPointMarker
+          {expectsMarker && <BirthPointMarker
             composition={composition}
             earthSize={earthInfo.size}
             style={unified ? 'light' : 'pin'}
@@ -860,7 +877,7 @@ function SceneContent({
       </group>
 
       {/* 月球 */}
-      {(composition.showMoon ?? true) && !validationMoonSuppressed && (
+      {expectsMoon && (
       <MoonPresentation
         celestial={celestial}
         observer={observerState}
@@ -997,7 +1014,7 @@ export default function SimpleTest({ observation, observationControls, initialSt
   onMoonPlacementChange?: (value: MoonPlacement) => void; onEnterSky?: () => void; onLocateMoon?: () => void;
   entryTransfer?: ViewTransfer; onEntryTransferConsumed?: (applied: ViewTransfer) => void;
   chrome?: SceneUIHost; onUIReady?: (actions: EarthUIActions | null) => void;
-  onPresented?: (observation: Observation) => void;
+  onPresented?: (observation: Observation, quality: EarthPresentationQuality) => void;
   openingCover?: boolean;
 } = {}) {
   const markerLabel = observation?.source.kind === 'history'
@@ -1717,20 +1734,22 @@ export default function SimpleTest({ observation, observationControls, initialSt
 
   // An edited observation must move an already aligned camera to its new point.
   // Ordinary navigation restores the saved presentation without re-aligning it.
-  const alignedObservationKey = React.useRef(observerState.key);
+  const [alignedObservationKey, setAlignedObservationKey] = React.useState(observerState.key);
   React.useEffect(() => {
-    if (alignedObservationKey.current === observerState.key) return;
-    alignedObservationKey.current = observerState.key;
-    if (!isAlignedAndZoomed) return;
-    const aspect = Math.max(.25, window.innerWidth / Math.max(1, window.innerHeight));
-    const next = createCloseupComposition(composition, celestial.utc,
-      observerState.location.longitude, observerState.location.latitude, aspect, spatialFrame.earthYawDeg);
-    setComposition(previous => ({ ...previous, ...next.composition }));
-  }, [observerState, celestial.utc, spatialFrame, composition, isAlignedAndZoomed]);
+    if (alignedObservationKey === observerState.key) return;
+    if (isAlignedAndZoomed && !entryTransfer) {
+      const aspect = Math.max(.25, window.innerWidth / Math.max(1, window.innerHeight));
+      const next = createCloseupComposition(composition, celestial.utc,
+        observerState.location.longitude, observerState.location.latitude, aspect, spatialFrame.earthYawDeg);
+      setComposition(previous => ({ ...previous, ...next.composition }));
+    }
+    setAlignedObservationKey(observerState.key);
+  }, [alignedObservationKey, observerState, celestial.utc, spatialFrame, composition, isAlignedAndZoomed, entryTransfer]);
 
   // Wait for the closeup controls and label to catch up with the new observation.
   const presentation = observation
-    ? (!entryTransfer && dateISO === observation.utc && latDeg === observation.observer.latitude
+    ? (!entryTransfer && alignedObservationKey === observerState.key
+      && dateISO === observation.utc && latDeg === observation.observer.latitude
       && lonDeg === observation.observer.longitude && composition.birthPointMarkerLabel === markerLabel
       ? observation : null)
     : undefined;
@@ -1832,6 +1851,7 @@ export default function SimpleTest({ observation, observationControls, initialSt
           celestial={celestial}
           observerState={observerState}
           spatialFrame={spatialFrame}
+          presentation={presentation}
           moonPlacement={moonPlacement}
           cultureVersion={cultureVersion}
           mode={mode}

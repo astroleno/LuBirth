@@ -1,6 +1,8 @@
 import React from 'react';
 import * as THREE from 'three';
 import { assetUrl } from '../../../utils/assetUrl';
+import earthPreviewUrl from './preview/earth.webp';
+import moonPreviewUrl from './preview/moon.webp';
 
 type TextureOptions = {
   maxSize?: number;
@@ -10,6 +12,7 @@ type TextureOptions = {
   priority?: number;
   upgradePriority?: number;
   exclusive?: boolean;
+  retryOnOnline?: boolean;
   onUnavailable?: (unavailable: boolean) => void;
 };
 
@@ -18,6 +21,7 @@ type TextureJob = {
   order: number;
   exclusive: boolean;
   canceled: boolean;
+  finish?: () => void;
   run: (finish: () => void) => void;
 };
 
@@ -34,19 +38,24 @@ function pumpTextureQueue() {
   textureQueue.sort((a, b) => a.priority - b.priority || a.order - b.order);
   while (!exclusiveTextureJob && activeTextureJobs < MAX_TEXTURE_JOBS && textureQueue.length) {
     const job = textureQueue[0];
+    if (job.canceled) {
+      textureQueue.shift();
+      continue;
+    }
     if (job.exclusive && activeTextureJobs > 0) return;
     textureQueue.shift();
-    if (job.canceled) continue;
     activeTextureJobs++;
     exclusiveTextureJob = job.exclusive;
     let finished = false;
     const finish = () => {
       if (finished) return;
       finished = true;
+      job.finish = undefined;
       activeTextureJobs--;
       if (job.exclusive) exclusiveTextureJob = false;
       queueMicrotask(pumpTextureQueue);
     };
+    job.finish = finish;
     try { job.run(finish); } catch { finish(); }
   }
 }
@@ -55,7 +64,10 @@ function enqueueTextureJob(priority: number, run: TextureJob['run'], exclusive =
   const job: TextureJob = { priority, order: textureJobOrder++, exclusive, canceled: false, run };
   textureQueue.push(job);
   queueMicrotask(pumpTextureQueue);
-  return () => { job.canceled = true; };
+  return () => {
+    job.canceled = true;
+    job.finish?.();
+  };
 }
 
 function textureTier(path: string) {
@@ -78,6 +90,7 @@ function useManagedTexture(paths: string[], enabled = true, options: TextureOpti
     priority = 2,
     upgradePriority = priority + 10,
     exclusive = false,
+    retryOnOnline = false,
     onUnavailable,
   } = options;
   React.useEffect(() => {
@@ -85,11 +98,12 @@ function useManagedTexture(paths: string[], enabled = true, options: TextureOpti
     onUnavailable?.(false);
     if (!enabled) return;
     let canceled = false;
+    let exhausted = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const owned = new Set<THREE.Texture>();
     const retired = new Set<THREE.Texture>();
     const retireFrames = new Set<number>();
-    const queued = new Set<() => void>();
+    const pending = new Set<() => void>();
     const loader = new THREE.TextureLoader();
     const sizeMatchedCandidates = paths.filter(path => textureTier(path) <= maxSize);
     const candidates = sizeMatchedCandidates.length ? sizeMatchedCandidates : paths;
@@ -118,20 +132,31 @@ function useManagedTexture(paths: string[], enabled = true, options: TextureOpti
       t.anisotropy = anisotropy;
       t.needsUpdate = true;
     };
-    const load = (list: string[], index = 0, onReady?: () => void, requestPriority = priority, exclusive = false) => {
+    const load = (list: string[], index = 0, onReady?: () => void, requestPriority = priority, exclusive = false,
+      onExhausted?: () => void) => {
       if (canceled) return;
       if (index >= list.length) {
-        if (!currentTexture.current) onUnavailable?.(true);
+        if (onExhausted) { onExhausted(); return; }
+        if (!currentTexture.current) {
+          exhausted = true;
+          onUnavailable?.(true);
+        }
         window.dispatchEvent(new CustomEvent('lubirth:asset-error', { detail: { path: paths[0] } }));
         return;
       }
       let cancel = () => {};
       cancel = enqueueTextureJob(requestPriority, finish => {
-        queued.delete(cancel);
-        if (canceled) { finish(); return; }
+        const settle = () => {
+          pending.delete(cancel);
+          finish();
+        };
+        const advance = () => {
+          settle();
+          load(list, index + 1, onReady, requestPriority, exclusive, onExhausted);
+        };
         try {
           loader.load(assetUrl(list[index]), t => {
-            finish();
+            settle();
             if (canceled) { t.dispose(); return; }
             configure(t);
             owned.add(t);
@@ -149,30 +174,36 @@ function useManagedTexture(paths: string[], enabled = true, options: TextureOpti
               retireFrames.add(frame);
             }
             onReady?.();
-          }, undefined, () => {
-            finish();
-            load(list, index + 1, onReady, requestPriority, exclusive);
-          });
-        } catch {
-          finish();
-          load(list, index + 1, onReady, requestPriority, exclusive);
-        }
+          }, undefined, advance);
+        } catch { advance(); }
       }, exclusive);
-      queued.add(cancel);
+      pending.add(cancel);
     };
-    if (staged && starter.length && starterTier < targetTier) {
-      load(starter, 0, () => { timer = setTimeout(() => load(upgrades, 0, undefined, upgradePriority, true), delayMs); });
-    } else load(candidates, 0, undefined, priority, exclusive);
+    const start = () => {
+      exhausted = false;
+      if (staged && starter.length && starterTier < targetTier) {
+        load(starter, 0, () => { timer = setTimeout(() => load(upgrades, 0, undefined, upgradePriority, true), delayMs); },
+          priority, exclusive, () => load(upgrades, 0, undefined, priority, exclusive));
+      } else load(candidates, 0, undefined, priority, exclusive);
+    };
+    const retry = () => {
+      if (exhausted && !currentTexture.current) start();
+    };
+    if (retryOnOnline) window.addEventListener('online', retry);
+    start();
     return () => {
       canceled = true;
+      if (retryOnOnline) window.removeEventListener('online', retry);
       clearTimeout(timer);
-      queued.forEach(cancel => cancel());
+      // Three's image requests can complete after unmount. Free logical queue
+      // slots now and dispose any textures delivered to the retired hook later.
+      pending.forEach(cancel => cancel());
       retireFrames.forEach(frame => cancelAnimationFrame(frame));
       owned.forEach(t => t.dispose());
       retired.forEach(t => t.dispose());
       currentTexture.current = null;
     };
-  }, [paths, enabled, maxSize, staged, delayMs, priority, upgradePriority, exclusive, onUnavailable]);
+  }, [paths, enabled, maxSize, staged, delayMs, priority, upgradePriority, exclusive, retryOnOnline, onUnavailable]);
   React.useEffect(() => {
     if (!texture || texture.anisotropy === anisotropy) return;
     texture.anisotropy = anisotropy;
@@ -193,6 +224,25 @@ export function useFirstAvailableTexture(paths: string[], enabled?: boolean, opt
 
 export function useStagedTextureFromPaths(paths: string[], enabled?: boolean, options?: TextureOptions) {
   return useManagedTexture(paths, !!enabled, { ...options, staged: true });
+}
+
+// These two WebP downscales are inlined by the production build. Decode them
+// outside the queue so remote image requests cannot delay the geometry frame.
+function usePreviewMap(url: string, enabled: boolean) {
+  const [texture, setTexture] = React.useState<THREE.Texture | null>();
+  React.useEffect(() => {
+    setTexture(undefined);
+    if (!enabled) return;
+    let active = true;
+    const preview = new THREE.TextureLoader().load(url, texture => {
+      if (!active) return;
+      texture.colorSpace = THREE.SRGBColorSpace;
+      texture.wrapS = THREE.RepeatWrapping;
+      setTexture(texture);
+    }, undefined, () => { if (active) setTexture(null); });
+    return () => { active = false; preview.dispose(); };
+  }, [url, enabled]);
+  return texture;
 }
 
 // 色温转换工具函数 - 移植自原Scene.tsx
@@ -288,14 +338,17 @@ export function useTextureLoader(config: {
 }) {
   const enabled = !!config.useTextures;
   const options = { maxSize: config.maxSize, anisotropy: config.anisotropy, staged: config.stagedLowFirst };
-  const baseOptions = { ...options, delayMs: 5000 };
-  const [earthUnavailable, setEarthUnavailable] = React.useState(false);
-  const [moonUnavailable, setMoonUnavailable] = React.useState(false);
-  const earthMap = useManagedTexture(TEXTURE_PATHS.earthDay, enabled, { ...baseOptions, priority: 0, onUnavailable: setEarthUnavailable });
+  const baseOptions = { ...options, delayMs: 5000, retryOnOnline: true };
+  const earthMap = useManagedTexture(TEXTURE_PATHS.earthDay, enabled, { ...baseOptions, priority: 0 });
   const moonEnabled = enabled && config.useMoon !== false;
-  const moonMap = useManagedTexture(TEXTURE_PATHS.moon, moonEnabled, { ...baseOptions, priority: 0, onUnavailable: setMoonUnavailable });
+  const moonMap = useManagedTexture(TEXTURE_PATHS.moon, moonEnabled, { ...baseOptions, priority: 0 });
+  // 128×64 from 1k_earth_daymap.webp and 64×32 from 1k_moon.webp.
+  const earthPreview = usePreviewMap(earthPreviewUrl, enabled);
+  const moonPreview = usePreviewMap(moonPreviewUrl, moonEnabled);
+  const previewReady = (!enabled || !!earthMap || earthPreview !== undefined)
+    && (!moonEnabled || !!moonMap || moonPreview !== undefined);
   const baseReady = !!earthMap && (!moonEnabled || !!moonMap);
-  const baseMapsSettled = !enabled || ((!!earthMap || earthUnavailable) && (!moonEnabled || !!moonMap || moonUnavailable));
+  const baseMapsReady = !enabled || baseReady;
   const closeupNightEnabled = enabled && (config.closeupNightMaxSize ?? 0) > (config.maxSize ?? 8192);
   const closeupNight = useManagedTexture(CLOSEUP_NIGHT_PATHS, closeupNightEnabled, {
     maxSize: config.closeupNightMaxSize, anisotropy: config.anisotropy, priority: 12, exclusive: true,
@@ -316,13 +369,13 @@ export function useTextureLoader(config: {
   React.useEffect(() => {
     const progress = { loaded: Number(!!earthMap) + Number(moonEnabled && !!moonMap), total: moonEnabled ? 2 : 1 };
     (window as any).__lubirthAssetProgress = progress;
-    (window as any).__lubirthAssetsReady = baseReady || !enabled;
+    (window as any).__lubirthAssetsReady = baseMapsReady;
     window.dispatchEvent(new CustomEvent('lubirth:asset-progress', { detail: progress }));
-    if (baseReady || !enabled) {
-      (window as any).__lubirthAssetsReady = true;
+    if (baseMapsReady) {
       window.dispatchEvent(new CustomEvent('lubirth:assets-ready'));
     }
-  }, [earthMap, moonMap, moonEnabled, baseReady, enabled]);
-  return { baseMapsSettled, earthMap, earthNight, earthNormal, earthSpecular, earthDisplacement, earthClouds,
-    moonMap, moonNormalMap, moonDisplacementMap, starsMilky };
+  }, [earthMap, moonMap, moonEnabled, baseMapsReady]);
+  return { baseMapsReady, previewReady, earthMap: enabled ? earthMap ?? earthPreview : null,
+    earthNight, earthNormal, earthSpecular, earthDisplacement, earthClouds,
+    moonMap: moonEnabled ? moonMap ?? moonPreview : null, moonNormalMap, moonDisplacementMap, starsMilky };
 }
