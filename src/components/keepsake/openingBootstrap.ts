@@ -50,11 +50,19 @@ if (base && query.get('scene') !== 'sky' && query.get('dev') !== '1') {
   const readyToPaint = new Promise<void>(resolve => { firstInk = resolve; });
   let finish!: () => void;
   const complete = new Promise<void>(resolve => { finish = resolve; });
+  const placeholder = document.createElement('p');
+  placeholder.className = 'loading-handwriting-fallback';
+  placeholder.textContent = variant.text;
+  const placeholderTimer = setTimeout(() => element.append(placeholder), 4000);
+  const removePlaceholder = () => {
+    clearTimeout(placeholderTimer);
+    placeholder.remove();
+  };
   let disposed = false;
   let disposeInk: (() => void) | undefined;
   const dispose = () => {
     disposed = true;
-    clearTimeout(glyphTimer);
+    clearTimeout(placeholderTimer);
     glyph.onload = glyph.onerror = null;
     disposeInk?.();
     element.remove();
@@ -63,23 +71,16 @@ if (base && query.get('scene') !== 'sky' && query.get('dev') !== '1') {
   };
   window.__lubirthOpening = { element, readyToPaint, complete, dispose };
   const showStatic = () => {
+    removePlaceholder();
     element.dataset.inkState = 'static';
     firstInk();
     finish();
   };
-  const showText = () => {
-    clearTimeout(glyphTimer);
-    glyph.onload = glyph.onerror = null;
-    const fallback = document.createElement('p');
-    fallback.className = 'loading-handwriting-fallback';
-    fallback.textContent = variant.text;
-    glyph.replaceWith(fallback);
+  glyph.onerror = () => {
     showStatic();
+    glyph.replaceWith(placeholder);
   };
-  const glyphTimer = setTimeout(showText, 4000);
-  glyph.onerror = showText;
   glyph.onload = async () => {
-    clearTimeout(glyphTimer);
     await attached;
     if (disposed) return;
     if (!mask) {
@@ -94,6 +95,7 @@ if (base && query.get('scene') !== 'sky' && query.get('dev') !== '1') {
       characters: variant.characters, durationMs: variant.durationMs, seed,
       onFirstInk: firstInk,
       onState: state => {
+        removePlaceholder();
         element.dataset.inkState = state === 'revealing' ? 'revealing' : 'static';
         if (state !== 'revealing') firstInk();
       },

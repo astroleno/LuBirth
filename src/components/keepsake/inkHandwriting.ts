@@ -86,7 +86,6 @@ export function mountInkHandwriting(options: Options): () => void {
   let frame = 0, draws = 0, previousFrame: number | null = null;
   let elapsedMs = 0, nextDraw = 0, firstInk = false;
   let holdTimer: ReturnType<typeof setTimeout> | undefined;
-  let maskTimer: ReturnType<typeof setTimeout> | undefined;
   let gl: WebGLRenderingContext | null = null;
   let buffer: WebGLBuffer | null = null, program: WebGLProgram | null = null;
   const shaders: WebGLShader[] = [], textures: WebGLTexture[] = [];
@@ -97,7 +96,7 @@ export function mountInkHandwriting(options: Options): () => void {
 
   const release = () => {
     cancelAnimationFrame(frame); frame = 0;
-    clearTimeout(maskTimer); clearTimeout(holdTimer);
+    clearTimeout(holdTimer);
     mask.onload = mask.onerror = null;
     mask.removeAttribute('src');
     window.removeEventListener('resize', onResize);
@@ -160,7 +159,6 @@ export function mountInkHandwriting(options: Options): () => void {
 
   const start = () => {
     if (disposed || finished) return;
-    clearTimeout(maskTimer);
     try {
       gl = canvas.getContext('webgl', { alpha: true, antialias: false, depth: false, stencil: false, premultipliedAlpha: true });
       if (!gl) return fallback();
@@ -221,7 +219,6 @@ export function mountInkHandwriting(options: Options): () => void {
     } catch { fallback(); }
   };
   mask.onload = start; mask.onerror = fallback;
-  maskTimer = setTimeout(fallback, 4000);
   if (!options.mask) mask.src = options.indexUrl;
   else if (mask.complete) {
     if (mask.naturalWidth) start();
