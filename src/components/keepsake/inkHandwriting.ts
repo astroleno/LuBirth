@@ -73,24 +73,26 @@ void main(){
 }`;
 
 type Options = {
-  canvas: HTMLCanvasElement; glyph: HTMLImageElement; indexUrl: string;
+  canvas: HTMLCanvasElement; glyph: HTMLImageElement; indexUrl: string; mask?: HTMLImageElement;
   characters: number; durationMs: number; seed: number;
   onState: (state: 'revealing' | 'complete' | 'fallback') => void;
+  onFirstInk?: () => void;
   onComplete: () => void;
 };
 
 export function mountInkHandwriting(options: Options): () => void {
   const { canvas } = options;
   let disposed = false, finished = false, running = false;
-  let frame = 0, draws = 0, startedAt: number | null = null, pausedAt: number | null = null;
-  let pausedMs = 0, nextDraw = 0;
+  let frame = 0, draws = 0, previousFrame: number | null = null;
+  let elapsedMs = 0, nextDraw = 0, firstInk = false;
   let holdTimer: ReturnType<typeof setTimeout> | undefined;
   let maskTimer: ReturnType<typeof setTimeout> | undefined;
   let gl: WebGLRenderingContext | null = null;
   let buffer: WebGLBuffer | null = null, program: WebGLProgram | null = null;
   const shaders: WebGLShader[] = [], textures: WebGLTexture[] = [];
   const scratch: HTMLCanvasElement[] = [];
-  const mask = new Image(); mask.crossOrigin = 'anonymous';
+  const mask = options.mask ?? new Image();
+  if (!options.mask) mask.crossOrigin = 'anonymous';
   let resize = () => {};
 
   const release = () => {
@@ -122,23 +124,27 @@ export function mountInkHandwriting(options: Options): () => void {
   const onVisibility = () => {
     if (disposed || finished || !running) return;
     cancelAnimationFrame(frame); frame = 0;
-    if (document.hidden) {
-      pausedAt = startedAt === null ? null : performance.now();
-    } else {
-      if (pausedAt !== null) pausedMs += performance.now() - pausedAt;
-      pausedAt = null; nextDraw = 0; frame = requestAnimationFrame(tick);
+    previousFrame = null;
+    if (!document.hidden) {
+      nextDraw = 0;
+      frame = requestAnimationFrame(tick);
     }
   };
   let draw = (_progress: number, _elapsed: number) => {};
   const tick = (now: number) => {
     frame = 0;
     if (disposed || finished || document.hidden) return;
-    startedAt ??= now;
-    const elapsedMs = Math.max(0, now - startedAt - pausedMs);
+    // A long scene task should pause the writing rather than skip its strokes.
+    elapsedMs += Math.min(100, Math.max(0, now - (previousFrame ?? now)));
+    previousFrame = now;
     const progress = Math.min(1, elapsedMs / options.durationMs);
     if (!nextDraw || now + 2 >= nextDraw || progress === 1) {
       draw(progress, elapsedMs / 1000);
       draws++;
+      if (!firstInk && progress >= .1) {
+        firstInk = true;
+        options.onFirstInk?.();
+      }
       canvas.dataset.inkFrames = String(draws);
       canvas.dataset.inkProgress = progress.toFixed(4);
       nextDraw = nextDraw ? nextDraw + (Math.floor(Math.max(0, now - nextDraw) / (1000 / 30)) + 1) * (1000 / 30) : now + 1000 / 30;
@@ -216,7 +222,11 @@ export function mountInkHandwriting(options: Options): () => void {
   };
   mask.onload = start; mask.onerror = fallback;
   maskTimer = setTimeout(fallback, 4000);
-  mask.src = options.indexUrl;
+  if (!options.mask) mask.src = options.indexUrl;
+  else if (mask.complete) {
+    if (mask.naturalWidth) start();
+    else fallback();
+  }
   return () => {
     if (disposed) return;
     disposed = true; running = false; release(); canvas.dataset.inkStatus = 'disposed';

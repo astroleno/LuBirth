@@ -31,6 +31,16 @@ try{
     assert.equal(sources.fonts.length,4);
     for(const source of sources.fonts){assert.match(source.sha256,/^[0-9a-f]{64}$/);assert.ok(source.url.includes(sources.revision));assert.ok(source.license.includes('SIL OPEN FONT LICENSE'));}
   });
+  await test('The inline opening is emitted before the React entry and receives the Vite base',async()=>{
+    const template=await readFile('index.html','utf8');
+    const html=await server.transformIndexHtml(server.config.base,template);
+    const opening=html.indexOf(`<script data-base="${server.config.base}">`);
+    const styles=html.indexOf('/src/styles.css');
+    const react=html.indexOf('/src/main.tsx');
+    assert.ok(opening>=0 && opening<styles && styles<react);
+    assert.ok(html.includes('id="opening-boot"'));
+    assert.ok(!html.includes('<!-- opening-bootstrap -->'));
+  });
   await test('Each shuffle cycle visits all fifteen combinations and consecutive exact repeats are avoided',()=>{
     let state,previous;let seed=123456;
     const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/2**32;};

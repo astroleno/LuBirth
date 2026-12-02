@@ -44,6 +44,20 @@ export default function LoadingOverlay(props: LoadingOverlayProps) {
   const [skipOpening, setSkipOpening] = React.useState(false);
   const [handwritingComplete, setHandwritingComplete] = React.useState(false);
   const completeHandwriting = React.useCallback(() => setHandwritingComplete(true), []);
+  const [bootOpening] = React.useState(() => window.__lubirthOpening);
+  const handwritingHost = React.useRef<HTMLDivElement>(null);
+  React.useLayoutEffect(() => {
+    const host = handwritingHost.current;
+    if (!bootOpening || !host) return;
+    host.append(bootOpening.element);
+    document.getElementById('opening-boot')?.remove();
+    let active = true;
+    void bootOpening.complete.then(() => { if (active) completeHandwriting(); });
+    return () => { active = false; };
+  }, [bootOpening, completeHandwriting]);
+  React.useEffect(() => {
+    if (!visible) bootOpening?.dispose();
+  }, [bootOpening, visible]);
   React.useEffect(() => {
     const update = (event: Event) => setProgress((event as CustomEvent).detail);
     const error = () => setFailed(true);
@@ -113,7 +127,9 @@ export default function LoadingOverlay(props: LoadingOverlayProps) {
       style={{ ['--fadeMs' as any]: `${fadeMs}ms`, ['--contentFadeMs' as any]: `${contentFadeMs}ms` }}
     >
       <div className="lubirth-loading-container">
-        <LoadingHandwriting onComplete={completeHandwriting} reducedMotion={reducedMotion} />
+        {bootOpening
+          ? <div ref={handwritingHost} style={{ display: 'contents' }} />
+          : <LoadingHandwriting onComplete={completeHandwriting} reducedMotion={reducedMotion} />}
         <span className="sr-only">地月基础画面已加载 {progress.loaded} / {progress.total}。</span>
       </div>
       {(failed || slow) && !clearing && <div className="loading-feedback">

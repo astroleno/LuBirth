@@ -9,13 +9,32 @@ import './glass.css';
 const params = new URLSearchParams(window.location.search);
 initializeBrowserLogger(window, import.meta.env.DEV, params);
 const standaloneEarth = params.get('dev') === '1';
-createRoot(document.getElementById('root')!).render(standaloneEarth
+const renderExperience = () => createRoot(document.getElementById('root')!).render(standaloneEarth
   ? <ViewBoundary earth onBack={() => window.location.reload()}>
     <React.Suspense fallback={<div className="boot" role="status"><span className="boot-status">正在准备地月画面。</span></div>}>
       <EarthScene />
     </React.Suspense>
   </ViewBoundary>
   : <App />);
+
+const opening = window.__lubirthOpening;
+if (opening && !document.hidden) {
+  // Give a ready first stroke one paint before starting scene work. The deadline
+  // keeps scene preparation moving if the opening images are still in flight.
+  let rendered = false;
+  const start = () => {
+    if (rendered) return;
+    rendered = true;
+    clearTimeout(deadline);
+    renderExperience();
+  };
+  const deadline = window.setTimeout(start, 450);
+  void opening.readyToPaint.then(() => {
+    if (!rendered) requestAnimationFrame(start);
+  });
+} else {
+  renderExperience();
+}
 
 // Font files are visual polish rather than a prerequisite for the first scene.
 // Load them once the base Earth/Moon frame is ready so they do not compete with
