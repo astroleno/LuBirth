@@ -28,6 +28,9 @@
     "changzhouMidnight": { "url": "https://fzg.changzhou.gov.cn/html/fzg/1970/QMHQODDK_0804/20554.html", "title": "常州史志：1860 年 5 月 20 日大事" },
     "datongDawn": { "url": "http://lib.gxdfz.org.cn/view-a70-54.html", "title": "广西地情网《广西通志·军事志》" },
     "dinghaiDawn": { "url": "https://news.gmw.cn/2018-10/13/content_31679979.htm", "title": "《光明日报》：定海三总兵" },
+    "beijingObservatoryHistory": { "url": "https://www.bjp.org.cn/ggxt/index.shtml", "title": "北京天文馆：古观象台馆史" },
+    "beijingObservatoryPlan": { "url": "https://web.astronomicalheritage.net/show-entity?identity=000018&idsubentity=001", "title": "国际天文学联合会天文遗产门户：北京古观象台平面图" },
+    "beijingObservatoryMap": { "url": "https://www.openstreetmap.org/node/269693885", "title": "OpenStreetMap：北京古观象台" },
     "pekingGames": { "url": "https://news.sina.com.cn/c/2007-05-10/185712958138.shtml", "title": "京师大学堂的第一届运动会 · 早晨钟声" },
     "sun": { "url": "http://m.meilanfangdajuyuan.com/ShowNews.asp?id=5540", "title": "梅兰芳大剧院：孙菊仙诞辰" },
     "sunChronicle": { "url": "https://ctext.org/wiki.pl?chapter=637859&if=en&remap=gb", "title": "《道咸以来梨园系年小录》：孙菊仙正月初一" },
@@ -45,6 +48,9 @@
     "louvre230": { "url": "https://presse.louvre.fr/les-230-ans-du-musee-du-louvre-1063000213715/?lang=fr", "title": "卢浮宫新闻中心：建馆 230 周年" },
     "louvreMap": { "url": "https://www.openstreetmap.org/way/366143566", "title": "OpenStreetMap：卢浮宫大画廊" },
     "shanghaiLight": { "url": "https://shupeidian.bjx.com.cn/html/20150420/609563.shtml", "title": "上海乍浦路电灯试验 · 两历记载" },
+    "palaceHotelShanghai": { "url": "https://mzj.sh.gov.cn/lnb-wsws/20200518/MZ_LNB12_9195.html", "title": "上海市民政局：汇中饭店与万国禁烟会" },
+    "palaceHotelHistory": { "url": "https://www.swatch-art-peace-hotel.com/zh-hans/history", "title": "斯沃琪和平饭店艺术中心：汇中饭店沿革" },
+    "palaceHotelMap": { "url": "https://www.openstreetmap.org/way/177998982", "title": "OpenStreetMap：和平饭店南楼建筑轮廓" },
     "whiteCityInvite": { "url": "https://olympic-museum-artefacts.zetcom.net/en/collection/item/102392/", "title": "奥林匹克博物馆：1908 年伦敦开幕式邀请卡" },
     "whiteCitySite": { "url": "https://historicengland.org.uk/images-books/photos/item/DP096306", "title": "Historic England：白城体育场旧址" },
     "whiteCityMap": { "url": "https://www.olympedia.org/venues/216", "title": "Olympedia：白城体育场场址与坐标" },
@@ -118,6 +124,9 @@
     "dsh:B04-10": {
       "time": { "precision": "window", "scope": "related", "example": "07:00", "original": "10 月 1 日早晨（英军登陆）", "note": "报道将登陆记在早晨，将三总兵牺牲记在随后的战斗中。", "source": "dinghaiDawn", "clockBasis": { "kind": "unverified", "note": "报道提供早晨的登陆时段，钟点和所用时制待考。" } }
     },
+    "dsh:S15-09": {
+      "place": { "name": "北京 · 古观象台", "latitude": 39.9061804, "longitude": 116.4283525, "scope": "site", "radiusMeters": 70, "note": "北京天文馆馆史记载德法军队从古观象台台上及台下劫走仪器。取现存台体的地图标记，约覆盖台体及相邻院落。", "sources": ["beijingObservatoryHistory", "beijingObservatoryPlan", "beijingObservatoryMap"] }
+    },
     "dsh:S15-12": {
       "time": { "precision": "point", "clock": "07:00", "scope": "related", "original": "早晨 7 点，和嘉公主府钟响", "note": "报道所记为赛前钟响，开赛的确切时间未见于该段。", "source": "pekingGames", "clockBasis": { "kind": "unverified", "note": "报道未说明当年钟点按什么时制记录。" } }
     },
@@ -149,6 +158,9 @@
     },
     "dsh:N50-040": {
       "date": { "status": "numeric_equivalence_verified", "originalLabel": "光绪五年四月初八", "calendarLabel": "清历与西历并载", "era": "光绪五年", "lunar": { "year": 1879, "month": 4, "day": 8 }, "note": "原档列光绪五年四月初八与 1879 年 5 月 28 日。该年闰三月，清历对照表核得同一日序。", "sources": ["shanghaiLight", "qingCalendar"] }
+    },
+    "dsh:N50-044": {
+      "place": { "name": "上海 · 外滩汇中饭店（和平饭店南楼）", "latitude": 31.240619, "longitude": 121.48479, "scope": "site", "radiusMeters": 60, "note": "上海市民政局和大楼馆史确认万国禁烟会在现存的外滩 19 号大楼举行。坐标取建筑轮廓顶点均值，约覆盖整幢大楼。", "sources": ["palaceHotelShanghai", "palaceHotelHistory", "palaceHotelMap"] }
     },
     "dsh:N50-048": {
       "time": { "precision": "point", "clock": "15:30", "scope": "related", "original": "邀请卡预告开幕仪式为下午 3 点半", "note": "奥林匹克博物馆保存的邀请卡列出预定钟点，实际启幕分钟待核。", "source": "whiteCityInvite", "clockBasis": { "kind": "fixed-offset", "offsetMinutes": 0, "note": "当年大不列颠法定时间按格林尼治平时。英国于 1916 年起实施夏时制。", "sources": ["gmtAct", "summerTimeAct"] } },
@@ -236,6 +248,10 @@
       "baseRecordHash": "298dd07f4d59646cba5ed69a54b219ca2ba08196e50e54b8ddb8ab5371b44566",
       "recordHash": "afd414042cdd520d72c8d89024d6385f8e03967813db99b34ba99d0282627fa9"
     },
+    "dsh:S15-09": {
+      "baseRecordHash": "f269079feb0d69f39588329eaa6cf45d617c2e8c5df63989acafe4e90878ba2f",
+      "recordHash": "20cfe8851a468dc29e0094d33c1ed74548303c9653f5cf543a1a10045bb93374"
+    },
     "dsh:S15-12": {
       "baseRecordHash": "5efffa62df03e54e73efeabdcf433c6d8e610dd9d4b686b1588c3391d1fd0ce4",
       "recordHash": "26cffedd05f9241fbc1174d69cdf2a454114a12e6ba23edcad08278ad1556225"
@@ -275,6 +291,10 @@
     "dsh:N50-040": {
       "baseRecordHash": "970bd897ac746d2f66e0cce8e1b49c378f60e95ce59477bf8bc518b14fd78895",
       "recordHash": "7d3745f22fbb99b6e95830730f2f5722538d9156de2c90bc761ecc0be533718c"
+    },
+    "dsh:N50-044": {
+      "baseRecordHash": "3aa3aa0c2d3ff7982ded50e1b277e16301fc8826f0304495e73464b3cce07203",
+      "recordHash": "24d46371b5e58f97ea5ca16ad49f44cdc1e1d3c3993d4df621d4c33848070d12"
     },
     "dsh:N50-048": {
       "baseRecordHash": "584601fd5e1a70d1a2d3f64d2a6c0ab2c13974ed6099effef44cab28b084873c",

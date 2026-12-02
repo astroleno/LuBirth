@@ -83,6 +83,32 @@ try {
     assert.ok(place.evidence.radiusMeters > 0 && place.evidence.sources.length >= 2, id);
   }
   for (const id of ['H026', 'X01-01', 'N50-026', 'N50-035']) assert.equal(find(id).place.observer, null, id);
+  const refinedLocations = raw.filter(record => record.place.observer?.precision === 'representative'
+    && byId.get(record.id).place.observer?.precision === 'historical-site');
+  assert.deepEqual(refinedLocations.map(record => record.id), ['dsh:S15-09', 'dsh:N50-044']);
+  const [oldBeijing, oldShanghai] = refinedLocations;
+  const beijing = byId.get(oldBeijing.id), shanghai = byId.get(oldShanghai.id);
+  for (const [previous, coordinates, radiusMeters, urls] of [
+    [oldBeijing, [39.9061804, 116.4283525], 70, [
+      'https://www.bjp.org.cn/ggxt/index.shtml',
+      'https://web.astronomicalheritage.net/show-entity?identity=000018&idsubentity=001',
+      'https://www.openstreetmap.org/node/269693885',
+    ]],
+    [oldShanghai, [31.240619, 121.48479], 60, [
+      'https://mzj.sh.gov.cn/lnb-wsws/20200518/MZ_LNB12_9195.html',
+      'https://www.swatch-art-peace-hotel.com/zh-hans/history',
+      'https://www.openstreetmap.org/way/177998982',
+    ]],
+  ]) {
+    const current = byId.get(previous.id);
+    const { evidence, observer } = current.place;
+    assert.deepEqual(current.date, previous.date, current.id);
+    assert.deepEqual(current.time, previous.time, current.id);
+    assert.deepEqual([evidence.scope, evidence.coordinateSystem, evidence.radiusMeters], ['site', 'WGS84', radiusMeters], current.id);
+    assert.deepEqual([observer.latitude, observer.longitude], coordinates, current.id);
+    assert.deepEqual(evidence.sources.map(source => source.url), urls, current.id);
+    assert.match(markup(current), new RegExp(`WGS84 · 约 ${radiusMeters} 米范围`), current.id);
+  }
 
   function confirm(record, draft = createHistoricalDraft(record)) {
     const timeBasis = draft.basis === 'recorded' || draft.basis === 'offset'
@@ -235,6 +261,20 @@ try {
   const savedConstitutionDraft = createHistoricalDraft(constitution, savedConstitution);
   assert.equal(savedConstitutionDraft.clockChoice.timeSelection.origin, 'legacy-demo');
   assert.equal(confirm(constitution, savedConstitutionDraft).utc, earlierConstitutionVisit.utc);
+  for (const [previous, current, oldUtc, newUtc] of [
+    [oldBeijing, beijing, '1900-12-02T12:14:23.000Z', '1900-12-02T12:14:17.000Z'],
+    [oldShanghai, shanghai, '1909-02-01T11:54:07.000Z', '1909-02-01T11:54:04.000Z'],
+  ]) {
+    const oldVisit = confirm(previous);
+    const newVisit = confirm(current);
+    assert.equal(newVisit.timeSelection.origin, 'event-default-20', current.id);
+    assert.equal(newVisit.utc, newUtc, current.id);
+    const resumed = createHistoricalDraft(current, readObservation(oldVisit));
+    const replayed = confirm(current, resumed);
+    assert.equal(replayed.utc, oldUtc, current.id);
+    assert.equal(replayed.utc, oldVisit.utc, current.id);
+    assert.deepEqual(replayed.observer, oldVisit.observer, current.id);
+  }
   const storage = new Map();
   const port = { getItem: key => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value) };
   const cache = createHistoryDraftCache(port);
@@ -242,7 +282,7 @@ try {
   cache.flush();
   assert.equal(createHistoryDraftCache(port).get(bath).clockChoice.timeSelection.origin, 'history-window-midpoint');
   console.log(JSON.stringify({ count: byId.size, enriched: Object.keys(overlay.records).length, dates,
-    remainingConditionalDates: 79, suppliedLocations: 7, stillRequiringPlace: 27,
+    remainingConditionalDates: 79, suppliedLocations: 7, refinedLocations: refinedLocations.length, stillRequiringPlace: 27,
     clockEvidence: records.filter(record => record.time.precision !== 'date-only').length, legacyUtc: replay.utc }));
 } finally {
   await server.close();
