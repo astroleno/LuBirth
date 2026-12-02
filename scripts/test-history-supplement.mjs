@@ -71,7 +71,13 @@ try {
   assert.equal(historyCatalog.monthDays, new Set([...base, ...curated].map(record => record.date.iso.slice(5))).size);
   assert.equal(counts(historyCatalog.records, { filter: 'event' }), 63);
   assert.equal(counts(historyCatalog.records, { filter: 'birth' }), 90);
-  assert.equal(counts(historyCatalog.records, { filter: 'ready' }), counts(base, { filter: 'ready' }) + 3 + 9);
+  const baseReady = selectHistory(base, { filter: 'ready' }).map(record => record.id);
+  const ready = selectHistory(historyCatalog.records, { filter: 'ready' }).map(record => record.id);
+  assert.deepEqual(ready.sort(), [
+    ...baseReady, ...evidence.map(sample => sample.id),
+    'dsh:H001', 'dsh:H021', 'dsh:H023', 'dsh:H024', 'dsh:H040', 'dsh:H041',
+    'dsh:H054', 'dsh:H055', 'dsh:N50-033', 'dsh:N50-034', 'dsh:N50-048',
+  ].sort());
   assert.equal(counts(historyCatalog.records, { period: EARLY_PERIODS }), counts(base, { period: EARLY_PERIODS }) + 1);
   assert.equal(historyCatalog.periods[WORLD_PERIOD], old.periods[WORLD_PERIOD] + 2);
   assert.equal(historyCatalog.periods['隋唐'], old.periods['隋唐'] + 1);

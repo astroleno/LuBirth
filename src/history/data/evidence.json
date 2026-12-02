@@ -22,6 +22,12 @@
     "palermo": { "url": "https://www.jpl.nasa.gov/news/ceres-keeping-well-guarded-secrets-for-215-years/", "title": "NASA JPL：皮亚齐发现谷神星的天文台" },
     "palermoMap": { "url": "https://www.openstreetmap.org/node/2027074010", "title": "OpenStreetMap：巴勒莫天文台博物馆" },
     "neptuneNight": { "url": "https://www.nasa.gov/history/175-years-ago-astronomers-discover-neptune-the-eighth-planet/", "title": "NASA：伽勒于 9 月 23 至 24 日夜间首次观测海王星" },
+    "berlinObservatory": { "url": "https://www.aip.de/en/institute/history/", "title": "波茨坦莱布尼茨天体物理研究所：柏林天文台沿革" },
+    "berlinObservatoryPlaque": { "url": "https://www.gedenktafeln-in-berlin.de/gedenktafeln/detail/default-2965e9005f", "title": "柏林纪念铭牌档案：克罗伊茨贝格旧天文台与海王星发现" },
+    "berlinSurveyMemorial": { "url": "https://geobasis-bb.de/sixcms/media.php/9/Spuren-der-Landesvermessung.pdf#page=40", "title": "勃兰登堡州测绘地理信息局：普鲁士高程基准纪念标记及坐标" },
+    "jiuTangShu": { "url": "https://zh.wikisource.org/wiki/舊唐書/卷2", "title": "《旧唐书》卷二·太宗本纪" },
+    "tangChangan": { "url": "https://xadfz.xa.gov.cn/xadq/rwxa/1960625284585664514.html", "title": "西安市地方志办公室：隋大兴城、唐长安城遗址" },
+    "xianCityMap": { "url": "https://api.openstreetmap.org/api/0.6/node/244082124/77", "title": "OpenStreetMap：西安市城市节点 244082124 第 77 版" },
     "galileoNight": { "url": "https://www.jpl.nasa.gov/blog/2010/1/400th-anniversary-of-galileos-discovery", "title": "NASA JPL 所引伽利略《星际信使》" },
     "guangzhou329": { "url": "https://wglj.gz.gov.cn/visitgz/f/res/doc/北京路文化核心区导游词.pdf#page=75", "title": "广州市文化广电旅游局：北京路文化核心区导览" },
     "sanyuanli": { "url": "https://cpc.people.com.cn/GB/64176/64180/2526346.html", "title": "三元里人民抗英斗争纪念馆条目" },
@@ -92,6 +98,9 @@
       "time": { "precision": "window", "start": "22:00", "end": "23:00", "example": "22:30", "original": "夜间 10 至 11 点之间", "note": "赫歇尔发表的报告记首次看到星点在当晚 10 至 11 点之间，演示取中点。", "source": "herschelPaper", "clockBasis": { "kind": "unverified", "note": "论文未注明所用钟表的时制和经度校正。" } },
       "place": { "name": "巴斯 · 赫歇尔故居后花园", "latitude": 51.382507, "longitude": -2.366941, "scope": "site", "radiusMeters": 50, "note": "博物馆说明观测发生在后花园，历史建筑名单确认 19 号故居。坐标采用故居博物馆地图标记，约覆盖住宅和花园。", "sources": ["herschelGarden", "herschelHeritage", "herschelMap"] }
     },
+    "dsh:H041": {
+      "place": { "name": "唐长安（今西安）", "latitude": 34.261004, "longitude": 108.9423363, "scope": "area", "radiusMeters": 8000, "note": "《旧唐书》记事于玄武门，西安地方志给出唐长安城与今西安的对应范围。演示取西安市城市节点，约 8 公里为古城地区的估计覆盖范围。玄武门具体门址待核。", "sources": ["jiuTangShu", "tangChangan", "xianCityMap"] }
+    },
     "dsh:H043": {
       "date": { "status": "not_applicable", "originalLabel": "后周显德七年（宋建隆元年）正月甲辰", "calendarLabel": "中国原历", "era": "显德七年（建隆元年）", "ganzhiDays": ["癸卯", "甲辰"], "note": "原文以癸卯记夜宿陈桥，翌日甲辰记黄袍加身。本条换算日期指甲辰日。", "sources": ["chenqiao"] },
       "time": { "precision": "window", "scope": "event", "example": "06:00", "original": "甲辰黎明", "note": "《续资治通鉴长编》记前一日夜宿陈桥，甲辰黎明发生拥立，演示采用甲辰所对应的日期。", "source": "chenqiao", "clockBasis": { "kind": "unverified", "note": "黎明为史载时段，钟点与当时时制待考。" } }
@@ -104,7 +113,8 @@
       "place": { "name": "巴勒莫 · 皇家天文台旧址", "latitude": 38.111437, "longitude": 13.353172, "scope": "site", "radiusMeters": 80, "note": "JPL 记发现发生于巴勒莫天文台。坐标取诺曼王宫内天文台博物馆；位于同一建筑群，未定位到望远镜位置。", "sources": ["palermo", "palermoMap"] }
     },
     "dsh:H055": {
-      "time": { "precision": "window", "scope": "event", "example": "21:00", "dayBoundary": "unverified", "original": "1846 年 9 月 23 至 24 日夜间", "note": "NASA 将观测描述为跨夜过程，演示沿用档案的 9 月 23 日。", "source": "neptuneNight", "clockBasis": { "kind": "unverified", "note": "该机构叙述只给跨夜范围，具体钟点和所用时制待考。" } }
+      "time": { "precision": "window", "scope": "event", "example": "21:00", "dayBoundary": "unverified", "original": "1846 年 9 月 23 至 24 日夜间", "note": "NASA 将观测描述为跨夜过程，演示沿用档案的 9 月 23 日。", "source": "neptuneNight", "clockBasis": { "kind": "unverified", "note": "该机构叙述只给跨夜范围，具体钟点和所用时制待考。" } },
+      "place": { "name": "柏林林登街旧天文台一带", "latitude": 52.50337, "longitude": 13.39302, "scope": "area", "radiusMeters": 300, "note": "AIP 将海王星发现对应到林登街旧天文台。坐标为勃兰登堡测绘史料所列的 2012 年普鲁士高程基准纪念标记，约 300 米为覆盖旧址所在街区的保守估计。实际望远镜位置待核。", "sources": ["berlinObservatory", "berlinObservatoryPlaque", "berlinSurveyMemorial"] }
     },
     "dsh:H056": {
       "time": { "precision": "window", "scope": "event", "example": "18:00", "original": "入夜的第一个小时", "note": "《星际信使》记当晚首次观测木星附近的三个星点。该时段随当天入夜而定，18:00 为演示选点。", "source": "galileoNight", "clockBasis": { "kind": "unverified", "note": "原文采用相对于入夜的表述，历史钟表时制待考。" } }
@@ -208,6 +218,10 @@
       "baseRecordHash": "6f0cdf9a4eda193d5d8886a42d4c6ff59ea5c305883333cb558a9622bca91757",
       "recordHash": "06270e5400e45a39587529610023919e45033947819b52eaf7cc04e34fea55e6"
     },
+    "dsh:H041": {
+      "baseRecordHash": "996b8f49fde3fdbd51e5fe0a939afdbbe11155f1a622db07b894bf2efda90b28",
+      "recordHash": "ddb6f0eb59a652074b945928328707cddcd65815d313db95952828a67127764b"
+    },
     "dsh:H043": {
       "baseRecordHash": "2a1498bd4dd8093c2f3c405ef36257e3bbcfbb99da671999ef0d2ead5ef682ea",
       "recordHash": "adf0ae162121597a29c87079f7324d2af43364db6a2071e1c5b70c9c9e6a95df"
@@ -222,7 +236,7 @@
     },
     "dsh:H055": {
       "baseRecordHash": "4a826c4f8ed2b751ecef1d81d378d8d0a228563b3c6a68d26021d437ab5d994a",
-      "recordHash": "9b528db00ed99918b8606aca7aae953c403ea29cb7a640b5fb5d30cd1e73c221"
+      "recordHash": "8a4032142a5fd9d5065ecf19b06c5d0674e121d5bcf89c1622a9b48fcee9c330"
     },
     "dsh:H056": {
       "baseRecordHash": "e0e17edec9b13673bf1812d3a3292d465a02936e6c2e4374c6dede0ce4bc72dc",

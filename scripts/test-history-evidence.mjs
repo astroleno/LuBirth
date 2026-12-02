@@ -75,7 +75,7 @@ try {
   assert.equal(raw.filter(record => record.date.status === 'conditional_gregorian_interpretation').length, 85);
   assert.equal(records.filter(record => record.date.status === 'conditional_gregorian_interpretation').length, 79);
   assert.equal(raw.filter(record => !record.place.observer).length, 34);
-  assert.equal(records.filter(record => !record.place.observer).length, 27);
+  assert.equal(records.filter(record => !record.place.observer).length, 25);
   for (const id of ['H006', 'H017', 'H040', 'H054', 'N50-033', 'N50-034', 'N50-048']) {
     const { place } = find(id);
     assert.equal(place.observer.precision, 'historical-site', id);
@@ -115,6 +115,33 @@ try {
       ? { kind: 'offset', offsetMinutes: draft.offset } : { kind: 'local-mean-solar' };
     return historyObservation(record, { ...draft.clockChoice, timeBasis,
       observer: historicalDraftObserver(record, draft), dateAcknowledged: true, placeConfirmed: true });
+  }
+  for (const [id, name, latitude, longitude, radiusMeters, clock] of [
+    ['H041', '唐长安（今西安）', 34.261004, 108.9423363, 8000, '20:00'],
+    ['H055', '柏林林登街旧天文台一带', 52.50337, 13.39302, 300, '21:00'],
+  ]) {
+    const record = find(id);
+    const { observer, evidence } = record.place;
+    assert.deepEqual([observer.name, observer.latitude, observer.longitude, observer.precision],
+      [name, latitude, longitude, 'representative'], id);
+    assert.deepEqual([evidence.scope, evidence.coordinateSystem, evidence.radiusMeters], ['area', 'WGS84', radiusMeters], id);
+    assert.equal(evidence.sources.length, 3, id);
+    assert.equal(createHistoricalDraft(record).placeOpen, false, id);
+    assert.match(markup(record), /代表点.*观看地月合照/s, id);
+    assert.equal(confirm(record).clock, clock, id);
+
+    const original = raw.find(row => row.id === record.id);
+    const previous = id === 'H055' ? { ...original, time: record.time, provenance: {
+      ...original.provenance, recordHash: '9b528db00ed99918b8606aca7aae953c403ea29cb7a640b5fb5d30cd1e73c221',
+    } } : original;
+    const saved = historyObservation(previous, {
+      ...resolveHistoryChoices(previous),
+      observer: { name: '此前选的地点', latitude: 22, longitude: 120, precision: 'user-selected' },
+      timeBasis: { kind: 'local-mean-solar' }, dateAcknowledged: true, placeConfirmed: true,
+    });
+    const restored = confirm(record, createHistoricalDraft(record, readObservation(saved)));
+    assert.deepEqual(restored.observer, saved.observer, id);
+    assert.equal(restored.utc, saved.utc, id);
   }
   const library = find('N50-033'), bath = find('H040'), whiteCity = find('N50-048'), school = find('S15-12');
   assert.equal(confirm(library).utc, '1897-11-01T14:00:00.000Z');
@@ -282,7 +309,7 @@ try {
   cache.flush();
   assert.equal(createHistoryDraftCache(port).get(bath).clockChoice.timeSelection.origin, 'history-window-midpoint');
   console.log(JSON.stringify({ count: byId.size, enriched: Object.keys(overlay.records).length, dates,
-    remainingConditionalDates: 79, suppliedLocations: 7, refinedLocations: refinedLocations.length, stillRequiringPlace: 27,
+    remainingConditionalDates: 79, suppliedLocations: 9, refinedLocations: refinedLocations.length, stillRequiringPlace: 25,
     clockEvidence: records.filter(record => record.time.precision !== 'date-only').length, legacyUtc: replay.utc }));
 } finally {
   await server.close();
