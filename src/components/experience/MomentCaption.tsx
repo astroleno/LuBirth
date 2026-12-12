@@ -6,7 +6,7 @@ import type { Observation } from '../../history/observation';
 import { formatCivilDate } from '../../utils/formatCivilDate';
 import { MoonGlyph } from './MoonGlyph';
 
-export type CaptionMode = 'intro' | 'open' | 'quiet';
+export type CaptionMode = 'open' | 'quiet';
 
 export default function MomentCaption({ observation, celestial, observer, mode, onChange, onSky, onCompare, onReturn, lastComparison, onRevisit }: {
   observation: Observation; celestial: CelestialState; observer: ObserverState;
@@ -27,7 +27,8 @@ export default function MomentCaption({ observation, celestial, observer, mode, 
   const date = observation.civilDate.replace(/-/g, '.').replace(/^0+/, '');
   const origin = observation.timeSelection.origin;
   const estimated = history && origin !== 'history-recorded-point';
-  return <section className="moment-caption" data-expanded={open} data-intro={(mode === 'intro' && !history) || undefined} aria-label={forecast ? '未来的月相' : history ? title : '你出生时的天空'}>
+  return <section className="moment-caption" data-expanded={open} aria-label={forecast ? '未来的月相' : history ? title : '你出生时的天空'}>
+    <div className="moment-intro">{title}<small>{place}　{observation.clock.slice(0,5)}{forecast ? ' · 推算' : estimated ? ' · 演示' : ''}</small></div>
     <button className="moment-toggle" aria-expanded={open} onClick={() => {
       setMore(false); onChange(open ? 'quiet' : 'open');
     }}>

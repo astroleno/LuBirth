@@ -1,6 +1,7 @@
 import React from 'react';
 import type { EarthViewState } from './SimpleTest';
 import { EarthScene } from './EarthScene';
+import LocalAudioPlayer from './components/LocalAudioPlayer';
 import LoadingOverlay from './components/LoadingOverlay';
 import { useMobileLayout } from './performance/renderProfile';
 import { journeyStore, type MoonPlacement } from './history/journeyStore';
@@ -42,7 +43,6 @@ function prepareHistory() {
   const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
   if (!connection?.saveData && !connection?.effectiveType?.includes('2g')) void loadHistory().catch(() => {});
 }
-const LocalAudioPlayer = React.lazy(() => import('./components/LocalAudioPlayer'));
 
 const SkyAlmanac = React.lazy(() => import('./components/experience/SkyAlmanac'));
 const MomentCaption = React.lazy(() => import('./components/experience/MomentCaption'));
@@ -60,7 +60,7 @@ export default function App() {
   const [controlsHost, setControlsHost] = React.useState<HTMLDivElement | null>(null);
   const [skyImmersed, setSkyImmersed] = React.useState(false);
   const [appFullscreen, setAppFullscreen] = React.useState(false);
-  const [audioReady, setAudioReady] = React.useState(false);
+  const [musicHost, setMusicHost] = React.useState<HTMLSpanElement | null>(null);
   const appRoot = React.useRef<HTMLDivElement>(null), exploreButton = React.useRef<HTMLButtonElement>(null);
   const immersionButton = React.useRef<HTMLButtonElement>(null);
   const earthActions = React.useRef<EarthUIActions | null>(null), lastPanel = React.useRef<ExperiencePanelKind>(panel || 'birth');
@@ -141,7 +141,8 @@ export default function App() {
     else setSkyImmersed(value);
   }, [view]);
   const immersed = view === 'earth' ? earthHidden : skyImmersed;
-  useImmersiveFade(appRoot, immersed && !panel && !opening && !earthPending);
+  const revealCaption = React.useCallback((moment: boolean) => setCaption(moment ? 'open' : 'quiet'), []);
+  const markMoon = useImmersiveFade(appRoot, immersed && !panel && !opening && !earthPending, view, revealCaption);
   const promptBirth = !panel && lastPanel.current === 'birth' && !state.birth && state.current.source.kind === 'example';
   React.useEffect(() => {
     if (!immersed || panel) return;
@@ -167,14 +168,14 @@ export default function App() {
     setLastComparison(observation);
     setEarthPresented(null);
     setEarthTransfer(createViewTransfer(observation, 'birth-point'));
-    setCaption('intro');
+    setCaption('quiet');
     setEarthHidden(true); setPanel(null); setView('earth');
   }, [view, state.current.source.kind, hold]);
   const saveBirth = React.useCallback((observation: Observation) => {
     setLastComparison(undefined);
     journeyStore.setBirth(observation); setEarthTransfer(createViewTransfer(observation, 'birth-point'));
     setEarthPresented(null);
-    setCaption('intro');
+    setCaption('quiet');
     setEarthHidden(true); setPanel(null); setView('earth');
   }, []);
   const enterSky = React.useCallback(() => {
@@ -222,10 +223,6 @@ export default function App() {
     const changed = () => { setAppFullscreen(document.fullscreenElement === appRoot.current); };
     document.addEventListener('fullscreenchange', changed);
     return () => document.removeEventListener('fullscreenchange', changed);
-  }, []);
-  React.useEffect(() => {
-    const timer = setTimeout(() => setAudioReady(true), 4000);
-    return () => clearTimeout(timer);
   }, []);
   React.useEffect(() => {
     (window as any).__luBirthJourney = { state, view, panel, scope, transfer,
@@ -288,7 +285,7 @@ export default function App() {
           <div className="experience-world" {...(earthPending ? { inert: '' } : {})} aria-hidden={earthPending || undefined}>
             <React.Suspense fallback={<div className="journey-loading" role="status">正在打开{view === 'sky' ? '星空' : '地月'}…</div>}>
               {view === 'earth' ? <EarthScene observation={state.current} initialState={earthViews.current[scope]} onStateChange={saveEarthView}
-                openingCover={opening} onMomentTap={hasMoment ? toggleMoment : undefined}
+                openingCover={opening} onMomentTap={hasMoment ? (immersed ? markMoon : toggleMoment) : undefined}
                 entryTransfer={activeEarthTransfer} onEntryTransferConsumed={consumeEarthTransfer}
                 celestial={celestial} observerState={observer} cultureVersion={state.culture}
                 moonPlacement={state.moonPlacement} onMoonPlacementChange={journeyStore.setMoonPlacement} onEnterSky={enterSky} onLocateMoon={locateMoon}
@@ -314,10 +311,16 @@ export default function App() {
           {!immersed && <button ref={exploreButton} className={promptBirth ? 'experience-enter-time' : undefined}
             aria-expanded={!!panel} aria-controls="experience-panel"
             onClick={() => panel ? closePanel() : openPanel(lastPanel.current)}>{promptBirth ? '填写时刻' : '探索'}</button>}
-          {immersed && view === 'sky' && <button onClick={showEarth}>← 地月</button>}
-          {view === 'earth' && <SceneScreenshot label="留念" unified blocked={earthPending} />}
+          <span className="immersion-music" ref={setMusicHost} hidden={!immersed} />
+          {immersed && view === 'sky' && <button onClick={showEarth} aria-label="← 地月" title="返回地月">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7" /></svg>
+          </button>}
+          {view === 'earth' && <SceneScreenshot label="留念" iconOnly={immersed} unified blocked={earthPending} />}
           <button ref={immersionButton} aria-keyshortcuts={immersed ? 'Escape' : undefined}
-            onClick={() => setImmersed(!immersed)}>{immersed ? '退出沉浸' : '沉浸'}</button>
+            data-sound-entry={!immersed || undefined} aria-label={immersed ? '退出沉浸' : '沉浸'}
+            title={immersed ? '退出沉浸 (Esc)' : undefined} onClick={() => setImmersed(!immersed)}>
+            {immersed ? <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6" /></svg> : '沉浸'}
+          </button>
         </div>
       </header>
       {hasMoment && <React.Suspense fallback={null}>
@@ -355,13 +358,13 @@ export default function App() {
           {view === 'earth' && <button className="journey-primary" onClick={() => { enterSky(); openPanel('sky'); }}>从此地观天 ↗</button>}
           <AstronomicalCalendar utc={state.current.utc} observation={state.current} /></>}
         <div className="experience-shared-settings" hidden={panel !== 'appearance'}>
-          <div className="experience-inline-actions"><button onClick={() => setImmersed(true)}>沉浸观看</button>
-            <button onClick={() => void fullscreen()}>{appFullscreen ? '退出全屏' : '全屏观看'}</button></div>
-          <div className="experience-audio"><span>环境音乐</span>{audioReady && <React.Suspense fallback={<span>正在准备…</span>}>
+          <div className="experience-inline-actions"><button data-sound-entry onClick={() => setImmersed(true)}>沉浸观看</button>
+            <button data-sound-entry onClick={() => void fullscreen()}>{appFullscreen ? '退出全屏' : '全屏观看'}</button></div>
+          <div className="experience-audio"><span>环境音乐</span>
             <LocalAudioPlayer basePath={assetUrl('bgm/')} tracks={[{ title: 'Epic Mountain - The Egg', file: 'Epic Mountain - The Egg.mp3', artist: 'Epic Mountain' }]}
-              compact autoPlay={false} playOnFirstInteraction={!mobile}
+              compact portal={musicHost} playOnFirstInteraction={mobile ? 'entry' : true}
               brightness={daylight + (1 - daylight) * .4 * moonlight} />
-          </React.Suspense>}</div>
+          </div>
         </div>
       </ExperiencePanel>
       {assetStatus && !immersed && !panel && <div className="asset-status" role="status">{assetStatus}</div>}

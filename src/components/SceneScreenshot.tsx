@@ -7,7 +7,7 @@ import './SceneScreenshot.css';
 
 const KeepsakeEditor = React.lazy(() => import('./keepsake/KeepsakeEditor'));
 
-export function SceneScreenshot({ label = '截图', unified = false, blocked = false }: { label?: string; unified?: boolean; blocked?: boolean }) {
+export function SceneScreenshot({ label = '截图', iconOnly = false, unified = false, blocked = false }: { label?: string; iconOnly?: boolean; unified?: boolean; blocked?: boolean }) {
   const [image, setImage] = React.useState<string | null>(null);
   const [capturePending, setCapturePending] = React.useState(false);
   const [captureError, setCaptureError] = React.useState('');
@@ -100,7 +100,11 @@ export function SceneScreenshot({ label = '截图', unified = false, blocked = f
       finally { capturing.current = false; if (mounted.current) setCapturePending(false); }
   };
   return <>
-    <button ref={triggerRef} className="btn" style={{ flex: 1 }} disabled={capturePending || !ready} onClick={() => void capture()}>{capturePending ? '准备截图…' : !ready && !unified ? '画面准备中…' : label}</button>
+    <button ref={triggerRef} className="btn" title={iconOnly ? label : undefined} aria-label={iconOnly ? (capturePending ? '准备截图…' : label) : undefined} style={{ flex: 1 }} disabled={capturePending || !ready} onClick={() => void capture()}>
+      {iconOnly ? <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 7h4l1.5-2.5h5L16 7h4a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z" />
+        <circle cx="12" cy="13" r="4" />
+      </svg> : capturePending ? '准备截图…' : !ready && !unified ? '画面准备中…' : label}</button>
     {captureError && <div className="scene-capture-error" role="status"><span>{captureError}</span><button disabled={capturePending || !ready} onClick={() => void capture()}>重试截图</button><button aria-label="收起截图提示" onClick={() => setCaptureError('')}>×</button></div>}
     {image && createPortal(<div ref={dialogRef} className="screenshot-preview" role="dialog" aria-modal="true" aria-label={unified ? '留住这一刻' : editing ? '制作纪念卡' : '地月截图'} onClick={close} onKeyDown={event => {
       if (event.key !== 'Tab') return;

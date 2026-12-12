@@ -1,30 +1,124 @@
-import { useEffect } from 'react';
+import { useCallback, useLayoutEffect, useRef } from 'react';
 import type { RefObject } from 'react';
 import { previewIsOpen, subscribePreview } from '../../performance/captureStatus';
 
-/** Let the controls recede without causing a React update in either scene. */
-export function useImmersiveFade(root: RefObject<HTMLDivElement>, active: boolean) {
-  useEffect(() => {
+type Reveal = 'intro' | 'controls' | 'moment';
+
+// The renderer can wake for a drag without uncovering any controls.
+export function useImmersiveFade(root: RefObject<HTMLDivElement>, active: boolean,
+  view: 'earth' | 'sky', onReveal: (moment: boolean) => void) {
+  const hitMoon = useRef(false);
+  const markMoon = useCallback(() => { hitMoon.current = true; }, []);
+  useLayoutEffect(() => {
     const el = root.current;
     if (!el || !active) return;
     let timer = 0;
-    const wake = () => {
+    let tap: PointerEvent | undefined;
+    const canvasTouches = new Set<number>();
+    const focused = () => el.querySelector('.experience-chrome :focus-visible, .sky-labels :focus-visible');
+    const awake = () => {
       clearTimeout(timer);
       delete el.dataset.resting;
-      if (previewIsOpen() || document.hidden) return;
+    };
+    const idle = (delay: number) => {
+      clearTimeout(timer);
       timer = window.setTimeout(() => {
-        if (!el.querySelector('.experience-chrome :focus-visible, .sky-labels :focus-visible')) el.dataset.resting = 'true';
-      }, 7200);
+        if (canvasTouches.size || previewIsOpen() || focused()) return;
+        el.dataset.quiet = 'true';
+        el.dataset.resting = 'true';
+      }, delay);
     };
-    const events = ['pointerdown', 'pointermove', 'keydown', 'focusin', 'focusout', 'visibilitychange'];
-    events.forEach(type => document.addEventListener(type, wake, true));
-    const unsubscribe = subscribePreview(wake);
-    wake();
+    const show = (mode: Reveal) => {
+      awake();
+      el.dataset.reveal = mode;
+      delete el.dataset.quiet;
+      idle(mode === 'intro' ? 3300 : 6000);
+    };
+    const hide = () => {
+      el.dataset.quiet = 'true';
+      idle(1400);
+    };
+    const insideWorld = (event: Event) => event.target instanceof HTMLCanvasElement
+      && !!event.target.closest('.experience-world');
+    const down = (event: PointerEvent) => {
+      if (previewIsOpen()) return;
+      if (!insideWorld(event)) {
+        if (event.target instanceof Element && event.target.closest('.experience-chrome')) idle(6000);
+        return;
+      }
+      awake();
+      hitMoon.current = false;
+      canvasTouches.add(event.pointerId);
+      tap = event.isPrimary && event.button === 0 && canvasTouches.size === 1 ? event : undefined;
+      if (!tap) hide();
+    };
+    const moved = (event: PointerEvent) => tap &&
+      Math.hypot(event.clientX - tap.clientX, event.clientY - tap.clientY) > 7;
+    const move = (event: PointerEvent) => {
+      if (event.pointerId !== tap?.pointerId || !moved(event)) return;
+      tap = undefined;
+      hide();
+    };
+    const up = (event: PointerEvent) => {
+      if (!canvasTouches.delete(event.pointerId)) return;
+      const valid = event.pointerId === tap?.pointerId && event.type === 'pointerup'
+        && !moved(event) && event.timeStamp - tap.timeStamp < 550;
+      tap = undefined;
+      if (canvasTouches.size || previewIsOpen()) return;
+      const moon = hitMoon.current;
+      if (!valid || (!el.dataset.quiet && el.dataset.reveal === (moon ? 'moment' : 'controls'))) {
+        hide();
+        return;
+      }
+      show(moon ? 'moment' : 'controls');
+      onReveal(moon);
+    };
+    const wheel = (event: WheelEvent) => {
+      if (previewIsOpen() || !insideWorld(event)) return;
+      tap = undefined;
+      awake();
+      hide();
+    };
+    const key = (event: KeyboardEvent) => {
+      if (previewIsOpen()) return;
+      if (event.key === 'Tab') show('controls');
+      else if (insideWorld(event) && /^(Arrow\w+|Home|\+|=|-)$/.test(event.key)) {
+        awake();
+        hide();
+      }
+    };
+    const focus = () => { if (!previewIsOpen() && focused()) show('controls'); };
+    const blur = () => { if (!el.dataset.quiet) idle(6000); };
+    const reset = () => {
+      tap = undefined;
+      canvasTouches.clear();
+      awake();
+      if (!previewIsOpen() && !document.hidden) hide();
+    };
+    if (focused()) show('controls');
+    else if (view === 'earth') show('intro');
+    else hide();
+    const events = new AbortController();
+    const options = { signal: events.signal, passive: true };
+    el.addEventListener('pointerdown', down, { ...options, capture: true });
+    el.addEventListener('pointermove', move, { ...options, capture: true });
+    // Canvas hit testing runs before this bubbling listener.
+    document.addEventListener('pointerup', up, options);
+    document.addEventListener('pointercancel', up, options);
+    el.addEventListener('wheel', wheel, options);
+    document.addEventListener('keydown', key, { ...options, capture: true });
+    el.addEventListener('focusin', focus, options);
+    el.addEventListener('focusout', blur, options);
+    document.addEventListener('visibilitychange', reset, options);
+    window.addEventListener('blur', reset, options);
+    const unsubscribe = subscribePreview(reset);
     return () => {
-      clearTimeout(timer);
-      delete el.dataset.resting;
+      events.abort();
       unsubscribe();
-      events.forEach(type => document.removeEventListener(type, wake, true));
+      awake();
+      delete el.dataset.quiet;
+      delete el.dataset.reveal;
     };
-  }, [active, root]);
+  }, [active, root, view, onReveal]);
+  return markMoon;
 }

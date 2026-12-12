@@ -1,3 +1,4 @@
+import { flushSync } from 'react-dom';
 import { useEffect, useMemo, useState } from 'react';
 import type { ObserverState } from '../../astro/celestialState';
 import { angleDegrees } from '../../astro/referenceFrames';
@@ -31,6 +32,15 @@ export default function SkyAlmanac({ origin, birth, anchor, current, observer, t
     });
     return () => { cancelled = true; };
   }, [birth, historical, origin]);
+  const compare = (moment: Observation) => {
+    if (moment.utc === current.utc) return;
+    if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      onYear(moment);
+      return;
+    }
+    // Only the sky participates. Dates, controls and audio stay live.
+    document.startViewTransition(() => flushSync(() => onYear(moment)));
+  };
   const moon = observer.moon;
   const visible = apparentHorizonDisk(moon).visibility !== 'below';
   const constellation = useMemo(() => {
@@ -60,7 +70,7 @@ export default function SkyAlmanac({ origin, birth, anchor, current, observer, t
         {years.map(moment => {
           const year = Number(moment.civilDate.slice(0, 4));
           const role = moment.source.kind === 'birth' ? '出生' : moment.source.kind === 'forecast' ? '相近月相' : moment.source.label;
-          return <button key={moment.utc} onClick={() => onYear(moment)} aria-pressed={moment.utc === current.utc}>
+          return <button key={moment.utc} onClick={() => compare(moment)} aria-pressed={moment.utc === current.utc}>
             {year}<small>{role}</small>
           </button>;
         })}

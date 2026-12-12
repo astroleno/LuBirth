@@ -1326,9 +1326,11 @@ export default function SimpleTest({ observation, observationControls, initialSt
   const eclipse = useMemo(() => lunarShadow(celestial)?.kind, [celestial]);
   const fixedSolarAzimuth = legacySolarAzimuth(composition.fixedSunDir);
   const spatialFrame = useMemo(() => createEarthSceneFrame(celestial, fixedSolarAzimuth), [celestial, fixedSolarAzimuth]);
+  const quietSky = !!chrome && uiHidden;
   const renderedComposition = useMemo(() => ({ ...composition, earthYawDeg: spatialFrame.earthYawDeg,
+    showSkyCulture: quietSky ? false : composition.showSkyCulture,
     birthPointLatitudeDeg: observerState.location.latitude, birthPointLongitudeDeg: observerState.location.longitude,
-    fixedSunDir: spatialFrame.sunDirectionScene, useFixedSun: true }), [composition, spatialFrame, observerState]);
+    fixedSunDir: spatialFrame.sunDirectionScene, useFixedSun: true }), [composition, spatialFrame, observerState, quietSky]);
   // 统一的黄昏点经度状态
   const [duskLongitude, setDuskLongitude] = useState<number>(0);
   const [alignTick, setAlignTick] = useState(0);

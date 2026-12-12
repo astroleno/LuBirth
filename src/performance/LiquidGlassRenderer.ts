@@ -273,8 +273,8 @@ uniform float opacity;
 varying vec2 vUv;
 void main() {
   float radius = length((vUv - 0.5) * ${surfaceLightSize}.0);
-  float core = 1.0 - smoothstep(1.35, 2.25, radius);
-  float halo = 0.32 * (1.0 - smoothstep(1.2, 9.5, radius));
+  float core = 1.0 - smoothstep(0.95, 1.75, radius);
+  float halo = 0.23 * (1.0 - smoothstep(1.0, 8.5, radius));
   vec3 color = mix(vec3(1.0, 0.65, 0.33), vec3(1.0, 0.90, 0.73), core);
   gl_FragColor = vec4(color, mix(halo, 0.94, core) * opacity);
 }`;

@@ -22,7 +22,16 @@
 .experience-toolbar :is(.experience-brand,button){text-shadow:0 1px 4px var(--toolbar-shadow,transparent)}
 .experience-toolbar button[aria-current=page],.experience-toolbar button[aria-expanded=true]{color:var(--toolbar-accent,var(--experience-accent));text-decoration:underline;text-underline-offset:10px;text-decoration-thickness:1px}.experience-toolbar button:hover{color:#fff;background:#c9d9ef0a}
 .experience-toolbar .experience-enter-time{color:var(--experience-accent);background:#0a111dd9;box-shadow:inset 0 0 0 1px #e4cfaa54;border-radius:6px}.experience-toolbar .experience-enter-time:hover{color:#fff0d6;background:#1f2533}
-.experience-toolbar .btn{flex:none!important}.experience-toolbar.is-immersed{left:auto;min-height:64px;background:none;gap:0}.experience-toolbar.is-immersed button{color:#e0e7f1;text-shadow:0 1px 6px #000;background:#02060c50}
+.experience-toolbar .btn{flex:none!important}.experience-toolbar.is-immersed{left:auto;min-height:64px;background:none;gap:0}.experience-toolbar.is-immersed .experience-toolbar-actions { gap: 2px; }
+.experience-toolbar.is-immersed button:not(.scene-capture-error button) {
+  display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0;
+  background: transparent; box-shadow: none; color: #fff4dc;
+}
+.experience-toolbar.is-immersed button:is(:hover,:focus-visible) { color: #fff; }
+.experience-toolbar.is-immersed svg {
+  width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.6;
+  stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 1px 3px #010713);
+}
 .experience-panel{position:fixed;z-index:45;top:max(82px,calc(env(safe-area-inset-top) + 66px));right:max(24px,env(safe-area-inset-right));bottom:max(24px,env(safe-area-inset-bottom));width:min(374px,calc(100vw - 48px));display:flex;flex-direction:column;border:0;border-radius:14px;overflow:hidden;background:#101a28ed;box-shadow:0 12px 40px #0003;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);animation:experience-panel-in 160ms ease-out}
 .experience-app[data-view=earth] .experience-panel{background:rgba(10,19,31,.96);backdrop-filter:none;-webkit-backdrop-filter:none}.experience-app:has(.glass-battery) .experience-panel{background:#101a28f5}
 .experience-panel-heading{display:flex;align-items:center;gap:8px;padding:8px 14px 0 20px;flex:none;min-height:60px}.experience-panel-heading nav{display:flex;flex:1;justify-content:space-between;gap:6px;border-bottom:1px solid #ceddf01a}.experience-panel-heading [role=tab]{position:relative;border:0;border-radius:0;background:none;min-height:48px;padding:8px 4px;font-size:14px;color:#a9b8cb;cursor:pointer}.experience-panel-heading [aria-selected=true]{color:var(--experience-accent)}.experience-panel-heading [aria-selected=true]:after{content:'';position:absolute;bottom:-1px;height:1px;background:var(--experience-accent);left:4px;right:4px}
@@ -184,12 +193,35 @@
   .moment-actions button { font-size: 13px; }
 }
 @media(prefers-reduced-motion:no-preference) {
-  .experience-app[data-immersed] .moment-caption { animation: experience-panel-in 700ms ease-out; }
-  .experience-app[data-resting] .experience-chrome { transition: opacity 1.25s ease-out; }
   .experience-app[data-view=earth]:not([data-opening],[data-composing]):not(:has(.moment-dissolve canvas)) .experience-world { transition: opacity .62s ease-out; }
 }
-.experience-app[data-resting] .experience-chrome { opacity: 0; }
-.experience-app[data-resting] .experience-chrome * { pointer-events: none!important; }
+.experience-app[data-immersed]:not([data-reveal=controls]) .experience-toolbar { visibility: hidden; }
+.moment-intro { display: none; }
+.experience-app[data-reveal=intro] .moment-caption {
+  bottom: max(6svh,env(safe-area-inset-bottom));
+  color: #ffefd1; text-shadow: 0 1px 6px #000, 0 0 22px #000;
+}
+.experience-app[data-reveal=intro] .moment-caption::before { content: none; }
+.experience-app[data-reveal=intro] .moment-caption > :not(.moment-intro) { display: none; }
+.experience-app[data-reveal=intro] .moment-intro {
+  display: block; font: 400 clamp(18px,2.7vh,24px)/1.65 var(--song); letter-spacing: .09em;
+}
+.moment-intro small { display: block; font-size: 13px; color: #e3e7ec; letter-spacing: .12em; }
+.experience-app[data-immersed]:is([data-quiet],:not([data-reveal])) :is(.experience-chrome,.sky-labels,.experience-sky-notes) {
+  opacity: 0;
+}
+.experience-app[data-immersed]:is([data-quiet],:not([data-reveal])) :is(.experience-chrome,.sky-labels,.experience-sky-notes) * {
+  pointer-events: none!important;
+}
+@media(prefers-reduced-motion:no-preference) {
+  .experience-app[data-reveal=intro] .moment-intro { animation: moment-reveal .95s ease-out; }
+  .experience-app[data-immersed] :is(.sky-labels,.experience-sky-notes) { transition: opacity .35s ease; }
+  .experience-app[data-quiet] :is(.experience-chrome,.sky-labels,.experience-sky-notes) { transition: opacity .85s ease-out; }
+  .experience-app[data-immersed]:not([data-reveal]) .experience-chrome { transition: none; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .experience-app[data-immersed] .experience-chrome { transition: none; }
+}
 
 .moment-dissolve { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
 .moment-dissolve canvas { width: 100%; height: 100%; display: block; }
@@ -198,14 +230,8 @@
 .sky-moment small { font: 12px/2 system-ui; color: #c8d4e3; }
 @media(prefers-reduced-motion:no-preference) {
   @keyframes moment-reveal { from { opacity: 0; } to { opacity: 1; } }
-  .moment-caption[data-intro] .moment-body { animation: moment-reveal 1.2s .55s backwards; }
-  .moment-caption[data-intro] .moment-body:focus-within { animation-duration: 0s; animation-delay: 0s; }
   .experience-app[data-view=sky] .sky-canvas { animation: moment-reveal .8s ease-out; }
-  .experience-app[data-immersed] .sky-labels { transition: opacity .45s ease; }
-  .experience-app[data-resting] .sky-labels { transition-duration: 1.25s; }
 }
-.experience-app[data-resting] .sky-labels { opacity: 0; }
-.experience-app[data-resting] .sky-labels button { pointer-events: none; }
 
 .sky-switch, .sky-almanac, .sky-years {
   display:flex; align-items:center; gap:22px;
@@ -237,13 +263,32 @@
 @media(max-width:720px) {
   .sky-almanac { left:20px; right:20px; flex-direction:column; align-items:stretch; gap:5px; bottom:max(14px,env(safe-area-inset-bottom)); }
   .sky-years { justify-content:space-between; padding-bottom:0; gap:6px; }
-  .sky-switch { left:14px; gap:15px; top:max(8px,env(safe-area-inset-top)); font-size:13px; }
+  .sky-switch { left:14px; gap:12px; top:max(8px,env(safe-area-inset-top)); font-size:13px; }
 }
-@media(max-width:365px) {
-  .sky-switch { top:56px; left:18px; }
+@media(max-width:345px) {
+  .sky-switch { left:12px; gap:9px; }
+  .experience-toolbar.is-immersed .experience-toolbar-actions { gap:0; }
 }
 @media(max-height:510px) {
   .sky-almanac { bottom:6px; flex-direction:row; align-items:flex-end; font-size:12px; }
   .sky-epoch p:first-child {font-size:16px}
   .sky-years button {font-size:16px; min-width:40px}
+}
+
+@media (prefers-reduced-motion:no-preference) {
+  :root:has(.experience-app[data-view=sky][data-immersed]) { view-transition-name: none; }
+  .experience-app[data-view=sky][data-immersed] .sky-canvas { view-transition-name: epoch-sky; }
+  .experience-app[data-view=sky][data-immersed] .sky-switch { view-transition-name: epoch-tabs; }
+  .experience-app[data-view=sky][data-immersed] .experience-toolbar { view-transition-name: epoch-tools; }
+  .experience-app[data-view=sky][data-immersed] .sky-almanac { view-transition-name: epoch-dates; }
+  :root:has(.experience-app[data-view=sky][data-immersed])::view-transition { pointer-events: none; }
+  ::view-transition-group(epoch-tools), ::view-transition-group(epoch-dates), ::view-transition-group(epoch-tabs) {
+    z-index: 1; animation-duration: 0s; pointer-events: none;
+  }
+  ::view-transition-group(epoch-sky) { animation-duration: .85s; pointer-events: none; }
+  ::view-transition-new(epoch-sky) { animation: none; mix-blend-mode: normal; }
+  ::view-transition-old(epoch-sky) {
+    z-index: 1; mix-blend-mode: normal;
+    animation: moment-reveal .85s ease-in-out reverse forwards;
+  }
 }

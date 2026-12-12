@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 
 export type LocalAudioTrack = {
   title: string;
@@ -11,7 +12,8 @@ type LocalAudioPlayerProps = {
   basePath?: string;
   tracks: LocalAudioTrack[];
   autoPlay?: boolean;
-  playOnFirstInteraction?: boolean;
+  playOnFirstInteraction?: boolean | 'entry';
+  portal?: HTMLElement | null;
   compact?: boolean;
   brightness?: number;
 };
@@ -20,7 +22,7 @@ type LocalAudioPlayerProps = {
 // unverified remote tracks on the native playback path.
 function canFilter(src: string) {
   const origin = new URL(src, document.baseURI).origin;
-  return origin === location.origin || (origin === 'https://media.aitoshuu.me' && location.origin === 'https://aitoshuu.me');
+  return origin === location.origin || (origin === 'https://media.aitoshuu.me' && ['https://aitoshuu.me', 'https://aitoshuu.art'].includes(location.origin));
 }
 
 function setTone(filter: BiquadFilterNode, brightness: number) {
@@ -30,6 +32,7 @@ function setTone(filter: BiquadFilterNode, brightness: number) {
 
 const LocalAudioPlayer: React.FC<LocalAudioPlayerProps> = ({
   basePath = '',
+  portal,
   tracks,
   autoPlay = false,
   playOnFirstInteraction = true,
@@ -83,43 +86,27 @@ const LocalAudioPlayer: React.FC<LocalAudioPlayerProps> = ({
     void el.play().catch(() => {});
   }, [filtered]);
 
-  const firstInteraction = useRef<{ armed: boolean; cleanup?: () => void }>({
-    armed: false,
-  });
-
+  const started = useRef(false);
   useEffect(() => {
-    if (!playOnFirstInteraction) return;
-    firstInteraction.current.armed = true;
-
-    const handler = (ev: Event) => {
-      if (!firstInteraction.current.armed) return;
-      const root = rootRef.current;
-      if (root && ev.target instanceof Element && root.contains(ev.target)) {
-        return;
-      }
-      firstInteraction.current.armed = false;
+    if (!playOnFirstInteraction || started.current) return;
+    const events = new AbortController();
+    const handler = (event: Event) => {
+      const target = event.target;
+      if (!(target instanceof Element) || rootRef.current?.contains(target) || portal?.contains(target)) return;
+      if (playOnFirstInteraction === 'entry' && !(event.type === 'submit'
+        ? target.matches('.birth-form') : target.closest('[data-sound-entry]'))) return;
+      events.abort();
       const el = audioRef.current;
-      if (el && el.paused) {
-        play(el);
-      }
-      cleanup();
+      if (!started.current && el?.paused) play(el);
     };
+    const options = { capture: true, signal: events.signal };
+    window.addEventListener('click', handler, options);
+    if (playOnFirstInteraction === 'entry') window.addEventListener('submit', handler, options);
+    else window.addEventListener('keydown', handler, options);
+    return () => events.abort();
+  }, [playOnFirstInteraction, play, portal]);
 
-    const cleanup = () => {
-      window.removeEventListener('keydown', handler as any, true);
-      window.removeEventListener('touchstart', handler as any, true);
-      window.removeEventListener('click', handler as any, true);
-    };
-
-    window.addEventListener('keydown', handler as any, { once: true, capture: true });
-    window.addEventListener('touchstart', handler as any, { once: true, capture: true });
-    window.addEventListener('click', handler as any, { once: true, capture: true });
-
-    firstInteraction.current.cleanup = cleanup;
-    return cleanup;
-  }, [playOnFirstInteraction, play]);
-
-  const onPlay = () => setIsPlaying(true);
+  const onPlay = () => { started.current = true; setIsPlaying(true); };
   const onPause = () => {
     setIsPlaying(false);
     const context = graph.current?.context;
@@ -150,10 +137,7 @@ const LocalAudioPlayer: React.FC<LocalAudioPlayerProps> = ({
       ev.nativeEvent?.stopImmediatePropagation?.();
     }
     const el = audioRef.current; if (!el) return;
-    if (firstInteraction.current.armed && firstInteraction.current.cleanup) {
-      firstInteraction.current.cleanup();
-      firstInteraction.current.armed = false;
-    }
+    started.current = true;
     if (el.paused) { play(el); } else { el.pause(); }
   };
 
@@ -164,6 +148,14 @@ const LocalAudioPlayer: React.FC<LocalAudioPlayerProps> = ({
 
   return (
     <div ref={rootRef} style={{ width: compact ? 44 : '100%', height: 52, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      {portal && createPortal(
+        <button type="button" aria-label={isPlaying ? '暂停音乐' : '播放音乐'}
+          title={isPlaying ? '暂停音乐' : '播放音乐'} onClick={togglePlay}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            {isPlaying ? <path d="M3 10v4m4.5-8v12M12 3v18m4.5-13v8M21 10v4" />
+              : <path d="M3 10v4m4.5-4v8M12 3v5m0 6v7m4.5-13v5M21 10v4M3 3l18 18" />}
+          </svg>
+        </button>, portal)}
       <audio
         ref={audioRef}
         crossOrigin={filtered ? 'anonymous' : undefined}
