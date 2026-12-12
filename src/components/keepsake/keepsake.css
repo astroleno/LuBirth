@@ -26,3 +26,38 @@
 .keepsake-editor.is-unified .keepsake-heading h2{font-size:16px;letter-spacing:.04em;color:#cad2dd}.keepsake-format{display:flex;gap:20px}.keepsake-format button{min-height:44px;padding:8px 0;border:0;border-bottom:1px solid transparent;border-radius:0;background:none;color:#a9b6c8;font-size:14px;cursor:pointer}.keepsake-format [aria-pressed=true]{border-bottom-color:#dbc6a4;color:#eed9b8}
 .keepsake-editor.is-unified .keepsake-preview{background:none;border-radius:0;padding:0}.keepsake-editor.is-unified .keepsake-preview img{box-shadow:none}.keepsake-editor.is-unified .keepsake-templates label{border:0;border-bottom:1px solid #d1dfef1a;border-radius:0;background:none;padding:10px 0}.keepsake-editor.is-unified .keepsake-templates label:has(input:checked){background:none;border-color:#d2bc9855}.keepsake-editor.is-unified .keepsake-templates label>span{font-size:15px;letter-spacing:.04em}.keepsake-editor.is-unified .btn:not(.btn-primary){background:none;border-color:transparent;box-shadow:none;border-radius:0}
 @media(max-width:700px){.keepsake-editor.is-unified .keepsake-heading{gap:12px}.keepsake-editor.is-unified .keepsake-heading h2{display:none}.keepsake-format{gap:24px}.keepsake-editor.is-unified .keepsake-templates{gap:12px}.keepsake-editor.is-unified .keepsake-templates label>span{font-size:12px;letter-spacing:0}.keepsake-editor.is-unified .keepsake-workspace{gap:12px}.keepsake-editor.is-unified .keepsake-downloads{margin-top:10px}}
+.keepsake-layout {
+  display: flex;
+  gap: 4px;
+  padding: 3px;
+  margin: 16px 0 6px;
+  background: #121924;
+  border-radius: 7px;
+}
+.keepsake-layout button {
+  flex: 1;
+  background: none;
+  cursor: pointer;
+  border: none;
+  color: #b7c4d3;
+  min-height: 39px;
+  font-size: 13px;
+  border-radius: 5px;
+}
+.keepsake-layout button[aria-pressed=true] { color: #f4dfba; background: #2a333e; }
+.keepsake-fields { display: flex; flex-wrap: wrap; gap: 0 12px; }
+.keepsake-fields > label { gap: 6px; cursor: pointer; flex: 1; white-space: nowrap; }
+.keepsake-fields input { margin: 0; }
+.keepsake-fields .keepsake-signature { flex-basis: 100%; color: #bdcad9; }
+.keepsake-fields .keepsake-signature input { box-sizing: border-box; border-radius: 6px; }
+.keepsake-downloads .btn-primary { background: #e4cfaa!important; color: #142030!important; border: 0; border-radius: 6px; }
+@media(max-width:700px) {
+  .keepsake-layout { margin-top: 10px; }
+  .keepsake-controls { scroll-padding-block: 18px; }
+  .keepsake-fields .keepsake-signature input { margin-top: 5px; font-size: 16px; }
+  .keepsake-editor.is-unified .keepsake-workspace:has(.keepsake-signature input:focus) { grid-template-rows: minmax(72px,1fr) minmax(0,64%); }
+  .keepsake-editor.is-unified .keepsake-templates label { min-height: 44px; }
+  .keepsake-editor.is-unified .keepsake-templates small { display: none; }
+  .keepsake-controls legend { margin-bottom: 2px; }
+  .keepsake-editor.is-unified .keepsake-workspace { grid-template-rows: minmax(72px,1fr) minmax(0,56%); }
+}

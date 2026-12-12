@@ -26,7 +26,7 @@ export function createJourneyStore(ports: { session?: StoragePort; preferences?:
     if (value) {
       const saved = JSON.parse(value);
       const current = readObservation(saved.current), birth = readObservation(saved.birth), before = readObservation(saved.beforeHistory);
-      if (!current || (saved.birth && (!birth || birth.source.kind !== 'birth')) || (saved.beforeHistory && !before)) throw new Error('Invalid saved observation');
+      if (!current || (current.source.kind === 'forecast' && !birth) || (saved.birth && (!birth || birth.source.kind !== 'birth')) || (saved.beforeHistory && !before)) throw new Error('Invalid saved observation');
       state = { ...state, current, birth, beforeHistory: before };
     }
   } catch { state.storageWarning = '之前的观察记录未能读取，已使用示例天空。'; }
@@ -56,6 +56,13 @@ export function createJourneyStore(ports: { session?: StoragePort; preferences?:
       const parsed = readObservation(observation);
       if (!parsed || parsed.source.kind !== 'birth') throw new Error('Expected a valid personal observation');
       publish({ ...state, current: parsed, birth: parsed, beforeHistory: null });
+    },
+    showForecast(observation: Observation) {
+      const parsed = readObservation(observation);
+      if (!state.birth || parsed?.source.kind !== 'forecast'
+        || parsed.observer.latitude !== state.birth.observer.latitude
+        || parsed.observer.longitude !== state.birth.observer.longitude) throw new Error('未来月位与出生地不匹配。');
+      publish({ ...state, current: parsed, beforeHistory: null });
     },
     enterHistory(observation: Observation) {
       const parsed = readObservation(observation);

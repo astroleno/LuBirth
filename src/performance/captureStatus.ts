@@ -4,6 +4,7 @@ export type SceneCapturePair = Readonly<{ original: string; clean: string }>;
 export type SceneCapture = {
   (): string;
   (mode: 'original-and-clean'): SceneCapturePair;
+  (mode: 'still'): HTMLCanvasElement | undefined;
 };
 
 type CaptureWindow = Window & {
@@ -31,4 +32,20 @@ export function publishCaptureReady(ready: boolean): void {
 export function subscribeCaptureStatus(listener: () => void): () => void {
   window.addEventListener(CAPTURE_STATUS_EVENT, listener);
   return () => window.removeEventListener(CAPTURE_STATUS_EVENT, listener);
+}
+
+// The full-screen preview owns a frozen PNG. Keep the existing WebGL resources
+// alive, but stop scheduling scene frames until the last preview unmounts.
+const previewListeners = new Set<() => void>();
+let previews = 0;
+export const previewIsOpen = () => previews > 0;
+export function subscribePreview(listener: () => void) {
+  previewListeners.add(listener);
+  return () => { previewListeners.delete(listener); };
+}
+export function holdSceneForPreview() {
+  if (++previews === 1) previewListeners.forEach(listener => listener());
+  return () => {
+    if (--previews === 0) previewListeners.forEach(listener => listener());
+  };
 }

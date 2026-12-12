@@ -19,6 +19,16 @@ export function skyLight(sunAltitudeDeg: number) {
 }
 
 export type SkyLight = ReturnType<typeof skyLight>;
+
+// A display weight for diffuse moonlight, independent of the portrait's position.
+export function lunarExposure(illuminated: number, shadow?: { offset: Vec3; umbra: number } | null) {
+  const exposed = shadow ? smoothstep(-1, 1, Math.hypot(...shadow.offset) - shadow.umbra) : 1;
+  return illuminated * illuminated * exposed;
+}
+
+export function moonlitHaze(altitude: number, illuminated: number, shadow?: { offset: Vec3; umbra: number } | null) {
+  return smoothstep(0, 23, altitude) * lunarExposure(illuminated, shadow);
+}
 export type SkyAtmosphere = { sunDirection: Vec3; apparentSunDirection: Vec3; light: SkyLight; ground: boolean };
 
 const NIGHT_GROUND: Vec3 = [2, 6, 12];

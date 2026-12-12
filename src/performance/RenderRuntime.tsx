@@ -3,7 +3,8 @@ import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { RenderProfile } from './renderProfile';
 import { LiquidGlassRenderer } from './LiquidGlassRenderer';
-import { captureIsReady, getSceneCapture, publishCaptureReady, type SceneCapture, type SceneCapturePair } from './captureStatus';
+import { projectCameraSphereBounds } from './glassMarkerLayout';
+import { captureIsReady, getSceneCapture, previewIsOpen, publishCaptureReady, subscribePreview, type SceneCapture, type SceneCapturePair } from './captureStatus';
 import { adaptResolution, resolutionCeiling, type ResolutionState } from './adaptiveResolution';
 import { FrameCadence, GpuTimer, percentile } from '../spikes/sky/skyPerformance';
 import type { Observation } from '../history/observation';
@@ -23,7 +24,9 @@ export type EarthCompositionFrame = {
 };
 
 /** Drive only the requested frames; stop GPU work while the tab is hidden. */
-export function RenderRuntime({ profile, presentation, expectedBackgroundKey, onPresented, openingCover = false }: {
+export function RenderRuntime({ profile, restingFps, presentation, expectedBackgroundKey, onPresented, openingCover = false, onMomentTap }: {
+  onMomentTap?: () => void;
+  restingFps?: number;
   profile: RenderProfile;
   // Undefined preserves standalone scene callers; null means the requested composition is pending.
   presentation?: Observation | null;
@@ -35,6 +38,7 @@ export function RenderRuntime({ profile, presentation, expectedBackgroundKey, on
   const glass = useRef<LiquidGlassRenderer | null>(null);
   const sceneStats = useRef({ triangles: 0, calls: 0 });
   const frames = useRef(0);
+  const resting = useRef(false);
   const captureRef = useRef<SceneCapture | null>(null);
   const publishedPresentation = useRef<{ observation: Observation; quality: EarthPresentationQuality } | null>(null);
   const resolution = useRef<ResolutionState>({ dpr: 1, slow: 0, fast: 0 });
@@ -42,6 +46,43 @@ export function RenderRuntime({ profile, presentation, expectedBackgroundKey, on
   const booting = useRef(openingCover && !(window as any).__lubirthOverlayFading);
   const renderTiming = useRef({cpu:[] as number[],gpu:[] as number[],frames:0});
   const validationTimer = useRef<GpuTimer | null>(null);
+  useEffect(() => {
+    if (!onMomentTap) return;
+    const canvas = gl.domElement;
+    // Use the current projection only on a tap. No per-frame hit mesh or DOM tracking.
+    let down: PointerEvent | null = null;
+    const start = (event: PointerEvent) => { down = event.isPrimary && event.button === 0 ? event : null; };
+    const cancel = () => { down = null; };
+    const end = (event: PointerEvent) => {
+      const first = down;
+      down = null;
+      if (!first || first.pointerId !== event.pointerId || previewIsOpen()
+        || Math.hypot(first.clientX - event.clientX, first.clientY - event.clientY) > 7) return;
+      const rect = canvas.getBoundingClientRect();
+      const x = event.clientX - rect.left, y = event.clientY - rect.top;
+      const marker = glass.current?.stats.markerBounds;
+      if (marker && Math.hypot(x - (marker.left + marker.right) / 2, y - (marker.top + marker.bottom) / 2) < 24) {
+        onMomentTap();
+        return;
+      }
+      const moon = scene.getObjectByName('moonMesh');
+      if (!(moon instanceof THREE.Mesh) || !moon.visible || moon.userData.placement !== 'portrait') return;
+      if (!moon.geometry.boundingSphere) moon.geometry.computeBoundingSphere();
+      const sphere = moon.geometry.boundingSphere?.clone().applyMatrix4(moon.matrixWorld).applyMatrix4(camera.matrixWorldInverse);
+      const bounds = sphere && projectCameraSphereBounds(sphere, camera.projectionMatrix.elements, rect.width, rect.height);
+      if (!bounds) return;
+      const { left, right, top, bottom } = bounds;
+      if (Math.hypot((2*x-left-right)/Math.max(44,right-left), (2*y-top-bottom)/Math.max(44,bottom-top)) <= 1) onMomentTap();
+    };
+    canvas.addEventListener('pointerdown', start);
+    canvas.addEventListener('pointercancel', cancel);
+    canvas.addEventListener('pointerup', end);
+    return () => {
+      canvas.removeEventListener('pointerdown', start);
+      canvas.removeEventListener('pointercancel', cancel);
+      canvas.removeEventListener('pointerup', end);
+    };
+  }, [gl, scene, camera, onMomentTap]);
   useEffect(() => {
     if (!import.meta.env.DEV || new URLSearchParams(location.search).get('spatialtest') !== '1') return;
     validationTimer.current = new GpuTimer(gl.getContext());
@@ -96,7 +137,7 @@ export function RenderRuntime({ profile, presentation, expectedBackgroundKey, on
   }, [presentation, expectedBackgroundKey, invalidate]);
   useFrame(() => {
     // R3F can still deliver an already queued frame after a visibility change.
-    if (document.hidden) return;
+    if (document.hidden || previewIsOpen()) return;
     // Canvas resize/layout updates can reapply its declarative DPR. Restore the
     // adaptive value before drawing so mode transitions never jump back to the
     // full device DPR for an expensive frame.
@@ -148,6 +189,7 @@ export function RenderRuntime({ profile, presentation, expectedBackgroundKey, on
         onPresented?.(presentation, quality);
       }
     }
+    if (booting.current && textureReady) return;
     const now = performance.now();
     if (now < sample.current.since) return;
     sample.current.frames++;
@@ -156,6 +198,12 @@ export function RenderRuntime({ profile, presentation, expectedBackgroundKey, on
     // then use long windows so visible resolution changes remain infrequent.
     if (elapsed < (booting.current ? 500 : 2000)) return;
     sample.current.fps = sample.current.frames * 1000 / elapsed;
+    // A deliberate pause or slow cloud drift is not a missed frame budget.
+    if (resting.current) {
+      sample.current.since = now;
+      sample.current.frames = 0;
+      return;
+    }
     const next = adaptResolution(resolution.current, sample.current.fps, profile.fps, ceiling);
     if (Math.abs(next.dpr - resolution.current.dpr) > 0.001) setDpr(next.dpr);
     resolution.current = next;
@@ -163,30 +211,48 @@ export function RenderRuntime({ profile, presentation, expectedBackgroundKey, on
     sample.current.frames = 0;
   }, 1);
   useEffect(() => {
-    let request: number;
+    let request: number, timer: number;
+    const host = gl.domElement.closest('[data-experience-root]');
+    const drift = () => {
+      if (document.hidden || previewIsOpen() || !resting.current || !restingFps) return;
+      invalidate();
+      timer = window.setTimeout(drift, 1000 / restingFps);
+    };
     const cadence = new FrameCadence(1000 / profile.fps);
     const tick = (now: number) => {
-      if (document.hidden) return;
-      if (cadence.take(now)) invalidate();
+      if (document.hidden || previewIsOpen()) return;
+      // Once the textured shot is ready, the opaque ink opening still covers it.
+      // Asset changes invalidate independently. Resume cadence at the first fade.
+      if ((!booting.current || publishedPresentation.current?.quality !== 'textured') && cadence.take(now)) invalidate();
       request = requestAnimationFrame(tick);
     };
     const update = () => {
       cancelAnimationFrame(request);
+      clearTimeout(timer);
+      resting.current = restingFps !== undefined && !!host?.hasAttribute('data-resting');
       cadence.reset();
-      setFrameloop(document.hidden ? 'never' : 'demand');
+      const paused = document.hidden || previewIsOpen();
+      setFrameloop(paused ? 'never' : 'demand');
       sample.current = { since: performance.now(), frames: 0, fps: 0 };
       resolution.current.slow = resolution.current.fast = 0;
-      if (!document.hidden) {
+      if (!paused) {
         invalidate();
-        request = requestAnimationFrame(tick);
+        if (resting.current) {
+          if (restingFps) timer = window.setTimeout(drift, 1000 / restingFps);
+        } else request = requestAnimationFrame(tick);
       }
     };
+    const observer = new MutationObserver(update);
+    if (host && restingFps !== undefined) observer.observe(host, { attributes: true, attributeFilter: ['data-resting'] });
     update();
+    const unsubscribePreview = subscribePreview(update);
     document.addEventListener('visibilitychange', update);
     // Render and read in the same task: screenshots do not need a persistent buffer.
     function capture(): string;
     function capture(mode: 'original-and-clean'): SceneCapturePair;
-    function capture(mode?: 'original-and-clean') {
+    function capture(mode: 'still'): HTMLCanvasElement | undefined;
+    function capture(mode?: 'original-and-clean' | 'still') {
+      if (mode === 'still' && profile.quality === 'battery') return;
       scene.updateMatrixWorld(true);
       renderScene();
       const clean = mode === 'original-and-clean' ? gl.domElement.toDataURL('image/png') : undefined;
@@ -196,6 +262,17 @@ export function RenderRuntime({ profile, presentation, expectedBackgroundKey, on
         highQualityMarker: !profile.mobile && profile.quality !== 'battery',
         moon: scene.getObjectByName('moonMesh'),
       });
+      if (mode === 'still') {
+        const source = gl.domElement;
+        const scale = Math.min(1, Math.sqrt(1_500_000 / (source.width * source.height)));
+        const still = document.createElement('canvas');
+        still.width = Math.round(source.width * scale);
+        still.height = Math.round(source.height * scale);
+        const context = still.getContext('2d', { alpha: false });
+        if (!context) return;
+        context.drawImage(source, 0, 0, still.width, still.height);
+        return still;
+      }
       const original = gl.domElement.toDataURL('image/png');
       return clean === undefined ? original : { original, clean };
     }
@@ -203,8 +280,11 @@ export function RenderRuntime({ profile, presentation, expectedBackgroundKey, on
       profile,
       frames: frames.current,
       measuredFps: sample.current.fps,
+      resting: resting.current,
+      targetFps: resting.current ? restingFps : profile.fps,
       effectiveDpr: resolution.current.dpr,
       hidden: document.hidden,
+      previewPaused: previewIsOpen(),
       drawingBuffer: [gl.domElement.width, gl.domElement.height],
       triangles: sceneStats.current.triangles,
       calls: sceneStats.current.calls,
@@ -258,6 +338,9 @@ export function RenderRuntime({ profile, presentation, expectedBackgroundKey, on
     invalidate();
     return () => {
       cancelAnimationFrame(request);
+      clearTimeout(timer);
+      observer.disconnect();
+      unsubscribePreview();
       document.removeEventListener('visibilitychange', update);
       if (getSceneCapture() === capture) {
         delete (window as any).captureLuBirth;
@@ -266,6 +349,6 @@ export function RenderRuntime({ profile, presentation, expectedBackgroundKey, on
       }
       if (captureRef.current === capture) captureRef.current = null;
     };
-  }, [gl, scene, camera, invalidate, setFrameloop, profile, renderScene]);
+  }, [gl, scene, camera, invalidate, setFrameloop, profile, restingFps, renderScene]);
   return null;
 }

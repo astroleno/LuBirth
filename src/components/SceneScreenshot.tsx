@@ -2,7 +2,7 @@ import React from 'react';
 import { createPortal } from 'react-dom';
 import { journeyStore } from '../history/journeyStore';
 import { captureKeepsakeDraft, type KeepsakeDraft } from '../keepsake/draft';
-import { captureIsReady, getSceneCapture, subscribeCaptureStatus } from '../performance/captureStatus';
+import { captureIsReady, getSceneCapture, holdSceneForPreview, subscribeCaptureStatus } from '../performance/captureStatus';
 import './SceneScreenshot.css';
 
 const KeepsakeEditor = React.lazy(() => import('./keepsake/KeepsakeEditor'));
@@ -24,12 +24,14 @@ export function SceneScreenshot({ label = '截图', unified = false, blocked = f
   React.useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
   React.useEffect(() => {
     if (!image) return;
+    const resumeScene = holdSceneForPreview();
     const background = Array.from(dialogRef.current?.parentElement?.children ?? [])
       .filter((element): element is HTMLElement => element instanceof HTMLElement && element !== dialogRef.current)
       .map(element => ({ element, inert: element.inert }));
     background.forEach(({ element }) => { element.inert = true; });
     closeRef.current?.focus();
     return () => {
+      resumeScene();
       background.forEach(({ element, inert }) => { element.inert = inert; });
       triggerRef.current?.focus();
     };

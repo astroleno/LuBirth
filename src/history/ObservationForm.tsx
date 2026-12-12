@@ -163,9 +163,10 @@ export default function ObservationForm({ initial, onSave, active = true, submit
   initial: Observation; onSave: (observation: Observation) => void; active?: boolean; submitLabel?: string;
 }) {
   const id = useId();
-  const [date, setDate] = useState(initial.civilDate);
+  const [date, setDate] = useState(initial.source.kind === 'birth' ? initial.civilDate : '');
   const [dateMode, setDateMode] = useState<'gregorian' | 'lunar'>('gregorian');
-  const [clock, setClock] = useState(initial.source.kind === 'birth' ? initial.clock : initial.clock.slice(0, 5));
+  const [clock, setClock] = useState(initial.source.kind === 'birth' ? initial.clock : '');
+  const [advanced, setAdvanced] = useState(false);
   const [place, setPlace] = useState(() => createObserverDraft(initial.observer));
   const observer = resolveObserverDraft(place);
   const [basisKind, setBasisKind] = useState<TimeBasis['kind']>(initial.source.kind === 'birth' ? initial.timeBasis.kind : 'iana');
@@ -191,10 +192,18 @@ export default function ObservationForm({ initial, onSave, active = true, submit
     else if (check.result?.kind === 'overlap' && fold) basis = check.result[fold];
   }
   const [error, setError] = useState(''), [saved, setSaved] = useState(false);
+  const needsZone = basisKind === 'iana' && !!observer && (!zone.trim() || !!check.error
+    || check.result?.kind === 'gap' || check.result?.kind === 'overlap'
+    || observer.alternateTimeZone === 'Asia/Urumqi' || (zone === 'Asia/Shanghai' && basis?.kind === 'iana' && basis.offsetSeconds === 29143));
+  const needsReview = needsZone || (basisKind === 'offset' && !basis);
+  const expanded = advanced || needsReview;
+  const timeSummary = basisKind === 'iana'
+    ? '当地时间' + (basis?.kind === 'iana' ? ' · ' + offsetSecondsLabel(basis.offsetSeconds) : '')
+    : basis ? timeBasisLabel(basis) : '固定 UTC 偏移';
   const clockField = <div><label htmlFor={id+'-clock'}>出生钟点</label><input id={id+'-clock'} type="time" aria-label="出生钟点"
     step={initial.source.kind === 'birth' && initial.clock.length > 5 ? 1 : 60} required value={clock}
     onChange={event => setClock(event.target.value)} /></div>;
-  return <form className="journey-form" onChange={() => { setSaved(false); setError(''); }} onSubmit={event => {
+  return <form className="journey-form birth-form" onChange={() => { setSaved(false); setError(''); }} onSubmit={event => {
     event.preventDefault();
     try {
       if (!observer) throw new Error('请从候选中选定出生地点，或补全有效坐标。');
@@ -204,13 +213,15 @@ export default function ObservationForm({ initial, onSave, active = true, submit
       setPlace(commitObserverDraft(place)); onSave(value); setError(''); setSaved(true);
     } catch (e) { setError((e as Error).message); }
   }}>
-    <div><label htmlFor={id+'-date-mode'}>出生日期历法</label>
-      <select id={id+'-date-mode'} value={dateMode} onChange={event => setDateMode(event.target.value as typeof dateMode)}>
-        <option value="gregorian">公历</option><option value="lunar">农历</option>
-      </select>
+    <div className="birth-heading">
+      <h2>你出生的那一刻</h2>
+      <div role="group" aria-label="出生日期历法">
+        <button type="button" aria-pressed={dateMode === 'gregorian'} onClick={() => setDateMode('gregorian')}>公历</button>
+        <button type="button" aria-pressed={dateMode === 'lunar'} onClick={() => setDateMode('lunar')}>农历</button>
+      </div>
     </div>
     {dateMode === 'gregorian' ? <div className="journey-columns">
-      <div><label htmlFor={id+'-date'}>出生日期 · 公历</label><input id={id+'-date'} type="date" aria-label="出生日期"
+      <div><label htmlFor={id+'-date'}>出生日期</label><input id={id+'-date'} type="date" aria-label="出生日期"
         min="0001-01-01" max="2999-12-31" required value={date} onChange={event => setDate(event.target.value)} /></div>
       {clockField}
     </div> : <><Suspense fallback={<p className="journey-hint" role="status">正在加载农历…</p>}>
@@ -224,19 +235,31 @@ export default function ObservationForm({ initial, onSave, active = true, submit
       }
       setPlace(value); setSaved(false); setError('');
     }} />
-    <div><label htmlFor={id+'-basis'}>钟点按什么时间记录</label>
-      <select id={id+'-basis'} value={basisKind} onChange={event => setBasisKind(event.target.value as TimeBasis['kind'])}>
-        <option value="iana">当地民用时间</option><option value="offset">固定 UTC 偏移</option>
-        <option value="local-mean-solar">地方平太阳时</option>
-      </select>
+    <div className="birth-time">
+      <button type="button" aria-expanded={expanded} aria-controls={id+'-settings'}
+        aria-disabled={needsReview || undefined}
+        onClick={() => { if (!needsReview) setAdvanced(!expanded); }}>
+        <span>{timeSummary}</span><span>{expanded ? needsReview ? '请核对' : '收起' : '时区与坐标'}</span>
+      </button>
+      {expanded && <div id={id+'-settings'} onFocus={() => setAdvanced(true)}>
+        {observer && place.mode === 'summary' && <p className="journey-hint">经纬度　{observer.longitude.toFixed(4)}°，{observer.latitude.toFixed(4)}°</p>}
+        <div><label htmlFor={id+'-basis'}>钟点按什么时间记录</label>
+          <select id={id+'-basis'} value={basisKind} onChange={event => setBasisKind(event.target.value as TimeBasis['kind'])}>
+            <option value="iana">当地民用时间</option><option value="offset">固定 UTC 偏移</option>
+            <option value="local-mean-solar">地方平太阳时</option>
+          </select>
+        </div>
+        {basisKind === 'iana' && <IanaTimeFields zone={zone} onZoneChange={setZoneOverride} check={check} fold={fold}
+          xinjiangClocks={observer?.alternateTimeZone === 'Asia/Urumqi'}
+          onFoldChange={value => setFoldChoice({ key: check.key, value })} />}
+        {basisKind === 'offset' && <OffsetField value={offset} onChange={setOffset} />}
+      </div>}
     </div>
-    {basisKind === 'iana' && <IanaTimeFields zone={zone} onZoneChange={setZoneOverride} check={check} fold={fold}
-      xinjiangClocks={observer?.alternateTimeZone === 'Asia/Urumqi'}
-      onFoldChange={value => setFoldChoice({ key: check.key, value })} />}
-    {basisKind === 'offset' && <OffsetField value={offset} onChange={setOffset} />}
-    {initial.source.kind === 'example' && <p className="journey-hint">上面是示例信息。填写并保存后，才会成为你的出生基准。</p>}
     {error && <p className="journey-error" role="alert">{error}</p>}
-    <button className="journey-primary" type="submit" disabled={!observer || !canUseDate || !clock || !basis}>{submitLabel}</button>
-    {saved && <p className="journey-status" role="status">出生时刻已保存，地月与观天共用这份时间地点。</p>}
+    <div className="birth-submit">
+      <button className="journey-primary" type="submit" disabled={!observer || !canUseDate || !clock || !basis}>{submitLabel}</button>
+      <p className="journey-hint">仅本次会话保存</p>
+    </div>
+    {saved && <p className="journey-status" role="status">已保存出生时刻</p>}
   </form>;
 }

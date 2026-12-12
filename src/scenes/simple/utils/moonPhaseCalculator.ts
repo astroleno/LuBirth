@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { getMoonPhaseName } from '../../../astro/moonAppearance';
+export { getMoonPhaseName };
 import { getMoonPhaseAtTime } from '../api/moonPhase';
 
 /**
@@ -11,21 +13,6 @@ export interface MoonPhaseResult {
   illumination: number;           // 照明比例 (0-1)
   phaseName: string;              // 月相名称
 }
-
-/**
- * 月相名称枚举
- */
-const MOON_PHASES = [
-  { name: '新月', minAngle: 0, maxAngle: 22.5 },
-  { name: '蛾眉月', minAngle: 22.5, maxAngle: 67.5 },
-  { name: '上弦月', minAngle: 67.5, maxAngle: 112.5 },
-  { name: '盈凸月', minAngle: 112.5, maxAngle: 157.5 },
-  { name: '满月', minAngle: 157.5, maxAngle: 202.5 },
-  { name: '亏凸月', minAngle: 202.5, maxAngle: 247.5 },
-  { name: '下弦月', minAngle: 247.5, maxAngle: 292.5 },
-  { name: '残月', minAngle: 292.5, maxAngle: 337.5 },
-  { name: '新月', minAngle: 337.5, maxAngle: 360 }
-];
 
 /**
  * 计算月相信息
@@ -74,14 +61,6 @@ function getDayOfYear(date: Date): number {
   start.setUTCHours(0, 0, 0, 0);
   const diff = date.getTime() - start.getTime();
   return Math.floor(diff / (1000 * 60 * 60 * 24));
-}
-
-/**
- * 获取月相名称
- */
-export function getMoonPhaseName(phaseAngle: number): string {
-  const phase = MOON_PHASES.find(p => phaseAngle >= p.minAngle && phaseAngle < p.maxAngle);
-  return phase?.name || '未知';
 }
 
 /**

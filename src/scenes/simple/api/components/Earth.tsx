@@ -1,6 +1,7 @@
 import React, { useMemo, useEffect } from 'react';
 import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
+import { cloudShellFragment, type CloudShell } from './cloudShell';
 import { useEarthSurfaceCache } from './useEarthSurfaceCache';
 import { logger } from '../../../../utils/logger';
 
@@ -78,7 +79,7 @@ export function Earth({
   cloudShadowMap,
   cloudShadowStrength = 0.4,
   enableCloudShadow = false,
-  cloudUvOffset = new THREE.Vector2(0, 0),
+  cloudShell,
   // DEM地形参数
   demNormalStrength = 3.0,
   demNormalWeight = 0.05,
@@ -159,7 +160,7 @@ export function Earth({
   cloudShadowMap?: THREE.Texture | null | undefined;
   cloudShadowStrength?: number;
   enableCloudShadow?: boolean;
-  cloudUvOffset?: THREE.Vector2;
+  cloudShell?: CloudShell;
   // DEM地形参数
   demNormalStrength?: number;
   demNormalWeight?: number;
@@ -185,6 +186,7 @@ export function Earth({
   onDrawn?: () => void;
   children?: React.ReactNode;
 }) {
+  const samples = cloudShell?.samples;
   const rotationRef = React.useRef<THREE.Group>(null);
   React.useLayoutEffect(() => {
     // Panorama animation mutates this group without changing yawDeg. Restore
@@ -230,6 +232,7 @@ export function Earth({
     
     const material = new THREE.ShaderMaterial({
       lights: true,
+      defines: samples ? { CLOUD_SAMPLES: samples } : {},
       uniforms: {
         // Clone mutable light uniforms, but keep textures owned by the loader.
         ...THREE.UniformsUtils.clone(THREE.UniformsLib.lights),
@@ -285,7 +288,8 @@ export function Earth({
         cloudShadowMap: { value: cloudShadowMap ?? SOLID.white },
         cloudShadowStrength: { value: cloudShadowStrength ?? 0.4 },
         enableCloudShadow: { value: enableCloudShadow && !!cloudShadowMap ? 1 : 0 },
-        // cloudUvOffset: { value: cloudUvOffset ?? new THREE.Vector2(0, 0) }, // 不再使用UV偏移方式
+        cloudField: { value: new THREE.Vector3() },
+        moonHaze: { value: new THREE.Vector4() },
         // DEM地形参数 - 只要有高度贴图就启用DEM法线计算
         enableDEMNormal: { value: earthDisplacement ? 1 : 0 },
         demNormalStrength: { value: demNormalStrength },
@@ -317,8 +321,14 @@ export function Earth({
         uniform float dispScale;
         uniform float dispMid;
         uniform float dispContrast;
-        
+        #ifdef CLOUD_SAMPLES
+          varying vec3 vEast;
+        #endif
+
         void main(){
+          #ifdef CLOUD_SAMPLES
+            vEast = mat3(modelMatrix) * vec3(normal.z, 0.0, -normal.x);
+          #endif
           vUv = uv;
           vec3 pos = position;
           vec3 nObj = normal;
@@ -446,7 +456,6 @@ export function Earth({
         uniform sampler2D cloudShadowMap;
         uniform float cloudShadowStrength;
         uniform int enableCloudShadow;
-        // uniform vec2 cloudUvOffset; // 不再使用UV偏移方式
         // DEM地形参数
         uniform int enableDEMNormal;
         uniform float demNormalStrength;
@@ -524,6 +533,8 @@ export function Earth({
         varying vec3 vViewW;
         varying vec3 vWorldPos;
         
+        ${cloudShellFragment}
+
         void main(){
           // 基础法线
           vec3 n = normalize(vNormalW);
@@ -593,12 +604,13 @@ export function Earth({
           // 组合阴影效果：相乘模式，两种阴影可以同时存在
           float terrainShadow = aoShadow * directionalShadow;
           float cloudShadow = 1.0;
-          if (enableCloudShadow == 1) {
-            // 使用UV坐标计算云层阴影，避免复杂的世界坐标转换
-            vec2 cloudUv = vUv;
-            float cloudDark = texture2D(cloudShadowMap, cloudUv).r; // 近似云量
-            cloudShadow = 1.0 - cloudShadowStrength * cloudDark;
-          }
+          #ifdef CLOUD_SAMPLES
+            vec4 clouds = cloudColumn(normalize(vNormalW), normalize(vViewW), normalize(lightDir), cloudShadow);
+          #else
+            if (enableCloudShadow == 1) {
+              cloudShadow -= cloudShadowStrength * texture2D(cloudShadowMap, vUv).r;
+            }
+          #endif
           float lightFactor = dayLight * sunI * shadowMask * cloudShadow * terrainShadow;
           // A方案：日面漫反射顶亮控制
           if (dayDiffuseGamma != 1.0) {
@@ -700,7 +712,13 @@ export function Earth({
           vec3 outerColor = vec3(0.1, 0.3, 0.6);  // 深蓝色
           vec3 rimColor = mix(outerColor, innerColor, innerRim) * rimEffect;
           
-          vec3 finalColor = dayCol + nightCol + nightGlowCol + nightEarthCol + liftCol + specCol + rimColor + tintCol;
+          vec3 finalColor = dayCol + nightCol + nightGlowCol + nightEarthCol + liftCol + specCol + tintCol;
+          #ifdef CLOUD_SAMPLES
+            finalColor = finalColor * (1.0 - clouds.a) + clouds.rgb;
+            rimColor *= 1.0 - 0.44 * smoothstep(0.0, 0.8, ndl);
+            rimColor *= 1.0 - 0.45 * clouds.a;
+          #endif
+          finalColor += rimColor;
           
           // Debug模式：显示高度信息
           if (debugMode == 1) {
@@ -773,6 +791,7 @@ export function Earth({
     normalMapStrength,
     normalFlipX,
     normalFlipY,
+    samples,
     displacementScaleRel,
     displacementMid,
     displacementContrast,
@@ -809,6 +828,12 @@ export function Earth({
 
   useFrame(() => {
     if (!earthDNMaterial) return;
+    if (cloudShell) {
+      earthDNMaterial.uniforms.cloudShadowMap.value = cloudShadowMap ?? SOLID.white;
+      earthDNMaterial.uniforms.moonHaze.value.set(...cloudShell.moon);
+      earthDNMaterial.uniforms.cloudField.value.set(Math.max(0.0001, cloudShell.height),
+        cloudShadowMap ? cloudShell.strength * 8 : 0, cloudShell.drift.current);
+    }
     earthDNMaterial.uniforms.surfaceCache.value = surfaceCache?.target.texture ?? SOLID.black;
     earthDNMaterial.uniforms.surfaceCacheReady.value = !!surfaceCache?.ready;
   });
@@ -888,9 +913,6 @@ export function Earth({
         if ((earthDNMaterial.uniforms as any).enableCloudShadow !== undefined) {
           (earthDNMaterial.uniforms as any).enableCloudShadow.value = enableCloudShadow && !!cloudShadowMap ? 1 : 0;
         }
-        // if ((earthDNMaterial.uniforms as any).cloudUvOffset !== undefined) {
-        //   (earthDNMaterial.uniforms as any).cloudUvOffset.value = cloudUvOffset ?? new THREE.Vector2(0, 0);
-        // }
         // DEM地形参数更新
         if ((earthDNMaterial.uniforms as any).enableDEMNormal !== undefined) {
           (earthDNMaterial.uniforms as any).enableDEMNormal.value = earthDisplacement ? 1 : 0;

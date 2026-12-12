@@ -13,7 +13,20 @@ type LocalAudioPlayerProps = {
   autoPlay?: boolean;
   playOnFirstInteraction?: boolean;
   compact?: boolean;
+  brightness?: number;
 };
+
+// The release check verifies anonymous CORS for the primary site. Leave
+// unverified remote tracks on the native playback path.
+function canFilter(src: string) {
+  const origin = new URL(src, document.baseURI).origin;
+  return origin === location.origin || (origin === 'https://media.aitoshuu.me' && location.origin === 'https://aitoshuu.me');
+}
+
+function setTone(filter: BiquadFilterNode, brightness: number) {
+  const now = filter.context.currentTime;
+  filter.gain.setTargetAtTime(-4 * (1 - brightness), now, .55);
+}
 
 const LocalAudioPlayer: React.FC<LocalAudioPlayerProps> = ({
   basePath = '',
@@ -21,6 +34,7 @@ const LocalAudioPlayer: React.FC<LocalAudioPlayerProps> = ({
   autoPlay = false,
   playOnFirstInteraction = true,
   compact = false,
+  brightness,
 }) => {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const rootRef = useRef<HTMLDivElement | null>(null);
@@ -35,6 +49,39 @@ const LocalAudioPlayer: React.FC<LocalAudioPlayerProps> = ({
     const u = (current?.file || '').replace(/^\/+/, '');
     return basePath ? `${basePath.replace(/\/+$/, '')}/${u}` : u;
   }, [current?.file, basePath]);
+
+  const graph = useRef<{ context: AudioContext; shelf: BiquadFilterNode } | null>(null);
+  const tone = useRef(brightness);
+  const filtered = brightness !== undefined && typeof AudioContext !== 'undefined' && canFilter(src);
+  useEffect(() => {
+    tone.current = brightness;
+    if (graph.current) setTone(graph.current.shelf, brightness ?? 1);
+  }, [brightness]);
+  useEffect(() => () => {
+    void graph.current?.context.close();
+    graph.current = null;
+  }, []);
+
+  const play = React.useCallback((el: HTMLAudioElement) => {
+    if (filtered && !graph.current) {
+      let context: AudioContext | undefined;
+      try {
+        context = new AudioContext();
+        const shelf = context.createBiquadFilter();
+        shelf.type = 'highshelf';
+        shelf.frequency.value = 2600;
+        setTone(shelf, tone.current ?? 1);
+        shelf.connect(context.destination);
+        context.createMediaElementSource(el).connect(shelf);
+        graph.current = { context, shelf };
+      } catch {
+        void context?.close();
+      }
+    }
+    const context = graph.current?.context;
+    if (context) void context.resume().catch(() => {});
+    void el.play().catch(() => {});
+  }, [filtered]);
 
   const firstInteraction = useRef<{ armed: boolean; cleanup?: () => void }>({
     armed: false,
@@ -53,7 +100,7 @@ const LocalAudioPlayer: React.FC<LocalAudioPlayerProps> = ({
       firstInteraction.current.armed = false;
       const el = audioRef.current;
       if (el && el.paused) {
-        el.play().catch(() => {});
+        play(el);
       }
       cleanup();
     };
@@ -70,10 +117,14 @@ const LocalAudioPlayer: React.FC<LocalAudioPlayerProps> = ({
 
     firstInteraction.current.cleanup = cleanup;
     return cleanup;
-  }, [playOnFirstInteraction]);
+  }, [playOnFirstInteraction, play]);
 
   const onPlay = () => setIsPlaying(true);
-  const onPause = () => setIsPlaying(false);
+  const onPause = () => {
+    setIsPlaying(false);
+    const context = graph.current?.context;
+    if (context?.state === 'running') void context.suspend().catch(() => {});
+  };
   const onEnd = () => {
     setIsPlaying(false);
     if (index < tracks.length - 1) setIndex((i) => i + 1); else setIndex(0);
@@ -88,7 +139,7 @@ const LocalAudioPlayer: React.FC<LocalAudioPlayerProps> = ({
   useEffect(() => {
     const el = audioRef.current; if (!el) return;
     try { el.currentTime = 0; } catch {}
-    if (autoPlay || isPlaying) { el.play().catch(() => {}); } else { el.pause(); }
+    if (autoPlay || isPlaying) { play(el); } else { el.pause(); }
   }, [src]);
 
   const togglePlay = (ev?: React.MouseEvent | React.KeyboardEvent) => {
@@ -103,7 +154,7 @@ const LocalAudioPlayer: React.FC<LocalAudioPlayerProps> = ({
       firstInteraction.current.cleanup();
       firstInteraction.current.armed = false;
     }
-    if (el.paused) { el.play().catch(() => {}); } else { el.pause(); }
+    if (el.paused) { play(el); } else { el.pause(); }
   };
 
   const handleSeek = (value: number) => {
@@ -115,12 +166,14 @@ const LocalAudioPlayer: React.FC<LocalAudioPlayerProps> = ({
     <div ref={rootRef} style={{ width: compact ? 44 : '100%', height: 52, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
       <audio
         ref={audioRef}
+        crossOrigin={filtered ? 'anonymous' : undefined}
         src={src}
+        loop={compact && tracks.length === 1}
         onPlay={onPlay}
         onPause={onPause}
         onEnded={onEnd}
-        onLoadedMetadata={onLoadedMetadata}
-        onTimeUpdate={onTimeUpdate}
+        onLoadedMetadata={compact ? undefined : onLoadedMetadata}
+        onTimeUpdate={compact ? undefined : onTimeUpdate}
         preload="none"
       />
 

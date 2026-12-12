@@ -53,3 +53,156 @@
 @media(prefers-reduced-motion:reduce){.experience-panel{animation:none}.experience-chrome,.experience-world{transition:none}}
 @media(max-width:600px){.experience-app[data-view=earth] .experience-panel{background:rgba(10,19,31,.96)}}
 @media(prefers-reduced-transparency:reduce),(prefers-contrast:more){.experience-app .experience-panel,.experience-app[data-view=earth] .experience-panel{background:#101a28;backdrop-filter:none;-webkit-backdrop-filter:none}.experience-toolbar{background:#02060cf0}.experience-toolbar.is-immersed{background:none}}
+
+/* Keep the birth action within reach even with lunar or clock controls open. */
+.experience-app[data-panel=birth] .experience-panel-content { scroll-padding-bottom: 100px; padding-bottom: 0; }
+.experience-app[data-panel=birth] .experience-panel-content > section { flex: none; }
+.birth-heading, .birth-time > button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.birth-heading h2 {
+  margin: 0;
+  font: 600 21px/1.5 "Songti SC", STSong, "Noto Serif CJK SC", serif;
+  letter-spacing: .04em;
+  color: #f5ead6;
+}
+.birth-heading button, .birth-time > button {
+  padding: 0;
+  min-height: 44px;
+  min-width: 44px;
+  background: none;
+  color: var(--experience-muted);
+  border: 0;
+  font-size: 13px;
+  cursor: pointer;
+}
+.birth-heading button[aria-pressed=true] { color: var(--experience-accent); text-decoration: underline; text-underline-offset: 7px; }
+.birth-form .journey-place-selection { border-bottom: 1px solid #cbdcf12e; padding-bottom: 4px; }
+.birth-form .journey-place-selection .journey-place-current { font-size: 16px; }
+.birth-form .journey-place-current small { display: none; }
+.birth-form .journey-place-selection button { padding-inline-end: 0; min-width: 44px; text-align: right; }
+.birth-time > button { width: 100%; font-size: 12px; text-align: left; margin-top: 8px; }
+.birth-time > button span:last-child { flex: none; color: var(--experience-accent); }
+.birth-form .birth-submit { position: sticky; bottom: 0; padding: 16px 0 12px; background: linear-gradient(transparent, #0b1522 16px 100%); z-index: 3; }
+.experience-panel .birth-submit .journey-primary { margin-top: 0; background: var(--experience-accent)!important; font-weight: 600; }
+.experience-panel .birth-submit .journey-primary:disabled { opacity: .65; }
+.experience-panel .birth-submit .journey-primary:enabled:hover { background: #f6dfb9!important; }
+.birth-form .birth-submit .journey-hint { margin: 9px 0 0; text-align: center; }
+@media(max-width:600px) {
+  .experience-app[data-panel=birth] .experience-panel { height: auto; max-height: min(76svh, 660px); }
+  .birth-form .journey-columns { grid-template-columns: minmax(0,1.17fr) minmax(0,1fr); }
+  .birth-form :is(input[type=date],input[type=time]) { box-sizing: border-box; appearance: none; }
+}
+@media(max-width:370px) {
+  .birth-heading h2 { font-size: 18px; }
+  .birth-heading button { min-width: 39px; }
+  .experience-panel .birth-form .journey-columns { gap: 10px; }
+}
+@media(max-height:460px) {
+  .birth-form .birth-submit { position: static; background: none; }
+}
+
+.moment-caption {
+  position: fixed;
+  left: max(28px,env(safe-area-inset-left));
+  bottom: max(18px,env(safe-area-inset-bottom));
+  max-width: min(440px,calc(100vw - 56px));
+  max-height: calc(100svh - 92px);
+  color: #eceff4;
+  text-shadow: 0 1px 6px #000, 0 1px 16px #000;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+.moment-caption { isolation: isolate; }
+.moment-caption[data-expanded=true]::before {
+  content: "";
+  position: absolute;
+  inset: -80px -200px -48px -80px;
+  pointer-events: none;
+  z-index: -1;
+  background: radial-gradient(ellipse at bottom left,#020812f5 0,#020812bd 46%,transparent 74%);
+}
+.moment-caption button {
+  min-height: 44px;
+  cursor: pointer;
+  text-align: left;
+  pointer-events: auto;
+  padding: 0;
+  color: #efd9b2;
+  font-size: 14px;
+  text-shadow: inherit;
+  border: 0;
+  background: none;
+}
+.moment-caption .moment-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  color: #fff4df;
+  font: 400 clamp(19px,2.7vh,25px)/1.4 var(--song);
+  letter-spacing: .05em;
+  max-width: 100%;
+}
+.moment-toggle svg,.moment-chevron { flex: none; }
+.moment-chevron { width: 7px; height: 7px; border-right: 1px solid #e4cfaa; border-bottom: 1px solid #e4cfaa; transform: rotate(45deg) translateY(-3px); margin-right: 5px; }
+.moment-caption[data-expanded=false] .moment-chevron { transform: rotate(225deg) translateY(-2px); }
+.moment-caption[data-expanded=false] .moment-toggle { font-size: 15px; letter-spacing: .02em; opacity: .85; }
+.moment-toggle span:first-of-type { white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+.moment-body { animation: experience-panel-in 320ms ease-out; }
+.moment-body p { margin: 0; font-size: 13px; line-height: 1.7; }
+.moment-actions { display: flex; gap: 26px; margin-top: 2px; }
+.moment-actions button { font: 15px var(--song); letter-spacing: .06em; }
+.moment-caption button:is(:hover,:focus-visible) { color: #fff; opacity: 1; }
+@media(max-width:600px) {
+  .moment-caption { left: max(20px,env(safe-area-inset-left)); max-width: calc(100vw - 40px); }
+  .moment-caption .moment-toggle { font-size: 21px; }
+}
+@media(max-height:520px) {
+  .moment-caption { bottom: max(8px,env(safe-area-inset-bottom)); }
+  .moment-caption[data-expanded=true] { overflow-y: auto; pointer-events: auto; background: #020812c9; padding-inline: 12px; }
+  .moment-caption .moment-toggle { font-size: 17px; }
+}
+@media(prefers-reduced-motion:reduce) { .moment-body { animation:none; } }
+
+.experience-app { --song: "Songti SC", STSong, "Noto Serif CJK SC", "SimSun", serif; }
+.experience-app[data-view=earth] .experience-observation p:first-child {
+  font-family: var(--song); letter-spacing: .09em; color: #ffe8bd;
+}
+.experience-app[data-view=earth] .experience-observation p:first-child { font-size: 18px; }
+.moment-caption button.moment-date {
+  color: #dde4ef; font: 14px/1.7 var(--song); letter-spacing: .055em; min-height: 36px;
+}
+.moment-date span { white-space: nowrap; }
+.moment-body .moment-facts p { color: #c4cedb; font-size: 12px; }
+@media(max-width:360px) {
+  .experience-app[data-view=earth] .experience-brand { display: none; }
+  .moment-actions { gap: 16px; }
+  .moment-actions button { font-size: 13px; }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .experience-app[data-immersed] .moment-caption { animation: experience-panel-in 700ms ease-out; }
+  .experience-app[data-resting] .experience-chrome { transition: opacity 1.25s ease-out; }
+  .experience-app[data-view=earth]:not([data-opening],[data-composing]):not(:has(.moment-dissolve canvas)) .experience-world { transition: opacity .62s ease-out; }
+}
+.experience-app[data-resting] .experience-chrome { opacity: 0; }
+.experience-app[data-resting] .experience-chrome * { pointer-events: none!important; }
+
+.moment-dissolve { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+.moment-dissolve canvas { width: 100%; height: 100%; display: block; }
+.sky-moment { font: 14px/1.7 var(--song); letter-spacing: .055em; }
+.sky-moment p:first-child { color: #fff0d8; font-size: 20px; }
+.sky-moment small { font: 12px/2 system-ui; color: #c8d4e3; }
+@media(prefers-reduced-motion:no-preference) {
+  @keyframes moment-reveal { from { opacity: 0; } to { opacity: 1; } }
+  .moment-caption[data-intro] .moment-body { animation: moment-reveal 1.2s .55s backwards; }
+  .moment-caption[data-intro] .moment-body:focus-within { animation-duration: 0s; animation-delay: 0s; }
+  .experience-app[data-view=sky] .sky-canvas { animation: moment-reveal .8s ease-out; }
+  .experience-app[data-immersed] .sky-labels { transition: opacity .45s ease; }
+  .experience-app[data-resting] .sky-labels { transition-duration: 1.25s; }
+}
+.experience-app[data-resting] .sky-labels { opacity: 0; }
+.experience-app[data-resting] .sky-labels button { pointer-events: none; }

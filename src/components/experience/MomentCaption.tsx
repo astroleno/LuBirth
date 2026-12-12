@@ -1,0 +1,57 @@
+import React from 'react';
+import type { CelestialState, ObserverState } from '../../astro/celestialState';
+import { observationStory } from '../../astro/observationStory';
+import type { Observation } from '../../history/observation';
+import { formatCivilDate } from '../../utils/formatCivilDate';
+import { MoonGlyph } from './MoonGlyph';
+
+export type CaptionMode = 'intro' | 'open' | 'quiet';
+
+export default function MomentCaption({ observation, celestial, observer, mode, onChange, onSky, onCompare, onReturn, lastComparison, onRevisit }: {
+  observation: Observation; celestial: CelestialState; observer: ObserverState;
+  mode: CaptionMode; onChange: (mode: CaptionMode) => void;
+  lastComparison?: Observation; onRevisit: (moment: Observation) => void;
+  onSky: () => void; onCompare: () => void; onReturn: () => void;
+}) {
+  const { phase, light, name, day, position, belowHorizon } = React.useMemo(() => observationStory(celestial, observer), [celestial, observer]);
+  const [more, setMore] = React.useState(false);
+  const history = observation.source.kind === 'history';
+  const forecast = observation.source.kind === 'forecast';
+  const open = mode !== 'quiet';
+  const title = history ? observation.source.label : formatCivilDate(observation.civilDate);
+  const place = observation.observer.name;
+  const date = observation.civilDate.replace(/-/g, '.').replace(/^0+/, '');
+  const origin = observation.timeSelection.origin;
+  const estimated = history && origin !== 'history-recorded-point';
+  return <section className="moment-caption" data-expanded={open} data-intro={(mode === 'intro' && !history) || undefined} aria-label={forecast ? '未来的月相' : history ? title : '你出生时的天空'}>
+    <button className="moment-toggle" aria-expanded={open} onClick={() => {
+      setMore(false); onChange(open ? 'quiet' : 'open');
+    }}>
+      <MoonGlyph phase={phase} size={22} />
+      <span>{title}</span>
+      <span className="moment-chevron" aria-hidden="true" />
+    </button>
+    {open && <div className="moment-body">
+      <button className="moment-date" aria-expanded={more} onClick={() => { onChange('open'); setMore(!more); }}>
+        {history && <span>{date} · </span>}
+        {history && observation.observer.precision === 'representative' ? place.replace(/代表点$/, '') : place}
+        <span> · {observation.clock}{estimated && ' 演示'}</span>
+        {!history && <span> · {name}{forecast && ' · 推算'}</span>}
+        {belowHorizon && <span>（地平线下）</span>}
+      </button>
+      {more && <div className="moment-facts">
+        <p>{history && name + ' · '}{day}，{position}。</p>
+        {name !== light && <p>{light}</p>}
+        {history && <p>{place} · {observation.timeSelection.label}</p>}
+        {!history && !forecast && lastComparison && <button onClick={onCompare}>相近月相</button>}
+      </div>}
+      <div className="moment-actions">
+        <button onClick={onSky}>{forecast ? '按月位观天' : '从此地观天'}</button>
+        {history || forecast ? <button onClick={onReturn}>回到我的天空</button>
+          : lastComparison ? <button onClick={() => onRevisit(lastComparison)} title={lastComparison.source.label}>
+            再看 {Number(lastComparison.civilDate.slice(0, 4))} 年
+          </button> : <button onClick={onCompare}>相近月相</button>}
+      </div>
+    </div>}
+  </section>;
+}

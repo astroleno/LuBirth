@@ -2,12 +2,13 @@ import { useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { SkyFrame } from './skyModel';
-import { SKY_ATMOSPHERE_GLSL } from './skyLight';
+import { moonlitHaze, SKY_ATMOSPHERE_GLSL } from './skyLight';
 import type { SkyLight } from './skyLight';
 import textureUrl from './data/milky-way-density.png';
 
-export function MilkyWay({ frame, ground, daylight, strength, atmosphere }: {
+export function MilkyWay({ frame, ground, daylight, strength, atmosphere, physicalMoon = false }: {
   frame: SkyFrame; ground: boolean; daylight: number; strength: number; atmosphere?: SkyLight;
+  physicalMoon?: boolean;
 }) {
   const { invalidate } = useThree();
   const [texture, setTexture] = useState<THREE.Texture | null>(null);
@@ -26,12 +27,13 @@ export function MilkyWay({ frame, ground, daylight, strength, atmosphere }: {
   const material = useMemo(() => new THREE.ShaderMaterial({ side: THREE.DoubleSide, depthTest: false, depthWrite: false,
     uniforms: { map: { value: null }, rotation: { value: new THREE.Matrix3() }, ground: { value: 1 }, brightness: { value: 0 },
       sunDirection: { value: new THREE.Vector3() }, apparentSunDirection: { value: new THREE.Vector3() },
-      skyAmounts: { value: new THREE.Vector3() } },
+      skyAmounts: { value: new THREE.Vector3() }, nightHaze: { value: 0 }, moonDirection: { value: new THREE.Vector4() } },
     vertexShader: `uniform mat3 rotation; varying vec2 skyUV; varying vec3 skyRay;
       void main(){ skyUV=uv; vec3 world=rotation*position.xzy; skyRay=world/110.; gl_Position=projectionMatrix*modelViewMatrix*vec4(world,1.); }`,
     fragmentShader: `uniform sampler2D map;
-      uniform float ground, brightness;
+      uniform float ground, brightness, nightHaze;
       uniform vec3 sunDirection, apparentSunDirection, skyAmounts;
+      uniform vec4 moonDirection;
       varying vec2 skyUV;
       varying vec3 skyRay;
 
@@ -39,11 +41,24 @@ export function MilkyWay({ frame, ground, daylight, strength, atmosphere }: {
 
       void main(){
         bool belowGround=ground>.5 && skyRay.y<0.;
-        if(belowGround && (skyAmounts.x<=0. || skyRay.y<-SKY_HAZE_WIDTH)) discard;
+        if(belowGround && skyRay.y<-SKY_HAZE_WIDTH) discard;
         vec3 color=skyAtmosphereColor(skyRay,sunDirection,apparentSunDirection,skyAmounts,ground);
+        if (ground > .5 && skyAmounts.x < 1.) {
+          float low = 1. - smoothstep(0., .60, skyRay.y);
+          float rim = 1. - smoothstep(0., .13, skyRay.y);
+          vec3 air = vec3(.006,.016,.040) + low * vec3(.014,.037,.073) + rim * vec3(.020,.031,.045);
+          air += nightHaze * (1. + low) * vec3(.022,.040,.062);
+          if (moonDirection.w * nightHaze > 0. && !belowGround) {
+            vec3 offset = normalize(skyRay) - moonDirection.xyz;
+            float angle2 = dot(offset, offset);
+            float scatter = .15 / (1. + 5500. * angle2) + .044 / (1. + 92. * angle2);
+            air += nightHaze * scatter * vec3(.88, .93, 1.);
+          }
+          color += air * (1. - skyAmounts.x) * smoothstep(-SKY_HAZE_WIDTH, 0., skyRay.y);
+        }
         if(brightness>0. && !belowGround) {
           float fade=ground>.5 ? smoothstep(0.,.10,skyRay.y) : 1.;
-          color+=texture2D(map,skyUV).rgb*vec3(.12,.17,.25)*brightness*fade;
+          color+=texture2D(map,skyUV).rgb*vec3(.18,.24,.33)*brightness*fade;
         }
         gl_FragColor=vec4(color,1.);
       }`,
@@ -58,9 +73,11 @@ export function MilkyWay({ frame, ground, daylight, strength, atmosphere }: {
     material.uniforms.brightness.value = galaxy ? strength * daylight : 0;
     material.uniforms.sunDirection.value.set(...frame.observer.sun.direction);
     material.uniforms.apparentSunDirection.value.set(...frame.apparentSun.direction);
+    material.uniforms.moonDirection.value.set(...frame.apparentMoon.direction, physicalMoon ? 1 : 0);
     material.uniforms.skyAmounts.value.set(atmosphere?.twilight ?? 0, atmosphere?.daylight ?? 0, atmosphere?.sunset ?? 0);
+    material.uniforms.nightHaze.value = ground ? moonlitHaze(frame.apparentMoon.altitudeDeg, frame.observer.phaseFraction, frame.earthShadow) : 0;
     invalidate();
-  }, [material, frame, galaxy, ground, strength, daylight, atmosphere, invalidate]);
-  return galaxy || atmosphere?.twilight ? <mesh geometry={geometry} material={material}
+  }, [material, frame, galaxy, ground, strength, daylight, atmosphere, physicalMoon, invalidate]);
+  return galaxy || atmosphere?.twilight || (ground && atmosphere) ? <mesh geometry={geometry} material={material}
     renderOrder={-30} frustumCulled={false} dispose={null} /> : null;
 }

@@ -158,7 +158,9 @@ export function mountInkHandwriting(options: Options): () => void {
   };
 
   const start = () => {
-    if (disposed || finished) return;
+    // A cached mask can be complete with its load event still queued.
+    if (disposed || finished || running) return;
+    mask.onload = mask.onerror = null;
     try {
       gl = canvas.getContext('webgl', { alpha: true, antialias: false, depth: false, stencil: false, premultipliedAlpha: true });
       if (!gl) return fallback();

@@ -5,7 +5,7 @@ import { ianaOffsetSeconds, isNamedTimeZone, type IanaTimeBasis } from './ianaTi
 type FixedTimeBasis = { kind: 'offset'; offsetMinutes: number } | { kind: 'local-mean-solar' };
 export type TimeBasis = FixedTimeBasis | IanaTimeBasis;
 export type TimeSelection = {
-  origin: 'user-input' | 'event-default-20' | 'legacy-demo' | 'system-example'
+  origin: 'lunar-forecast' | 'user-input' | 'event-default-20' | 'legacy-demo' | 'system-example'
     | 'history-recorded-point' | 'history-window-midpoint' | 'history-window-example' | 'history-related-point';
   ruleVersion: 'event-evening-v1' | null;
   label: string;
@@ -16,7 +16,7 @@ export type Observation = {
   clock: string;
   timeBasis: TimeBasis;
   observer: ObserverPlace;
-  source: { kind: 'birth' | 'history' | 'example'; label: string; recordId?: string; recordHash?: string; recordKind?: 'birth' | 'event' };
+  source: { kind: 'birth' | 'history' | 'example' | 'forecast'; label: string; recordId?: string; recordHash?: string; recordKind?: 'birth' | 'event' };
   assumptions: string[];
   timeSelection: TimeSelection;
 };
@@ -70,13 +70,14 @@ export function resolveObservation(date: string, clock: string, observer: Observ
     ? { origin: 'legacy-demo', ruleVersion: null, label: '此前保存的演示时刻。' }
     : source.kind === 'example' ? { origin: 'system-example', ruleVersion: null, label: '当前时刻示例。' }
       : { origin: 'user-input', ruleVersion: null, label: '用户填写的出生时刻。' }) : selection;
-  if (!['user-input', 'event-default-20', 'legacy-demo', 'system-example', 'history-recorded-point',
+  if (!['lunar-forecast', 'user-input', 'event-default-20', 'legacy-demo', 'system-example', 'history-recorded-point',
     'history-window-midpoint', 'history-window-example', 'history-related-point'].includes(timeSelection.origin)
     || typeof timeSelection.label !== 'string' || timeSelection.label.length > 500
     || (source.recordKind !== undefined && !['birth', 'event'].includes(source.recordKind))
     || (timeSelection.origin === 'event-default-20' && (source.kind !== 'history' || source.recordKind !== 'event'
       || !/^20:00(?::00)?$/.test(clock) || timeSelection.ruleVersion !== 'event-evening-v1'))
     || (timeSelection.origin !== 'event-default-20' && timeSelection.ruleVersion !== null)
+    || ((timeSelection.origin === 'lunar-forecast') !== (source.kind === 'forecast'))
     || (timeSelection.origin === 'system-example' && source.kind !== 'example')
     || ((timeSelection.origin === 'legacy-demo' || timeSelection.origin.startsWith('history-')) && source.kind !== 'history'))
     throw new Error('演示钟点来源无效，请重新选择。');
@@ -109,7 +110,7 @@ export function historyObservation(record: HistoryRecord, choices: {
 export function readObservation(value: unknown): Observation | null {
   try {
     const candidate = value as Observation;
-    if (!candidate || !['birth', 'history', 'example'].includes(candidate.source?.kind)
+    if (!candidate || !['birth', 'history', 'example', 'forecast'].includes(candidate.source?.kind)
       || typeof candidate.source.label !== 'string' || candidate.source.label.length > 300
       || !Array.isArray(candidate.assumptions) || candidate.assumptions.some(item => typeof item !== 'string')) return null;
     const parsed = resolveObservation(candidate.civilDate, candidate.clock, candidate.observer, candidate.timeBasis,

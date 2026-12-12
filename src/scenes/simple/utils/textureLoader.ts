@@ -334,7 +334,7 @@ const CLOSEUP_NIGHT_PATHS = TEXTURE_PATHS.earthNight.filter(path => textureTier(
 export function useTextureLoader(config: {
   useTextures: boolean; useClouds?: boolean; useMilkyWay?: boolean; useMoon?: boolean;
   loadMoonFallbackDetails?: boolean; stagedLowFirst?: boolean; maxSize?: number; anisotropy?: number;
-  closeupNightMaxSize?: number;
+  closeupNightMaxSize?: number; cloudAnisotropy?: number;
 }) {
   const enabled = !!config.useTextures;
   const options = { maxSize: config.maxSize, anisotropy: config.anisotropy, staged: config.stagedLowFirst };
@@ -361,7 +361,8 @@ export function useTextureLoader(config: {
   const earthNormal = null;
   const earthSpecular = useManagedTexture(TEXTURE_PATHS.earthSpecular, enabled && baseReady, { ...options, priority: 2 });
   const earthDisplacement = useManagedTexture(TEXTURE_PATHS.earthDisplacement, enabled && baseReady, { ...options, priority: 1 });
-  const earthClouds = useManagedTexture(TEXTURE_PATHS.earthClouds, enabled && baseReady && !!config.useClouds, { ...options, priority: 2 });
+  const earthClouds = useManagedTexture(TEXTURE_PATHS.earthClouds, enabled && baseReady && !!config.useClouds,
+    { ...options, anisotropy: config.cloudAnisotropy ?? options.anisotropy, priority: 2 });
   const moonDetailsEnabled = moonEnabled && baseReady && !!config.loadMoonFallbackDetails;
   const moonNormalMap = useManagedTexture(TEXTURE_PATHS.moonNormal, moonDetailsEnabled, { ...options, priority: 3 });
   const moonDisplacementMap = useManagedTexture(TEXTURE_PATHS.moonDisplacement, moonDetailsEnabled, { ...options, priority: 2 });

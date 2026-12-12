@@ -1,10 +1,11 @@
-import { createCelestialState, createObserverState } from '../astro/celestialState';
-import { getMoonPhaseName } from '../scenes/simple/utils/moonPhaseCalculator';
+import { apparentHorizonDisk } from '../astro/apparentHorizon';
+import { createCelestialState, createObserverState, type ObserverState } from '../astro/celestialState';
+import { moonAppearance } from '../astro/moonAppearance';
 import type { HistoryRecord } from './historyModel';
 import { defaultHistoryTimeBasis, resolveHistoryChoices } from './historyObservationPolicy';
 import { historyObservation } from './observation';
 
-function defaultPhaseObservation(record: HistoryRecord) {
+export function defaultPhaseObservation(record: HistoryRecord) {
   const { observer } = record.place;
   const choice = resolveHistoryChoices(record);
   if (!observer || !choice.clock) return null;
@@ -18,6 +19,14 @@ function defaultPhaseObservation(record: HistoryRecord) {
   }
 }
 
+export function moonHorizon(observer: ObserverState) {
+  const visibility = apparentHorizonDisk(observer.moon).visibility;
+  return {
+    visibility,
+    moonUpAtNight: visibility === 'above' && apparentHorizonDisk(observer.sun).visibility === 'below',
+  };
+}
+
 function computePhase(record: HistoryRecord) {
   const observation = defaultPhaseObservation(record);
   const documentedClock = observation?.timeSelection.origin === 'history-recorded-point' && observation.timeBasis.kind === 'offset';
@@ -25,10 +34,8 @@ function computePhase(record: HistoryRecord) {
   const observer = observation ? createObserverState(celestial, observation.observer) : null;
   const { cycleAngleDeg } = celestial;
   const illumination = observer?.phaseFraction ?? celestial.phaseFraction;
-  const name = getMoonPhaseName(cycleAngleDeg);
-  // Draw the bright limb on the right, then orient it relative to local zenith.
-  const terminatorRadius = (8.5 * Math.abs(1 - 2 * illumination)).toFixed(3);
-  const rotationDeg = observer?.brightLimbDefined ? observer.brightLimbAngleDeg - 90 : cycleAngleDeg < 180 ? 0 : 180;
+  const appearance = moonAppearance(cycleAngleDeg, observer, illumination);
+  const { name } = appearance;
   const clockLabel = record.date.status === 'conditional_gregorian_interpretation'
     ? '日期按公历解释，钟点按史载换算' : '按史载钟点与观测点计算';
   return {
@@ -36,10 +43,8 @@ function computePhase(record: HistoryRecord) {
       : observation ? `月相估算 · ${name}（默认演示钟点 ${observation.clock}）`
         : `月相估算 · ${name}（换算日期 12:00 UTC）`,
     estimated: !documentedClock,
-    cycleAngleDeg,
-    illumination,
-    rotationDeg,
-    illuminatedPath: `M10 1.5A8.5 8.5 0 0 1 10 18.5A${terminatorRadius} 8.5 0 0 ${illumination >= 0.5 ? 1 : 0} 10 1.5Z`,
+    horizon: observer && moonHorizon(observer),
+    ...appearance,
   };
 }
 

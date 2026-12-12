@@ -137,3 +137,22 @@
 .journey-record-source { color: #bdcde3; font-size: 11px; line-height: 1.65; }
 .journey-reuse-place .journey-hint { margin-bottom: 0; }
 .journey-reuse-place button, .journey-related { text-align: left; padding-inline: 0; overflow-wrap: anywhere; }
+.journey-scroll .journey-more { font-size: 13px; margin-top: 10px; }
+.moon-pairing-birth { display: flex; align-items: center; gap: 14px; }
+.moon-pairing-birth strong { font-size: 16px; font-weight: 500; color: #f3dfba; }
+.moon-pairing-birth p { margin: 2px 0; color: #c4cfdb; font-size: 12px; }
+.moon-pairing .journey-hint { margin: 16px 0 6px; }
+.moon-pairing-rows { border-top: 1px solid #cbdcf11c; }
+.journey-content .journey-scroll .moon-pairing-rows > button, .journey-panel .moon-pairing-rows > button { position: relative; padding-left: 68px; }
+.moon-pairing-rows .journey-record-phase { position: absolute; left: 6px; top: 50%; transform: translateY(-50%); }
+.moon-pairing-rows .journey-record-condition { display: none; }
+.moon-pairing-rows .journey-record-name { text-wrap: pretty; }
+.journey-pair-light { color: #e4cfaa; font-size: 12px; }
+.journey-scroll .future-moon {
+  width:100%; display:grid; grid-template-columns:42px 1fr auto; align-items:center;
+  gap:20px; padding:14px 6px; color:#f2dfbe; text-align:left; background:transparent;
+  border:0; border-bottom:1px solid #cbdcf11c; cursor:pointer;
+}
+.future-moon strong { display:block; font-size:15px; font-weight:500; }
+.future-moon strong + span { display:block; margin-top:5px; font-size:12px; color:#c4cfdb; }
+.future-moon:hover strong { color:white; }

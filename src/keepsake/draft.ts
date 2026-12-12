@@ -19,6 +19,10 @@ export type KeepsakeDraft = Readonly<{
 }>;
 export type CardOptions = {
   templateId: TemplateId;
+  layout: 'scroll' | 'print';
+  showPhase: boolean;
+  showLunar: boolean;
+  dedication: string;
   showClock: boolean;
   showPlace: boolean;
   signature: string;
@@ -69,7 +73,7 @@ export function captureKeepsakeDraft(input: {
     ...(input.cleanImage === undefined ? {} : { cleanSceneImage: input.cleanImage }),
     ...(historySummary ? { historySummary: { ...historySummary, time: historySummary.time && { ...historySummary.time } } } : {}),
     sourceWidth: size.width, sourceHeight: size.height, moonPlacement: input.moonPlacement,
-    templateId: defaultTemplate(observation.source.kind === 'history'), layoutVersion: 'birth-card-v1' as const });
+    templateId: observation.source.kind === 'forecast' ? 'earth-and-you' : defaultTemplate(observation.source.kind === 'history'), layoutVersion: 'birth-card-v1' as const });
 }
 export function cardSceneImage(draft: KeepsakeDraft) {
   return draft.cleanSceneImage ?? draft.sceneImage;
@@ -83,6 +87,7 @@ const HISTORY_CLOCK_NOTES: Record<Observation['timeSelection']['origin'], string
   'event-default-20': '史料仅载日期，默认当地 20:00 演示。',
   'user-input': '按自选钟点演示。',
   'legacy-demo': '沿用此前保存的演示钟点。',
+  'lunar-forecast': '未来月位推算。',
   'system-example': '按示例钟点演示。',
 };
 
@@ -95,12 +100,14 @@ function historyClockNote(origin: Observation['timeSelection']['origin'], time: 
   return HISTORY_CLOCK_NOTES[origin];
 }
 export function initialCardOptions(draft: KeepsakeDraft): CardOptions {
-  return { templateId: draft.templateId, showClock: false, showPlace: false, signature: '', textScale: 1, textPosition: .5 };
+  return { templateId: draft.templateId, layout: 'scroll', showPhase: true, showLunar: false, dedication: '',
+    showClock: false, showPlace: false, signature: '', textScale: 1, textPosition: .5 };
 }
 export function cardContext(draft: KeepsakeDraft, options: CardOptions, historySummary = draft.historySummary) {
   const { observation, moonPlacement } = draft;
   const history = observation.source.kind === 'history';
   const heading = history ? observation.source.label + ' · 历史演示'
+    : observation.source.kind === 'forecast' ? '未来的月相 · 推算'
     : observation.source.kind === 'example' ? '此时的地月 · 示例' : '你的出生天空';
   const summary = matchingHistorySummary(observation, historySummary);
   const date = formatCivilDate(observation.civilDate);
@@ -108,7 +115,7 @@ export function cardContext(draft: KeepsakeDraft, options: CardOptions, historyS
   if (options.showClock) details.push(observation.clock + ' · ' + (observation.timeBasis.kind === 'iana'
     ? offsetSecondsLabel(observation.timeBasis.offsetSeconds) : timeBasisLabel(observation.timeBasis)));
   if (options.showPlace) details.push(observerPlaceLabel(observation.observer));
-  const notes = moonPlacement === 'portrait' ? ['月球按合影构图。'] : [];
+  const notes: string[] = [];
   if (history) {
     const origin = observation.timeSelection?.origin ?? 'legacy-demo';
     notes.push(historyClockNote(origin, summary?.time));
@@ -122,6 +129,8 @@ export function cardContext(draft: KeepsakeDraft, options: CardOptions, historyS
     if (!options.showClock && observation.timeBasis.kind === 'local-mean-solar') notes.push('按地方平太阳时换算。');
     if (summary?.conditionalDate || observation.assumptions.some(item => item.includes('前推格里高利历')))
       notes.push('日期按前推公历作条件性解释。');
-  } else if (observation.source.kind === 'example') notes.push('当前示例，不代表真实出生时刻。');
-  return { heading, details, notes, signature: Array.from(options.signature.trim()).slice(0, 32).join('') };
+  } else if (observation.source.kind === 'forecast') notes.push('未来月位推算。');
+  else if (observation.source.kind === 'example') notes.push('当前示例，不代表真实出生时刻。');
+  return { heading, details, inscriptionNotes: notes,
+    notes: moonPlacement === 'portrait' ? ['月球按合影构图。', ...notes] : notes, signature: Array.from(options.signature.trim()).slice(0, 32).join('') };
 }

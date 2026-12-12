@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
+import { cloudLimbFragment, type CloudShell } from './cloudShell';
 import { logger } from '../../../../utils/logger';
 
 // 大气辉光增强组件 - A1任务：更自然与近地渐变
@@ -11,7 +12,9 @@ import { logger } from '../../../../utils/logger';
 // - offset参数：让大气辉光从地表向内偏移开始发光，用于填补高度贴图调整后的空隙
 //   当高度贴图产生地形凸起时，此参数避免大气层与地形之间的视觉空隙
 //   参数范围：0-0.02（0=从地表开始，0.001=默认偏移0.1%地球半径，0.02=最大偏移2%）
-export function AtmosphereEffects({ 
+export function AtmosphereEffects({
+  cloudMap,
+  cloudShell,
   radius, 
   lightDirection, 
   intensity = 1.0,
@@ -36,6 +39,8 @@ export function AtmosphereEffects({
   visible = true,
   renderOrder = 5
 }: {
+  cloudMap?: THREE.Texture | null;
+  cloudShell?: CloudShell;
   radius: number;
   lightDirection: THREE.Vector3;
   intensity?: number;
@@ -225,10 +230,12 @@ export function AtmosphereEffects({
   }, [lightDirection, intensity, color, thickness, fresnelPower, mainContrast, mainSoftness, useAlphaWeightedAdditive]);
 
   // 近地薄壳材质
+  const hasCloudLimb = !!cloudShell;
   const nearShellMaterial = useMemo(() => {
     if (!nearShell) return null;
     
     const mat = new THREE.ShaderMaterial({
+      defines: hasCloudLimb ? { CLOUD_LIMB: 1 } : {},
       vertexShader: `
         uniform float thickness;
         uniform float nearFactor;
@@ -283,6 +290,7 @@ export function AtmosphereEffects({
         varying float vFresnel;
         varying float vHeight;
         
+        ${cloudLimbFragment}
         void main() {
           // 光照方向计算
           float ndl = dot(normalize(vWorldNormal), normalize(lightDir));
@@ -349,6 +357,9 @@ export function AtmosphereEffects({
 
           // 颜色：地表增强
           vec3 finalColor = color * finalIntensity * 2.0;
+          #ifdef CLOUD_LIMB
+            finalColor = cloudLimb(rd, b / earthRadius, finalColor);
+          #endif
 
           // 轻微抖动降低条带
           float n = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898,78.233))) * 43758.5453);
@@ -361,6 +372,9 @@ export function AtmosphereEffects({
         }
       `,
       uniforms: {
+        limbMap: { value: null },
+        limbField: { value: new THREE.Vector3() },
+        moonHaze: { value: new THREE.Vector4() },
         lightDir: { value: lightDirection },
         intensity: { value: intensity },
         color: { value: new THREE.Color(color[0], color[1], color[2]) },
@@ -389,13 +403,20 @@ export function AtmosphereEffects({
       mat.blending = THREE.AdditiveBlending;
     }
     return mat;
-  }, [lightDirection, intensity, color, thickness, nearShell, radius, nearThicknessFactor, nearStrength, fresnelPower, nearContrast, nearSoftness, useAlphaWeightedAdditive]);
+  }, [hasCloudLimb, lightDirection, intensity, color, thickness, nearShell, radius, nearThicknessFactor, nearStrength, fresnelPower, nearContrast, nearSoftness, useAlphaWeightedAdditive]);
 
   useEffect(() => () => atmosphereMaterial.dispose(), [atmosphereMaterial]);
   useEffect(() => () => nearShellMaterial?.dispose(), [nearShellMaterial]);
 
   // 更新uniforms
   useFrame(() => {
+    if (nearShellMaterial && cloudShell) {
+      const { limbMap, limbField, moonHaze } = nearShellMaterial.uniforms;
+      limbMap.value = cloudMap ?? null;
+      limbField.value.set(Math.max(0.0001, cloudShell.height), cloudMap ? cloudShell.strength : 0,
+        cloudShell.drift.current - cloudShell.yawTurns);
+      moonHaze.value.set(...cloudShell.moon);
+    }
     if (atmosphereMaterial.uniforms.lightDir) {
       atmosphereMaterial.uniforms.lightDir.value.copy(lightDirection);
     }

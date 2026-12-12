@@ -88,21 +88,22 @@ function MetricsPanel({ dpr }: { dpr: number }) {
     <pre className="sky-raw-metrics" data-testid="sky-performance-json">{JSON.stringify(metrics)}</pre>
   </>;
 }
-const Scene = memo(function Scene({ frame, settings, items, light, dpr, view, orientation, labels, overlay, onView, moonPlacement, IauLayer }: {
+const Scene = memo(function Scene({ frame, settings, items, light, dpr, view, orientation, labels, overlay, onView, moonPlacement, IauLayer, immersed }: {
   frame: SkyFrame; settings: Settings; items: SkyCulture[]; light: SkyLight; dpr: number; view: React.MutableRefObject<SkyView>;
   orientation: SkyView; labels: SkyLabel[]; overlay: React.RefObject<HTMLDivElement>; onView: (view: SkyView) => void;
-  moonPlacement: MoonPlacement;
+  moonPlacement: MoonPlacement; immersed: boolean;
   IauLayer?: IauLayer;
 }) {
   return <Canvas frameloop={settings.measuring ? 'always' : 'demand'} dpr={dpr} camera={CAMERA} gl={GL_OPTIONS}
     fallback={<div className="sky-fallback">请使用支持 WebGL 的浏览器观看交互星空。</div>}>
-    <MilkyWay frame={frame} ground={settings.ground} daylight={light.starlight} strength={settings.galaxy} atmosphere={light} />
+    <MilkyWay frame={frame} ground={settings.ground} daylight={light.starlight} strength={settings.galaxy} atmosphere={light}
+      physicalMoon={moonPlacement === 'physical'} />
     {settings.art && light.starlight > 0 && <SkyArtwork items={items} frame={frame} ground={settings.ground}
       daylight={light.starlight} selected={settings.culture} />}
     <SkyObjects frame={frame} magnitude={settings.magnitude} culture={settings.culture} items={items}
       lines={settings.lines} daylight={light.starlight} dpr={dpr} ground={settings.ground} chinese={settings.system !== 'modern'} appearance={settings} view={view} />
     {IauLayer && <IauLayer frame={frame.observer.eqjToSky} ground={settings.ground} daylight={light.starlight} />}
-    <HorizonGuide twilight={light.twilight} />
+    {!immersed && <HorizonGuide twilight={light.twilight} />}
     <SolarSystemObjects frame={frame} placement={moonPlacement} ground={settings.ground}
       portraitSize={settings.moonSize ?? 1} light={light} />
     <SkyRuntime view={view} revision={orientation} labels={labels} overlay={overlay} measuring={settings.measuring} ground={settings.ground} onView={onView} />
@@ -115,12 +116,12 @@ class SkyBoundary extends Component<{ children: React.ReactNode }, { failed: boo
 }
 export type SkyViewState = { settings: Settings; orientation: SkyView; pane: Pane };
 export default function SkySpike({ observation, cultureVersion, onCultureChange, onEditObservation, initialState, onStateChange,
-  celestial, moonPlacement: controlledPlacement, onMoonPlacementChange, entryTransfer, chrome,
+  celestial, moonPlacement: controlledPlacement, onMoonPlacementChange, entryTransfer, chrome, immersed = false,
 }: {
   observation?: Observation; cultureVersion?: CultureVersion; onCultureChange?: (version: CultureVersion) => void;
   onEditObservation?: () => void; initialState?: SkyViewState; onStateChange?: (value: SkyViewState) => void;
   celestial?: CelestialState; moonPlacement?: MoonPlacement; onMoonPlacementChange?: (value: MoonPlacement) => void; entryTransfer?: ViewTransfer;
-  chrome?: SceneUIHost;
+  chrome?: SceneUIHost; immersed?: boolean;
 } = {}) {
   const mobile = useMobileLayout();
   const [settings, setSettings] = useState<Settings>(() => ({ ...INITIAL, ...initialState?.settings, system: cultureVersion || initialState?.settings.system || INITIAL.system })), [utcDraft, setUtcDraft] = useState(INITIAL.utc);
@@ -141,7 +142,10 @@ export default function SkySpike({ observation, cultureVersion, onCultureChange,
   const sharedUtc = observation?.utc;
   const items = useMemo(() => system.items.filter(item => !chinese || settings.group === 'all' || cultureGroup(item) === settings.group), [system, chinese, settings.group]);
   const frame = useMemo(() => createSkyFrame(catalog, sharedUtc ? new Date(sharedUtc) : parseUtcInput(settings.utc), location, settings.motion, celestial), [settings.utc, sharedUtc, location, settings.motion, celestial]);
-  const showIauBoundaries = !chinese && settings.iauBoundaries;
+  const unmarked = immersed && settings.culture === 'all';
+  const visibleSettings = useMemo(() => unmarked ? { ...settings, lines: false, art: false,
+    brightness: settings.brightness * 1.35 } : settings, [settings, unmarked]);
+  const showIauBoundaries = !unmarked && !chinese && settings.iauBoundaries;
   const [iauLayer, setIauLayer] = useState<IauLayer>();
   const [iauFailed, setIauFailed] = useState(false);
   useEffect(() => {
@@ -174,7 +178,8 @@ export default function SkySpike({ observation, cultureVersion, onCultureChange,
     if (!entryTransfer || lastTransfer.current === entryTransfer || !observation || entryTransfer.observationKey !== observationKey(observation)) return;
     lastTransfer.current = entryTransfer;
     if (entryTransfer.reason === 'locate-target' && entryTransfer.targetId === 'body:moon') {
-      const next = directionToSkyView(frame.apparentMoon.direction, view.current.fov);
+      const fov = observation.source.kind === 'forecast' ? Math.min(view.current.fov, 48) : view.current.fov;
+      const next = directionToSkyView(frame.apparentMoon.direction, fov);
       view.current = next; setOrientation(next);
     } else if (entryTransfer.reason === 'birth-point' && !initialState) {
       view.current = { ...NORTH_VIEW }; setOrientation({ ...NORTH_VIEW });
@@ -193,7 +198,7 @@ export default function SkySpike({ observation, cultureVersion, onCultureChange,
     </p>}
     {eclipseNote && <p className="sky-help">{eclipseNote}</p>}
   </>;
-  const labels = useMemo(() => [...CARDINALS, ...(settings.lines && light.starlight > .025 ? items.map(item => ({
+  const labels = useMemo(() => [...CARDINALS, ...(visibleSettings.lines && light.starlight > .025 ? items.map(item => ({
     id: item.id, name: settings.art && chinese && CHINESE_ARTWORK.has(item.id) ? CHINESE_ARTWORK.get(item.id)!.title : item.name,
     subtitle: settings.art && chinese && CHINESE_ARTWORK.has(item.id) ? item.name : undefined, cardinal: false,
     position: (item.id === settings.culture || chinese) && settings.art && item.image
@@ -203,7 +208,7 @@ export default function SkySpike({ observation, cultureVersion, onCultureChange,
       .filter((p):p is [number,number,number]=>p!==null) : undefined,
     priority: item.id === settings.culture ? 100 : isMajorCulture(item) ? 50 : 10,
   })).filter((item): item is typeof item & { position: [number, number, number] } => item.position !== null)
-    .sort((a, b) => b.priority - a.priority) : [])], [frame, items, settings.culture, settings.lines, settings.art, light.starlight, chinese]);
+    .sort((a, b) => b.priority - a.priority) : [])], [frame, items, settings.culture, visibleSettings.lines, settings.art, light.starlight, chinese]);
   const visibleStars = useMemo(() => catalog.stars.filter((star, i) => star[4] <= settings.magnitude
     && (!settings.ground || frame.positions[i * 3 + 1] >= 0)).length, [settings.magnitude, settings.ground, frame]);
   const selected = items.find(item => item.id === settings.culture);
@@ -331,7 +336,7 @@ export default function SkySpike({ observation, cultureVersion, onCultureChange,
   const artworkOpen = (!chrome || chrome.section === 'sky') && pane === 'detail' && !!selectedArtwork;
   return <main className="sky-spike" data-portrait={artworkOpen || undefined}
     style={settings.ground ? { backgroundColor: skyGroundCss(light.daylight) } : undefined}>
-    <SkyBoundary><div className="sky-canvas"><Scene frame={frame} settings={settings} items={items} light={light} dpr={dpr}
+    <SkyBoundary><div className="sky-canvas"><Scene frame={frame} immersed={immersed} settings={visibleSettings} items={items} light={light} dpr={dpr}
       view={view} orientation={orientation} labels={labels} overlay={overlay} onView={setOrientation} moonPlacement={moonPlacement}
       IauLayer={showIauBoundaries ? iauLayer : undefined} /></div></SkyBoundary>
     <div ref={overlay} className="sky-labels">{labels.map(label => label.cardinal

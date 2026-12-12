@@ -188,8 +188,8 @@ import { Earth } from './scenes/simple/api/components/Earth';
 import { BirthPointMarker } from './scenes/simple/api/components/BirthPointMarker';
 import { calculateCameraOrientationForBirthPoint, calculateBirthPointLocalFrame, alphaToScreenY, validateBirthPointAlignment } from './scenes/simple/utils/birthPointAlignment';
 import type { MoonTerrainStatus } from './scenes/simple/api/components/Moon';
-import { Clouds, CloudsWithLayers } from './scenes/simple/api/components/Clouds';
-import { IntegratedCloudSystem } from './scenes/simple/api/components/IntegratedCloudSystem';
+import { CloudsWithLayers } from './scenes/simple/api/components/Clouds';
+import { cloudMoon, type CloudShell } from './scenes/simple/api/components/cloudShell';
 import { AtmosphereEffects, setupAtmosphereConsoleCommands } from './scenes/simple/api/components/AtmosphereEffects';
 import { getEarthState, type TimeInterpretation } from './scenes/simple/api/earthState';
 import { toUTCFromLocal, calculateTerminatorLongitude } from './astro/ephemeris';
@@ -325,6 +325,7 @@ function SceneContent({
   latDeg,
   lonDeg,
   isAlignedAndZoomed,
+  arriving,
   examplePortrait,
   unified,
   fullMarkerLabel,
@@ -351,6 +352,7 @@ function SceneContent({
   latDeg: number;
   lonDeg: number;
   isAlignedAndZoomed: boolean;
+  arriving: boolean;
   examplePortrait: boolean;
   unified: boolean;
   fullMarkerLabel: boolean;
@@ -419,23 +421,25 @@ function SceneContent({
       profile.mobile && !uiHidden && !landscapePanel ? 76 + moonRadiusPixels : 0);
   const moonScreenX = examplePortrait ? 0.67 : (composition.moonScreenX ?? 0.5) * frame.width / size.width;
   
-  // 云层UV偏移状态 - 不再需要，因为云层阴影改为基于世界坐标
-  // const [cloudUvOffset, setCloudUvOffset] = useState(new THREE.Vector2(0, 0));
-    // 暴露当前相机用于验证
-  React.useEffect(() => {
-    // 🔧 修复：注释掉全局变量，避免内存泄漏和全局状态污染
-    // try { (window as any).__R3F_Camera = camera; } catch {}
-  }, [camera]);
-  
-  // 🔧 已移除：不再暴露__EARTH_QUAT全局变量，统一通过scene.getObjectByName('earthRoot')读取
-  React.useEffect(() => {
-    // 🔧 修复：注释掉全局变量，避免内存泄漏和全局状态污染
-    // try { 
-    //   (window as any).THREE = THREE;
-    //   (window as any).__R3F_Scene = scene; // 🔧 新增：提供场景引用给全局
-    // } catch {}
-  }, [scene]);
-  
+  const useShell = useMemo(() => unified && new URLSearchParams(location.search).get('clouds') !== 'legacy', [unified]);
+  const cloudDrift = useRef(0);
+  const cloudShell = useMemo<CloudShell | undefined>(() => useShell ? {
+    moon: cloudMoon(celestial, spatialFrame),
+    drift: cloudDrift,
+    yawTurns: composition.earthYawDeg / 360,
+    samples: profile.quality === 'detail' ? (profile.mobile ? 3 : 5)
+      : profile.mobile || profile.quality === 'battery' ? 2 : 4,
+    height: composition.cloudHeight,
+    strength: composition.cloudStrength,
+    speed: reducedMotion ? 0 : Math.min(composition.cloudScrollSpeedU ?? 0, 0.00004),
+  } : undefined, [useShell, celestial, spatialFrame, profile, composition.cloudHeight,
+    composition.earthYawDeg, composition.cloudStrength, composition.cloudScrollSpeedU, reducedMotion]);
+  useFrame((_, delta) => {
+    if (cloudShell && composition.useClouds) {
+      cloudDrift.current = (cloudDrift.current + Math.min(delta, 0.6) * cloudShell.speed) % 1;
+    }
+  });
+
   // 光照系统 - 单光照，与日期时间计算耦合
   // Existing shader uniforms and directionalLight.position both point toward the Sun.
   const lightDirection = useMemo(() => new THREE.Vector3(...spatialFrame.sunDirectionScene), [spatialFrame]);
@@ -541,6 +545,7 @@ function SceneContent({
     [composition.cameraDistance, composition.cameraAzimuthDeg, composition.cameraElevationDeg,
       composition.cameraViewPitchDeg, composition.lookAtDistanceRatio, composition.viewOffsetY,
       size.width, size.height, frame.width, frame.height].join(':'),
+    arriving && presentation && profile.quality !== 'battery' ? { moment: presentation, radius: earthInfo.size } : undefined,
   );
   useExposureControl(composition);
   
@@ -553,6 +558,7 @@ function SceneContent({
   const textureConfig = {
     useTextures: composition.useTextures,
     useClouds: composition.useClouds,
+    cloudAnisotropy: cloudShell ? Math.min(2, gl.capabilities.getMaxAnisotropy()) : undefined,
     useMilkyWay: false,
     useMoon: composition.showMoon ?? true,
     // The NASA terrain is the preferred close-up path. Heavy normal and
@@ -752,10 +758,10 @@ function SceneContent({
           haloWidth={composition.haloWidth}
           // 阴影与云影
           receiveShadows={profile.terrainShadows && !!composition.enableTerrainShadow}
-          cloudShadowMap={(composition.enableCloudShadow ?? false) ? earthClouds : undefined}
+          cloudShadowMap={composition.useClouds && (cloudShell || composition.enableCloudShadow) ? earthClouds : undefined}
+          cloudShell={cloudShell}
           cloudShadowStrength={composition.cloudShadowStrength ?? 0.4}
           enableCloudShadow={composition.enableCloudShadow ?? false}
-          // cloudUvOffset={cloudUvOffset} // 不再使用UV偏移方式
           // DEM地形参数
           demNormalStrength={demParams.demNormalStrength}
           demNormalWeight={demParams.demNormalWeight}
@@ -790,7 +796,7 @@ function SceneContent({
         
         
         {/* 云层 - 根据earthSize自动调整层数 */}
-        {composition.useClouds && earthClouds && (
+        {!cloudShell && composition.useClouds && earthClouds && (
           <CloudsWithLayers
             radius={earthInfo.size * (1.0 + composition.cloudHeight) * 1.0006}
             texture={earthClouds}
@@ -851,9 +857,11 @@ function SceneContent({
         {/* 大气辉光增强 */}
         {composition.enableAtmosphere && (
           <AtmosphereEffects
+            cloudShell={profile.quality === 'battery' ? undefined : cloudShell}
+            cloudMap={composition.useClouds ? earthClouds : undefined}
             radius={earthInfo.size}
             lightDirection={lightDirection}
-            intensity={composition.atmoIntensity ?? 1.0}
+            intensity={(composition.atmoIntensity ?? 1.0) * (cloudShell ? 0.83 : 1)}
             thickness={composition.atmoThickness ?? 0.05}
             color={composition.atmoColor ?? [0.43, 0.65, 1.0]}
             fresnelPower={composition.atmoFresnelPower ?? 2.0}
@@ -907,6 +915,7 @@ function SceneContent({
         // 🌙 启用屏幕锚定系统
         enableScreenAnchor={true}
         screenX={moonScreenX}
+        portraitGlow={profile.quality !== 'battery'}
         screenY={1 - moonTop / size.height}
         anchorDistance={composition.moonDistance}
         currentDate={dateISO}
@@ -1006,13 +1015,14 @@ export type EarthViewState = {
 export default function SimpleTest({ observation, observationControls, initialState, onStateChange,
   celestial: sharedCelestial, observerState: sharedObserver, moonPlacement = 'portrait', cultureVersion = 'song',
   onMoonPlacementChange, onEnterSky, onLocateMoon, entryTransfer, onEntryTransferConsumed,
-  chrome, onUIReady, onPresented, openingCover,
+  chrome, onUIReady, onPresented, openingCover, onMomentTap,
 }: {
   observation?: Observation; observationControls?: React.ReactNode; initialState?: EarthViewState;
   onStateChange?: (value: EarthViewState) => void;
   celestial?: CelestialState; observerState?: ObserverState; moonPlacement?: MoonPlacement; cultureVersion?: CultureVersion;
   onMoonPlacementChange?: (value: MoonPlacement) => void; onEnterSky?: () => void; onLocateMoon?: () => void;
   entryTransfer?: ViewTransfer; onEntryTransferConsumed?: (applied: ViewTransfer) => void;
+  onMomentTap?: () => void;
   chrome?: SceneUIHost; onUIReady?: (actions: EarthUIActions | null) => void;
   onPresented?: (observation: Observation, quality: EarthPresentationQuality) => void;
   openingCover?: boolean;
@@ -1714,6 +1724,7 @@ export default function SimpleTest({ observation, observationControls, initialSt
   }, [composition, dateISO, latDeg, lonDeg, updateSunlight, spatialFrame]);
 
   const consumedEntry = React.useRef<ViewTransfer>();
+  const [arrival, setArrival] = useState<Observation>();
   React.useLayoutEffect(() => {
     if (entryTransfer?.reason === 'birth-point' && observation && entryTransfer.observationKey === observationKey(observation)) {
       setUiHidden(true);
@@ -1726,15 +1737,31 @@ export default function SimpleTest({ observation, observationControls, initialSt
       || composition.birthPointLatitudeDeg !== observation.observer.latitude
       || composition.birthPointLongitudeDeg !== observation.observer.longitude) return;
     consumedEntry.current = entryTransfer;
+    setArrival(observation.source.kind === 'birth' && !reducedMotion && quality !== 'battery' ? observation : undefined);
     // Immersion starts with the request. A menu opened while the shot is
     // aligning must stay open when the delayed composition is applied.
     applyBirthPointCloseup(false);
     onEntryTransferConsumed?.(entryTransfer);
-  }, [entryTransfer, observation, dateISO, latDeg, lonDeg, composition, applyBirthPointCloseup, onEntryTransferConsumed]);
+  }, [entryTransfer, observation, dateISO, latDeg, lonDeg, composition, applyBirthPointCloseup, onEntryTransferConsumed, reducedMotion, quality]);
 
   // An edited observation must move an already aligned camera to its new point.
   // Ordinary navigation restores the saved presentation without re-aligning it.
   const [alignedObservationKey, setAlignedObservationKey] = React.useState(observerState.key);
+  // Restore the other shot before publishing its state. Keep the WebGL canvas,
+  // the lunar terrain and the loaded Earth maps across the change of date.
+  const shotScope = observation?.source.kind === 'history' || observation?.source.kind === 'forecast'
+    ? observation.source.kind : 'personal';
+  const [previousScope, setPreviousScope] = useState(shotScope);
+  if (shotScope !== previousScope) {
+    setPreviousScope(shotScope);
+    setArrival(undefined);
+    setAlignedObservationKey(observerState.key);
+    setComposition(initialState?.composition ?? (entryTransfer ? composition : initialComp));
+    setQuality(initialState?.quality ?? quality);
+    setPanelExpanded(entryTransfer ? false : initialState?.panelExpanded ?? true);
+    setUiHidden(entryTransfer ? true : initialState?.uiHidden ?? false);
+    setIsAlignedAndZoomed(initialState?.isAlignedAndZoomed ?? (!!entryTransfer && isAlignedAndZoomed));
+  }
   React.useEffect(() => {
     if (alignedObservationKey === observerState.key) return;
     if (isAlignedAndZoomed && !entryTransfer) {
@@ -1844,7 +1871,9 @@ export default function SimpleTest({ observation, observationControls, initialSt
         shadows={profile.terrainShadows && !!composition.enableTerrainShadow}
         onPointerMissed={() => {}}
       >
-        <RenderRuntime profile={profile} presentation={presentation} openingCover={openingCover}
+        <RenderRuntime profile={profile} presentation={presentation} openingCover={openingCover} onMomentTap={onMomentTap}
+          restingFps={!chrome || parallax.mode === 'motion' ? undefined
+            : reducedMotion || !composition.useClouds ? 0 : quality === 'battery' ? 2 : 6}
           expectedBackgroundKey={renderedComposition.showStars ? spatialFrame.key : null} onPresented={onPresented} />
         <SceneContent 
           composition={renderedComposition}
@@ -1863,6 +1892,7 @@ export default function SimpleTest({ observation, observationControls, initialSt
           latDeg={latDeg}
           lonDeg={lonDeg}
           isAlignedAndZoomed={isAlignedAndZoomed}
+          arriving={!!arrival && arrival === observation}
           examplePortrait={!!chrome && observation?.source.kind === 'example'
             && !isAlignedAndZoomed && moonPlacement === 'portrait'}
           unified={!!chrome}

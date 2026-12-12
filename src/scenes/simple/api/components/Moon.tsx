@@ -17,6 +17,46 @@ export type MoonCelestialLighting = {
   key: string; portraitLight: Vec3; phaseFraction: number; phaseAngleDeg: number; cycleAngleDeg: number;
 };
 
+// Local optical bloom behind the enlarged portrait only. The lunar surface
+// still occludes the sky and uses the original single Sun.
+function PortraitGlow({ radius, lighting, strength }: {
+  radius: number; lighting: MoonCelestialLighting; strength: number;
+}) {
+  const uniforms = useMemo(() => ({
+    radius: { value: 1 }, sun: { value: new THREE.Vector3() }, gain: { value: 0 },
+  }), []);
+  React.useLayoutEffect(() => {
+    uniforms.radius.value = radius;
+    uniforms.sun.value.set(...lighting.portraitLight);
+    uniforms.gain.value = strength * lighting.phaseFraction;
+  }, [uniforms, radius, lighting, strength]);
+  return <mesh renderOrder={998} frustumCulled={false}>
+    <planeGeometry args={[2, 2]} />
+    <shaderMaterial transparent depthTest={false} depthWrite={false} blending={THREE.AdditiveBlending}
+      uniforms={uniforms}
+      vertexShader={`
+        uniform float radius;
+        varying vec2 p;
+        void main() {
+          p = position.xy * 2.6;
+          vec4 center = modelViewMatrix[3];
+          center.xy += p * radius * length(modelViewMatrix[0].xyz);
+          gl_Position = projectionMatrix * center;
+        }`}
+      fragmentShader={`
+        uniform vec3 sun;
+        uniform float gain;
+        varying vec2 p;
+        void main() {
+          float r = length(p);
+          float edge = max(0., r - 1.);
+          float lit = smoothstep(-.15, .46, dot(p, sun.xy) + .65 * sun.z);
+          float glow = .105 * exp2(-19. * edge) + .063 * exp2(-3.4 * edge);
+          gl_FragColor = vec4(.87, .92, 1., gain * lit * glow);
+        }`} />
+  </mesh>;
+}
+
 // 🌙 计算UV旋转矩阵（实现潮汐锁定）
 function calculateUVRotation(moonYawDeg: number, lonDeg: number, latDeg: number): THREE.Matrix3 {
   // 将潮汐锁定参数转换为UV旋转
@@ -119,6 +159,7 @@ export function Moon({
   // 🌙 屏幕锚定参数
   enableScreenAnchor = false,
   screenSpacePortrait = false,
+  portraitGlow = true,
   portraitPixelRadius,
   screenX = 0.5,
   screenY = 0.75,
@@ -188,6 +229,7 @@ export function Moon({
   // 🌙 屏幕锚定参数
   enableScreenAnchor?: boolean;  // 是否启用屏幕锚定
   screenSpacePortrait?: boolean;
+  portraitGlow?: boolean;
   portraitPixelRadius?: number;
   screenX?: number;              // 屏幕X位置 (0-1)
   screenY?: number;              // 屏幕Y位置 (0-1)
@@ -918,13 +960,10 @@ export function Moon({
       {terrainReady ? <primitive object={terrain.geometry} attach="geometry" /> : <sphereGeometry args={[radius, 64, 64]} />}
       <primitive object={moonMaterial} attach="material" />
       
-      {/* 月球经纬度调整 - 贴图对齐 */}
-      <group
-        // 🔧 关键修复：移除rotation prop，避免与四元数旋转冲突
-        // 月球贴图对齐现在通过position计算
-      >
-        {/* 月球表面细节可以在这里添加 */}
-      </group>
+      {portraitGlow && screenSpacePortrait && enableScreenAnchor && celestialLighting && !earthShadow
+        && celestialLighting.phaseFraction > .04 && (skyAtmosphere?.light.starlight ?? 1) > 0 &&
+        <PortraitGlow radius={terrainReady ? 1 : radius} lighting={celestialLighting}
+          strength={skyAtmosphere?.light.starlight ?? 1} />}
     </mesh>
   );
 }
