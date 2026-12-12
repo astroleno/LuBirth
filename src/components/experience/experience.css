@@ -206,3 +206,44 @@
 }
 .experience-app[data-resting] .sky-labels { opacity: 0; }
 .experience-app[data-resting] .sky-labels button { pointer-events: none; }
+
+.sky-switch, .sky-almanac, .sky-years {
+  display:flex; align-items:center; gap:22px;
+}
+.sky-switch,.sky-almanac {
+  position:fixed; z-index:24; left:max(28px,env(safe-area-inset-left));
+  color:#cdd8e8; font:14px/1.65 var(--song); text-shadow:0 1px 8px #000,0 0 16px #000;
+  pointer-events:none; font-variant-numeric:tabular-nums;
+}
+.sky-switch { top:max(16px,env(safe-area-inset-top)); }
+.sky-almanac {
+  right:max(28px,env(safe-area-inset-right)); bottom:max(22px,env(safe-area-inset-bottom));
+  justify-content:space-between; align-items:flex-end;
+}
+.sky-epoch p { margin:0; overflow-wrap:anywhere; }
+.sky-epoch p:first-child { margin-bottom:4px; font-size:22px; letter-spacing:.09em; color:#fff0d8; }
+.sky-almanac button,.sky-switch button {
+  background:none; border:0; color:inherit; text-shadow:inherit; font:inherit; padding:0;
+  min-height:44px; pointer-events:auto; cursor:pointer;
+}
+.sky-epoch button { font-size:13px; color:#f3d8a8; }
+.sky-epoch button:disabled { cursor:default; color:inherit; }
+.sky-epoch span { font-size:12px; margin-left:18px; }
+.sky-years { gap:clamp(20px,3.8vw,58px); padding-bottom:10px; }
+.sky-years button { font:21px Georgia,serif; min-width:48px; }
+.sky-years small { display:block; margin-top:6px; font:12px var(--song); letter-spacing:.06em; }
+.sky-years button[aria-pressed=true],.sky-switch button[aria-pressed=true] { color:#ffdfaa; }
+.sky-switch button[aria-pressed=true] { box-shadow:0 1px currentColor; }
+@media(max-width:720px) {
+  .sky-almanac { left:20px; right:20px; flex-direction:column; align-items:stretch; gap:5px; bottom:max(14px,env(safe-area-inset-bottom)); }
+  .sky-years { justify-content:space-between; padding-bottom:0; gap:6px; }
+  .sky-switch { left:14px; gap:15px; top:max(8px,env(safe-area-inset-top)); font-size:13px; }
+}
+@media(max-width:365px) {
+  .sky-switch { top:56px; left:18px; }
+}
+@media(max-height:510px) {
+  .sky-almanac { bottom:6px; flex-direction:row; align-items:flex-end; font-size:12px; }
+  .sky-epoch p:first-child {font-size:16px}
+  .sky-years button {font-size:16px; min-width:40px}
+}

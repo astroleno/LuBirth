@@ -8,7 +8,40 @@ export function cloudMoon(state: CelestialState, frame: EarthSceneFrame) {
   return [...direction, lunarExposure(state.phaseFraction, lunarShadow(state))] as const;
 }
 
+// UTC is shared by every observer. Only the texture coordinates change;
+// the density, ground shadow and off-limb samples use the same weather.
+export function cloudWeather(instant: Date) {
+  const days = +instant / 86400000;
+  const cell = days / 2.75;
+  const k = Math.floor(cell), t = cell - k;
+  const blend = t * t * (3 - 2 * t);
+  const value = (index: number) => {
+    let bits = Math.imul(index ^ 0x4dc662f1, 0x45d9f3b);
+    bits = Math.imul(bits ^ (bits >>> 16), 0x45d9f3b);
+    return ((bits ^ (bits >>> 16)) >>> 0) / 4294967296;
+  };
+  const wind = (lane: number) => (1 - blend) * value(k * 3 + lane) + blend * value((k + 1) * 3 + lane);
+  const longitude = days / 16 + .15 * wind(0);
+  return [longitude - Math.floor(longitude), 6.283185 * wind(1), 6.283185 * wind(2),
+    .011 * Math.sin((days - 80) * (2 * Math.PI / 365.2422))] as const;
+}
+
+export const weatherGLSL = /* glsl */ `
+  uniform vec4 weather;
+  vec2 weatherUV(vec2 uv, float drift) {
+    float u = uv.x * 6.2831853;
+    float v = (uv.y - 0.5) * 3.1415927;
+    float belt = smoothstep(0.0, 0.22, min(uv.y, 1.0 - uv.y));
+    float front = sin(3.0 * u + 4.0 * v + weather.y);
+    float wind = sin(6.0 * v + weather.z + 0.6 * front);
+    float lift = sin(4.0 * u - 3.0 * v + weather.z + 0.8 * wind);
+    return uv + vec2(weather.x + drift * (1.0 + 0.36 * wind) + belt * (0.036 * wind + 0.013 * front),
+      belt * (0.021 * lift + 0.012 * front + weather.w));
+  }
+`;
+
 export type CloudShell = {
+  weather: ReturnType<typeof cloudWeather>;
   moon: ReturnType<typeof cloudMoon>;
   drift: { current: number };
   yawTurns: number;
@@ -23,6 +56,7 @@ export type CloudShell = {
 export const cloudShellFragment = /* glsl */ `
 #ifdef CLOUD_SAMPLES
   varying vec3 vEast;
+  varying vec2 vWeather;
   uniform vec4 moonHaze;
   uniform vec3 cloudField; // height, optical depth scale, longitude drift
 
@@ -46,7 +80,7 @@ export const cloudShellFragment = /* glsl */ `
     float nv = max(0.0, dot(n, view));
     float nl = dot(n, sun);
     float top = cloudField.x;
-    vec2 base = vUv + vec2(cloudField.z, 0.0);
+    vec2 base = vWeather;
     vec2 shadowUv = base + toSun * shellDistance(max(nl, 0.0), top * 0.55);
     float groundCover = coverage(shadowUv);
     if (enableCloudShadow == 1) {
@@ -100,7 +134,8 @@ export const cloudShellFragment = /* glsl */ `
 // Sample only the short chord above the silhouette, in the same geographic frame.
 export const cloudLimbFragment = /* glsl */ `
 #ifdef CLOUD_LIMB
-  uniform vec3 limbField; // top, strength, drift minus Earth rotation (turns)
+  ${weatherGLSL}
+  uniform vec4 limbField; // top, strength, drift, Earth rotation (turns)
   uniform sampler2D limbMap;
   uniform vec4 moonHaze;
 
@@ -116,8 +151,8 @@ export const cloudLimbFragment = /* glsl */ `
       vec3 point = foot + ray * (float(i) * 0.63 * halfChord);
       vec3 n = normalize(point);
       float h = max(0.0, length(point) - 1.0);
-      vec2 uv = vec2(atan(n.z, -n.x) * 0.15915494 + limbField.z, asin(clamp(n.y, -1.0, 1.0)) * 0.31830989 + 0.5);
-      float cloud = sqrt(texture2D(limbMap, uv).r);
+      vec2 uv = vec2(atan(n.z, -n.x) * 0.15915494 - limbField.w, asin(clamp(n.y, -1.0, 1.0)) * 0.31830989 + 0.5);
+      float cloud = sqrt(texture2D(limbMap, weatherUV(uv, limbField.z)).r);
       float density = smoothstep(0.06, 0.8, cloud - 0.5 * pow(h / top, 2.0));
       float altitude = dot(n, sun);
       float daylight = smoothstep(-0.014, 0.038, altitude + sqrt(h * (2.0 + h)) / (1.0 + h));

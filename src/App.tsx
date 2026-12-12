@@ -9,6 +9,8 @@ import type { Observation } from './history/observation';
 import type { SkyViewState } from './spikes/sky/main';
 import { personalObservationInitial } from './history/observationDraft';
 import { createCelestialState, createObserverState } from './astro/celestialState';
+import type { SkyTrace } from './components/experience/SkyAlmanac';
+import { apparentHorizonDisk } from './astro/apparentHorizon';
 import { moonBearingText } from './astro/observationStory';
 import { useMomentDissolve } from './components/experience/useMomentDissolve';
 import { useImmersiveFade } from './components/experience/useImmersiveFade';
@@ -42,6 +44,7 @@ function prepareHistory() {
 }
 const LocalAudioPlayer = React.lazy(() => import('./components/LocalAudioPlayer'));
 
+const SkyAlmanac = React.lazy(() => import('./components/experience/SkyAlmanac'));
 const MomentCaption = React.lazy(() => import('./components/experience/MomentCaption'));
 
 export default function App() {
@@ -82,16 +85,27 @@ export default function App() {
   const onEarthPresented = React.useCallback((observation: Observation, quality: EarthPresentationQuality) => {
     if (journeyStore.getSnapshot().current === observation) setEarthPresented({ observation, quality });
   }, []);
-  const celestial = React.useMemo(() => createCelestialState(state.current.utc), [state.current.utc]);
-  const observer = React.useMemo(() => createObserverState(celestial, state.current.observer),
-    [celestial, state.current.observer.latitude, state.current.observer.longitude]);
+  const [trace, setTrace] = React.useState<SkyTrace>('clear');
+  const [comparison, setComparison] = React.useState<Observation>();
+  const almanac = view === 'sky' && skyImmersed && !panel && state.current.source.kind !== 'example';
+  React.useEffect(() => {
+    if (!almanac) { setComparison(undefined); setTrace('clear'); }
+  }, [almanac]);
+  const observation = almanac && comparison ? comparison : state.current;
+  const celestial = React.useMemo(() => createCelestialState(observation.utc), [observation.utc]);
+  const observer = React.useMemo(() => createObserverState(celestial, observation.observer),
+    [celestial, observation.observer.latitude, observation.observer.longitude]);
+  const birthSky = React.useMemo(() => {
+    if (!almanac || !state.birth || state.current.source.kind === 'history') return undefined;
+    return createObserverState(createCelestialState(state.birth.utc), state.birth.observer);
+  }, [almanac, state.birth, state.current.source.kind]);
   const daylight = skyLight(observer.sun.altitudeDeg).daylight;
   const moonlight = React.useMemo(() => moonlitHaze(observer.moon.altitudeDeg, observer.phaseFraction, lunarShadow(celestial)),
     [observer, celestial]);
   const forecast = state.current.source.kind === 'forecast';
   const scope = forecast ? 'forecast' : state.current.source.kind === 'history' ? 'history' : 'personal';
   const [forecastPlacement, setForecastPlacement] = React.useState<MoonPlacement>('physical');
-  const skyPlacement = forecast ? forecastPlacement : state.moonPlacement;
+  const skyPlacement = almanac ? 'physical' : forecast ? forecastPlacement : state.moonPlacement;
   const earthViews = React.useRef<Partial<Record<typeof scope, EarthViewState>>>({});
   const skyViews = React.useRef<Partial<Record<typeof scope, SkyViewState>>>({});
   const saveEarthView = React.useCallback((value: EarthViewState) => { earthViews.current[scope] = value; setEarthHidden(value.uiHidden); }, [scope]);
@@ -166,10 +180,12 @@ export default function App() {
   const enterSky = React.useCallback(() => {
     setSkyImmersed(earthHidden);
     if (forecast) setForecastPlacement('physical');
-    setTransfer(forecast ? createViewTransfer(state.current, 'locate-target', 'body:moon')
+    const followMoon = earthHidden && state.current.source.kind !== 'example'
+      && apparentHorizonDisk(observer.moon).visibility !== 'below';
+    setTransfer(forecast || followMoon ? createViewTransfer(state.current, 'locate-target', 'body:moon')
       : createViewTransfer(state.current, 'birth-point'));
     setPanel(null); setView('sky');
-  }, [earthHidden, state.current, forecast]);
+  }, [earthHidden, state.current, forecast, observer]);
   const locateMoon = React.useCallback(() => {
     journeyStore.setMoonPlacement('physical');
     setTransfer(createViewTransfer(state.current, 'locate-target', 'body:moon')); setPanel(null); setView('sky');
@@ -277,7 +293,8 @@ export default function App() {
                 celestial={celestial} observerState={observer} cultureVersion={state.culture}
                 moonPlacement={state.moonPlacement} onMoonPlacementChange={journeyStore.setMoonPlacement} onEnterSky={enterSky} onLocateMoon={locateMoon}
                 chrome={sceneUI} onUIReady={registerEarthUI} onPresented={onEarthPresented} />
-                : <SkyView key={scope} immersed={skyImmersed} observation={state.current} cultureVersion={state.culture} onCultureChange={journeyStore.setCulture}
+                : <SkyView key={scope} immersed={skyImmersed} trace={almanac ? trace : undefined} observation={observation}
+                  birthSky={birthSky} cultureVersion={state.culture} onCultureChange={journeyStore.setCulture}
                   celestial={celestial} moonPlacement={skyPlacement} onMoonPlacementChange={forecast ? setForecastPlacement : journeyStore.setMoonPlacement} entryTransfer={transfer}
                   onEditObservation={() => openPanel('birth')} initialState={skyViews.current[scope]} onStateChange={saveSkyView} chrome={sceneUI} />}
             </React.Suspense>
@@ -307,12 +324,11 @@ export default function App() {
         <MomentCaption key={observer.key} observation={state.current} celestial={celestial} observer={observer}
           mode={caption} lastComparison={lastComparison} onRevisit={enterComparison} onChange={setCaption} onSky={enterSky} onCompare={showPairing} onReturn={returnToPersonal} />
       </React.Suspense>}
-      {!panel && immersed && view === 'sky' && state.current.source.kind !== 'example' &&
-        <div className="experience-observation sky-moment" data-sky-obstruction>
-          <p>{state.current.observer.name}　{state.current.clock.slice(0,5)}</p>
-          <p>{formatCivilDate(state.current.civilDate)}{forecast ? ' · 推算' : state.current.source.kind === 'history' && ' · 演示'}</p>
-          {skyPlacement === 'portrait' && <small>{moonBearingText(observer.moon)}</small>}
-        </div>}
+      {almanac && <React.Suspense fallback={null}>
+        <SkyAlmanac origin={state.current} birth={state.birth} anchor={birthSky} current={observation} observer={observer}
+          trace={trace} onTrace={setTrace} onYear={setComparison}
+          onLocate={() => setTransfer(createViewTransfer(observation, 'locate-target', 'body:moon'))} />
+      </React.Suspense>}
       {!panel && !immersed && (view === 'sky' || state.current.source.kind === 'example') && <div className="experience-observation" data-sky-obstruction>
         <p>{state.current.source.kind === 'example' ? '此刻 · ' + state.current.observer.name : state.current.source.label}</p>
         <p>{formatCivilDate(state.current.civilDate)} · {state.current.clock.slice(0,5)}{state.current.source.kind !== 'example'

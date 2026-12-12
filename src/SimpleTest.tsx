@@ -189,7 +189,7 @@ import { BirthPointMarker } from './scenes/simple/api/components/BirthPointMarke
 import { calculateCameraOrientationForBirthPoint, calculateBirthPointLocalFrame, alphaToScreenY, validateBirthPointAlignment } from './scenes/simple/utils/birthPointAlignment';
 import type { MoonTerrainStatus } from './scenes/simple/api/components/Moon';
 import { CloudsWithLayers } from './scenes/simple/api/components/Clouds';
-import { cloudMoon, type CloudShell } from './scenes/simple/api/components/cloudShell';
+import { cloudMoon, cloudWeather, type CloudShell } from './scenes/simple/api/components/cloudShell';
 import { AtmosphereEffects, setupAtmosphereConsoleCommands } from './scenes/simple/api/components/AtmosphereEffects';
 import { getEarthState, type TimeInterpretation } from './scenes/simple/api/earthState';
 import { toUTCFromLocal, calculateTerminatorLongitude } from './astro/ephemeris';
@@ -422,17 +422,18 @@ function SceneContent({
   const moonScreenX = examplePortrait ? 0.67 : (composition.moonScreenX ?? 0.5) * frame.width / size.width;
   
   const useShell = useMemo(() => unified && new URLSearchParams(location.search).get('clouds') !== 'legacy', [unified]);
-  const cloudDrift = useRef(0);
+  const cloudDrift = useMemo(() => ({ current: 0 }), [celestial.utc]);
   const cloudShell = useMemo<CloudShell | undefined>(() => useShell ? {
     moon: cloudMoon(celestial, spatialFrame),
     drift: cloudDrift,
+    weather: cloudWeather(celestial.date),
     yawTurns: composition.earthYawDeg / 360,
     samples: profile.quality === 'detail' ? (profile.mobile ? 3 : 5)
       : profile.mobile || profile.quality === 'battery' ? 2 : 4,
     height: composition.cloudHeight,
     strength: composition.cloudStrength,
     speed: reducedMotion ? 0 : Math.min(composition.cloudScrollSpeedU ?? 0, 0.00004),
-  } : undefined, [useShell, celestial, spatialFrame, profile, composition.cloudHeight,
+  } : undefined, [useShell, cloudDrift, celestial, spatialFrame, profile, composition.cloudHeight,
     composition.earthYawDeg, composition.cloudStrength, composition.cloudScrollSpeedU, reducedMotion]);
   useFrame((_, delta) => {
     if (cloudShell && composition.useClouds) {

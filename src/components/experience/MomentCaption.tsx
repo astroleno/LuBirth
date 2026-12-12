@@ -1,3 +1,4 @@
+import { gregorianToLunar, lunarDateLabel } from '../../calendar/lunarCalendar';
 import React from 'react';
 import type { CelestialState, ObserverState } from '../../astro/celestialState';
 import { observationStory } from '../../astro/observationStory';
@@ -18,7 +19,10 @@ export default function MomentCaption({ observation, celestial, observer, mode, 
   const history = observation.source.kind === 'history';
   const forecast = observation.source.kind === 'forecast';
   const open = mode !== 'quiet';
-  const title = history ? observation.source.label : formatCivilDate(observation.civilDate);
+  const [traditional, setTraditional] = React.useState(false);
+  const lunar = !history && gregorianToLunar(observation.civilDate);
+  const civil = formatCivilDate(observation.civilDate);
+  const title = history ? observation.source.label : traditional && lunar ? lunarDateLabel(lunar) : civil;
   const place = observation.observer.name;
   const date = observation.civilDate.replace(/-/g, '.').replace(/^0+/, '');
   const origin = observation.timeSelection.origin;
@@ -40,6 +44,9 @@ export default function MomentCaption({ observation, celestial, observer, mode, 
         {belowHorizon && <span>（地平线下）</span>}
       </button>
       {more && <div className="moment-facts">
+        {lunar && <button type="button" className="moment-calendar" onClick={() => setTraditional(value => !value)}>
+          {traditional ? civil : lunarDateLabel(lunar)} ⇄
+        </button>}
         <p>{history && name + ' · '}{day}，{position}。</p>
         {name !== light && <p>{light}</p>}
         {history && <p>{place} · {observation.timeSelection.label}</p>}

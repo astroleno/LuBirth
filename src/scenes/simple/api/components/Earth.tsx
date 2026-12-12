@@ -1,7 +1,7 @@
 import React, { useMemo, useEffect } from 'react';
 import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
-import { cloudShellFragment, type CloudShell } from './cloudShell';
+import { weatherGLSL, cloudShellFragment, type CloudShell } from './cloudShell';
 import { useEarthSurfaceCache } from './useEarthSurfaceCache';
 import { logger } from '../../../../utils/logger';
 
@@ -288,6 +288,7 @@ export function Earth({
         cloudShadowMap: { value: cloudShadowMap ?? SOLID.white },
         cloudShadowStrength: { value: cloudShadowStrength ?? 0.4 },
         enableCloudShadow: { value: enableCloudShadow && !!cloudShadowMap ? 1 : 0 },
+        weather: { value: new THREE.Vector4() },
         cloudField: { value: new THREE.Vector3() },
         moonHaze: { value: new THREE.Vector4() },
         // DEM地形参数 - 只要有高度贴图就启用DEM法线计算
@@ -322,11 +323,15 @@ export function Earth({
         uniform float dispMid;
         uniform float dispContrast;
         #ifdef CLOUD_SAMPLES
+          ${weatherGLSL}
+          uniform vec3 cloudField;
+          varying vec2 vWeather;
           varying vec3 vEast;
         #endif
 
         void main(){
           #ifdef CLOUD_SAMPLES
+            vWeather = weatherUV(uv, cloudField.z);
             vEast = mat3(modelMatrix) * vec3(normal.z, 0.0, -normal.x);
           #endif
           vUv = uv;
@@ -830,6 +835,7 @@ export function Earth({
     if (!earthDNMaterial) return;
     if (cloudShell) {
       earthDNMaterial.uniforms.cloudShadowMap.value = cloudShadowMap ?? SOLID.white;
+      earthDNMaterial.uniforms.weather.value.set(...cloudShell.weather);
       earthDNMaterial.uniforms.moonHaze.value.set(...cloudShell.moon);
       earthDNMaterial.uniforms.cloudField.value.set(Math.max(0.0001, cloudShell.height),
         cloudShadowMap ? cloudShell.strength * 8 : 0, cloudShell.drift.current);

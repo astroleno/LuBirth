@@ -135,6 +135,41 @@ try {
       previous = distance;
     }
   }
+  const { lunarReunion } = await load('calendar/lunarReunion');
+  const { gregorianToLunar, lunarDateLabel } = await load('calendar/lunarCalendar');
+  const { iauConstellation } = await load('astro/iauConstellations');
+  assert.equal(iauConstellation(createObserverState(originalSky, place).moon.directionEqj).symbol, 'Cet');
+  assert.equal(iauConstellation(futureView.moon.directionEqj).symbol, 'Psc');
+  for (const [direction, expected] of [[-1, '1938-10-08'], [1, '2058-10-02']]) {
+    const other = await lunarReunion(birth, direction);
+    assert.equal(other.civilDate, expected);
+    assert.equal(other.clock, birth.clock);
+    assert.equal(lunarDateLabel(gregorianToLunar(expected)), '戊寅年八月十五');
+    assert.equal(other.utc, expected + 'T11:30:00.000Z');
+  }
+  assert.equal(await lunarReunion(forecast, 1), null);
+  const leap = resolveObservation('2023-03-22', birth.clock, place, birth.timeBasis, birth.source);
+  assert.equal(gregorianToLunar(leap.civilDate).leap, true);
+  assert.equal(await lunarReunion(leap, 1), null);
+  const out = resolveObservation('1905-01-02', birth.clock, place, birth.timeBasis, birth.source);
+  assert.equal(await lunarReunion(out, -1), null);
+  const shifted = await lunarReunion(ny, 1);
+  assert.equal(shifted.clock, ny.clock);
+  assert.deepEqual(readObservation(shifted), shifted);
+  console.log('PASS sexagenary calendar, leap months, local wall clock and IAU Moon regions');
+  const { cloudWeather } = await load('scenes/simple/api/components/cloudShell');
+  const pattern = cloudWeather(new Date(birth.utc));
+  assert.deepEqual(pattern, cloudWeather(new Date('1998-10-05T19:30:00+08:00')));
+  assert.notDeepEqual(pattern, cloudWeather(new Date(forecast.utc)));
+  for (const utc of [birth.utc, historical.utc, '1970-01-01T00:00:00Z', '2000-01-01T00:00:00Z']) {
+    const before = cloudWeather(new Date(Date.parse(utc) - 1));
+    cloudWeather(new Date(utc)).forEach((n,i) => {
+      const delta = Math.abs(n - before[i]);
+      assert.ok(delta < 1e-6 || (i === 0 && Math.abs(delta - 1) < 1e-6));
+    });
+  }
+  console.log('PASS UTC weather continuity and repeatability');
+
   const { cloudMoon } = await load('scenes/simple/api/components/cloudShell');
   const { createEarthSceneFrame, applyFrame, unit } = await load('astro/referenceFrames');
   for (const utc of [birth.utc, historical.utc, '2022-11-08T11:00:00Z']) {

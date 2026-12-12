@@ -373,7 +373,7 @@ export function AtmosphereEffects({
       `,
       uniforms: {
         limbMap: { value: null },
-        limbField: { value: new THREE.Vector3() },
+        weather: { value: new THREE.Vector4() }, limbField: { value: new THREE.Vector4() },
         moonHaze: { value: new THREE.Vector4() },
         lightDir: { value: lightDirection },
         intensity: { value: intensity },
@@ -412,9 +412,10 @@ export function AtmosphereEffects({
   useFrame(() => {
     if (nearShellMaterial && cloudShell) {
       const { limbMap, limbField, moonHaze } = nearShellMaterial.uniforms;
+      nearShellMaterial.uniforms.weather.value.set(...cloudShell.weather);
       limbMap.value = cloudMap ?? null;
       limbField.value.set(Math.max(0.0001, cloudShell.height), cloudMap ? cloudShell.strength : 0,
-        cloudShell.drift.current - cloudShell.yawTurns);
+        cloudShell.drift.current, cloudShell.yawTurns);
       moonHaze.value.set(...cloudShell.moon);
     }
     if (atmosphereMaterial.uniforms.lightDir) {
