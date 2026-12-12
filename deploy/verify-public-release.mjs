@@ -26,41 +26,54 @@ async function main() {
   const siteResults = [];
   const redirects = [];
   const query = '?scene=sky&history=1&place=%E4%B8%8A%E6%B5%B7';
-  for (const host of ['aitoshuu.me', 'tongye.me']) {
+  const publicHost = 'aitoshuu.art';
+  const publicUrl = `https://${publicHost}/LuBirth/`;
+  const onHost = (bytes, url) => Buffer.from(bytes.toString().replaceAll('https://aitoshuu.me/LuBirth/', url));
+  const html = await request('/LuBirth/', {}, publicHost);
+  if (html.response.status !== 200 || sha(html.bytes) !== sha(onHost(localHtml, publicUrl))
+      || !html.bytes.includes(Buffer.from(manifest.assetsBase))
+      || !html.bytes.includes(Buffer.from(`<link rel="canonical" href="${publicUrl}"`))) throw new Error('public HTML differs from the release');
+  if (!html.response.headers.get('cache-control')?.includes('no-cache')
+      || html.response.headers.get('x-project-origin') !== 'tencent-shanghai'
+      || html.response.headers.get('referrer-policy') !== 'same-origin') throw new Error('invalid HTML origin, cache or CDN referrer policy');
+
+  for (const host of [publicHost, 'aitoshuu.me', 'tongye.me']) {
     const canonicalUrl = `https://${host}/LuBirth/`;
-    const onCurrentHost = bytes => Buffer.from(bytes.toString().replaceAll('https://aitoshuu.me/LuBirth/', canonicalUrl));
-    const html = await request('/LuBirth/', {}, host);
-    if (html.response.status !== 200 || sha(html.bytes) !== sha(onCurrentHost(localHtml)) || !html.bytes.toString().includes(manifest.assetsBase)
-        || !html.bytes.toString().includes(`<link rel="canonical" href="${canonicalUrl}"`)) throw new Error(`${host}: public HTML differs from the release`);
-    if (!html.response.headers.get('cache-control')?.includes('no-cache')) throw new Error(`${host}: public HTML cache policy is invalid`);
-    const health = await request('/LuBirth/release-health.json', {}, host);
-    if (health.response.status !== 200 || sha(health.bytes) !== sha(localHealth) || JSON.parse(health.bytes).releaseId !== manifest.releaseId) throw new Error(`${host}: public release marker differs from the release`);
-    if (html.response.headers.get('x-project-origin') !== 'tencent-shanghai'
-        || health.response.headers.get('x-project-origin') !== 'tencent-shanghai') throw new Error(`${host}: public response is not marked as the Tencent origin`);
-    if (health.response.headers.get('cache-control') !== 'no-store') throw new Error(`${host}: release marker cache policy is invalid`);
+    const primary = host === publicHost;
+    // Health files are served through the two gateways only.
+    const health = primary ? null : await request('/LuBirth/release-health.json', {}, host);
+    if (health) {
+      if (health.response.status !== 200 || sha(health.bytes) !== sha(localHealth)
+          || JSON.parse(health.bytes).releaseId !== manifest.releaseId) throw new Error(`${host}: public release marker differs from the release`);
+      if (health.response.headers.get('x-project-origin') !== 'tencent-shanghai'
+          || health.response.headers.get('cache-control') !== 'no-store') throw new Error(`${host}: invalid release marker origin or cache policy`);
+    }
     if (hasDiscoveryFiles) {
       const llms = await request('/LuBirth/llms.txt', {}, host);
-      if (llms.response.status !== 200 || sha(llms.bytes) !== sha(localLlms) || !llms.bytes.includes(Buffer.from(canonicalUrl))) throw new Error(`${host}: public discovery summary differs from the release`);
+      if (llms.response.status !== 200 || sha(llms.bytes) !== sha(localLlms) || (!primary && !llms.bytes.includes(Buffer.from(canonicalUrl)))) throw new Error(`${host}: public discovery summary differs from the release`);
       if (!llms.response.headers.get('cache-control')?.includes('no-cache')) throw new Error(`${host}: discovery summary cache policy is invalid`);
       const sitemap = await request('/LuBirth/sitemap.xml', {}, host);
-      if (sitemap.response.status !== 200 || sha(sitemap.bytes) !== sha(onCurrentHost(localSitemap)) || !sitemap.bytes.includes(Buffer.from(`<loc>${canonicalUrl}</loc>`))) throw new Error(`${host}: public sitemap differs from the release`);
+      if (sitemap.response.status !== 200 || sha(sitemap.bytes) !== sha(onHost(localSitemap, canonicalUrl)) || !sitemap.bytes.includes(Buffer.from(`<loc>${canonicalUrl}</loc>`))) throw new Error(`${host}: public sitemap differs from the release`);
       if (!sitemap.response.headers.get('cache-control')?.includes('no-cache')) throw new Error(`${host}: sitemap cache policy is invalid`);
     }
-    for (const [path, suffix] of [
-      ['/LuBirth', ''], ['/lubirth', ''], ['/lubirth/', ''], ['/LUBIRTH/', ''],
-      ['/lUbIrTh', ''], ['/lubirth/' + query, query], ['/lubirth/release-health.json', 'release-health.json'],
-      ['/lUbIrTh/release-health.json' + query, 'release-health.json' + query],
-    ]) {
+    const routes = [['/LuBirth', publicUrl]];
+    if (!primary) {
+      for (const path of ['/LuBirth/', '/lubirth', '/lubirth/', '/LUBIRTH/', '/lUbIrTh']) routes.push([path, publicUrl]);
+      routes.push(['/lubirth/' + query, publicUrl + query],
+        ['/lubirth/release-health.json', canonicalUrl + 'release-health.json'],
+        ['/lUbIrTh/release-health.json' + query, canonicalUrl + 'release-health.json' + query]);
+    }
+    for (const [path, destination] of routes) {
       const result = await request(path, {}, host);
       const location = result.response.headers.get('location');
-      if (result.response.status !== 308 || !location || new URL(location, `https://${host}`).href !== canonicalUrl + suffix) throw new Error(`invalid LuBirth redirect: ${host}${path}`);
-      redirects.push({ host, path, status: 308, location: result.response.headers.get('location') });
+      if (result.response.status !== 308 || !location || new URL(location, `https://${host}`).href !== destination) throw new Error(`invalid LuBirth redirect: ${host}${path}`);
+      redirects.push({ host, path, status: 308, location });
     }
     const missing = await request('/LuBirth/assets/does-not-exist.js', {}, host);
     if (missing.response.status !== 404) throw new Error(`${host}: missing asset does not return 404`);
     const home = await request('/', { redirect: 'follow' }, host);
     if (home.response.status !== 200 || new URL(home.response.url).hostname !== host || home.bytes.includes(Buffer.from(manifest.releaseId))) throw new Error(`${host}: site home was replaced by LuBirth`);
-    siteResults.push({ url: canonicalUrl, htmlSha256: sha(html.bytes), healthSha256: sha(health.bytes), origin: 'tencent-shanghai', missingAsset: 404, homePreserved: true });
+    siteResults.push({ url: canonicalUrl, htmlSha256: primary ? sha(html.bytes) : undefined, healthSha256: health ? sha(health.bytes) : undefined, origin: 'tencent-shanghai', missingAsset: 404, homePreserved: true });
   }
   console.log(JSON.stringify({ sites: siteResults, releaseId: manifest.releaseId, discovery: hasDiscoveryFiles ? ['llms.txt', 'sitemap.xml'] : [], redirects, tls: 'trusted' }));
 }
