@@ -95,6 +95,7 @@ export default function HistoricalObservation({ record, initialDraft, onDraftCha
       <p className="journey-watch-date"><strong>{originalDate ?? displayDate}</strong>
         <span>{originalDate && `换算公历 ${displayDate} · `}
           {clock ? clock + (draft.basis === 'recorded' ? ' 当年时制' : ' 当地') : '请选择演示钟点'}</span></p>
+      {date?.disputed && <p className="journey-hint">{date.note}</p>}
       {clockEntryOpen && !draft.adjusting && <div className="journey-required-clock">{clockField}</div>}
       {!draft.placeOpen && observer ? <div className="journey-watch-place">
         <strong>{observerPlaceLabel(observer)}</strong><button ref={changePlace} type="button" className="journey-text-action" aria-label="更改演示地点"
@@ -166,7 +167,7 @@ export default function HistoricalObservation({ record, initialDraft, onDraftCha
           <dt>历史时制</dt><dd>{time.clockBasis.note}</dd></>}
         <dt>{record.kind === 'birth' ? '资料出生地' : '资料发生地'}</dt><dd>{record.place.original}</dd></dl>
       <div className="journey-notice"><strong>{CALENDAR_LABELS[record.date.status]}</strong><p>{CALENDAR_NOTES[record.date.status]}</p></div>
-      {[record.eventEvidence?.note, date?.note, record.date.note, record.place.evidence ? '' : record.place.note, record.time.note,
+      {[record.eventEvidence?.note, date?.disputed ? null : date?.note, record.date.note, record.place.evidence ? '' : record.place.note, record.time.note,
         record.provenance.baseRecordHash ? '' : record.notes].filter(Boolean).map((note, index) => <p className="journey-hint" key={index}>{note}</p>)}
       {!!record.remainingChecks.length && <ul>{record.remainingChecks.map((note, index) => <li key={index}>{note}</li>)}</ul>}
       {observer && <p className="journey-hint">{observer.note}<br />{observer.latitude.toFixed(4)}°，{observer.longitude.toFixed(4)}°

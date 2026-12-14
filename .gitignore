@@ -1,6 +1,7 @@
 node_modules/
 dist/
 output/
+!reference/history/snapshot/output/
 .playwright-cli/
 __pycache__/
 .DS_Store

@@ -2,17 +2,17 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { DEFAULT_INPUT, nominalJdn, normalizeRecords, catalogDiff, prepare } from './prepare-history-catalog.mjs';
+import { DEFAULT_INPUT, SNAPSHOT, nominalJdn, normalizeRecords, catalogDiff, prepare } from './prepare-history-catalog.mjs';
 
 const read = async file => JSON.parse(await fs.readFile(file, 'utf8'));
-const sourceRows = await read(DEFAULT_INPUT), records = await read('src/history/data/records.json');
+const sourceRows = await read(path.join(SNAPSHOT, DEFAULT_INPUT)), records = await read('src/history/data/records.json');
 const manifest = await read('src/history/data/manifest.json');
 const overrides = await read('reference/history/location-overrides.json');
-const locations = (await fs.readFile(overrides.coordinateSource, 'utf8')).trim().split(/\r?\n/).slice(1).map(row => {
+const locations = (await fs.readFile(path.join(SNAPSHOT, overrides.coordinateSource), 'utf8')).trim().split(/\r?\n/).slice(1).map(row => {
   const [city, district, lon, lat] = row.split(','); return { city, district, lon, lat };
 });
 const sources = new Map();
-for (const file of new Set(sourceRows.map(row => row.record_file))) sources.set(file, await read(path.join('output', file)));
+for (const file of new Set(sourceRows.map(row => row.record_file))) sources.set(file, await read(path.join(SNAPSHOT, 'output', file)));
 const results = [];
 const test = async (name, fn) => { await fn(); results.push(name); console.log('PASS', name); };
 
@@ -44,7 +44,7 @@ await test('All ISO dates and nominal JDNs agree, including early years and leap
 await test('Regeneration is deterministic and original files still match recorded hashes', async () => {
   assert.deepEqual(normalizeRecords(sourceRows, sources, locations, overrides), records);
   for (const file of [{ path: manifest.input, sha256: manifest.inputSha256 }, ...manifest.sourceHashes]) {
-    const digest = crypto.createHash('sha256').update(await fs.readFile(file.path)).digest('hex');
+    const digest = crypto.createHash('sha256').update(await fs.readFile(path.join(SNAPSHOT, file.path))).digest('hex');
     assert.equal(digest, file.sha256, file.path);
   }
 });
@@ -82,8 +82,10 @@ await test('Incremental imports report new, removed and changed dates/places wit
 await test('Check-only import validates and reports changes without replacing application files', async () => {
   const files = ['records.json', 'manifest.json', 'import-diff.json'];
   const before = await Promise.all(files.map(file => fs.readFile('src/history/data/' + file, 'utf8')));
-  const result = await prepare(DEFAULT_INPUT, 'src/history/data', { write: false });
-  assert.equal(result.diff.unchanged, 150);
+  const result = await prepare(DEFAULT_INPUT, 'src/history/data', { write: false, snapshot: true });
+  const { diff, ...regenerated } = result;
+  assert.equal(diff.unchanged, 150);
+  assert.deepEqual(regenerated, manifest);
   assert.deepEqual(await Promise.all(files.map(file => fs.readFile('src/history/data/' + file, 'utf8'))), before);
 });
 console.log(JSON.stringify({ passed: results.length, checks: results }));

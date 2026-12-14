@@ -50,7 +50,7 @@ async function main() {
     }
     if (hasDiscoveryFiles) {
       const llms = await request('/LuBirth/llms.txt', {}, host);
-      if (llms.response.status !== 200 || sha(llms.bytes) !== sha(localLlms) || (!primary && !llms.bytes.includes(Buffer.from(canonicalUrl)))) throw new Error(`${host}: public discovery summary differs from the release`);
+      if (llms.response.status !== 200 || sha(llms.bytes) !== sha(localLlms) || !llms.bytes.toString().split(/\r?\n/).includes(`- Canonical application: ${publicUrl}`)) throw new Error(`${host}: public discovery summary differs from the release`);
       if (!llms.response.headers.get('cache-control')?.includes('no-cache')) throw new Error(`${host}: discovery summary cache policy is invalid`);
       const sitemap = await request('/LuBirth/sitemap.xml', {}, host);
       if (sitemap.response.status !== 200 || sha(sitemap.bytes) !== sha(onHost(localSitemap, canonicalUrl)) || !sitemap.bytes.includes(Buffer.from(`<loc>${canonicalUrl}</loc>`))) throw new Error(`${host}: public sitemap differs from the release`);

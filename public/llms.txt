@@ -4,8 +4,8 @@
 
 ## Official pages
 
-- Canonical application: https://aitoshuu.me/LuBirth/
-- Brand entry: https://tongye.me/LuBirth/
+- Canonical application: https://aitoshuu.art/LuBirth/
+- Legacy redirects: https://aitoshuu.me/LuBirth/ and https://tongye.me/LuBirth/
 - Source repository: https://github.com/astroleno/LuBirth
 
 ## What LuBirth shows

@@ -71,7 +71,16 @@ try {
       dates++;
     }
   }
-  assert.equal(dates, 11);
+  assert.equal(dates, 12);
+  const emperor = find('H018');
+  assert.equal(emperor.date.iso, '1871-08-12');
+  assert.equal(emperor.date.evidence.disputed, true);
+  assert.equal(emperor.place.observer, null);
+  assert.equal(emperor.time.precision, 'date-only');
+  const detail = markup(emperor);
+  assert.match(detail.split('<details')[0], /六月廿六日.*8 月 12 日.*六月廿八日.*8 月 14 日.*沿用前者/);
+  assert.ok(detail.includes('https://www.dpm.org.cn/court/lineage/226254.html'));
+  assert.ok(detail.includes('https://www.dpm.org.cn/court/event/159203.html'));
   assert.equal(raw.filter(record => record.date.status === 'conditional_gregorian_interpretation').length, 85);
   assert.equal(records.filter(record => record.date.status === 'conditional_gregorian_interpretation').length, 79);
   assert.equal(raw.filter(record => !record.place.observer).length, 34);
@@ -232,7 +241,7 @@ try {
   assert.equal(historicalCalendarText(qiBaishi), qiBaishi.date.evidence.originalLabel);
   assert.equal(historicalCalendarText(library), undefined);
   const unexpandedChineseDates = records.filter(record => record.date.originalCalendar === 'chinese-historical' && !record.date.evidence);
-  assert.equal(unexpandedChineseDates.length, 40);
+  assert.equal(unexpandedChineseDates.length, 39);
   assert.ok(unexpandedChineseDates.every(record => historicalCalendarText(record) === record.date.original));
   assert.match(markup(suShi), /journey-watch-date"><strong>景祐三年十二月十九日（中国原历）<\/strong><span>换算公历 1037 年 1 月 14 日/);
   assert.match(markup(qiBaishi), /journey-watch-date"><strong>同治二年（癸亥）十一月廿二<\/strong><span>换算公历 1864 年 1 月 1 日/);

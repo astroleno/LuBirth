@@ -1,0 +1,2025 @@
+[
+  {
+    "id": "B03-01",
+    "kind": "birth",
+    "name": "华罗庚",
+    "date": {
+      "text": "1910年11月12日",
+      "calendar": "western-unspecified",
+      "year": 1910,
+      "month": 11,
+      "day": 12,
+      "is_leap_month": false,
+      "literal_calendar_label": "未标",
+      "dual_western": null
+    },
+    "place": {
+      "text": "江苏金坛县",
+      "precision": "county",
+      "role": "birthplace"
+    },
+    "evidence": [
+      {
+        "source_id": "677869035c5263530b38",
+        "supports": [
+          "date",
+          "birthplace"
+        ],
+        "quotes": [
+          "1910年11月12日出生于江苏金坛县"
+        ],
+        "source_ref": "B03-677869035c5263530b38"
+      }
+    ],
+    "notes": "中国网络电视台新闻正文；来源只给公元年月日，未声明Julian/Gregorian。",
+    "utc": null,
+    "production_ready": false
+  },
+  {
+    "id": "B03-02",
+    "kind": "birth",
+    "name": "巴金",
+    "date": {
+      "text": "一九零四年 11月25日",
+      "calendar": "western-unspecified",
+      "year": 1904,
+      "month": 11,
+      "day": 25,
+      "is_leap_month": false,
+      "literal_calendar_label": "未标",
+      "dual_western": null
+    },
+    "place": {
+      "text": "四川成都北门正通顺街",
+      "precision": "site",
+      "role": "birthplace"
+    },
+    "evidence": [
+      {
+        "source_id": "1b4af19f94e91b421786",
+        "supports": [
+          "date",
+          "birthplace"
+        ],
+        "quotes": [
+          "11月25日生于四川成都北门正通顺街一个官僚地主大家族。"
+        ],
+        "source_ref": "B03-1b4af19f94e91b421786"
+      }
+    ],
+    "notes": "CCTV《巴金百岁年谱》正文；年份原文作汉字“一九零四年”，未声明Julian/Gregorian。",
+    "utc": null,
+    "production_ready": false
+  },
+  {
+    "id": "B03-03",
+    "kind": "birth",
+    "name": "钱学森",
+    "date": {
+      "text": "1911年12月11日",
+      "calendar": "western-unspecified",
+      "year": 1911,
+      "month": 12,
+      "day": 11,
+      "is_leap_month": false,
+      "literal_calendar_label": "未标",
+      "dual_western": null
+    },
+    "place": {
+      "text": "上海",
+      "precision": "city",
+      "role": "birthplace"
+    },
+    "evidence": [
+      {
+        "source_id": "e4974865325816730244",
+        "supports": [
+          "date",
+          "birthplace"
+        ],
+        "quotes": [
+          "錢學森1911年12月11日出生於上海"
+        ],
+        "source_ref": "B03-e4974865325816730244"
+      },
+      {
+        "source_id": "d831d124976d07abc617",
+        "supports": [
+          "date",
+          "birthplace"
+        ],
+        "quotes": [
+          "1911年12月11日生于上海"
+        ],
+        "source_ref": "B03-d831d124976d07abc617"
+      }
+    ],
+    "notes": "中国共产党新闻网资料中心页与中科院专题页（转载人民网）；均只称公元，未声明Julian/Gregorian。",
+    "utc": null,
+    "production_ready": false
+  },
+  {
+    "id": "B03-04",
+    "kind": "birth",
+    "name": "冼星海",
+    "date": {
+      "text": "1905年6月13日",
+      "calendar": "western-unspecified",
+      "year": 1905,
+      "month": 6,
+      "day": 13,
+      "is_leap_month": false,
+      "literal_calendar_label": "未标",
+      "dual_western": null
+    },
+    "place": {
+      "text": "澳门",
+      "precision": "city",
+      "role": "birthplace"
+    },
+    "evidence": [
+      {
+        "source_id": "d7fa7c3f9c5a8a880b7c",
+        "supports": [
+          "date",
+          "birthplace"
+        ],
+        "quotes": [
+          "冼星海于1905年6月13日在澳门出生"
+        ],
+        "source_ref": "B03-d7fa7c3f9c5a8a880b7c"
+      }
+    ],
+    "notes": "澳门特别行政区政府文化局新闻稿；只称公元，未声明Julian/Gregorian。",
+    "utc": null,
+    "production_ready": false
+  },
+  {
+    "id": "B03-05",
+    "kind": "birth",
+    "name": "邓颖超",
+    "date": {
+      "text": "1904年2月4日",
+      "calendar": "western-unspecified",
+      "year": 1904,
+      "month": 2,
+      "day": 4,
+      "is_leap_month": false,
+      "literal_calendar_label": "未标",
+      "dual_western": null
+    },
+    "place": {
+      "text": "广西南宁市邕江北岸南宁镇台官邸",
+      "precision": "site",
+      "role": "birthplace"
+    },
+    "evidence": [
+      {
+        "source_id": "5ddd8d9a396d2de25c88",
+        "supports": [
+          "date",
+          "birthplace"
+        ],
+        "quotes": [
+          "邓颖超同志1904年2月4日出生在广西南宁市邕江北岸南宁镇台官邸"
+        ],
+        "source_ref": "B03-5ddd8d9a396d2de25c88"
+      }
+    ],
+    "notes": "广西壮族自治区档案馆文章；只称公元，未声明Julian/Gregorian。",
+    "utc": null,
+    "production_ready": false
+  },
+  {
+    "id": "B03-06",
+    "kind": "birth",
+    "name": "陈赓",
+    "date": {
+      "text": "1903年2月27日",
+      "calendar": "western-unspecified",
+      "year": 1903,
+      "month": 2,
+      "day": 27,
+      "is_leap_month": false,
+      "literal_calendar_label": "未标",
+      "dual_western": null
+    },
+    "place": {
+      "text": "湖南湘乡",
+      "precision": "county",
+      "role": "birthplace"
+    },
+    "evidence": [
+      {
+        "source_id": "7224555591fb1cccfed5",
+        "supports": [
+          "date",
+          "birthplace"
+        ],
+        "quotes": [
+          "陈赓（1903年2月27日﹣1961年3月16日），出生于湖南湘乡。"
+        ],
+        "source_ref": "B03-7224555591fb1cccfed5"
+      }
+    ],
+    "notes": "红土地网站陈赓故居介绍；只称公元，未声明Julian/Gregorian。故居具体村址只作佐证，出生地按来源记湘乡。",
+    "utc": null,
+    "production_ready": false
+  },
+  {
+    "id": "B03-07",
+    "kind": "birth",
+    "name": "左权",
+    "date": {
+      "text": "1905年3月15日",
+      "calendar": "western-unspecified",
+      "year": 1905,
+      "month": 3,
+      "day": 15,
+      "is_leap_month": false,
+      "literal_calendar_label": "未标",
+      "dual_western": null
+    },
+    "place": {
+      "text": "湖南省醴陵市平侨乡黄茅岭",
+      "precision": "site",
+      "role": "birthplace"
+    },
+    "evidence": [
+      {
+        "source_id": "f6d2b8c914d8774a7a18",
+        "supports": [
+          "date",
+          "birthplace"
+        ],
+        "quotes": [
+          "1905年3月15日，左权出生于湖南省醴陵市平侨乡黄茅岭的一个贫苦农民家庭。"
+        ],
+        "source_ref": "B03-f6d2b8c914d8774a7a18"
+      }
+    ],
+    "notes": "中国新闻网正文（纪念活动报道）；只称公元，未声明Julian/Gregorian。",
+    "utc": null,
+    "production_ready": false
+  },
+  {
+    "id": "B03-08",
+    "kind": "birth",
+    "name": "何贤",
+    "date": {
+      "text": "1908年12月1日",
+      "calendar": "western-unspecified",
+      "year": 1908,
+      "month": 12,
+      "day": 1,
+      "is_leap_month": false,
+      "literal_calendar_label": "未标",
+      "dual_western": null
+    },
+    "place": {
+      "text": "广州十二甫的长兴里",
+      "precision": "site",
+      "role": "birthplace"
+    },
+    "evidence": [
+      {
+        "source_id": "053ecd06bf7a7e4a971d",
+        "supports": [
+          "date",
+          "birthplace"
+        ],
+        "quotes": [
+          "1908年12月1日，何贤出生于广州十二甫的长兴里。"
+        ],
+        "source_ref": "B03-053ecd06bf7a7e4a971d"
+      }
+    ],
+    "notes": "南方网刊文；正文称故乡为番禺岳溪乡应塘村，出生地明确为广州十二甫长兴里，不混同籍贯。只称公元，未声明Julian/Gregorian。",
+    "utc": null,
+    "production_ready": false
+  },
+  {
+    "id": "B03-09",
+    "kind": "birth",
+    "name": "顾功叙",
+    "date": {
+      "text": "1908年6月25日",
+      "calendar": "western-unspecified",
+      "year": 1908,
+      "month": 6,
+      "day": 25,
+      "is_leap_month": false,
+      "literal_calendar_label": "未标",
+      "dual_western": null
+    },
+    "place": {
+      "text": "嘉善县天凝镇洪溪村",
+      "precision": "site",
+      "role": "birthplace"
+    },
+    "evidence": [
+      {
+        "source_id": "268cbebf38ebd060797e",
+        "supports": [
+          "date",
+          "birthplace"
+        ],
+        "quotes": [
+          "顾功叙1908年6月25日出生于嘉善县天凝镇洪溪村"
+        ],
+        "source_ref": "B03-268cbebf38ebd060797e"
+      }
+    ],
+    "notes": "中国科学院地质与地球物理研究所网站；只称公元，未声明Julian/Gregorian。",
+    "utc": null,
+    "production_ready": false
+  },
+  {
+    "id": "B03-10",
+    "kind": "birth",
+    "name": "张曙",
+    "date": {
+      "text": "1908年9月18日",
+      "calendar": "western-unspecified",
+      "year": 1908,
+      "month": 9,
+      "day": 18,
+      "is_leap_month": false,
+      "literal_calendar_label": "未标",
+      "dual_western": null
+    },
+    "place": {
+      "text": "安徽歙县",
+      "precision": "county",
+      "role": "birthplace"
+    },
+    "evidence": [
+      {
+        "source_id": "8784335123cc4881e5cc",
+        "supports": [
+          "date",
+          "birthplace"
+        ],
+        "quotes": [
+          "张曙同志出生于1908年9月18日",
+          "张曙同志1908年生于安徽歙县"
+        ],
+        "source_ref": "B03-8784335123cc4881e5cc"
+      }
+    ],
+    "notes": "《中国艺术报》刊文（中国文联网站）；出生地按来源记歙县，未细化到村。只称公元，未声明Julian/Gregorian。",
+    "utc": null,
+    "production_ready": false
+  },
+  {
+    "id": "B04-01",
+    "kind": "event",
+    "name": "太平天国金田起义",
+    "date": {
+      "text": "道光三十年十二月初十日(1851年1月11日) ，在金田村正式起义；道光三十年(1850年)十二月初十日，在桂平金田村西的犀牛岭，正式宣布誓师起义",
+      "calendar": "chinese-historical",
+      "year": 1850,
+      "month": 12,
+      "day": 10,
+      "is_leap_month": false,
+      "literal_calendar_label": "道光三十年十二月初十日",
+      "dual_western": {
+        "year": 1851,
+        "month": 1,
+        "day": 11,
+        "literal_calendar_label": "(1851年1月11日)"
+      }
+    },
+    "place": {
+      "text": "广西桂平县金田村（犀牛岭）",
+      "precision": "site",
+      "role": "event-location"
+    },
+    "evidence": [
+      {
+        "source_id": "f467693391bf17173f72",
+        "supports": [
+          "date",
+          "event-location"
+        ],
+        "quotes": [
+          "道光三十年十二月初十日(1851年1月11日) ，在金田村正式起义。",
+          "道光三十年(1850年)十二月初十日，在桂平金田村西的犀牛岭，正式宣布誓师起义。"
+        ],
+        "source_ref": "B04-f467693391bf17173f72"
+      },
+      {
+        "source_id": "9f6c9bc5b6621e95135a",
+        "supports": [
+          "event-location"
+        ],
+        "quotes": [
+          "太平天国金田起义地址(俗称金田营盘)，位于广西桂平市北部金田镇金田村西侧的犀牛岭上,距市区28公里,有二级公路直达。"
+        ],
+        "source_ref": "B04-9f6c9bc5b6621e95135a"
+      }
+    ],
+    "notes": "广西地情网载《广西通志·军事志》正文，按道光纪年加中历月日记，括号内西历为源所给；中历闰月标记源未言闰，按非闰月。",
+    "utc": null,
+    "production_ready": false
+  },
+  {
+    "id": "B04-02",
+    "kind": "event",
+    "name": "三元里人民在牛栏岗抗击英军",
+    "date": {
+      "text": "1841年5月30日晨，数千名义勇逼近英军司令部所在的四方炮台，诱敌至牛栏岗",
+      "calendar": "western-unspecified",
+      "year": 1841,
+      "month": 5,
+      "day": 30,
+      "is_leap_month": false,
+      "literal_calendar_label": "未标",
+      "dual_western": null
+    },
+    "place": {
+      "text": "广州北郊三元里牛栏岗",
+      "precision": "site",
+      "role": "event-location"
+    },
+    "evidence": [
+      {
+        "source_id": "8e5e33b2d111f5b79a63",
+        "supports": [
+          "date",
+          "event-location"
+        ],
+        "quotes": [
+          "5月30日晨，数千名义勇逼近英军司令部所在的四方炮台，诱敌至牛栏岗，经过一天激战，打死英军200多人，三元里人民大获全胜。"
+        ],
+        "source_ref": "B04-8e5e33b2d111f5b79a63"
+      }
+    ],
+    "notes": "人民网（中国共产党新闻网）三元里人民抗英斗争纪念馆介绍页；仅称年月日，未标历法。",
+    "utc": null,
+    "production_ready": false
+  },
+  {
+    "id": "B04-03",
+    "kind": "event",
+    "name": "关天培虎门靖远之战阵亡",
+    "date": {
+      "text": "1841年2月26日，民族英雄关天培率部在虎门与英国侵略者激战时壮烈牺牲。",
+      "calendar": "western-unspecified",
+      "year": 1841,
+      "month": 2,
+      "day": 26,
+      "is_leap_month": false,
+      "literal_calendar_label": "未标",
+      "dual_western": null
+    },
+    "place": {
+      "text": "虎门（靖远炮台一带）",
+      "precision": "site",
+      "role": "event-location"
+    },
+    "evidence": [
+      {
+        "source_id": "b6fed917e30f4565efe1",
+        "supports": [
+          "date",
+          "event-location"
+        ],
+        "quotes": [
+          "１８４１年２月２６日，民族英雄关天培率部在虎门与英国侵略者激战时壮烈牺牲。",
+          "２月２６日，英军向虎门大举进攻。敌人在炸断拦江铁链、攻占横档等几座炮台之后，全力轰击关天培所在的靖远炮台。"
+        ],
+        "source_ref": "B04-b6fed917e30f4565efe1"
+      },
+      {
+        "source_id": "7f78e9214e7a6db8c8dc",
+        "supports": [
+          "event-location"
+        ],
+        "quotes": [
+          "天培力竭，守禦不支。手燃巨炮忽自炸裂，兵無人色，皆走。"
+        ],
+        "source_ref": "B04-7f78e9214e7a6db8c8dc"
+      }
+    ],
+    "notes": "中国军网转载人民网文仅写公历月日未标历法，故记western-unspecified；同日战况由《夷氛闻记》卷02正文（仅称“初五日”，紧接“二十一年正月初三日”纪事）侧面互证，不据此改历。",
+    "utc": null,
+    "production_ready": false
+  },
+  {
+    "id": "B04-04",
+    "kind": "event",
+    "name": "陈连升沙角之战阵亡",
+    "date": {
+      "text": "十二月十五日事也（《夷氛闻记》卷02纪义律攻沙角、大角炮台，三江协副将陈连升战死）",
+      "calendar": "chinese-historical",
+      "year": 1840,
+      "month": 12,
+      "day": 15,
+      "is_leap_month": false,
+      "literal_calendar_label": "十二月十五日",
+      "dual_western": null
+    },
+    "place": {
+      "text": "虎门沙角炮台（隔水相对为穿鼻湾）",
+      "precision": "site",
+      "role": "event-location"
+    },
+    "evidence": [
+      {
+        "source_id": "7f78e9214e7a6db8c8dc",
+        "supports": [
+          "date",
+          "event-location"
+        ],
+        "quotes": [
+          "義律不俟回文，突攻沙角、大角炮台，二台在虎門鎮遠、威遠、靖遠、橫檔八台外，所恃為第一重保障也。",
+          "沙角台隔水相對為穿鼻灣，夷眾哄入，先焚草棚，亦越後山至，四面受敵。",
+          "至是皆及於難。夷入據兩台，自此遂與我逼。十二月十五日事也。"
+        ],
+        "source_ref": "B04-7f78e9214e7a6db8c8dc"
+      }
+    ],
+    "notes": "梁廷枏《夷氛闻记》卷02正文（维基文库转录）；仅记中历月日，道光二十年十二月，未标闰月。",
+    "utc": null,
+    "production_ready": false
+  },
+  {
+    "id": "B04-05",
+    "kind": "event",
+    "name": "两江总督何桂清弃常州城出走",
+    "date": {
+      "text": "5月20日 太平军攻奔牛。驻常总督何桂清午夜开城逃走。",
+      "calendar": "western-unspecified",
+      "year": 1860,
+      "month": 5,
+      "day": 20,
+      "is_leap_month": false,
+      "literal_calendar_label": "未标",
+      "dual_western": null
+    },
+    "place": {
+      "text": "常州城",
+      "precision": "site",
+      "role": "event-location"
+    },
+    "evidence": [
+      {
+        "source_id": "645dfccd577f9b456b5a",
+        "supports": [
+          "date",
+          "event-location"
+        ],
+        "quotes": [
+          "5月20日 太平军攻奔牛。驻常总督何桂清午夜开城逃走。常州绅民跪请抵抗，当场被亲兵杀死13人。"
+        ],
+        "source_ref": "B04-645dfccd577f9b456b5a"
+      },
+      {
+        "source_id": "3b4b2b02ee8cde1fe39a",
+        "supports": [
+          "event-location"
+        ],
+        "quotes": [
+          "將行，常州紳民塞道請留，從者槍擊，死十餘人，始得脫。"
+        ],
+        "source_ref": "B04-3b4b2b02ee8cde1fe39a"
+      }
+    ],
+    "notes": "常州史志（市委党史工委）大事页题“1860年(清咸丰十年)5月20日”，正文未标Gregorian/Julian，故记western-unspecified，括号内“咸丰十年”为纪年参考未改作中历月日；《清史稿》卷397何桂清传互证地点。",
+    "utc": null,
+    "production_ready": false
+  },
+  {
+    "id": "B04-06",
+    "kind": "event",
+    "name": "永安东路突围后太平军大峒之战",
+    "date": {
+      "text": "二月十九日清晨，清军入伏，两面夹击（咸丰二年二月十八日清军进犯平冲、十九日入伏）",
+      "calendar": "chinese-historical",
+      "year": 1852,
+      "month": 2,
+      "day": 19,
+      "is_leap_month": false,
+      "literal_calendar_label": "二月十九日",
+      "dual_western": null
+    },
+    "place": {
+      "text": "永安州城东南平冲、旱冲、崩冲及黄草岭一带",
+      "precision": "region",
+      "role": "event-location"
+    },
+    "evidence": [
+      {
+        "source_id": "f467693391bf17173f72",
+        "supports": [
+          "date",
+          "event-location"
+        ],
+        "quotes": [
+          "十九日清晨，清军入伏，两面夹击",
+          "平冲、旱冲、崩冲和黄草岭布长袋形阵地伏敌。"
+        ],
+        "source_ref": "B04-f467693391bf17173f72"
+      }
+    ],
+    "notes": "广西地情网《广西通志·军事志》正文，原按“咸丰二年(1852年)”纪年记二月十八、十九日，未标闰月；地点依源文所列峡谷群记区域。",
+    "utc": null,
+    "production_ready": false
+  },
+  {
+    "id": "B04-07",
+    "kind": "event",
+    "name": "英国舰队进入虎门挑起第二次鸦片战争",
+    "date": {
+      "text": "1856年（咸丰六年）10月，……10月23日，英国海军上将西马糜各厘率军舰3艘、划艇10余只及海军陆战队2000人，开进虎门，正式挑起了第二次鸦片战争。",
+      "calendar": "western-unspecified",
+      "year": 1856,
+      "month": 10,
+      "day": 23,
+      "is_leap_month": false,
+      "literal_calendar_label": "未标",
+      "dual_western": null
+    },
+    "place": {
+      "text": "虎门",
+      "precision": "site",
+      "role": "event-location"
+    },
+    "evidence": [
+      {
+        "source_id": "bd61eabcf6505b41330b",
+        "supports": [
+          "date",
+          "event-location"
+        ],
+        "quotes": [
+          "10月23日，英国海军上将西马糜各厘率军舰3艘、划艇10余只及海军陆战队2000人，开进虎门，正式挑起了第二次鸦片战争。"
+        ],
+        "source_ref": "B04-bd61eabcf6505b41330b"
+      }
+    ],
+    "notes": "广州市地方志办公室（广州市情网）正文；月日未标Gregorian/Julian，“(咸丰六年)”仅作纪年参考，未改作中历月日。",
+    "utc": null,
+    "production_ready": false
+  },
+  {
+    "id": "B04-08",
+    "kind": "event",
+    "name": "英军炮击吴淞口，陈化成战死",
+    "date": {
+      "text": "1842年6月16日，英国侵略军出动所有舰船，疯狂地向吴淞口发动炮击。",
+      "calendar": "western-unspecified",
+      "year": 1842,
+      "month": 6,
+      "day": 16,
+      "is_leap_month": false,
+      "literal_calendar_label": "未标",
+      "dual_western": null
+    },
+    "place": {
+      "text": "宝山吴淞口炮台（西炮台）",
+      "precision": "site",
+      "role": "event-location"
+    },
+    "evidence": [
+      {
+        "source_id": "d7634736a89a1fae33d5",
+        "supports": [
+          "date",
+          "event-location"
+        ],
+        "quotes": [
+          "1842年6月16日，英国侵略军出动所有舰船，疯狂地向吴淞口发动炮击。",
+          "最终陈化成因伤势过重流血过多，壮烈牺牲在宝山吴淞炮台。"
+        ],
+        "source_ref": "B04-d7634736a89a1fae33d5"
+      }
+    ],
+    "notes": "人民政协网转载《人民政协报》2022年12月15日第12版文章；仅称公元月日，未标历法。",
+    "utc": null,
+    "production_ready": false
+  },
+  {
+    "id": "B04-09",
+    "kind": "event",
+    "name": "太平军攻占永安州城",
+    "date": {
+      "text": "同年闰八月初一日(9月25日) ，太平军占领永安州(今蒙山县)",
+      "calendar": "chinese-historical",
+      "year": 1851,
+      "month": 8,
+      "day": 1,
+      "is_leap_month": true,
+      "literal_calendar_label": "闰八月初一日",
+      "dual_western": {
+        "year": 1851,
+        "month": 9,
+        "day": 25,
+        "literal_calendar_label": "(9月25日)"
+      }
+    },
+    "place": {
+      "text": "永安州城（今广西蒙山县）",
+      "precision": "city",
+      "role": "event-location"
+    },
+    "evidence": [
+      {
+        "source_id": "4147b7f8727dc8da8776",
+        "supports": [
+          "date",
+          "event-location"
+        ],
+        "quotes": [
+          "同年闰八月初一日(9月25日) ，太平军占领永安州(今蒙山县)"
+        ],
+        "source_ref": "B04-4147b7f8727dc8da8776"
+      }
+    ],
+    "notes": "广西地情网载《广西通志》正文（“第一节 太平天国”），源文明确标“闰八月”并附西历括号，闰月按源记。",
+    "utc": null,
+    "production_ready": false
+  },
+  {
+    "id": "B04-10",
+    "kind": "event",
+    "name": "英军攻陷定海，三总兵牺牲",
+    "date": {
+      "text": "10月1日早晨，风停雨止。英军利用大雾掩护，倾巢出动，从晓峰岭西面登陆",
+      "calendar": "western-unspecified",
+      "year": 1841,
+      "month": 10,
+      "day": 1,
+      "is_leap_month": false,
+      "literal_calendar_label": "未标",
+      "dual_western": null
+    },
+    "place": {
+      "text": "舟山定海城（晓峰岭、竹山门、土城一带）",
+      "precision": "site",
+      "role": "event-location"
+    },
+    "evidence": [
+      {
+        "source_id": "527c911aaa04bcd9f6e4",
+        "supports": [
+          "date",
+          "event-location"
+        ],
+        "quotes": [
+          "10月1日早晨，风停雨止。",
+          "三位总兵终因弹尽援绝而牺牲",
+          "寿春镇总兵王锡朋守晓峰岭，处州镇总兵郑国鸿守竹山门，总兵葛云飞坐镇土城。"
+        ],
+        "source_ref": "B04-527c911aaa04bcd9f6e4"
+      }
+    ],
+    "notes": "光明网转载《光明日报》2018年10月13日文；年月日紧接“1841年9月26日”段，仅标公历月日，未称Gregorian。",
+    "utc": null,
+    "production_ready": false
+  },
+  {
+    "id": "B02-01",
+    "kind": "birth",
+    "name": "沈钧儒",
+    "date": {
+      "text": "1875年1月2日",
+      "calendar": "western-unspecified",
+      "year": 1875,
+      "month": 1,
+      "day": 2,
+      "is_leap_month": false,
+      "literal_calendar_label": "未标",
+      "dual_western": null
+    },
+    "place": {
+      "text": "苏州",
+      "precision": "city",
+      "role": "birthplace"
+    },
+    "evidence": [
+      {
+        "url": "http://paper.people.com.cn/rmrb/pc/content/202501/02/content_30049395.html",
+        "source_type": "institution",
+        "author_or_institution": "人民日报（《追求民主 矢志爱国》，2025年1月2日）",
+        "supports": [
+          "date",
+          "birthplace"
+        ],
+        "quotes": [
+          "今年1月2日是沈钧儒先生诞辰150周年纪念日",
+          "沈钧儒先生1875年1月2日出生于苏州一个封建士大夫家庭"
+        ],
+        "source_id": "7f73338f317e599574d0",
+        "source_ref": "B02-7f73338f317e599574d0"
+      },
+      {
+        "url": "https://zjdy.zjdafw.gov.cn/art/2012/9/12/art_25_6548.html",
+        "source_type": "institution",
+        "author_or_institution": "浙江档案数据库（浙江历史名人辞典·沈钧儒，浙江省档案馆）",
+        "supports": [
+          "birthplace"
+        ],
+        "quotes": [
+          "字秉甫，号衡山，嘉兴人，生于苏州"
+        ],
+        "source_id": "4f0f52104fee64bdd4bf",
+        "source_ref": "B02-4f0f52104fee64bdd4bf"
+      }
+    ],
+    "notes": "原沈曾植条来源“道光三十年二月廿九（1850年4月11日）”中历与西历不合，原典年份亦出本批1870-1899范围；本轮换人。人民日报原句给1875年1月2日、出生地苏州；浙江档案原文“嘉兴人，生于苏州”区别原籍与出生地。原文只称公元日期，未声明Julian/Gregorian，记western-unspecified。",
+    "utc": null,
+    "production_ready": false
+  },
+  {
+    "id": "B02-02",
+    "kind": "birth",
+    "name": "黄侃",
+    "date": {
+      "text": "1886年4月3日",
+      "calendar": "western-unspecified",
+      "year": 1886,
+      "month": 4,
+      "day": 3,
+      "is_leap_month": false,
+      "literal_calendar_label": "未标",
+      "dual_western": null
+    },
+    "place": {
+      "text": "成都",
+      "precision": "city",
+      "role": "birthplace"
+    },
+    "evidence": [
+      {
+        "source_id": "b1712d8b46e7819559f6",
+        "supports": [
+          "date",
+          "birthplace"
+        ],
+        "quotes": [
+          "1886年4月3日生于成都，1935年月10月8日殁于南京"
+        ],
+        "source_ref": "B02-b1712d8b46e7819559f6"
+      }
+    ],
+    "notes": "原文只称公元日期，未声明Julian/Gregorian，记western-unspecified；蕲春为籍贯，不作出生地。",
+    "utc": null,
+    "production_ready": false
+  },
+  {
+    "id": "B02-03",
+    "kind": "birth",
+    "name": "李四光",
+    "date": {
+      "text": "1889年10月26日",
+      "calendar": "western-unspecified",
+      "year": 1889,
+      "month": 10,
+      "day": 26,
+      "is_leap_month": false,
+      "literal_calendar_label": "未标",
+      "dual_western": null
+    },
+    "place": {
+      "text": "湖北黄冈",
+      "precision": "county",
+      "role": "birthplace"
+    },
+    "evidence": [
+      {
+        "source_id": "32a7dc8408812e629e6a",
+        "supports": [
+          "date",
+          "birthplace"
+        ],
+        "quotes": [
+          "李四光1889年10月26日出生于湖北黄冈的一个贫寒人家"
+        ],
+        "source_ref": "B02-32a7dc8408812e629e6a"
+      }
+    ],
+    "notes": "原文只给公元日期，未声明Julian/Gregorian，记western-unspecified；原句仅到黄冈县。",
+    "utc": null,
+    "production_ready": false
+  },
+  {
+    "id": "B02-04",
+    "kind": "birth",
+    "name": "蔡锷",
+    "date": {
+      "text": "清光绪八年十一月初九日",
+      "calendar": "chinese-historical",
+      "year": 1882,
+      "month": 11,
+      "day": 9,
+      "is_leap_month": false,
+      "literal_calendar_label": "清光绪八年十一月初九日",
+      "dual_western": {
+        "year": 1882,
+        "month": 12,
+        "day": 18,
+        "literal_calendar_label": "1882年12月18日"
+      }
+    },
+    "place": {
+      "text": "湖南省宝庆府邵阳县东之亲睦乡蒋家冲蔡桥头蔡家老屋的偏房",
+      "precision": "site",
+      "role": "birthplace"
+    },
+    "evidence": [
+      {
+        "source_id": "b6a347cf5fccf72c7da4",
+        "supports": [
+          "date",
+          "birthplace"
+        ],
+        "quotes": [
+          "清光绪八年（1882年）十一月初九日（12月18日）",
+          "蔡锷诞生于湖南省宝庆府邵阳县东之亲睦乡",
+          "蒋家冲蔡桥头蔡家老屋的偏房（今湖南省邵阳市大祥区蔡锷乡蔡锷村蔡锷故居）"
+        ],
+        "source_ref": "B02-b6a347cf5fccf72c7da4"
+      },
+      {
+        "source_id": "62fa99c471a60625cbd0",
+        "supports": [
+          "birthplace"
+        ],
+        "quotes": [
+          "1882年12月18日(清光绪八年十一月初九日)蔡锷诞生于此，童年在此生活成长。"
+        ],
+        "source_ref": "B02-62fa99c471a60625cbd0"
+      }
+    ],
+    "notes": "蔡锷故里官网原句同时给中历与西历；1887年随父母迁武冈，故用邵阳故居为出生地。",
+    "utc": null,
+    "production_ready": false
+  },
+  {
+    "id": "B02-05",
+    "kind": "birth",
+    "name": "王国维",
+    "date": {
+      "text": "1877年12月3日",
+      "calendar": "western-unspecified",
+      "year": 1877,
+      "month": 12,
+      "day": 3,
+      "is_leap_month": false,
+      "literal_calendar_label": "未标",
+      "dual_western": null
+    },
+    "place": {
+      "text": "浙江省海宁州城（今海宁市盐官镇）双仁巷旧宅",
+      "precision": "site",
+      "role": "birthplace"
+    },
+    "evidence": [
+      {
+        "source_id": "4d32cc3a8134b7f8b7ac",
+        "supports": [
+          "date",
+          "birthplace"
+        ],
+        "quotes": [
+          "清光绪三年（1877年）12月3日出生于浙江省海宁州城（今海宁市盐官镇）双仁巷旧宅"
+        ],
+        "source_ref": "B02-4d32cc3a8134b7f8b7ac"
+      },
+      {
+        "source_id": "68f0c1e685c4509051a2",
+        "supports": [
+          "birthplace"
+        ],
+        "quotes": [
+          "清光绪三年（1877年），王国维出生在海宁盐官镇双仁巷"
+        ],
+        "source_ref": "B02-68f0c1e685c4509051a2"
+      }
+    ],
+    "notes": "原句只给公元日期与清光绪三年年号，未声明Julian/Gregorian，记western-unspecified；出生地按清华校史馆原句记双仁巷旧宅。",
+    "utc": null,
+    "production_ready": false
+  },
+  {
+    "id": "B02-06",
+    "kind": "birth",
+    "name": "朱执信",
+    "date": {
+      "text": "1885年10月12日",
+      "calendar": "western-unspecified",
+      "year": 1885,
+      "month": 10,
+      "day": 12,
+      "is_leap_month": false,
+      "literal_calendar_label": "未标",
+      "dual_western": null
+    },
+    "place": {
+      "text": "广州番禺城内豪贤街（今广州市越秀区豪贤路）",
+      "precision": "site",
+      "role": "birthplace"
+    },
+    "evidence": [
+      {
+        "source_id": "86ff780a37df327a7a08",
+        "supports": [
+          "date",
+          "birthplace"
+        ],
+        "quotes": [
+          "1885年10月12日生于广州番禺城内豪贤街（今广州市越秀区豪贤路）"
+        ],
+        "source_ref": "B02-86ff780a37df327a7a08"
+      },
+      {
+        "source_id": "ac4654938c2fa3989c29",
+        "supports": [
+          "date",
+          "birthplace"
+        ],
+        "quotes": [
+          "祖籍浙江萧山，1885年10月12日生于广东番禺（现广州市越秀区豪贤街）"
+        ],
+        "source_ref": "B02-ac4654938c2fa3989c29"
+      },
+      {
+        "source_id": "452b4e53a912f9e06e86",
+        "supports": [
+          "birthplace"
+        ],
+        "quotes": [
+          "1885年10月，朱执信出生于广东番禺（今广州市）的一户书香之家"
+        ],
+        "source_ref": "B02-452b4e53a912f9e06e86"
+      }
+    ],
+    "notes": "原文只给公元日期，未声明Julian/Gregorian，记western-unspecified；祖籍浙江萧山不作出生地，地点按越秀区图书馆数字广府原句街名记site。",
+    "utc": null,
+    "production_ready": false
+  },
+  {
+    "id": "B02-07",
+    "kind": "birth",
+    "name": "沈寿",
+    "date": {
+      "text": "清同治十三年八月十一日（1874年9月21日）",
+      "calendar": "chinese-historical",
+      "year": 1874,
+      "month": 8,
+      "day": 11,
+      "is_leap_month": false,
+      "literal_calendar_label": "清同治十三年八月十一日（1874年9月21日）",
+      "dual_western": {
+        "year": 1874,
+        "month": 9,
+        "day": 21,
+        "literal_calendar_label": "1874年9月21日"
+      }
+    },
+    "place": {
+      "text": "苏州阊门外海宏坊",
+      "precision": "site",
+      "role": "birthplace"
+    },
+    "evidence": [
+      {
+        "source_id": "0e861adeb69f65f014d0",
+        "supports": [
+          "date",
+          "birthplace"
+        ],
+        "quotes": [
+          "生于清同治十三年八月十一日（1874年9月21日）。祖籍浙江吴兴，出生地在苏州阊门外海宏坊。"
+        ],
+        "source_ref": "B02-0e861adeb69f65f014d0"
+      },
+      {
+        "source_id": "19b60f4ba6e9e5642116",
+        "supports": [
+          "date"
+        ],
+        "quotes": [
+          "沈 寿(1874～1921)",
+          "生于苏州一个古董商家庭"
+        ],
+        "source_ref": "B02-19b60f4ba6e9e5642116"
+      },
+      {
+        "source_id": "057deb25fe174f42b781",
+        "supports": [
+          "date",
+          "birthplace"
+        ],
+        "quotes": [
+          "1874年9月，江苏吴县阊门海宏坊一儒商，喜添一女，取名云芝"
+        ],
+        "source_ref": "B02-057deb25fe174f42b781"
+      }
+    ],
+    "notes": "南通史志网原句同时给中历与西历，程序换算一致；祖籍浙江吴兴不作出生地。江苏档案信息网另作吴县阊门，与前句同指海宏坊，地点按原句记阊门外海宏坊。",
+    "utc": null,
+    "production_ready": false
+  },
+  {
+    "id": "B02-08",
+    "kind": "birth",
+    "name": "熊希龄",
+    "date": {
+      "text": "1870年7月23日（清同治九年庚午六月二十五日）",
+      "calendar": "chinese-historical",
+      "year": 1870,
+      "month": 6,
+      "day": 25,
+      "is_leap_month": false,
+      "literal_calendar_label": "1870年7月23日（清同治九年庚午六月二十五日）",
+      "dual_western": {
+        "year": 1870,
+        "month": 7,
+        "day": 23,
+        "literal_calendar_label": "1870年7月23日"
+      }
+    },
+    "place": {
+      "text": "湖南湘西凤凰县（今凤凰县沱江镇文星街）",
+      "precision": "county",
+      "role": "birthplace"
+    },
+    "evidence": [
+      {
+        "source_id": "48332ae453c2bc8593ab",
+        "supports": [
+          "date",
+          "birthplace"
+        ],
+        "quotes": [
+          "1870年7月23日（清同治九年庚午六月二十五日），熊希龄出生于湖南湘西凤凰县一个三代从军的军人家庭",
+          "家住凤凰县沱江镇文星街"
+        ],
+        "source_ref": "B02-48332ae453c2bc8593ab"
+      }
+    ],
+    "notes": "原句同时给西历与中历；中历六月二十五日，月内未见闰字。另一叙述称出生年有1869/1870两说（红网2024），此处采带具体月日及双历原句的1870说。",
+    "utc": null,
+    "production_ready": false
+  },
+  {
+    "id": "B02-09",
+    "kind": "birth",
+    "name": "宋教仁",
+    "date": {
+      "text": "1882年4月5日",
+      "calendar": "western-unspecified",
+      "year": 1882,
+      "month": 4,
+      "day": 5,
+      "is_leap_month": false,
+      "literal_calendar_label": "未标",
+      "dual_western": null
+    },
+    "place": {
+      "text": "湖南桃源县仙瑞乡上坊村香冲（今漳江镇教仁村香冲组）",
+      "precision": "site",
+      "role": "birthplace"
+    },
+    "evidence": [
+      {
+        "url": "https://www.chinamartyrs.gov.cn/x_lsynml/dycgmzzsq/202003/t20200326_38362.html",
+        "source_type": "institution",
+        "author_or_institution": "中华英烈网（退役军人事务部）烈士英名录·宋教仁",
+        "supports": [
+          "date",
+          "birthplace"
+        ],
+        "quotes": [
+          "1882年4月5日出生",
+          "湖南省常德市桃源县仙瑞乡上坊村香冲（今漳江镇教仁村香冲组）人"
+        ],
+        "source_id": "48b1adbf0419605026c6",
+        "source_ref": "B02-48b1adbf0419605026c6"
+      },
+      {
+        "url": "http://dangshi.people.com.cn/GB/n1/2018/0405/c85037-29909057.html",
+        "source_type": "institution",
+        "author_or_institution": "人民网党史频道转《湖南日报》（《宋教仁：民主宪政先行者》，2018年4月5日）",
+        "supports": [
+          "date",
+          "birthplace"
+        ],
+        "quotes": [
+          "1882年4月5日出生在湖南桃源县"
+        ],
+        "source_id": "62abb3af2ed4934df0b3",
+        "source_ref": "B02-62abb3af2ed4934df0b3"
+      }
+    ],
+    "notes": "原张謇条中历咸丰三年五月廿五程序换算为1853年，出本批1870-1899范围，无法在不改中历年的前提下合规；本轮换人。两源均作1882年4月5日生，地点按中华英烈网原句记香冲村组。原文只称公元日期，未声明Julian/Gregorian，记western-unspecified。",
+    "utc": null,
+    "production_ready": false
+  },
+  {
+    "id": "B02-10",
+    "kind": "birth",
+    "name": "邵飘萍",
+    "date": {
+      "text": "1886年10月11日",
+      "calendar": "western-unspecified",
+      "year": 1886,
+      "month": 10,
+      "day": 11,
+      "is_leap_month": false,
+      "literal_calendar_label": "未标",
+      "dual_western": null
+    },
+    "place": {
+      "text": "浙江东阳紫溪村",
+      "precision": "site",
+      "role": "birthplace"
+    },
+    "evidence": [
+      {
+        "url": "https://finance.sina.com.cn/jjxw/2026-08-09/doc-inimtchm1856313.shtml",
+        "source_type": "institution",
+        "author_or_institution": "北京晚报《“铁肩辣手”邵飘萍》（2026年8月9日，新浪财经转载）",
+        "supports": [
+          "date",
+          "birthplace"
+        ],
+        "quotes": [
+          "1886年10月11日，他出生在浙江东阳紫溪村"
+        ],
+        "source_id": "76df1552011a505f5f65",
+        "source_ref": "B02-76df1552011a505f5f65"
+      },
+      {
+        "url": "http://dangshi.people.com.cn/n1/2021/1029/c436975-32267970.html",
+        "source_type": "institution",
+        "author_or_institution": "人民网党史频道转《学习时报》（李舒《以笔为枪的报人邵飘萍》，2021年10月29日）",
+        "supports": [
+          "date",
+          "birthplace"
+        ],
+        "quotes": [
+          "1886年10月11日，邵飘萍出生于浙江东阳一个寒儒家庭"
+        ],
+        "source_id": "220678188e1777cac397",
+        "source_ref": "B02-220678188e1777cac397"
+      },
+      {
+        "url": "https://www.nppa.gov.cn/xxfb/dfgz/202610/t20261014_1012419.html",
+        "source_type": "institution",
+        "author_or_institution": "国家新闻出版署（《纪念邵飘萍诞辰140周年主题活动在浙江大学举行》）",
+        "supports": [
+          "birthplace"
+        ],
+        "quotes": [
+          "1886年，邵飘萍出生于浙江金华东阳"
+        ],
+        "source_id": "5044a047a548eb5dea8c",
+        "source_ref": "B02-5044a047a548eb5dea8c"
+      }
+    ],
+    "notes": "原程砚秋条中历光绪廿九十一月十四程序换算为1904年，出本批范围；本轮换人。两源作10月11日生于东阳，北京晚报到紫溪村。日期另有异说作1886年10月25日，未引用；此处采双源支持的10月11日。原文只称公元日期，未声明Julian/Gregorian，记western-unspecified。",
+    "utc": null,
+    "production_ready": false
+  },
+  {
+    "id": "X01-01",
+    "kind": "birth",
+    "name": "秋瑾",
+    "date": {
+      "text": "1875-11-08",
+      "calendar": "western-unspecified",
+      "year": 1875,
+      "month": 11,
+      "day": 8,
+      "is_leap_month": false,
+      "literal_calendar_label": "未标",
+      "dual_western": null
+    },
+    "place": {
+      "text": "福建",
+      "precision": "region",
+      "role": "birthplace"
+    },
+    "evidence": [
+      {
+        "source_id": "92938bd92b45e5c6867d",
+        "supports": [
+          "date",
+          "birthplace"
+        ],
+        "quotes": [
+          "1875年11月8日，秋瑾在福建出生。"
+        ],
+        "source_ref": "X01-92938bd92b45e5c6867d"
+      }
+    ],
+    "notes": "date.text为模型原始单条提取的西历数值格式，原刊原句在evidence。未见明确Julian/Gregorian声明，规范日期仅为条件性格里高利解释；不补时辰、UTC或坐标。",
+    "utc": null,
+    "production_ready": false
+  },
+  {
+    "id": "X01-02",
+    "kind": "birth",
+    "name": "严复",
+    "date": {
+      "text": "1854-01-08",
+      "calendar": "western-unspecified",
+      "year": 1854,
+      "month": 1,
+      "day": 8,
+      "is_leap_month": false,
+      "literal_calendar_label": "未标",
+      "dual_western": null
+    },
+    "place": {
+      "text": "福建省侯官县盖山镇阳岐村",
+      "precision": "site",
+      "role": "birthplace"
+    },
+    "evidence": [
+      {
+        "source_id": "bdf3c0e4fb09b6d8ba78",
+        "supports": [
+          "date",
+          "birthplace"
+        ],
+        "quotes": [
+          "1854年1月8日出生在福建省侯官县盖山镇阳岐村"
+        ],
+        "source_ref": "X01-bdf3c0e4fb09b6d8ba78"
+      }
+    ],
+    "notes": "date.text为模型原始单条提取的西历数值格式，原刊原句在evidence。未见明确Julian/Gregorian声明，规范日期仅为条件性格里高利解释；不补时辰、UTC或坐标。",
+    "utc": null,
+    "production_ready": false
+  },
+  {
+    "id": "X01-03",
+    "kind": "event",
+    "name": "张謇创办的大生纱厂在南通开工投产",
+    "date": {
+      "text": "1899-05-23",
+      "calendar": "western-unspecified",
+      "year": 1899,
+      "month": 5,
+      "day": 23,
+      "is_leap_month": false,
+      "literal_calendar_label": "未标",
+      "dual_western": null
+    },
+    "place": {
+      "text": "南通",
+      "precision": "city",
+      "role": "event-location"
+    },
+    "evidence": [
+      {
+        "source_id": "0ac99f1882a55f400979",
+        "supports": [
+          "date",
+          "event-location"
+        ],
+        "quotes": [
+          "1899年5月23日，张謇在南通创办的大生纱厂开工投产，他的老师翁同龢特地从常熟隔江派小船送来这幅对联。"
+        ],
+        "source_ref": "X01-0ac99f1882a55f400979"
+      }
+    ],
+    "notes": "date.text为模型原始单条提取的西历数值格式，原刊原句在evidence。未见明确Julian/Gregorian声明，规范日期仅为条件性格里高利解释；不补时辰、UTC或坐标。",
+    "utc": null,
+    "production_ready": false
+  },
+  {
+    "id": "X01-04",
+    "kind": "event",
+    "name": "轮船招商局在上海正式开局营业",
+    "date": {
+      "text": "1873-01-17",
+      "calendar": "western-unspecified",
+      "year": 1873,
+      "month": 1,
+      "day": 17,
+      "is_leap_month": false,
+      "literal_calendar_label": "未标",
+      "dual_western": null
+    },
+    "place": {
+      "text": "上海",
+      "precision": "city",
+      "role": "event-location"
+    },
+    "evidence": [
+      {
+        "source_id": "6620b984cd38a18808e5",
+        "supports": [
+          "date",
+          "event-location"
+        ],
+        "quotes": [
+          "1月17日  招商局在上海南永安街正式对外开局营业。"
+        ],
+        "source_ref": "X01-6620b984cd38a18808e5"
+      }
+    ],
+    "notes": "date.text为模型原始单条提取的西历数值格式，原刊原句在evidence。未见明确Julian/Gregorian声明，规范日期仅为条件性格里高利解释；不补时辰、UTC或坐标。",
+    "utc": null,
+    "production_ready": false
+  },
+  {
+    "id": "X01-05",
+    "kind": "birth",
+    "name": "邓世昌",
+    "date": {
+      "text": "1849-10-04",
+      "calendar": "western-unspecified",
+      "year": 1849,
+      "month": 10,
+      "day": 4,
+      "is_leap_month": false,
+      "literal_calendar_label": "西历未标；同页对照用词：农历八月十八",
+      "dual_western": null
+    },
+    "place": {
+      "text": "广东番禺龙导尾乡龙珠里（今广州市海珠区龙涎里）",
+      "precision": "site",
+      "role": "birthplace"
+    },
+    "evidence": [
+      {
+        "source_id": "9466bba490f629d9d28b",
+        "supports": [
+          "date",
+          "birthplace"
+        ],
+        "quotes": [
+          "在广州市海珠区宝岗大道边，有一条不起眼的小巷——龙涎里。1849年10月4日（农历八月十八），邓世昌出生于此。",
+          "他的诞生地位于广东番禺龙导尾乡龙珠里（现广州市海珠区龙涎里）。"
+        ],
+        "source_ref": "X01-9466bba490f629d9d28b"
+      }
+    ],
+    "notes": "date.text为模型提取的西历数值，原刊明示农历八月十八，保留在来源原句。该模型调用超时，候选文件完成后由外部程序补核，不计作自主任务完成。不补时刻/UTC或坐标。",
+    "utc": null,
+    "production_ready": false
+  },
+  {
+    "id": "S15-01",
+    "kind": "birth",
+    "name": "胡适",
+    "date": {
+      "text": "先生於清光緒17年11月17日（民前21年．1891年12月17日）出生於上海大東門外。",
+      "calendar": "western-unspecified",
+      "year": 1891,
+      "month": 12,
+      "day": 17,
+      "is_leap_month": false,
+      "literal_calendar_label": "清光緒17年11月17日（民前21年．1891年12月17日）",
+      "dual_western": null
+    },
+    "place": {
+      "text": "上海",
+      "precision": "city",
+      "role": "birthplace"
+    },
+    "evidence": [
+      {
+        "source_id": "7bdecd3450f6dad45a79",
+        "supports": [
+          "date",
+          "birthplace"
+        ],
+        "quotes": [
+          "先生於清光緒17年11月17日（民前21年．1891年12月17日）出生於上海大東門外。"
+        ],
+        "source_ref": "S15-01-7bdecd3450f6dad45a79"
+      }
+    ],
+    "notes": "来源西历数字按格里高利历作条件性日序解释；未据此认定作者历法声明。不补出生/事件时刻、UTC或坐标。",
+    "utc": null,
+    "production_ready": false
+  },
+  {
+    "id": "S15-02",
+    "kind": "birth",
+    "name": "周信芳",
+    "date": {
+      "text": "周信芳1895年1月14日生于江苏淮安清江浦，1959年加入中国共产党",
+      "calendar": "western-unspecified",
+      "year": 1895,
+      "month": 1,
+      "day": 14,
+      "is_leap_month": false,
+      "literal_calendar_label": "未标",
+      "dual_western": null
+    },
+    "place": {
+      "text": "清江浦（今江苏淮安）",
+      "precision": "city",
+      "role": "birthplace"
+    },
+    "evidence": [
+      {
+        "source_id": "7a64f52404bbdef4389e",
+        "supports": [
+          "date",
+          "birthplace"
+        ],
+        "quotes": [
+          "周信芳1895年1月14日生于江苏淮安清江浦，1959年加入中国共产党"
+        ],
+        "source_ref": "S15-02-7a64f52404bbdef4389e"
+      }
+    ],
+    "notes": "来源西历数字按格里高利历作条件性日序解释；未据此认定作者历法声明。不补出生/事件时刻、UTC或坐标。",
+    "utc": null,
+    "production_ready": false
+  },
+  {
+    "id": "S15-03",
+    "kind": "birth",
+    "name": "沈尹默",
+    "date": {
+      "text": "1883年6月11日诞生于陕西省兴安府（治今陕西安康）汉阴厅（治今陕西汉阴）",
+      "calendar": "western-unspecified",
+      "year": 1883,
+      "month": 6,
+      "day": 11,
+      "is_leap_month": false,
+      "literal_calendar_label": "未标",
+      "dual_western": null
+    },
+    "place": {
+      "text": "陕西汉阴",
+      "precision": "county",
+      "role": "birthplace"
+    },
+    "evidence": [
+      {
+        "source_id": "26183000e7be6f8759d5",
+        "supports": [
+          "date",
+          "birthplace"
+        ],
+        "quotes": [
+          "沈尹默（1883－1971）原名君默，亦作君墨，后更名尹默。",
+          "1883年6月11日诞生于陕西省兴安府（治今陕西安康）汉阴厅（治今陕西汉阴）。"
+        ],
+        "source_ref": "S15-03-26183000e7be6f8759d5"
+      }
+    ],
+    "notes": "来源西历数字按格里高利历作条件性日序解释；未据此认定作者历法声明。不补出生/事件时刻、UTC或坐标。",
+    "utc": null,
+    "production_ready": false
+  },
+  {
+    "id": "S15-04",
+    "kind": "birth",
+    "name": "张元济",
+    "date": {
+      "text": "1867年10月25日张元济生在广州。",
+      "calendar": "western-unspecified",
+      "year": 1867,
+      "month": 10,
+      "day": 25,
+      "is_leap_month": false,
+      "literal_calendar_label": "未标",
+      "dual_western": null
+    },
+    "place": {
+      "text": "广州",
+      "precision": "city",
+      "role": "birthplace"
+    },
+    "evidence": [
+      {
+        "source_id": "219bd7d13f15f17dab96",
+        "supports": [
+          "date",
+          "birthplace"
+        ],
+        "quotes": [
+          "1867年10月25日张元济生在广州。",
+          "我国近代著名出版家、教育家、文献学家张元济的纪念馆"
+        ],
+        "source_ref": "S15-04-219bd7d13f15f17dab96"
+      }
+    ],
+    "notes": "来源西历数字按格里高利历作条件性日序解释；未据此认定作者历法声明。不补出生/事件时刻、UTC或坐标。",
+    "utc": null,
+    "production_ready": false
+  },
+  {
+    "id": "S15-05",
+    "kind": "birth",
+    "name": "伍连德",
+    "date": {
+      "text": "伍连德祖籍广东台山，1879年3月10日生于马来亚槟榔屿。",
+      "calendar": "western-unspecified",
+      "year": 1879,
+      "month": 3,
+      "day": 10,
+      "is_leap_month": false,
+      "literal_calendar_label": "未标",
+      "dual_western": null
+    },
+    "place": {
+      "text": "槟榔屿（今马来西亚槟城）",
+      "precision": "city",
+      "role": "birthplace"
+    },
+    "evidence": [
+      {
+        "source_id": "a90e13b3fe1d86b3edb3",
+        "supports": [
+          "date",
+          "birthplace"
+        ],
+        "quotes": [
+          "伍连德祖籍广东台山，1879年3月10日生于马来亚槟榔屿。",
+          "伍连德祖籍广东台山，1879年3月10日生于马来亚槟榔屿"
+        ],
+        "source_ref": "S15-05-a90e13b3fe1d86b3edb3"
+      }
+    ],
+    "notes": "来源西历数字按格里高利历作条件性日序解释；未据此认定作者历法声明。不补出生/事件时刻、UTC或坐标。",
+    "utc": null,
+    "production_ready": false
+  },
+  {
+    "id": "S15-06",
+    "kind": "birth",
+    "name": "张謇",
+    "date": {
+      "text": "张謇，字季直，1853年7月1日，即清咸丰三年五月二十五日出生于江苏海门常乐镇。",
+      "calendar": "western-unspecified",
+      "year": 1853,
+      "month": 7,
+      "day": 1,
+      "is_leap_month": false,
+      "literal_calendar_label": "西历1853年7月1日，即清咸丰三年五月二十五日",
+      "dual_western": null
+    },
+    "place": {
+      "text": "江苏海门",
+      "precision": "county",
+      "role": "birthplace"
+    },
+    "evidence": [
+      {
+        "source_id": "b1e67e98f7c11276bec1",
+        "supports": [
+          "date",
+          "birthplace"
+        ],
+        "quotes": [
+          "张謇，字季直，1853年7月1日，即清咸丰三年五月二十五日出生于江苏海门常乐镇。",
+          "张謇出生于江苏海门常乐镇。"
+        ],
+        "source_ref": "S15-06-b1e67e98f7c11276bec1"
+      }
+    ],
+    "notes": "来源西历数字按格里高利历作条件性日序解释；未据此认定作者历法声明。不补出生/事件时刻、UTC或坐标。",
+    "utc": null,
+    "production_ready": false
+  },
+  {
+    "id": "S15-07",
+    "kind": "birth",
+    "name": "詹天佑",
+    "date": {
+      "text": "詹天佑1861年4月26日出生于广东南海县，12岁赴美学习，1878年考入耶鲁大学土木工程系，主修铁路工程。",
+      "calendar": "western-unspecified",
+      "year": 1861,
+      "month": 4,
+      "day": 26,
+      "is_leap_month": false,
+      "literal_calendar_label": "未标",
+      "dual_western": null
+    },
+    "place": {
+      "text": "广东南海县",
+      "precision": "county",
+      "role": "birthplace"
+    },
+    "evidence": [
+      {
+        "source_id": "69567e7e4e384c8b98df",
+        "supports": [
+          "date",
+          "birthplace"
+        ],
+        "quotes": [
+          "詹天佑1861年4月26日出生于广东南海县，12岁赴美学习，1878年考入耶鲁大学土木工程系，主修铁路工程。"
+        ],
+        "source_ref": "S15-07-69567e7e4e384c8b98df"
+      }
+    ],
+    "notes": "来源西历数字按格里高利历作条件性日序解释；未据此认定作者历法声明。不补出生/事件时刻、UTC或坐标。",
+    "utc": null,
+    "production_ready": false
+  },
+  {
+    "id": "S15-08",
+    "kind": "event",
+    "name": "南洋公学师范院正式开学",
+    "date": {
+      "text": "1897年4月8日，南洋公学师范院借上海徐家汇民房一所，正式开学上课，第一次录取师范生40名，都是20岁至35岁的青年，其中很多是举人、廪生和贡生，这是我国教育史上的第一所师范学校。",
+      "calendar": "western-unspecified",
+      "year": 1897,
+      "month": 4,
+      "day": 8,
+      "is_leap_month": false,
+      "literal_calendar_label": "未标",
+      "dual_western": null
+    },
+    "place": {
+      "text": "上海",
+      "precision": "city",
+      "role": "event-location"
+    },
+    "evidence": [
+      {
+        "source_id": "20b86bf9d15caa275faa",
+        "supports": [
+          "date",
+          "event-location"
+        ],
+        "quotes": [
+          "1897年4月8日，南洋公学师范院借上海徐家汇民房一所，正式开学上课，第一次录取师范生40名，都是20岁至35岁的青年，其中很多是举人、廪生和贡生，这是我国教育史上的第一所师范学校。",
+          "按照盛宣怀的设想，南洋公学在开办师范院的同时，仿效日本师范学校有附属小学校的做法，开设了外院，挑选10岁至17、18岁学生120名，由师范生分班教之。"
+        ],
+        "source_ref": "S15-08-20b86bf9d15caa275faa"
+      }
+    ],
+    "notes": "来源西历数字按格里高利历作条件性日序解释；未据此认定作者历法声明。不补出生/事件时刻、UTC或坐标。",
+    "utc": null,
+    "production_ready": false
+  },
+  {
+    "id": "S15-09",
+    "kind": "event",
+    "name": "庚子年德法士兵拆散并运走建国门外观象台天文仪器",
+    "date": {
+      "text": "1900年12月2日，德法两国士兵拆散了这些仪器，并把它们分别运到德、法公使馆。",
+      "calendar": "western-unspecified",
+      "year": 1900,
+      "month": 12,
+      "day": 2,
+      "is_leap_month": false,
+      "literal_calendar_label": "未标",
+      "dual_western": null
+    },
+    "place": {
+      "text": "北京建国门外观象台",
+      "precision": "site",
+      "role": "event-location"
+    },
+    "evidence": [
+      {
+        "source_id": "621d6b43d648133456ba",
+        "supports": [
+          "date",
+          "event-location"
+        ],
+        "quotes": [
+          "1900年12月2日，德法两国士兵拆散了这些仪器，并把它们分别运到德、法公使馆。",
+          "1900年8月14日，八国联军攻破北京城，掠夺了大量的奇珍异宝。当强盗们把能搬走的宝贝都塞进自己的口袋后，安放在建国门外观象台上的天文仪器也成为他们争抢的对象。"
+        ],
+        "source_ref": "S15-09-621d6b43d648133456ba"
+      }
+    ],
+    "notes": "来源西历数字按格里高利历作条件性日序解释；未据此认定作者历法声明。不补出生/事件时刻、UTC或坐标。",
+    "utc": null,
+    "production_ready": false
+  },
+  {
+    "id": "S15-10",
+    "kind": "event",
+    "name": "京张铁路通车典礼",
+    "date": {
+      "text": "1909年10月2日，昌平南口火车站前挤满了围观的人群，这里即将举行京张铁路的通车典礼。",
+      "calendar": "western-unspecified",
+      "year": 1909,
+      "month": 10,
+      "day": 2,
+      "is_leap_month": false,
+      "literal_calendar_label": "未标",
+      "dual_western": null
+    },
+    "place": {
+      "text": "昌平南口",
+      "precision": "site",
+      "role": "event-location"
+    },
+    "evidence": [
+      {
+        "source_id": "0cfd7234c832a989d10b",
+        "supports": [
+          "date",
+          "event-location"
+        ],
+        "quotes": [
+          "1909年10月2日，昌平南口火车站前挤满了围观的人群，这里即将举行京张铁路的通车典礼。",
+          "中国人自己设计修建的第一条铁路——京张铁路通车了。",
+          "“一条黑色巨龙喷着浓烟，咆哮着向前滑动”"
+        ],
+        "source_ref": "S15-10-0cfd7234c832a989d10b"
+      }
+    ],
+    "notes": "来源西历数字按格里高利历作条件性日序解释；未据此认定作者历法声明。不补出生/事件时刻、UTC或坐标。",
+    "utc": null,
+    "production_ready": false
+  },
+  {
+    "id": "S15-11",
+    "kind": "event",
+    "name": "湖北省图书馆创办于武昌武当宫（中国最早的官办省级公共图书馆）",
+    "date": {
+      "text": "湖北省图书馆是中国成立最早的官办省级公共图书馆，端方发其轫，梁鼎芬董其事，张之洞总其成，1904年3月14日创办于武昌武当宫。",
+      "calendar": "western-unspecified",
+      "year": 1904,
+      "month": 3,
+      "day": 14,
+      "is_leap_month": false,
+      "literal_calendar_label": "未标",
+      "dual_western": null
+    },
+    "place": {
+      "text": "武昌（武当宫）",
+      "precision": "site",
+      "role": "event-location"
+    },
+    "evidence": [
+      {
+        "source_id": "15c154534404d405f6c5",
+        "supports": [
+          "date",
+          "event-location"
+        ],
+        "quotes": [
+          "湖北省图书馆是中国成立最早的官办省级公共图书馆，端方发其轫，梁鼎芬董其事，张之洞总其成，1904年3月14日创办于武昌武当宫。",
+          "1905年3月，学堂应用图书馆扩建，全面对公众开放，同年改名“湖北图书馆”。"
+        ],
+        "source_ref": "S15-11-15c154534404d405f6c5"
+      }
+    ],
+    "notes": "来源西历数字按格里高利历作条件性日序解释；未据此认定作者历法声明。不补出生/事件时刻、UTC或坐标。",
+    "utc": null,
+    "production_ready": false
+  },
+  {
+    "id": "S15-12",
+    "kind": "event",
+    "name": "京师大学堂第一届运动会",
+    "date": {
+      "text": "1905年5月28日早晨7点，和嘉公主府的钟声响起。京师大学堂的举人和贡生们放弃了华丽的丝绸袍褂，统一穿上了棉布运动服，白色或土色的短衫，裤脚扎紧。第一次西式运动会即将开始。",
+      "calendar": "western-unspecified",
+      "year": 1905,
+      "month": 5,
+      "day": 28,
+      "is_leap_month": false,
+      "literal_calendar_label": "未标",
+      "dual_western": null
+    },
+    "place": {
+      "text": "北京（沙滩操场，和嘉公主府东面）",
+      "precision": "site",
+      "role": "event-location"
+    },
+    "evidence": [
+      {
+        "source_id": "23953829b7322f9c2d72",
+        "supports": [
+          "date",
+          "event-location"
+        ],
+        "quotes": [
+          "1905年5月28日早晨7点，和嘉公主府的钟声响起。京师大学堂的举人和贡生们放弃了华丽的丝绸袍褂，统一穿上了棉布运动服，白色或土色的短衫，裤脚扎紧。第一次西式运动会即将开始。",
+          "300余人的队伍来到了公主府东面的沙滩。",
+          "运动会成了北京社交圈里的盛事。"
+        ],
+        "source_ref": "S15-12-23953829b7322f9c2d72"
+      }
+    ],
+    "notes": "来源西历数字按格里高利历作条件性日序解释；未据此认定作者历法声明。不补出生/事件时刻、UTC或坐标。",
+    "utc": null,
+    "production_ready": false
+  },
+  {
+    "id": "S15-13",
+    "kind": "event",
+    "name": "开平矿务局成立",
+    "date": {
+      "text": "1878年7月24日，唐山开平矿务局成立，揭开了河北近代工业发展的序幕，标志着河北第一批近代产业工人诞生。",
+      "calendar": "western-unspecified",
+      "year": 1878,
+      "month": 7,
+      "day": 24,
+      "is_leap_month": false,
+      "literal_calendar_label": "未标",
+      "dual_western": null
+    },
+    "place": {
+      "text": "唐山",
+      "precision": "city",
+      "role": "event-location"
+    },
+    "evidence": [
+      {
+        "source_id": "056373062e6c209526f1",
+        "supports": [
+          "date",
+          "event-location"
+        ],
+        "quotes": [
+          "1878年7月24日，唐山开平矿务局成立，揭开了河北近代工业发展的序幕，标志着河北第一批近代产业工人诞生。",
+          "唐山开平矿务局初建时景象"
+        ],
+        "source_ref": "S15-13-056373062e6c209526f1"
+      }
+    ],
+    "notes": "来源西历数字按格里高利历作条件性日序解释；未据此认定作者历法声明。不补出生/事件时刻、UTC或坐标。",
+    "utc": null,
+    "production_ready": false
+  },
+  {
+    "id": "S15-14",
+    "kind": "event",
+    "name": "徐绍桢率新军第九镇于秣陵关起义攻打南京",
+    "date": {
+      "text": "徐绍桢为何选择在1911年11月8日仓促起义",
+      "calendar": "western-unspecified",
+      "year": 1911,
+      "month": 11,
+      "day": 8,
+      "is_leap_month": false,
+      "literal_calendar_label": "未标",
+      "dual_western": null
+    },
+    "place": {
+      "text": "秣陵关（近南京）",
+      "precision": "site",
+      "role": "event-location"
+    },
+    "evidence": [
+      {
+        "source_id": "1f31691bb21c0e0d3bd8",
+        "supports": [
+          "date",
+          "event-location"
+        ],
+        "quotes": [
+          "徐绍桢为何选择在1911年11月8日仓促起义",
+          "在1911年11月上旬，上海、苏州、无锡、常州、镇江相继光复。11月8日，清朝新军第九镇于驻地秣陵关起义攻打南京",
+          "移师驻城外秣陵关",
+          "11月7日徐绍桢就率领全镇将士举行誓师大会"
+        ],
+        "source_ref": "S15-14-1f31691bb21c0e0d3bd8"
+      }
+    ],
+    "notes": "来源西历数字按格里高利历作条件性日序解释；未据此认定作者历法声明。不补出生/事件时刻、UTC或坐标。",
+    "utc": null,
+    "production_ready": false
+  },
+  {
+    "id": "S15-15",
+    "kind": "event",
+    "name": "上海礼查饭店艾斯特厅首次电影放映",
+    "date": {
+      "text": "1897年5月　22日，坐落于黄浦江与苏州河交汇处的礼查饭店，却发生了一件足以改变中国文化史的大事：就在这一天，几个外国人，在这里举办了上海乃至中国大陆的首场电影放映。",
+      "calendar": "western-unspecified",
+      "year": 1897,
+      "month": 5,
+      "day": 22,
+      "is_leap_month": false,
+      "literal_calendar_label": "未标",
+      "dual_western": null
+    },
+    "place": {
+      "text": "上海礼查饭店艾斯特厅",
+      "precision": "site",
+      "role": "event-location"
+    },
+    "evidence": [
+      {
+        "source_id": "240ec4254f3b2f2a7f04",
+        "supports": [
+          "date",
+          "event-location"
+        ],
+        "quotes": [
+          "1897年5月　22日，坐落于黄浦江与苏州河交汇处的礼查饭店，却发生了一件足以改变中国文化史的大事：就在这一天，几个外国人，在这里举办了上海乃至中国大陆的首场电影放映。",
+          "上海首映的时间是1897年5月22日，地点是礼查饭店的艾斯特厅　(Astor Hall)，放映人名叫哈利·韦尔比·库克（Harry Welby Cook）"
+        ],
+        "source_ref": "S15-15-240ec4254f3b2f2a7f04"
+      }
+    ],
+    "notes": "来源西历数字按格里高利历作条件性日序解释；未据此认定作者历法声明。不补出生/事件时刻、UTC或坐标。",
+    "utc": null,
+    "production_ready": false
+  }
+]

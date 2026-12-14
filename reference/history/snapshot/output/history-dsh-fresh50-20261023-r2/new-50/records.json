@@ -1,0 +1,2550 @@
+[
+  {
+    "id": "N50-001",
+    "kind": "birth",
+    "name": "曾朴",
+    "date": {
+      "text": "1872年3月1日（清同治十一年正月二十二日）生于江苏常熟一个官僚地主大家庭",
+      "calendar": "western-unspecified",
+      "year": 1872,
+      "month": 3,
+      "day": 1,
+      "literal_calendar_label": "1872年3月1日（清同治十一年正月二十二日）",
+      "is_leap_month": false,
+      "dual_western": null
+    },
+    "place": {
+      "text": "江苏常熟",
+      "precision": "city",
+      "role": "birthplace"
+    },
+    "evidence": [
+      {
+        "source_ref": "N50-001-4b2375a7b707d08c1fc9",
+        "source_id": "4b2375a7b707d08c1fc9",
+        "supports": [
+          "name",
+          "date",
+          "place"
+        ],
+        "quotes": [
+          "曾朴字孟朴，又字籀斋，笔名东亚病夫，晚清著名谴责小说《孽海花》的作者。",
+          "1872年3月1日（清同治十一年正月二十二日）生于江苏常熟一个官僚地主大家庭。"
+        ]
+      },
+      {
+        "source_ref": "N50-001-22c610cf4ad9b1c3ad97",
+        "source_id": "22c610cf4ad9b1c3ad97",
+        "supports": [
+          "name",
+          "place"
+        ],
+        "quotes": [
+          "曾朴，初字太朴，改字孟朴，笔名东亚病夫，于1872年出生于江苏常熟的一个书香世家。",
+          "他创作的《孽海花》被称为“晚清四大谴责小说”之一"
+        ]
+      }
+    ],
+    "notes": "来源西历数字与作者历法声明分别记录。未明确声明时仅按格里高利历作条件性日序解释。不补时刻、UTC或坐标。",
+    "utc": null,
+    "production_ready": false
+  },
+  {
+    "id": "N50-002",
+    "kind": "birth",
+    "name": "孙菊仙",
+    "date": {
+      "text": "诞辰：1841年1月23日，道光二十一年（辛丑）正月初一日。",
+      "calendar": "western-unspecified",
+      "year": 1841,
+      "month": 1,
+      "day": 23,
+      "literal_calendar_label": "原文日期后注“道光二十一年（辛丑）正月初一日”，属并排列出中历；未明说西历为Gregorian",
+      "is_leap_month": false,
+      "dual_western": null
+    },
+    "place": {
+      "text": "天津市",
+      "precision": "city",
+      "role": "birthplace"
+    },
+    "evidence": [
+      {
+        "source_ref": "N50-002-2034abbd9dfb96691350",
+        "source_id": "2034abbd9dfb96691350",
+        "supports": [
+          "name",
+          "date",
+          "place"
+        ],
+        "quotes": [
+          "孙菊仙 （1841年1月23日一1931年7月29日），清末民初京剧老生。",
+          "天津人。出生在天津市一位商人的家中。诞辰：1841年1月23日，道光二十一年（辛丑）正月初一日。"
+        ]
+      },
+      {
+        "source_ref": "N50-002-02ca59e8cf25bf5ca8f7",
+        "source_id": "02ca59e8cf25bf5ca8f7",
+        "supports": [
+          "name",
+          "place"
+        ],
+        "quotes": [
+          "孙菊仙（1841—1931）字濂，号宝臣，艺名老乡亲，天津市人，近代著名京剧演员。",
+          "孙菊仙1841年出生在天津市一位商人的家中。"
+        ]
+      }
+    ],
+    "notes": "来源西历数字与作者历法声明分别记录。未明确声明时仅按格里高利历作条件性日序解释。不补时刻、UTC或坐标。",
+    "utc": null,
+    "production_ready": false
+  },
+  {
+    "id": "N50-003",
+    "kind": "birth",
+    "name": "齐白石",
+    "date": {
+      "text": "1864年1月1日（清同治二年，癸亥），也就是农历1863年11月22日，白石先生出生于湖南省湘潭县白石铺杏子坞星斗塘一户齐姓农民家里",
+      "calendar": "western-unspecified",
+      "year": 1864,
+      "month": 1,
+      "day": 1,
+      "literal_calendar_label": "湖南省博物馆原文以“1864年1月1日（清同治二年，癸亥）”与“农历1863年11月22日”对照；1864年元旦为该旧历日期的西历对应日，原文未使用“西历/公历/Gregorian”字样，旧历数字不当作西历日期",
+      "is_leap_month": false,
+      "dual_western": null
+    },
+    "place": {
+      "text": "湖南省湘潭县白石铺杏子坞星斗塘",
+      "precision": "site",
+      "role": "birthplace"
+    },
+    "evidence": [
+      {
+        "source_ref": "N50-003-680ed3749d5fd62d3da7",
+        "source_id": "680ed3749d5fd62d3da7",
+        "supports": [
+          "date",
+          "place"
+        ],
+        "quotes": [
+          "1864年1月1日（清同治二年，癸亥），也就是农历1863年11月22日，白石先生出生于湖南省湘潭县白石铺杏子坞星斗塘一户齐姓农民家里"
+        ]
+      },
+      {
+        "source_ref": "N50-003-a75742eb72888e1972ca",
+        "source_id": "a75742eb72888e1972ca",
+        "supports": [
+          "name",
+          "date",
+          "place"
+        ],
+        "quotes": [
+          "农历癸亥年十一月二十二日，即公元1864年1月1日，齐白石诞生于湖南湘潭杏子坞星7斗塘的一个贫苦农民之家"
+        ]
+      },
+      {
+        "source_ref": "N50-003-fa6f720657b027dc7841",
+        "source_id": "fa6f720657b027dc7841",
+        "supports": [
+          "name",
+          "date",
+          "place"
+        ],
+        "quotes": [
+          "湘潭县白石镇杏花村星斗塘",
+          "齐白石故居建于清咸丰年间，又名齐家老屋、星塘老屋、星斗白屋。故居坐西朝东，背依紫荆峰，右有星斗塘，左有稻田，门前有荷花池。1864年1月1日，齐白石在此出生"
+        ]
+      }
+    ],
+    "notes": "来源西历数字与作者历法声明分别记录。未明确声明时仅按格里高利历作条件性日序解释。不补时刻、UTC或坐标。",
+    "utc": null,
+    "production_ready": false
+  },
+  {
+    "id": "N50-004",
+    "kind": "birth",
+    "name": "刘天华",
+    "date": {
+      "text": "刘天华，本名寿椿，出生于1895年2月4日正月初十",
+      "calendar": "western-unspecified",
+      "year": 1895,
+      "month": 2,
+      "day": 4,
+      "literal_calendar_label": "1895年2月4日正月初十（西历数字与农历月日并列，未标注格里高利/儒略）",
+      "is_leap_month": false,
+      "dual_western": null
+    },
+    "place": {
+      "text": "江苏江阴市澄江镇",
+      "precision": "county",
+      "role": "birthplace"
+    },
+    "evidence": [
+      {
+        "source_ref": "N50-004-5ccb74848c0aa0566e19",
+        "source_id": "5ccb74848c0aa0566e19",
+        "supports": [
+          "name",
+          "date",
+          "place"
+        ],
+        "quotes": [
+          "6月8日是中国近现代杰出的作曲家、演奏家、教育家刘天华先生（1895-1932）逝世90周年。",
+          "刘天华，1895年2月4日出生于江苏江阴市澄江镇。"
+        ]
+      },
+      {
+        "source_ref": "N50-004-e1adcfa3dc0f00db3353",
+        "source_id": "e1adcfa3dc0f00db3353",
+        "supports": [
+          "name",
+          "date"
+        ],
+        "quotes": [
+          "刘天华，本名寿椿，出生于1895年2月4日正月初十，比其哥哥刘半农小四岁。"
+        ]
+      }
+    ],
+    "notes": "来源西历数字与作者历法声明分别记录。未明确声明时仅按格里高利历作条件性日序解释。不补时刻、UTC或坐标。",
+    "utc": null,
+    "production_ready": false
+  },
+  {
+    "id": "N50-005",
+    "kind": "birth",
+    "name": "黄炎培",
+    "date": {
+      "text": "1878年10月1日，黄炎培出生在“内史第”第三进二楼东厢房南首的房间",
+      "calendar": "western-unspecified",
+      "year": 1878,
+      "month": 10,
+      "day": 1,
+      "literal_calendar_label": "未标",
+      "is_leap_month": false,
+      "dual_western": null
+    },
+    "place": {
+      "text": "今上海市川沙镇",
+      "precision": "city",
+      "role": "birthplace"
+    },
+    "evidence": [
+      {
+        "source_ref": "N50-005-285c7a74ef7dfd0490ae",
+        "source_id": "285c7a74ef7dfd0490ae",
+        "supports": [
+          "name",
+          "date",
+          "place"
+        ],
+        "quotes": [
+          "黄炎培(1878—1965)，字任之，别号抱一，江苏省川沙县(今属上海市)人。",
+          "1878年10月1日，黄炎培出生在今上海市川沙镇的内史第。"
+        ]
+      },
+      {
+        "source_ref": "N50-005-7a348dc4fe2d55ff1a20",
+        "source_id": "7a348dc4fe2d55ff1a20",
+        "supports": [
+          "name",
+          "date",
+          "place"
+        ],
+        "quotes": [
+          "著名社会活动家和中国职业教育先驱黄炎培的故居",
+          "1878年10月1日，黄炎培出生在“内史第”第三进二楼东厢房南首的房间"
+        ]
+      },
+      {
+        "source_ref": "N50-005-aa135349746df9ab972c",
+        "source_id": "aa135349746df9ab972c",
+        "supports": [
+          "name",
+          "place"
+        ],
+        "quotes": [
+          "黄炎培故居地处上海浦东新区川沙新镇新川路218号",
+          "黄炎培1878年诞生于第三进宅院"
+        ]
+      }
+    ],
+    "notes": "来源西历数字与作者历法声明分别记录。未明确声明时仅按格里高利历作条件性日序解释。不补时刻、UTC或坐标。",
+    "utc": null,
+    "production_ready": false
+  },
+  {
+    "id": "N50-006",
+    "kind": "birth",
+    "name": "竺可桢",
+    "date": {
+      "text": "他1890年3月7日生于浙江绍兴东关镇",
+      "calendar": "western-unspecified",
+      "year": 1890,
+      "month": 3,
+      "day": 7,
+      "literal_calendar_label": "未标",
+      "is_leap_month": false,
+      "dual_western": null
+    },
+    "place": {
+      "text": "浙江绍兴东关镇",
+      "precision": "county",
+      "role": "birthplace"
+    },
+    "evidence": [
+      {
+        "source_ref": "N50-006-8727f6bccd3ce8013de5",
+        "source_id": "8727f6bccd3ce8013de5",
+        "supports": [
+          "name",
+          "date",
+          "place"
+        ],
+        "quotes": [
+          "中国近代气象事业奠基人――竺可桢",
+          "竺可桢（1890―1974）是中国气象学家、地理学家，是中国近代气象事业主要奠基人。",
+          "他1890年3月7日生于浙江绍兴东关镇"
+        ]
+      },
+      {
+        "source_ref": "N50-006-e98eb215fece3f9a2034",
+        "source_id": "e98eb215fece3f9a2034",
+        "supports": [
+          "name",
+          "place"
+        ],
+        "quotes": [
+          "这里是著名地理学家、气象学家，我国现代地理科学与自然资源综合考察事业的奠基人——竺可桢的故乡。",
+          "1890年，竺可桢出生在东关大木桥头的竺家台门里。"
+        ]
+      }
+    ],
+    "notes": "来源西历数字与作者历法声明分别记录。未明确声明时仅按格里高利历作条件性日序解释。不补时刻、UTC或坐标。",
+    "utc": null,
+    "production_ready": false
+  },
+  {
+    "id": "N50-007",
+    "kind": "birth",
+    "name": "郭永怀",
+    "date": {
+      "text": "1909年4月4日，郭永怀出生于荣成市滕家镇西滩郭家村。",
+      "calendar": "western-unspecified",
+      "year": 1909,
+      "month": 4,
+      "day": 4,
+      "literal_calendar_label": "未标",
+      "is_leap_month": false,
+      "dual_western": null
+    },
+    "place": {
+      "text": "荣成市滕家镇西滩郭家村",
+      "precision": "site",
+      "role": "birthplace"
+    },
+    "evidence": [
+      {
+        "source_ref": "N50-007-6ebb5bcaeabc31b05019",
+        "source_id": "6ebb5bcaeabc31b05019",
+        "supports": [
+          "name",
+          "date",
+          "place"
+        ],
+        "quotes": [
+          "郭永怀1909年生于荣成，是著名的力学家、应用数学家、空气动力学家，中国科学院院士，中国近代力学事业的奠基人之一。",
+          "1909年4月4日，郭永怀出生于荣成市滕家镇西滩郭家村。"
+        ]
+      },
+      {
+        "source_ref": "N50-007-731d34d726c9abaefb35",
+        "source_id": "731d34d726c9abaefb35",
+        "supports": [
+          "name",
+          "date"
+        ],
+        "quotes": [
+          "（1909.04.04-1968.12.05）中国科学院院士",
+          "力学、应用数学家。山东荣成人。"
+        ]
+      },
+      {
+        "source_ref": "N50-007-0ac017a730d1cc0645a5",
+        "source_id": "0ac017a730d1cc0645a5",
+        "supports": [
+          "name",
+          "place"
+        ],
+        "quotes": [
+          "在荣成市滕家镇西滩郭家村的村南，一座原本残破不堪的海草房院落，近日正在恢复它原有的样貌。",
+          "“郭老就是在最西边的那个小院里出生、长大的。”荣成博物馆馆长李波对记者说"
+        ]
+      }
+    ],
+    "notes": "来源西历数字与作者历法声明分别记录。未明确声明时仅按格里高利历作条件性日序解释。不补时刻、UTC或坐标。",
+    "utc": null,
+    "production_ready": false
+  },
+  {
+    "id": "N50-008",
+    "kind": "birth",
+    "name": "侯德榜",
+    "date": {
+      "text": "侯德榜1890年8月9日出生于闽县南台坡尾村（今台江区宁化街道福瑞社区）",
+      "calendar": "western-unspecified",
+      "year": 1890,
+      "month": 8,
+      "day": 9,
+      "literal_calendar_label": "未标",
+      "is_leap_month": false,
+      "dual_western": null
+    },
+    "place": {
+      "text": "闽县南台坡尾村（今台江区宁化街道福瑞社区）",
+      "precision": "county",
+      "role": "birthplace"
+    },
+    "evidence": [
+      {
+        "source_ref": "N50-008-2316dce0852aa29071de",
+        "source_id": "2316dce0852aa29071de",
+        "supports": [
+          "name",
+          "date",
+          "place"
+        ],
+        "quotes": [
+          "侯德榜，名启荣，字致本，是著名科学家，侯氏制碱法的创始人，中国重化学工业的开拓者，近代化学工业的奠基人之一，也是世界制碱业的权威。",
+          "侯德榜1890年8月9日出生于闽县南台坡尾村（今台江区宁化街道福瑞社区），他在这里生活到1907年，后赴上海求学。"
+        ]
+      },
+      {
+        "source_ref": "N50-008-4a8a021445e588a13ed3",
+        "source_id": "4a8a021445e588a13ed3",
+        "supports": [
+          "name",
+          "date",
+          "place"
+        ],
+        "quotes": [
+          "侯德榜（1890-1974），台江人，中国科学院院士，侯氏制碱法创始人，中国重化学工业的开拓者。",
+          "1890年8月9日，侯德榜出生于南台坡尾村。现位于台江区德榜路上的侯德榜故居就是他的出生地。"
+        ]
+      }
+    ],
+    "notes": "来源西历数字与作者历法声明分别记录。未明确声明时仅按格里高利历作条件性日序解释。不补时刻、UTC或坐标。",
+    "utc": null,
+    "production_ready": false
+  },
+  {
+    "id": "N50-009",
+    "kind": "birth",
+    "name": "翁文灏",
+    "date": {
+      "text": "1889年6月29日，翁文灏出生在阿拉鄞县",
+      "calendar": "western-unspecified",
+      "year": 1889,
+      "month": 6,
+      "day": 29,
+      "literal_calendar_label": "未标",
+      "is_leap_month": false,
+      "dual_western": null
+    },
+    "place": {
+      "text": "鄞县",
+      "precision": "county",
+      "role": "birthplace"
+    },
+    "evidence": [
+      {
+        "source_ref": "N50-009-a724e837d32eba2ac66c",
+        "source_id": "a724e837d32eba2ac66c",
+        "supports": [
+          "name",
+          "date",
+          "place"
+        ],
+        "quotes": [
+          "中国地质科学奠基人翁文灏的故事",
+          "1889年6月29日，翁文灏出生在阿拉鄞县"
+        ]
+      },
+      {
+        "source_ref": "N50-009-75464f39a293a9123fe7",
+        "source_id": "75464f39a293a9123fe7",
+        "supports": [
+          "name",
+          "place"
+        ],
+        "quotes": [
+          "翁文灏，字永霓，1889年出生于浙江鄞县，是我国著名的地质学家、地质教育家。",
+          "翁文灏首先发现和确定了东亚地质历史上重要的地壳运动之一——燕山运动"
+        ]
+      }
+    ],
+    "notes": "来源西历数字与作者历法声明分别记录。未明确声明时仅按格里高利历作条件性日序解释。不补时刻、UTC或坐标。",
+    "utc": null,
+    "production_ready": false
+  },
+  {
+    "id": "N50-010",
+    "kind": "birth",
+    "name": "李宗恩",
+    "date": {
+      "text": "李宗恩生于1894年9月26日，江苏常州人。",
+      "calendar": "western-unspecified",
+      "year": 1894,
+      "month": 9,
+      "day": 26,
+      "literal_calendar_label": "未标",
+      "is_leap_month": false,
+      "dual_western": null
+    },
+    "place": {
+      "text": "江苏常州",
+      "precision": "city",
+      "role": "birthplace"
+    },
+    "evidence": [
+      {
+        "source_ref": "N50-010-0a59a74d6ccfed9af732",
+        "source_id": "0a59a74d6ccfed9af732",
+        "supports": [
+          "name",
+          "date",
+          "place"
+        ],
+        "quotes": [
+          "李宗恩-历任校长-中国医学科学院北京协和医学院",
+          "李宗恩生于1894年9月26日，江苏常州人。",
+          "李宗恩于1947年5月31日就任北平协和医学院校长"
+        ]
+      }
+    ],
+    "notes": "来源西历数字与作者历法声明分别记录。未明确声明时仅按格里高利历作条件性日序解释。不补时刻、UTC或坐标。",
+    "utc": null,
+    "production_ready": false
+  },
+  {
+    "id": "N50-011",
+    "kind": "birth",
+    "name": "章太炎",
+    "date": {
+      "text": "出生日期： 1869年1月12日",
+      "calendar": "western-unspecified",
+      "year": 1869,
+      "month": 1,
+      "day": 12,
+      "literal_calendar_label": "未标（原文仅写1869年1月12日）",
+      "is_leap_month": false,
+      "dual_western": null
+    },
+    "place": {
+      "text": "浙江余杭",
+      "precision": "county",
+      "role": "birthplace"
+    },
+    "evidence": [
+      {
+        "source_ref": "N50-011-ba88ab680c13939ef33e",
+        "source_id": "ba88ab680c13939ef33e",
+        "supports": [
+          "name",
+          "date",
+          "place"
+        ],
+        "quotes": [
+          "中文名： 章炳麟",
+          "出生地： 浙江余杭",
+          "出生日期： 1869年1月12日"
+        ]
+      },
+      {
+        "source_ref": "N50-011-dc0c8ea3b68928145853",
+        "source_id": "dc0c8ea3b68928145853",
+        "supports": [
+          "name",
+          "place"
+        ],
+        "quotes": [
+          "章太炎（1869─1936）出生於浙江杭州府余杭縣東鄉倉前鎮一個書香門第"
+        ]
+      }
+    ],
+    "notes": "来源西历数字与作者历法声明分别记录。未明确声明时仅按格里高利历作条件性日序解释。不补时刻、UTC或坐标。",
+    "utc": null,
+    "production_ready": false
+  },
+  {
+    "id": "N50-012",
+    "kind": "birth",
+    "name": "罗振玉",
+    "date": {
+      "text": "罗振玉（1866年8月8日-1940年5月14日）",
+      "calendar": "western-unspecified",
+      "year": 1866,
+      "month": 8,
+      "day": 8,
+      "literal_calendar_label": "未标（来源仅写西历数字1866年8月8日，未注明格里高利/儒略历）",
+      "is_leap_month": false,
+      "dual_western": null
+    },
+    "place": {
+      "text": "江苏省淮安县",
+      "precision": "county",
+      "role": "birthplace"
+    },
+    "evidence": [
+      {
+        "source_ref": "N50-012-a897245f5bbcdc04ac32",
+        "source_id": "a897245f5bbcdc04ac32",
+        "supports": [
+          "name",
+          "date",
+          "place"
+        ],
+        "quotes": [
+          "罗振玉（1866年8月8日-1940年5月14日），字式如、叔蕴、叔言，号雪堂，永丰乡人，晚号贞松老人、松翁。",
+          "祖籍为浙江省上虞县永丰乡，出生在江苏省淮安县。",
+          "农学家、教育家、考古学家、金石学家、敦煌学家、目录学家、校勘学家、古文字学家，中国现代农学的开拓者，中国近代考古学的奠基人。"
+        ]
+      },
+      {
+        "source_ref": "N50-012-6e20041809cfd70677df",
+        "source_id": "6e20041809cfd70677df",
+        "supports": [
+          "name",
+          "place"
+        ],
+        "quotes": [
+          "羅振玉（1866-1940年），字叔蘊、叔言，號雪堂，又稱永豐鄉人、仇亭老民，晚年自號貞松老人，原藉浙江上虞，同治五年(1866)生於江蘇淮安府山陽縣南門更樓東寓廬，1940年卒於遼寧旅順。"
+        ]
+      }
+    ],
+    "notes": "来源西历数字与作者历法声明分别记录。未明确声明时仅按格里高利历作条件性日序解释。不补时刻、UTC或坐标。",
+    "utc": null,
+    "production_ready": false
+  },
+  {
+    "id": "N50-013",
+    "kind": "birth",
+    "name": "刘鹗",
+    "date": {
+      "text": "刘鹗，字铁云，生于1857年10月18日",
+      "calendar": "western-unspecified",
+      "year": 1857,
+      "month": 10,
+      "day": 18,
+      "literal_calendar_label": "西历（未标历法，原文为阿拉伯数字年月日）",
+      "is_leap_month": false,
+      "dual_western": null
+    },
+    "place": {
+      "text": "江苏省六合县",
+      "precision": "county",
+      "role": "birthplace"
+    },
+    "evidence": [
+      {
+        "source_ref": "N50-013-44db2f9e1ba8edc8ec7c",
+        "source_id": "44db2f9e1ba8edc8ec7c",
+        "supports": [
+          "name",
+          "date"
+        ],
+        "quotes": [
+          "刘鹗，字铁云，生于1857年10月18日",
+          "1877年随其父刘成忠从河南丁忧回里，从此寄居淮安"
+        ]
+      },
+      {
+        "source_ref": "N50-013-333c14e726123bb76c29",
+        "source_id": "333c14e726123bb76c29",
+        "supports": [
+          "name",
+          "place"
+        ],
+        "quotes": [
+          "刘鹗是近代史上的奇才，精通水利、数学、医学、音乐、收藏等，均有专著。",
+          "1857年10月，刘鹗生于江苏省六合县。"
+        ]
+      }
+    ],
+    "notes": "来源西历数字与作者历法声明分别记录。未明确声明时仅按格里高利历作条件性日序解释。不补时刻、UTC或坐标。",
+    "utc": null,
+    "production_ready": false
+  },
+  {
+    "id": "N50-014",
+    "kind": "birth",
+    "name": "张季鸾",
+    "date": {
+      "text": "1888年3月20日出生于山东邹平",
+      "calendar": "western-unspecified",
+      "year": 1888,
+      "month": 3,
+      "day": 20,
+      "literal_calendar_label": "未标",
+      "is_leap_month": false,
+      "dual_western": null
+    },
+    "place": {
+      "text": "山东邹平",
+      "precision": "county",
+      "role": "birthplace"
+    },
+    "evidence": [
+      {
+        "source_ref": "N50-014-fb59ecc7164d70b5656c",
+        "source_id": "fb59ecc7164d70b5656c",
+        "supports": [
+          "name",
+          "date",
+          "place"
+        ],
+        "quotes": [
+          "生于邹平的报界宗师张季鸾：宁鸣而死，不默而生",
+          "张季鸾祖籍陕西榆林，1888年3月20日出生于山东邹平，1901年父亲去世后，他随母亲扶柩返回榆林"
+        ]
+      },
+      {
+        "source_ref": "N50-014-442a7108082df17309eb",
+        "source_id": "442a7108082df17309eb",
+        "supports": [
+          "name",
+          "place"
+        ],
+        "quotes": [
+          "已故中国报界一代宗师张季鸾的纪念馆16日在陕西榆林正式建成开馆",
+          "张季鸾生于1888年，祖籍陕西榆林。"
+        ]
+      }
+    ],
+    "notes": "来源西历数字与作者历法声明分别记录。未明确声明时仅按格里高利历作条件性日序解释。不补时刻、UTC或坐标。",
+    "utc": null,
+    "production_ready": false
+  },
+  {
+    "id": "N50-015",
+    "kind": "birth",
+    "name": "陈光甫",
+    "date": {
+      "text": "他1881年12月17日，出生在镇江城东荷花塘三羊巷(现在电力路供电公司东南侧)的小商人家庭。",
+      "calendar": "western-unspecified",
+      "year": 1881,
+      "month": 12,
+      "day": 17,
+      "literal_calendar_label": "未标",
+      "is_leap_month": false,
+      "dual_western": null
+    },
+    "place": {
+      "text": "镇江城东荷花塘三羊巷",
+      "precision": "site",
+      "role": "birthplace"
+    },
+    "evidence": [
+      {
+        "source_ref": "N50-015-0a769c7d0c848c407c4b",
+        "source_id": "0a769c7d0c848c407c4b",
+        "supports": [
+          "name",
+          "date",
+          "place"
+        ],
+        "quotes": [
+          "陈光甫(1881-1976)，原名辉祖，后改为辉德，光甫是他的字。他1881年12月17日，出生在镇江城东荷花塘三羊巷(现在电力路供电公司东南侧)的小商人家庭。"
+        ]
+      },
+      {
+        "source_ref": "N50-015-0606d887022f05b0f109",
+        "source_id": "0606d887022f05b0f109",
+        "supports": [
+          "name"
+        ],
+        "quotes": [
+          "邀请本地雕塑家范德平设计制作了民国镇江籍著名金融家陈光甫的半身塑像"
+        ]
+      }
+    ],
+    "notes": "来源西历数字与作者历法声明分别记录。未明确声明时仅按格里高利历作条件性日序解释。不补时刻、UTC或坐标。",
+    "utc": null,
+    "production_ready": false
+  },
+  {
+    "id": "N50-016",
+    "kind": "birth",
+    "name": "茅以升",
+    "date": {
+      "text": "1896年1月9日，茅以升诞生于镇江五条街草巷茅家老宅",
+      "calendar": "western-unspecified",
+      "year": 1896,
+      "month": 1,
+      "day": 9,
+      "literal_calendar_label": "未标",
+      "is_leap_month": false,
+      "dual_western": null
+    },
+    "place": {
+      "text": "镇江五条街草巷茅家老宅",
+      "precision": "site",
+      "role": "birthplace"
+    },
+    "evidence": [
+      {
+        "source_ref": "N50-016-84aec8346add95e7c811",
+        "source_id": "84aec8346add95e7c811",
+        "supports": [
+          "name",
+          "date",
+          "place"
+        ],
+        "quotes": [
+          "茅以升先生生平　　茅以升，字唐臣，江苏镇江人",
+          "少年立志 青年成才      1896年1月9日，茅以升诞生于镇江五条街草巷茅家老宅。"
+        ]
+      },
+      {
+        "source_ref": "N50-016-da573d256c78c69b844d",
+        "source_id": "da573d256c78c69b844d",
+        "supports": [
+          "name",
+          "date",
+          "place"
+        ],
+        "quotes": [
+          "1896年1月9日，茅以升在江苏镇江出生。"
+        ]
+      },
+      {
+        "source_ref": "N50-016-ae726685ae8d1db5c978",
+        "source_id": "ae726685ae8d1db5c978",
+        "supports": [
+          "name"
+        ],
+        "quotes": [
+          "茅以升，字唐臣，江苏镇江人，生于1896年，我国著名的桥梁学家、教育家、社会活动家。"
+        ]
+      }
+    ],
+    "notes": "来源西历数字与作者历法声明分别记录。未明确声明时仅按格里高利历作条件性日序解释。不补时刻、UTC或坐标。",
+    "utc": null,
+    "production_ready": false
+  },
+  {
+    "id": "N50-017",
+    "kind": "birth",
+    "name": "冯沅君",
+    "date": {
+      "text": "1900年9月4日出生于河南南阳唐河县祁仪镇",
+      "calendar": "western-unspecified",
+      "year": 1900,
+      "month": 9,
+      "day": 4,
+      "literal_calendar_label": "未标",
+      "is_leap_month": false,
+      "dual_western": null
+    },
+    "place": {
+      "text": "河南南阳唐河县祁仪镇",
+      "precision": "county",
+      "role": "birthplace"
+    },
+    "evidence": [
+      {
+        "source_ref": "N50-017-8ad22c5258e3349f498e",
+        "source_id": "8ad22c5258e3349f498e",
+        "supports": [
+          "name",
+          "date",
+          "place"
+        ],
+        "quotes": [
+          "冯沅君原名恭兰、淑兰，笔名淦女士、沅君、易安等，1900年9月4日出生于河南南阳唐河县祁仪镇一个富有的书香门第。"
+        ]
+      },
+      {
+        "source_ref": "N50-017-9398befa73c5df40efc5",
+        "source_id": "9398befa73c5df40efc5",
+        "supports": [
+          "name",
+          "place"
+        ],
+        "quotes": [
+          "冯氏三兄妹出生在河南唐河县祁仪镇有名的书香之家"
+        ]
+      }
+    ],
+    "notes": "来源西历数字与作者历法声明分别记录。未明确声明时仅按格里高利历作条件性日序解释。不补时刻、UTC或坐标。",
+    "utc": null,
+    "production_ready": false
+  },
+  {
+    "id": "N50-018",
+    "kind": "birth",
+    "name": "吕彦直",
+    "date": {
+      "text": "吕彦直(1894—1929年)，字仲宜，又字古愚，1894年7月28日出生在天津的一个官宦世家",
+      "calendar": "western-unspecified",
+      "year": 1894,
+      "month": 7,
+      "day": 28,
+      "literal_calendar_label": "未标（原文仅记“1894年7月28日”，无新旧历标注）",
+      "is_leap_month": false,
+      "dual_western": null
+    },
+    "place": {
+      "text": "天津",
+      "precision": "city",
+      "role": "birthplace"
+    },
+    "evidence": [
+      {
+        "source_ref": "N50-018-0229f1dafb3de3dc6a61",
+        "source_id": "0229f1dafb3de3dc6a61",
+        "supports": [
+          "name",
+          "date",
+          "place"
+        ],
+        "quotes": [
+          "吕彦直(1894—1929年)，字仲宜，又字古愚，1894年7月28日出生在天津的一个官宦世家",
+          "执掌这一巍巍建筑设计建造重任的，是当时中国一位年轻的天才建筑师吕彦直",
+          "吕彦直考入清华"
+        ]
+      }
+    ],
+    "notes": "来源西历数字与作者历法声明分别记录。未明确声明时仅按格里高利历作条件性日序解释。不补时刻、UTC或坐标。",
+    "utc": null,
+    "production_ready": false
+  },
+  {
+    "id": "N50-019",
+    "kind": "birth",
+    "name": "萨镇冰",
+    "date": {
+      "text": "萨镇冰，字鼎铭，1859年3月30日出生于福建福州",
+      "calendar": "western-unspecified",
+      "year": 1859,
+      "month": 3,
+      "day": 30,
+      "literal_calendar_label": "未标",
+      "is_leap_month": false,
+      "dual_western": null
+    },
+    "place": {
+      "text": "福建福州",
+      "precision": "city",
+      "role": "birthplace"
+    },
+    "evidence": [
+      {
+        "source_ref": "N50-019-2b3d4c9e22548fecfe76",
+        "source_id": "2b3d4c9e22548fecfe76",
+        "supports": [
+          "name",
+          "date",
+          "place"
+        ],
+        "quotes": [
+          "萨镇冰，字鼎铭，1859年3月30日出生于福建福州",
+          "历任清朝海军提督、北洋政府海军司令、海军总长兼代国务总理"
+        ]
+      }
+    ],
+    "notes": "来源西历数字与作者历法声明分别记录。未明确声明时仅按格里高利历作条件性日序解释。不补时刻、UTC或坐标。",
+    "utc": null,
+    "production_ready": false
+  },
+  {
+    "id": "N50-020",
+    "kind": "birth",
+    "name": "李叔同",
+    "date": {
+      "text": "1880年10月23日(清光绪六年农历九月二十日)出生于天津河东地藏庵(今河北区粮店街陆家胡同)",
+      "calendar": "western-unspecified",
+      "year": 1880,
+      "month": 10,
+      "day": 23,
+      "literal_calendar_label": "西历1880年10月23日，括注清光绪六年农历九月二十日；未标明Gregorian/Julian",
+      "is_leap_month": false,
+      "dual_western": null
+    },
+    "place": {
+      "text": "天津河东地藏庵(今河北区粮店街陆家胡同)",
+      "precision": "site",
+      "role": "birthplace"
+    },
+    "evidence": [
+      {
+        "source_ref": "N50-020-63b3b4f75d48074865c5",
+        "source_id": "63b3b4f75d48074865c5",
+        "supports": [
+          "name",
+          "date",
+          "place"
+        ],
+        "quotes": [
+          "李叔同(1880-1942)，祖籍浙江省平湖县，1880年10月23日(清光绪六年农历九月二十日)出生于天津河东地藏庵(今河北区粮店街陆家胡同)一官宦富商之家",
+          "他一生在音乐、戏剧、美术、诗词、篆刻、金石、书法、教育、哲学、法学等诸多文化领域中都有较高的建树"
+        ]
+      },
+      {
+        "source_ref": "N50-020-39753f499f066b985ebb",
+        "source_id": "39753f499f066b985ebb",
+        "supports": [
+          "name",
+          "date",
+          "place"
+        ],
+        "quotes": [
+          "李叔同(1880-1942)，名广侯，字叔同，号漱筒，以字行，法名演音，大号弘一。天津人，原籍浙江平湖，1880年10月23日(清光绪六年九月二十日)生于天津。",
+          "同年，李叔同将其所藏名刻与自己刻的印章，编辑出版一本《李庐印谱》"
+        ]
+      },
+      {
+        "source_ref": "N50-020-b0b7739b8709b317c0c0",
+        "source_id": "b0b7739b8709b317c0c0",
+        "supports": [
+          "name",
+          "date",
+          "place"
+        ],
+        "quotes": [
+          "弘一法师，俗名李叔同，1880年10月23日生于天津官宦富商之家",
+          "他在诗词、书画、音乐、戏剧、金石篆刻等领域均有非凡造诣"
+        ]
+      }
+    ],
+    "notes": "来源西历数字与作者历法声明分别记录。未明确声明时仅按格里高利历作条件性日序解释。不补时刻、UTC或坐标。",
+    "utc": null,
+    "production_ready": false
+  },
+  {
+    "id": "N50-021",
+    "kind": "birth",
+    "name": "沈家本",
+    "date": {
+      "text": "清道光二十年七月二十二，公元1840年8月19日，沈家本出生于浙江湖州",
+      "calendar": "western-unspecified",
+      "year": 1840,
+      "month": 8,
+      "day": 19,
+      "literal_calendar_label": "清道光二十年七月二十二，公元1840年8月19日",
+      "is_leap_month": false,
+      "dual_western": null
+    },
+    "place": {
+      "text": "浙江湖州",
+      "precision": "city",
+      "role": "birthplace"
+    },
+    "evidence": [
+      {
+        "source_ref": "N50-021-21d46b5f019fbaa4e81d",
+        "source_id": "21d46b5f019fbaa4e81d",
+        "supports": [
+          "name",
+          "date",
+          "place"
+        ],
+        "quotes": [
+          "清道光二十年七月二十二，公元1840年8月19日，沈家本出生于浙江湖州，少年时期跟随在刑部为官的父亲沈丙莹定居北京",
+          "沈家本，我国著名法学家、清末修律代表人物，被誉为中国法制现代化之父"
+        ]
+      },
+      {
+        "source_ref": "N50-021-7164f1b805b6f1e66f45",
+        "source_id": "7164f1b805b6f1e66f45",
+        "supports": [
+          "name",
+          "date",
+          "place"
+        ],
+        "quotes": [
+          "沈家本，浙江省吴兴县人。1840年8月19日，他出生于湖州古城的一个书香世家"
+        ]
+      }
+    ],
+    "notes": "来源西历数字与作者历法声明分别记录。未明确声明时仅按格里高利历作条件性日序解释。不补时刻、UTC或坐标。",
+    "utc": null,
+    "production_ready": false
+  },
+  {
+    "id": "N50-022",
+    "kind": "birth",
+    "name": "陈凤桐",
+    "date": {
+      "text": "陈凤桐1897年2月25日出生于河南省内乡县赤眉镇的一个农民家庭",
+      "calendar": "western-unspecified",
+      "year": 1897,
+      "month": 2,
+      "day": 25,
+      "literal_calendar_label": "未标",
+      "is_leap_month": false,
+      "dual_western": null
+    },
+    "place": {
+      "text": "河南省内乡县赤眉镇",
+      "precision": "county",
+      "role": "birthplace"
+    },
+    "evidence": [
+      {
+        "source_ref": "N50-022-a7ad276e38d91e3a2a6a",
+        "source_id": "a7ad276e38d91e3a2a6a",
+        "supports": [
+          "name",
+          "date",
+          "place"
+        ],
+        "quotes": [
+          "纪念陈凤桐院士诞辰125周年暨学术思想研讨会召开",
+          "附：陈凤桐院士生平：",
+          "陈凤桐1897年2月25日出生于河南省内乡县赤眉镇的一个农民家庭，1936年加入中国共产党，是著名农学家、农业科技管理专家。"
+        ]
+      }
+    ],
+    "notes": "来源西历数字与作者历法声明分别记录。未明确声明时仅按格里高利历作条件性日序解释。不补时刻、UTC或坐标。",
+    "utc": null,
+    "production_ready": false
+  },
+  {
+    "id": "N50-023",
+    "kind": "birth",
+    "name": "张伯苓",
+    "date": {
+      "text": "张伯苓先生1876年4月5日生于天津",
+      "calendar": "western-unspecified",
+      "year": 1876,
+      "month": 4,
+      "day": 5,
+      "literal_calendar_label": "原文仅写公历数字“1876年4月5日”，未标明历法；同篇提及4月5日为清明节",
+      "is_leap_month": false,
+      "dual_western": null
+    },
+    "place": {
+      "text": "天津",
+      "precision": "city",
+      "role": "birthplace"
+    },
+    "evidence": [
+      {
+        "source_ref": "N50-023-72d809365c2a1d9d0fd5",
+        "source_id": "72d809365c2a1d9d0fd5",
+        "supports": [
+          "name",
+          "date",
+          "place"
+        ],
+        "quotes": [
+          "张伯苓先生1876年4月5日生于天津，逝于1951年2月23日",
+          "中国大教育家、南开系列学校创始校长张伯苓先生（1876年～1951年）的130周年诞辰",
+          "南开大学纪念张伯苓诞辰130周年"
+        ]
+      }
+    ],
+    "notes": "来源西历数字与作者历法声明分别记录。未明确声明时仅按格里高利历作条件性日序解释。不补时刻、UTC或坐标。",
+    "utc": null,
+    "production_ready": false
+  },
+  {
+    "id": "N50-024",
+    "kind": "birth",
+    "name": "杜定友",
+    "date": {
+      "text": "杜定友(1898.01.07-1967.03.13), 祖籍: 廣東南海, 生於上海",
+      "calendar": "western-unspecified",
+      "year": 1898,
+      "month": 1,
+      "day": 7,
+      "literal_calendar_label": "未标",
+      "is_leap_month": false,
+      "dual_western": null
+    },
+    "place": {
+      "text": "上海",
+      "precision": "city",
+      "role": "birthplace"
+    },
+    "evidence": [
+      {
+        "source_ref": "N50-024-86d66e030d7b26c49bc3",
+        "source_id": "86d66e030d7b26c49bc3",
+        "supports": [
+          "name",
+          "date",
+          "place"
+        ],
+        "quotes": [
+          "[杜定友(1898.01.07-1967.03.13), 祖籍: 廣東南海, 生於上海 ; 字礎雲, 筆名丁右 ; 圖書館學家"
+        ]
+      },
+      {
+        "source_ref": "N50-024-a9fac21a6d6028f3aa41",
+        "source_id": "a9fac21a6d6028f3aa41",
+        "supports": [
+          "name",
+          "place"
+        ],
+        "quotes": [
+          "杜定友(1898—1967年)，祖籍广东南海西樵山，生于上海，是中国近现代图书馆事业的先驱与奠基者。"
+        ]
+      }
+    ],
+    "notes": "来源西历数字与作者历法声明分别记录。未明确声明时仅按格里高利历作条件性日序解释。不补时刻、UTC或坐标。",
+    "utc": null,
+    "production_ready": false
+  },
+  {
+    "id": "N50-025",
+    "kind": "birth",
+    "name": "高鲁",
+    "date": {
+      "text": "生于1877年5月16日，卒于1947年6月26日",
+      "calendar": "western-unspecified",
+      "year": 1877,
+      "month": 5,
+      "day": 16,
+      "literal_calendar_label": "未标",
+      "is_leap_month": false,
+      "dual_western": null
+    },
+    "place": {
+      "text": "长乐航城龙门村",
+      "precision": "site",
+      "role": "birthplace"
+    },
+    "evidence": [
+      {
+        "source_ref": "N50-025-4bee531824622130b14b",
+        "source_id": "4bee531824622130b14b",
+        "supports": [
+          "name",
+          "date"
+        ],
+        "quotes": [
+          "高鲁（1877.5.16—1947.6.26）字曙青，号叔钦，长乐市航城街道龙门村人，1905年他在马尾船政学堂毕业后"
+        ]
+      },
+      {
+        "source_ref": "N50-025-7c3d1f4586364a3f815d",
+        "source_id": "7c3d1f4586364a3f815d",
+        "supports": [
+          "name",
+          "date"
+        ],
+        "quotes": [
+          "高鲁（1877—1947）：中国天文学家。字曙青，号叔钦。福建长乐人。生于1877年5月16日，卒于1947年6月26日。"
+        ]
+      },
+      {
+        "source_ref": "N50-025-9d9a854bb5ce0b1cc32a",
+        "source_id": "9d9a854bb5ce0b1cc32a",
+        "supports": [
+          "name",
+          "place"
+        ],
+        "quotes": [
+          "高鲁，字曙青，号叔钦，1877年5月出生于长乐航城龙门村。"
+        ]
+      }
+    ],
+    "notes": "来源西历数字与作者历法声明分别记录。未明确声明时仅按格里高利历作条件性日序解释。不补时刻、UTC或坐标。",
+    "utc": null,
+    "production_ready": false
+  },
+  {
+    "id": "N50-026",
+    "kind": "birth",
+    "name": "武训",
+    "date": {
+      "text": "武训先生于1838年12月5日（清道光十八年十月十九日）",
+      "calendar": "western-unspecified",
+      "year": 1838,
+      "month": 12,
+      "day": 5,
+      "literal_calendar_label": "1838年12月5日（清道光十八年十月十九日）；原文并列西历数字与清道光旧历月日，未声明格里高利历",
+      "is_leap_month": false,
+      "dual_western": null
+    },
+    "place": {
+      "text": "柳林镇武家庄",
+      "precision": "site",
+      "role": "birthplace"
+    },
+    "evidence": [
+      {
+        "source_ref": "N50-026-2ddf72805e768354fbf1",
+        "source_id": "2ddf72805e768354fbf1",
+        "supports": [
+          "name",
+          "date"
+        ],
+        "quotes": [
+          "武训先生（1838——1896），行七，字蒙正，自号义学症，谥号义学正。",
+          "武训先生于1838年12月5日（清道光十八年十月十九日）生于一个贫苦农民家庭。"
+        ]
+      },
+      {
+        "source_ref": "N50-026-c10635fcccf55220f1d5",
+        "source_id": "c10635fcccf55220f1d5",
+        "supports": [
+          "name",
+          "date",
+          "place"
+        ],
+        "quotes": [
+          "武训是清末山东堂邑武庄(今属冠县) 人，生于1838年12月5日(清道光十八年 十月十九日)"
+        ]
+      },
+      {
+        "source_ref": "N50-026-7a7a1914adf05db2e3b9",
+        "source_id": "7a7a1914adf05db2e3b9",
+        "supports": [
+          "name",
+          "place"
+        ],
+        "quotes": [
+          "在“千古奇丐”“平民教育家”武训创办第一所",
+          "清道光十八年（1838年），武训出生在柳林镇武家庄一个贫苦农民家庭。"
+        ]
+      }
+    ],
+    "notes": "来源西历数字与作者历法声明分别记录。未明确声明时仅按格里高利历作条件性日序解释。不补时刻、UTC或坐标。",
+    "utc": null,
+    "production_ready": false
+  },
+  {
+    "id": "N50-027",
+    "kind": "birth",
+    "name": "王韬",
+    "date": {
+      "text": "1828年11月10日，王韬出生于今天的苏州甪直。",
+      "calendar": "western-unspecified",
+      "year": 1828,
+      "month": 11,
+      "day": 10,
+      "literal_calendar_label": "未标（西历年月日）",
+      "is_leap_month": false,
+      "dual_western": null
+    },
+    "place": {
+      "text": "苏州甪直",
+      "precision": "county",
+      "role": "birthplace"
+    },
+    "evidence": [
+      {
+        "source_ref": "N50-027-c3f4d7555bf0b7b4f527",
+        "source_id": "c3f4d7555bf0b7b4f527",
+        "supports": [
+          "name",
+          "date",
+          "place"
+        ],
+        "quotes": [
+          "1828年11月10日，王韬出生于今天的苏州甪直。",
+          "作为近代资产阶级第一批思想家、政论家、新闻工作者，王韬曾在风雨如晦的时代里坚持批判现实"
+        ]
+      },
+      {
+        "source_ref": "N50-027-e84c9c4c6f020ecbf096",
+        "source_id": "e84c9c4c6f020ecbf096",
+        "supports": [
+          "name",
+          "date",
+          "place"
+        ],
+        "quotes": [
+          "王韬，原名利宾，字兰卿。道光八年（1828）十月初四日，生于苏州城东南50多里的甪直镇。"
+        ]
+      }
+    ],
+    "notes": "来源西历数字与作者历法声明分别记录。未明确声明时仅按格里高利历作条件性日序解释。不补时刻、UTC或坐标。",
+    "utc": null,
+    "production_ready": false
+  },
+  {
+    "id": "N50-028",
+    "kind": "birth",
+    "name": "尚小云",
+    "date": {
+      "text": "1900年1月7日，他出生于北京安定门内法通寺草厂大院。",
+      "calendar": "western-unspecified",
+      "year": 1900,
+      "month": 1,
+      "day": 7,
+      "literal_calendar_label": "来源仅以未标历法的西历数字“1900年1月7日”记生日，未标Gregorian/Julian，按Gregorian作条件性日序解释；原文未列中历日期，无中西历对照引文，作者所用历法未确立。",
+      "is_leap_month": false,
+      "dual_western": null
+    },
+    "place": {
+      "text": "北京安定门内法通寺草厂大院",
+      "precision": "site",
+      "role": "birthplace"
+    },
+    "evidence": [
+      {
+        "source_ref": "N50-028-8765c685a5be9797856b",
+        "source_id": "8765c685a5be9797856b",
+        "supports": [
+          "name",
+          "date",
+          "place"
+        ],
+        "quotes": [
+          "尚小云，名德泉，字绮霞。是我国杰出的京剧表演艺术家",
+          "1900年1月7日，他出生于北京安定门内法通寺草厂大院。"
+        ]
+      }
+    ],
+    "notes": "来源西历数字与作者历法声明分别记录。未明确声明时仅按格里高利历作条件性日序解释。不补时刻、UTC或坐标。",
+    "utc": null,
+    "production_ready": false
+  },
+  {
+    "id": "N50-029",
+    "kind": "birth",
+    "name": "容闳",
+    "date": {
+      "text": "1828年11月17日出生",
+      "calendar": "western-unspecified",
+      "year": 1828,
+      "month": 11,
+      "day": 17,
+      "literal_calendar_label": "未标（羊城晚报仅写西历“1828年11月17日”，未作新旧历对照；珠海市档案馆写“1828年出生于香山县南屏村”，只到年份）",
+      "is_leap_month": false,
+      "dual_western": null
+    },
+    "place": {
+      "text": "香山县南屏村（今珠海市香洲区南屏镇）",
+      "precision": "county",
+      "role": "birthplace"
+    },
+    "evidence": [
+      {
+        "source_ref": "N50-029-416c726a3db1a0b01132",
+        "source_id": "416c726a3db1a0b01132",
+        "supports": [
+          "name",
+          "date"
+        ],
+        "quotes": [
+          "容闳，1828年11月17日出生，广东省香山县南屏村（今珠海市南屏镇）人，是近代中国第一个毕业于美国耶鲁大学的留学生"
+        ]
+      },
+      {
+        "source_ref": "N50-029-6d29b75a48c9b01e96ac",
+        "source_id": "6d29b75a48c9b01e96ac",
+        "supports": [
+          "name",
+          "place"
+        ],
+        "quotes": [
+          "容闳，族名达萌，字纯甫，1828年出生于香山县南屏村（今珠海市香洲区南屏镇）。"
+        ]
+      }
+    ],
+    "notes": "来源西历数字与作者历法声明分别记录。未明确声明时仅按格里高利历作条件性日序解释。不补时刻、UTC或坐标。",
+    "utc": null,
+    "production_ready": false
+  },
+  {
+    "id": "N50-030",
+    "kind": "birth",
+    "name": "李善兰",
+    "date": {
+      "text": "出生于1811年 1月22日",
+      "calendar": "western-unspecified",
+      "year": 1811,
+      "month": 1,
+      "day": 22,
+      "literal_calendar_label": "海宁市图书馆年表另注“清嘉庆十五年十二月二十八日”；浙江省社科联网站未标历法",
+      "is_leap_month": false,
+      "dual_western": null
+    },
+    "place": {
+      "text": "浙江海宁硖石镇",
+      "precision": "site",
+      "role": "birthplace"
+    },
+    "evidence": [
+      {
+        "source_ref": "N50-030-01327dcc25f145c4eafc",
+        "source_id": "01327dcc25f145c4eafc",
+        "supports": [
+          "name",
+          "date"
+        ],
+        "quotes": [
+          "李善兰，原名李心兰，字竞芳，号秋纫，别号壬叔。出生于1811年 1月22日，逝世于1882年12月9日，浙江海宁人，是中国近代著名的数学、天文学、力学和植物学家"
+        ]
+      },
+      {
+        "source_ref": "N50-030-4abc575e22000f5b23d1",
+        "source_id": "4abc575e22000f5b23d1",
+        "supports": [
+          "name",
+          "date",
+          "place"
+        ],
+        "quotes": [
+          "首页>李善兰>生平年表",
+          "1811年（1岁）",
+          "1月22日（清嘉庆十五年十二月二十八日）子时，出生于浙江海宁硖石镇。"
+        ]
+      }
+    ],
+    "notes": "来源西历数字与作者历法声明分别记录。未明确声明时仅按格里高利历作条件性日序解释。不补时刻、UTC或坐标。",
+    "utc": null,
+    "production_ready": false
+  },
+  {
+    "id": "N50-031",
+    "kind": "event",
+    "name": "复旦公学在上海吴淞提督行辕开学",
+    "date": {
+      "text": "1905年9月14日，新成立的复旦公学举行开学仪式",
+      "calendar": "western-unspecified",
+      "year": 1905,
+      "month": 9,
+      "day": 14,
+      "literal_calendar_label": "来源正文写作“1905年9月14日”；复旦大学校史页另有括注“（阴历八月十六）”，未声明其为儒略历或格里高利历",
+      "is_leap_month": false,
+      "dual_western": null
+    },
+    "place": {
+      "text": "上海吴淞提督行辕",
+      "precision": "site",
+      "role": "event-location"
+    },
+    "evidence": [
+      {
+        "source_ref": "N50-031-7b2659311cc6545a5f82",
+        "source_id": "7b2659311cc6545a5f82",
+        "supports": [
+          "name",
+          "date",
+          "place"
+        ],
+        "quotes": [
+          "1905年9月14日（阴历八月十六），国人自办的第一所高等学校——复旦公学在上海吴淞提督行辕正式开学。"
+        ]
+      },
+      {
+        "source_ref": "N50-031-22844bb1d71fb8ccd1fe",
+        "source_id": "22844bb1d71fb8ccd1fe",
+        "supports": [
+          "name",
+          "date",
+          "place"
+        ],
+        "quotes": [
+          "马相伯先生（1840—1939）创办复旦公学选址，便是淞沪铁路终点站附近的前吴淞行辕。1905年9月14日，新成立的复旦公学举行开学仪式"
+        ]
+      }
+    ],
+    "notes": "来源西历数字与作者历法声明分别记录。未明确声明时仅按格里高利历作条件性日序解释。不补时刻、UTC或坐标。",
+    "utc": null,
+    "production_ready": false
+  },
+  {
+    "id": "N50-032",
+    "kind": "event",
+    "name": "四川中西学堂创办",
+    "date": {
+      "text": "光绪二十二年五月初八（1896年6月18日），四川中西学堂在成都铁板桥三圣祠街",
+      "calendar": "western-unspecified",
+      "year": 1896,
+      "month": 6,
+      "day": 18,
+      "literal_calendar_label": "光绪二十二年五月初八（阴历/旧历）与（1896年6月18日）并列对照，来源未声明该西历数值为格里高利历还是儒略历",
+      "is_leap_month": false,
+      "dual_western": null
+    },
+    "place": {
+      "text": "成都铁板桥三圣祠街",
+      "precision": "site",
+      "role": "event-location"
+    },
+    "evidence": [
+      {
+        "source_ref": "N50-032-cacb5d13ffecb4ccb093",
+        "source_id": "cacb5d13ffecb4ccb093",
+        "supports": [
+          "name",
+          "date",
+          "place"
+        ],
+        "quotes": [
+          "光绪二十二年五月初八（1896年6月18日），四川中西学堂在成都铁板桥三圣祠街（今成都市商业场对面三圣街）诞生了。",
+          "作为四川近代高等教育发端的中西学堂就是在这种大背景下创办的。"
+        ]
+      },
+      {
+        "source_ref": "N50-032-e751757724f9f0e3ea9d",
+        "source_id": "e751757724f9f0e3ea9d",
+        "supports": [
+          "name",
+          "date"
+        ],
+        "quotes": [
+          "1896年6月18日，四川总督鹿传霖奉光绪皇帝谕旨创办四川中西学堂。",
+          "四川大学档案馆副馆长王金玉介绍"
+        ]
+      }
+    ],
+    "notes": "来源西历数字与作者历法声明分别记录。未明确声明时仅按格里高利历作条件性日序解释。不补时刻、UTC或坐标。",
+    "utc": null,
+    "production_ready": false
+  },
+  {
+    "id": "N50-033",
+    "kind": "event",
+    "name": "美国国会图书馆托马斯·杰斐逊大楼正式对公众开放",
+    "date": {
+      "text": "On Nov. 1, 1897, at 9 a.m., the new Library building (now known as the Thomas Jefferson Building) officially opened to the public",
+      "calendar": "western-unspecified",
+      "year": 1897,
+      "month": 11,
+      "day": 1,
+      "literal_calendar_label": "未标（英文“Nov. 1, 1897”，未声明格里高利历或儒略历）",
+      "is_leap_month": false,
+      "dual_western": null
+    },
+    "place": {
+      "text": "Washington, D.C.",
+      "precision": "city",
+      "role": "event-location"
+    },
+    "evidence": [
+      {
+        "source_ref": "N50-033-49dca0dbd2a56375dc92",
+        "source_id": "49dca0dbd2a56375dc92",
+        "supports": [
+          "name",
+          "date"
+        ],
+        "quotes": [
+          "On Nov. 1, 1897, at 9 a.m., the new Library building (now known as the Thomas Jefferson Building) officially opened to the public – 25 years after Spofford had begun his entreaty.",
+          "The Library of Congress, lately completed, at Washington, D.C., is the most imposing and beautiful, architecturally considered, of any United States Department building, or any building of like character in the world."
+        ]
+      },
+      {
+        "source_ref": "N50-033-f06654b71d65b4680aa5",
+        "source_id": "f06654b71d65b4680aa5",
+        "supports": [
+          "name",
+          "date",
+          "place"
+        ],
+        "quotes": [
+          "On November 1, 1897, the Thomas Jefferson Building of the Library of Congress opened to the world.",
+          "This magnificent building was the Library of Congress’ first home away from the U.S. Capitol, where it had first been established in 1800."
+        ]
+      }
+    ],
+    "notes": "来源西历数字与作者历法声明分别记录。未明确声明时仅按格里高利历作条件性日序解释。不补时刻、UTC或坐标。",
+    "utc": null,
+    "production_ready": false
+  },
+  {
+    "id": "N50-034",
+    "kind": "event",
+    "name": "卢浮宫中央艺术博物馆正式对公众开放",
+    "date": {
+      "text": "1793年8月10日，卢浮宫变身为中央艺术博物馆，正式对公众开放",
+      "calendar": "western-unspecified",
+      "year": 1793,
+      "month": 8,
+      "day": 10,
+      "literal_calendar_label": "未标",
+      "is_leap_month": false,
+      "dual_western": null
+    },
+    "place": {
+      "text": "巴黎卢浮宫",
+      "precision": "site",
+      "role": "event-location"
+    },
+    "evidence": [
+      {
+        "source_ref": "N50-034-2396864d158f8407a49b",
+        "source_id": "2396864d158f8407a49b",
+        "supports": [
+          "name",
+          "date",
+          "place"
+        ],
+        "quotes": [
+          "1793年8月10日，卢浮宫变身为中央艺术博物馆，正式对公众开放",
+          "1204年，为了守卫巴黎，当时的法国国王腓力二世修建了一座通向塞纳河的城堡，取名卢浮宫。"
+        ]
+      }
+    ],
+    "notes": "来源西历数字与作者历法声明分别记录。未明确声明时仅按格里高利历作条件性日序解释。不补时刻、UTC或坐标。",
+    "utc": null,
+    "production_ready": false
+  },
+  {
+    "id": "N50-035",
+    "kind": "event",
+    "name": "京汉铁路全线通车",
+    "date": {
+      "text": "1906年4月1日，京汉铁路全线通车。",
+      "calendar": "western-unspecified",
+      "year": 1906,
+      "month": 4,
+      "day": 1,
+      "literal_calendar_label": "未标",
+      "is_leap_month": false,
+      "dual_western": null
+    },
+    "place": {
+      "text": "北京至汉口",
+      "precision": "city",
+      "role": "event-location"
+    },
+    "evidence": [
+      {
+        "source_ref": "N50-035-5d8edb19e01d41b52126",
+        "source_id": "5d8edb19e01d41b52126",
+        "supports": [
+          "name",
+          "date",
+          "place"
+        ],
+        "quotes": [
+          "1906年4月1日，京汉铁路全线通车。",
+          "确定为现今卢沟桥到汉口的线路",
+          "后来全线正式通车后，改名为京汉铁路。"
+        ]
+      },
+      {
+        "source_ref": "N50-035-c135e43e28c828367027",
+        "source_id": "c135e43e28c828367027",
+        "supports": [
+          "name",
+          "place"
+        ],
+        "quotes": [
+          "当以卢汉（北京卢沟桥至湖北汉口）一路为先容",
+          "光绪三十二年（1906），卢汉铁路正式通车。因北端起点延至前门，遂改称“京汉铁路”。"
+        ]
+      }
+    ],
+    "notes": "来源西历数字与作者历法声明分别记录。未明确声明时仅按格里高利历作条件性日序解释。不补时刻、UTC或坐标。",
+    "utc": null,
+    "production_ready": false
+  },
+  {
+    "id": "N50-036",
+    "kind": "event",
+    "name": "江南制造总局第一号火轮船“恬吉”号竣工",
+    "date": {
+      "text": "1868年9月28日，上海江南制造总局第一号火轮船竣工。",
+      "calendar": "western-unspecified",
+      "year": 1868,
+      "month": 9,
+      "day": 28,
+      "literal_calendar_label": "未标",
+      "is_leap_month": false,
+      "dual_western": null
+    },
+    "place": {
+      "text": "上海",
+      "precision": "county",
+      "role": "event-location"
+    },
+    "evidence": [
+      {
+        "source_ref": "N50-036-b22d64ba6dc63f8b07f0",
+        "source_id": "b22d64ba6dc63f8b07f0",
+        "supports": [
+          "name",
+          "date",
+          "place"
+        ],
+        "quotes": [
+          "1868年9月28日，上海江南制造总局第一号火轮船竣工。这是中国自造的第一艘大型机器轮船。",
+          "以“四海波恬，厂务安吉”之句取名为“恬吉”号。"
+        ]
+      },
+      {
+        "source_ref": "N50-036-8e3a725a2798572f8d04",
+        "source_id": "8e3a725a2798572f8d04",
+        "supports": [
+          "name",
+          "date",
+          "place"
+        ],
+        "quotes": [
+          "1868年9月28日，上海江南制造总局第一号火轮船竣工。",
+          "以“四海波恬，厂务安吉”之句取名为“恬吉”号。"
+        ]
+      },
+      {
+        "source_ref": "N50-036-14f6d913a21357847ea7",
+        "source_id": "14f6d913a21357847ea7",
+        "supports": [
+          "name",
+          "date",
+          "place"
+        ],
+        "quotes": [
+          "1868年9月28日 ，上海江南制造总局第一号火轮船竣工。",
+          "以“四海波恬，厂务安吉”之句取名为“恬吉”号。"
+        ]
+      }
+    ],
+    "notes": "来源西历数字与作者历法声明分别记录。未明确声明时仅按格里高利历作条件性日序解释。不补时刻、UTC或坐标。",
+    "utc": null,
+    "production_ready": false
+  },
+  {
+    "id": "N50-037",
+    "kind": "event",
+    "name": "上海第一个电话交换所开设（中国最早市内电话局）",
+    "date": {
+      "text": "1882年2月21日，大北电报公司在上海外滩7号正式开设了第一个电话局，设置了一部人工交换机。",
+      "calendar": "western-unspecified",
+      "year": 1882,
+      "month": 2,
+      "day": 21,
+      "literal_calendar_label": "未标",
+      "is_leap_month": false,
+      "dual_western": null
+    },
+    "place": {
+      "text": "上海外滩7号",
+      "precision": "site",
+      "role": "event-location"
+    },
+    "evidence": [
+      {
+        "source_ref": "N50-037-e8474916ad9cfcf8dee5",
+        "source_id": "e8474916ad9cfcf8dee5",
+        "supports": [
+          "name",
+          "date",
+          "place"
+        ],
+        "quotes": [
+          "1882年2月21日，大北电报公司在上海外滩7号正式开设了第一个电话局，设置了一部人工交换机。",
+          "25家客户成为上海首批电话用户。这个电话局是上海，也是中国最早的市内电话局。"
+        ]
+      },
+      {
+        "source_ref": "N50-037-4a660e925e89f4a54fcb",
+        "source_id": "4a660e925e89f4a54fcb",
+        "supports": [
+          "name",
+          "place"
+        ],
+        "quotes": [
+          "中山东一路7号大楼原为大北电报公司大楼",
+          "1882年，由丹挪英、丹俄、英挪三家电报公司联合组建的 “大北电报公司”在这里建立了上海第一个电话交换所"
+        ]
+      }
+    ],
+    "notes": "来源西历数字与作者历法声明分别记录。未明确声明时仅按格里高利历作条件性日序解释。不补时刻、UTC或坐标。",
+    "utc": null,
+    "production_ready": false
+  },
+  {
+    "id": "N50-038",
+    "kind": "event",
+    "name": "上海闸北水电公司（闸北水厂与电厂）落成",
+    "date": {
+      "text": "1911年10月27日，闸北水电公司在广肇山庄北首（今铁路上海站）落成。",
+      "calendar": "western-unspecified",
+      "year": 1911,
+      "month": 10,
+      "day": 27,
+      "literal_calendar_label": "未标",
+      "is_leap_month": false,
+      "dual_western": null
+    },
+    "place": {
+      "text": "上海北市（闸北）广肇山庄北首（今铁路上海站）",
+      "precision": "site",
+      "role": "event-location"
+    },
+    "evidence": [
+      {
+        "source_ref": "N50-038-ea92381e62a2b0810c29",
+        "source_id": "ea92381e62a2b0810c29",
+        "supports": [
+          "name",
+          "date",
+          "place"
+        ],
+        "quotes": [
+          "1911年10月27日，闸北水电公司在广肇山庄北首（今铁路上海站）落成。",
+          "1911年10月27日，闸北水电公司落成，拥有水厂和电厂。",
+          "1909年，当时的两江总督张人骏向清政府奏请在上海北市（闸北）设立水厂一事。"
+        ]
+      },
+      {
+        "source_ref": "N50-038-47fbeaaa45ab323679e7",
+        "source_id": "47fbeaaa45ab323679e7",
+        "supports": [
+          "name",
+          "date",
+          "place"
+        ],
+        "quotes": [
+          "1911年10月27日，闸北水电公司在广肇山庄北首（今铁路上海站）落成。",
+          "1911年10月27日，闸北水电公司落成，拥有水厂和电厂。"
+        ]
+      }
+    ],
+    "notes": "来源西历数字与作者历法声明分别记录。未明确声明时仅按格里高利历作条件性日序解释。不补时刻、UTC或坐标。",
+    "utc": null,
+    "production_ready": false
+  },
+  {
+    "id": "N50-039",
+    "kind": "event",
+    "name": "徐家汇观象台开始正式气象观测",
+    "date": {
+      "text": "1872年12月1日，徐家汇观象台开始正式气象观测，并开始了连续140余年的气象观测,同时也标志着徐家汇观象台正式成立。",
+      "calendar": "western-unspecified",
+      "year": 1872,
+      "month": 12,
+      "day": 1,
+      "literal_calendar_label": "未标",
+      "is_leap_month": false,
+      "dual_western": null
+    },
+    "place": {
+      "text": "上海徐家汇",
+      "precision": "city",
+      "role": "event-location"
+    },
+    "evidence": [
+      {
+        "source_ref": "N50-039-cdee3031ae905496a2e0",
+        "source_id": "cdee3031ae905496a2e0",
+        "supports": [
+          "name",
+          "date",
+          "place"
+        ],
+        "quotes": [
+          "1872年12月1日，徐家汇观象台开始正式气象观测，并开始了连续140余年的气象观测,同时也标志着徐家汇观象台正式成立。",
+          "同时决定由高龙鞶（Colombel）神父主持，在徐家汇建立观象台。"
+        ]
+      },
+      {
+        "source_ref": "N50-039-773c8dd559d818fe36d6",
+        "source_id": "773c8dd559d818fe36d6",
+        "supports": [
+          "name",
+          "date",
+          "place"
+        ],
+        "quotes": [
+          "1872年8月，天主教江南教区和耶稣会江南传教会决定在徐家汇建立观象台。同年12月1日，徐家汇观象台正式启动气象观测，最初观测点位于徐家汇天主教堂教士住所东面平台。"
+        ]
+      }
+    ],
+    "notes": "来源西历数字与作者历法声明分别记录。未明确声明时仅按格里高利历作条件性日序解释。不补时刻、UTC或坐标。",
+    "utc": null,
+    "production_ready": false
+  },
+  {
+    "id": "N50-040",
+    "kind": "event",
+    "name": "上海乍浦路仓库首次电灯（碳极弧光灯）点亮试验",
+    "date": {
+      "text": "上海第一次闪耀出电灯的光芒是在清光绪五年的四月初八日(1879年 5月 28日)。",
+      "calendar": "western-unspecified",
+      "year": 1879,
+      "month": 5,
+      "day": 28,
+      "literal_calendar_label": "清光绪五年四月初八日（农历），括注西历1879年5月28日",
+      "is_leap_month": false,
+      "dual_western": null
+    },
+    "place": {
+      "text": "上海虹口乍浦路",
+      "precision": "site",
+      "role": "event-location"
+    },
+    "evidence": [
+      {
+        "source_ref": "N50-040-7f26054c59e0ecc2b28a",
+        "source_id": "7f26054c59e0ecc2b28a",
+        "supports": [
+          "name",
+          "date",
+          "place"
+        ],
+        "quotes": [
+          "上海第一次闪耀出电灯的光芒是在清光绪五年的四月初八日(1879年 5月 28日)。那一天，在位于上海虹口乍浦路的一幢仓库里，公共租界工部局的电气工程师毕晓浦以 1台 10马力(7.46千瓦)的蒸汽机为动力，带动自激式直流发电机，用产生的电流点燃了碳极弧光灯，放出洁白强烈的弧光。第一盏电灯在华夏大地问世。"
+        ]
+      },
+      {
+        "source_ref": "N50-040-7f78ff6d165eff085cf1",
+        "source_id": "7f78ff6d165eff085cf1",
+        "supports": [
+          "name",
+          "date",
+          "place"
+        ],
+        "quotes": [
+          "上海有电灯始于清光绪五年（1879年）四月初八日（5月28日），公共租界工部局电气工程师毕晓浦（J. D. Bishop）在上海虹口乍浦路的一幢仓库里，以1台10马力（7.46千瓦）蒸汽机为动力，带动自激式直流发电机，用产生的电流点燃了碳极弧光灯，放出洁白强烈的弧光，试验取得成功。自此，第一盏电灯在华夏大地问世。"
+        ]
+      }
+    ],
+    "notes": "来源西历数字与作者历法声明分别记录。未明确声明时仅按格里高利历作条件性日序解释。不补时刻、UTC或坐标。",
+    "utc": null,
+    "production_ready": false
+  },
+  {
+    "id": "N50-041",
+    "kind": "event",
+    "name": "《大公报》（天津版）创刊",
+    "date": {
+      "text": "1902年6月17日，第一種具有鮮明天主教色彩的新聞報紙《大公報》在中國天津法租界狄總領事路",
+      "calendar": "western-unspecified",
+      "year": 1902,
+      "month": 6,
+      "day": 17,
+      "literal_calendar_label": "未标",
+      "is_leap_month": false,
+      "dual_western": null
+    },
+    "place": {
+      "text": "天津法租界狄总领事路（今哈尔滨路42号）",
+      "precision": "site",
+      "role": "event-location"
+    },
+    "evidence": [
+      {
+        "source_ref": "N50-041-9126de949d3d0402451f",
+        "source_id": "9126de949d3d0402451f",
+        "supports": [
+          "name",
+          "date",
+          "place"
+        ],
+        "quotes": [
+          "1902年6月17日，第一種具有鮮明天主教色彩的新聞報紙《大公報》在中國天津法租界狄總領事路（現哈爾濱路42號）創刊"
+        ]
+      },
+      {
+        "source_ref": "N50-041-7a21a325df8667af8f9c",
+        "source_id": "7a21a325df8667af8f9c",
+        "supports": [
+          "name",
+          "date",
+          "place"
+        ],
+        "quotes": [
+          "天津版《大公报》是最早创刊的，创刊于1902年6月17日，1966年9月10日停刊，历时64年3个月，由英敛之在天津法租界创办"
+        ]
+      }
+    ],
+    "notes": "来源西历数字与作者历法声明分别记录。未明确声明时仅按格里高利历作条件性日序解释。不补时刻、UTC或坐标。",
+    "utc": null,
+    "production_ready": false
+  },
+  {
+    "id": "N50-042",
+    "kind": "event",
+    "name": "南社成立",
+    "date": {
+      "text": "1909年11月13日于苏州虎丘张东阳祠首次雅集，参加者17人，宣布南社成立",
+      "calendar": "western-unspecified",
+      "year": 1909,
+      "month": 11,
+      "day": 13,
+      "literal_calendar_label": "未标",
+      "is_leap_month": false,
+      "dual_western": null
+    },
+    "place": {
+      "text": "苏州虎丘张东阳祠",
+      "precision": "site",
+      "role": "event-location"
+    },
+    "evidence": [
+      {
+        "source_ref": "N50-042-bae4ede12df637958904",
+        "source_id": "bae4ede12df637958904",
+        "supports": [
+          "name",
+          "date",
+          "place"
+        ],
+        "quotes": [
+          "南社是辛亥革命时期进步文学团体。1909年11月13日于苏州虎丘张东阳祠首次雅集，参加者17人，宣布南社成立。"
+        ]
+      },
+      {
+        "source_ref": "N50-042-b0abf1d72506c5199821",
+        "source_id": "b0abf1d72506c5199821",
+        "supports": [
+          "name",
+          "date",
+          "place"
+        ],
+        "quotes": [
+          "南社是中国近代史上第一个革命文学团体，于1909年11月13日在江苏苏州成立。"
+        ]
+      }
+    ],
+    "notes": "来源西历数字与作者历法声明分别记录。未明确声明时仅按格里高利历作条件性日序解释。不补时刻、UTC或坐标。",
+    "utc": null,
+    "production_ready": false
+  },
+  {
+    "id": "N50-043",
+    "kind": "event",
+    "name": "南洋劝业会在南京开幕",
+    "date": {
+      "text": "南洋劝业会是宣统二年四月二十八日(1910年6月5日)在南京开幕的。",
+      "calendar": "western-unspecified",
+      "year": 1910,
+      "month": 6,
+      "day": 5,
+      "literal_calendar_label": "宣统二年四月二十八日（农历）与西历1910年6月5日并列",
+      "is_leap_month": false,
+      "dual_western": null
+    },
+    "place": {
+      "text": "南京",
+      "precision": "city",
+      "role": "event-location"
+    },
+    "evidence": [
+      {
+        "source_ref": "N50-043-eb529f60572a8b45c60e",
+        "source_id": "eb529f60572a8b45c60e",
+        "supports": [
+          "name",
+          "date",
+          "place"
+        ],
+        "quotes": [
+          "南洋劝业会是宣统二年四月二十八日(1910年6月5日)在南京开幕的。"
+        ]
+      },
+      {
+        "source_ref": "N50-043-9c1fbeaf98b5223240fa",
+        "source_id": "9c1fbeaf98b5223240fa",
+        "supports": [
+          "name",
+          "date",
+          "place"
+        ],
+        "quotes": [
+          "1910年6月5日，在南京盛大开幕的南洋劝业会"
+        ]
+      }
+    ],
+    "notes": "来源西历数字与作者历法声明分别记录。未明确声明时仅按格里高利历作条件性日序解释。不补时刻、UTC或坐标。",
+    "utc": null,
+    "production_ready": false
+  },
+  {
+    "id": "N50-044",
+    "kind": "event",
+    "name": "万国禁烟会在上海外滩汇中饭店开幕",
+    "date": {
+      "text": "1909年2月1日",
+      "calendar": "western-unspecified",
+      "year": 1909,
+      "month": 2,
+      "day": 1,
+      "literal_calendar_label": "未标（来源仅写西历1909年2月1日，未声明新旧历）",
+      "is_leap_month": false,
+      "dual_western": null
+    },
+    "place": {
+      "text": "上海外滩汇中饭店",
+      "precision": "site",
+      "role": "event-location"
+    },
+    "evidence": [
+      {
+        "source_ref": "N50-044-9de9e8779cc65db796a9",
+        "source_id": "9de9e8779cc65db796a9",
+        "supports": [
+          "name",
+          "date",
+          "place"
+        ],
+        "quotes": [
+          "1909年2月1日， 由美、中两国共同发起，有中、美、英、法、德、俄、日、意、荷、葡、奥匈、波斯等13个国家参加的国际禁烟会议（媒体报道称“万国禁烟会”）在上海外滩汇中饭店（今和平饭店南楼）隆重开幕。"
+        ]
+      },
+      {
+        "source_ref": "N50-044-c5f419013b61ef2b1aa0",
+        "source_id": "c5f419013b61ef2b1aa0",
+        "supports": [
+          "name",
+          "date",
+          "place"
+        ],
+        "quotes": [
+          "1909年，扼守着外滩和南京路交汇处的汇中饭店(今和平饭店南楼)刚建成3年，2月1日，“万国禁烟会”，即历史上第一次国际禁止麻醉毒品(指鸦片、吗啡)大会，就被安排在这里举行。",
+          "1909年2月1日上午11时，会议开始"
+        ]
+      }
+    ],
+    "notes": "来源西历数字与作者历法声明分别记录。未明确声明时仅按格里高利历作条件性日序解释。不补时刻、UTC或坐标。",
+    "utc": null,
+    "production_ready": false
+  },
+  {
+    "id": "N50-045",
+    "kind": "event",
+    "name": "福建船政在马尾破土动工建厂",
+    "date": {
+      "text": "1866年12月23日，船政建厂工程破土动工",
+      "calendar": "western-unspecified",
+      "year": 1866,
+      "month": 12,
+      "day": 23,
+      "literal_calendar_label": "未标",
+      "is_leap_month": false,
+      "dual_western": null
+    },
+    "place": {
+      "text": "福州马尾中岐",
+      "precision": "site",
+      "role": "event-location"
+    },
+    "evidence": [
+      {
+        "source_ref": "N50-045-b837f01627f3134bb5ca",
+        "source_id": "b837f01627f3134bb5ca",
+        "supports": [
+          "name",
+          "date",
+          "place"
+        ],
+        "quotes": [
+          "福建船政——中国近代船舶工业中心",
+          "1866年12月23日，船政建厂工程破土动工，在两三年时间内，先后建成30多座厂房",
+          "马尾也由此成为晚清时期中国最大也是最主要的造船基地"
+        ]
+      },
+      {
+        "source_ref": "N50-045-6a9339f3bda397df1e42",
+        "source_id": "6a9339f3bda397df1e42",
+        "supports": [
+          "name",
+          "date",
+          "place"
+        ],
+        "quotes": [
+          "金磊：“宫巷海军刘”与福建马尾船政建筑遗产",
+          "1866年，清廷在福州马尾中岐设厂造船，建成全国最大的军事工业基地",
+          "1866年12月23日，船政投入建设，工厂开工，学校开办"
+        ]
+      }
+    ],
+    "notes": "来源西历数字与作者历法声明分别记录。未明确声明时仅按格里高利历作条件性日序解释。不补时刻、UTC或坐标。",
+    "utc": null,
+    "production_ready": false
+  },
+  {
+    "id": "N50-046",
+    "kind": "event",
+    "name": "万国鼠疫研究会（国际防疫大会）在奉天开幕",
+    "date": {
+      "text": "1911年4月3日，国际防疫大会即当时媒体所称“万国鼠疫研究会”在奉天(今沈阳)小河沿惠工公司陈列室开幕。",
+      "calendar": "western-unspecified",
+      "year": 1911,
+      "month": 4,
+      "day": 3,
+      "literal_calendar_label": "未标（原文仅用西历数字“1911年4月3日”，无新旧历对照）",
+      "is_leap_month": false,
+      "dual_western": null
+    },
+    "place": {
+      "text": "奉天（今沈阳）小河沿惠工公司陈列室",
+      "precision": "site",
+      "role": "event-location"
+    },
+    "evidence": [
+      {
+        "source_ref": "N50-046-193f56235df1ada0684c",
+        "source_id": "193f56235df1ada0684c",
+        "supports": [
+          "name",
+          "date",
+          "place"
+        ],
+        "quotes": [
+          "1911年4月3日，国际防疫大会即当时媒体所称“万国鼠疫研究会”在奉天(今沈阳)小河沿惠工公司陈列室开幕。",
+          "1911年4月3日，国际防疫大会即当时媒体所称“万国鼠疫研究会”在奉天(今沈阳)小河沿惠工公司陈列室开幕。到会130余人"
+        ]
+      },
+      {
+        "source_ref": "N50-046-d4cf3a6ef9b8fb44a1ea",
+        "source_id": "d4cf3a6ef9b8fb44a1ea",
+        "supports": [
+          "name",
+          "date",
+          "place"
+        ],
+        "quotes": [
+          "100年前的4月3日，即1911年4月3日，在我国沈阳（原奉天）召开了“万国鼠疫研究会”，那是我国有史以来举办的第一次国际性学术会议，会议由伍连德博士主持，主题是鼠疫防治。"
+        ]
+      }
+    ],
+    "notes": "来源西历数字与作者历法声明分别记录。未明确声明时仅按格里高利历作条件性日序解释。不补时刻、UTC或坐标。",
+    "utc": null,
+    "production_ready": false
+  },
+  {
+    "id": "N50-047",
+    "kind": "event",
+    "name": "春柳社在东京首次公演《茶花女》",
+    "date": {
+      "text": "时间是1907年2月11日，地点在东京市神田区美土代町的东京基督教青年会馆讲堂",
+      "calendar": "western-unspecified",
+      "year": 1907,
+      "month": 2,
+      "day": 11,
+      "literal_calendar_label": "未标（原文仅书“1907年2月11日”，无新旧历对照）",
+      "is_leap_month": false,
+      "dual_western": null
+    },
+    "place": {
+      "text": "东京市神田区美土代町的东京基督教青年会馆讲堂",
+      "precision": "site",
+      "role": "event-location"
+    },
+    "evidence": [
+      {
+        "source_ref": "N50-047-e1f4554777ce5ec43d10",
+        "source_id": "e1f4554777ce5ec43d10",
+        "supports": [
+          "name",
+          "date",
+          "place"
+        ],
+        "quotes": [
+          "《茶花女》的演出，是春柳社参加中国基督教青年会举办的为国内江淮水灾助赈的游艺会演出的剧目。时间是1907年2月11日，地点在东京市神田区美土代町的东京基督教青年会馆讲堂，当晚只演出《茶花女》的第三幕，李叔同饰茶花女",
+          "春柳社1907年2月在日本东京演出《茶花女》，李叔同饰玛格丽特"
+        ]
+      },
+      {
+        "source_ref": "N50-047-ac09ed0c72729219de6c",
+        "source_id": "ac09ed0c72729219de6c",
+        "supports": [
+          "name",
+          "place"
+        ],
+        "quotes": [
+          "那正是1907年2月，中国留日学生李叔同发起组织的学生艺术团体“春柳社”在东京演出了《茶花女》片段。"
+        ]
+      }
+    ],
+    "notes": "来源西历数字与作者历法声明分别记录。未明确声明时仅按格里高利历作条件性日序解释。不补时刻、UTC或坐标。",
+    "utc": null,
+    "production_ready": false
+  },
+  {
+    "id": "N50-048",
+    "kind": "event",
+    "name": "1908年伦敦奥运会开幕式",
+    "date": {
+      "text": "So, on July 13, 1908, before a packed house, more than 2,000 athletes of 22 nations marched",
+      "calendar": "western-unspecified",
+      "year": 1908,
+      "month": 7,
+      "day": 13,
+      "literal_calendar_label": "未标（英文原始为“July 13, 1908”，未写 Old Style/Julian）",
+      "is_leap_month": false,
+      "dual_western": null
+    },
+    "place": {
+      "text": "London（Shepherd's Bush 的 Great Stadium / White City Stadium）",
+      "precision": "city",
+      "role": "event-location"
+    },
+    "evidence": [
+      {
+        "source_ref": "N50-048-8bf5c5b78bdcf5b8f6fb",
+        "source_id": "8bf5c5b78bdcf5b8f6fb",
+        "supports": [
+          "name",
+          "date",
+          "place"
+        ],
+        "quotes": [
+          "On Lord Desborough pressed. His most magnificent achievement was the construction of the Olympic stadium in Shepherd’s Bush.",
+          "So, on July 13, 1908, before a packed house, more than 2,000 athletes of 22 nations marched",
+          "past King Edward",
+          "the first London Games, those of 1908"
+        ]
+      },
+      {
+        "source_ref": "N50-048-65cd0fa2ebf6c2a126f5",
+        "source_id": "65cd0fa2ebf6c2a126f5",
+        "supports": [
+          "name",
+          "date",
+          "place"
+        ],
+        "quotes": [
+          "Olimpiadi estive: Londra 1908di Elio TrifariEnciclopedia dello Sport (2004)",
+          "Incastonata nella fase centrale dei Giochi, il lunedì 13 luglio, vi fu la sontuosa e discussa cerimonia d'apertura, cui diede inizio alle 15.49 l'arrivo della carrozza reale.",
+          "Nell'estate del 1908 si doveva svolgere a Londra, sui 140 acri di Shepherd's Bush nella parte occidentale della città",
+          "nacque White City, così chiamato dagli edifici bianchi dell'Expo che lo circondavano."
+        ]
+      },
+      {
+        "source_ref": "N50-048-47cb569dc000a4fa38b3",
+        "source_id": "47cb569dc000a4fa38b3",
+        "supports": [
+          "name",
+          "date",
+          "place"
+        ],
+        "quotes": [
+          "Olympedia – 1908 Summer Olympics Overview",
+          "Host city",
+          "London, Great Britain",
+          "Opening ceremony",
+          "13 July"
+        ]
+      }
+    ],
+    "notes": "来源西历数字与作者历法声明分别记录。未明确声明时仅按格里高利历作条件性日序解释。不补时刻、UTC或坐标。",
+    "utc": null,
+    "production_ready": false
+  },
+  {
+    "id": "N50-049",
+    "kind": "event",
+    "name": "谭嗣同奉诏抵达北京",
+    "date": {
+      "text": "自1898年8月21日到京，至9月26日殉难",
+      "calendar": "western-unspecified",
+      "year": 1898,
+      "month": 8,
+      "day": 21,
+      "literal_calendar_label": "原文仅标西历年月日，未标历法",
+      "is_leap_month": false,
+      "dual_western": null
+    },
+    "place": {
+      "text": "北京浏阳会馆",
+      "precision": "site",
+      "role": "event-location"
+    },
+    "evidence": [
+      {
+        "source_ref": "N50-049-f3db6aa76a6e6f6694a3",
+        "source_id": "f3db6aa76a6e6f6694a3",
+        "supports": [
+          "name",
+          "date",
+          "place"
+        ],
+        "quotes": [
+          "两个月后谭嗣同奉召进京。自1898年8月21日到京，至9月26日殉难，他一直居住于浏阳会馆的主房北间",
+          "浏阳会馆坐落于今天西城区北半截胡同41号"
+        ]
+      },
+      {
+        "source_ref": "N50-049-abfedea58f09efcae1e2",
+        "source_id": "abfedea58f09efcae1e2",
+        "supports": [
+          "name",
+          "date",
+          "place"
+        ],
+        "quotes": [
+          "两个月后谭嗣同奉召进京。自1898年8月21日到京，至9月26日殉难，他一直居住于浏阳会馆的主房北间",
+          "浏阳会馆坐落于今天西城区北半截胡同41号"
+        ]
+      },
+      {
+        "source_ref": "N50-049-877d1fa27d21da64c3f0",
+        "source_id": "877d1fa27d21da64c3f0",
+        "supports": [
+          "name",
+          "date"
+        ],
+        "quotes": [
+          "1898年8月21日，谭嗣同奉诏抵京参与维新变法活动"
+        ]
+      }
+    ],
+    "notes": "来源西历数字与作者历法声明分别记录。未明确声明时仅按格里高利历作条件性日序解释。不补时刻、UTC或坐标。",
+    "utc": null,
+    "production_ready": false
+  },
+  {
+    "id": "N50-050",
+    "kind": "event",
+    "name": "四川保路同志会成立大会",
+    "date": {
+      "text": "1911年6月17日，是四川保路同志会成立大会的时间；地点在成都岳府街川汉铁路公司。",
+      "calendar": "western-unspecified",
+      "year": 1911,
+      "month": 6,
+      "day": 17,
+      "literal_calendar_label": "未标",
+      "is_leap_month": false,
+      "dual_western": null
+    },
+    "place": {
+      "text": "成都岳府街川汉铁路公司",
+      "precision": "site",
+      "role": "event-location"
+    },
+    "evidence": [
+      {
+        "source_ref": "N50-050-ff6c38f43f4d70914236",
+        "source_id": "ff6c38f43f4d70914236",
+        "supports": [
+          "name",
+          "date",
+          "place"
+        ],
+        "quotes": [
+          "1911年6月17日，是四川保路同志会成立大会的时间；地点在成都岳府街川汉铁路公司。",
+          "那天清晨，铁路公司门挂出了保路同志会的横幅。"
+        ]
+      },
+      {
+        "source_ref": "N50-050-3a12d49e1fd61a647892",
+        "source_id": "3a12d49e1fd61a647892",
+        "supports": [
+          "name",
+          "date",
+          "place"
+        ],
+        "quotes": [
+          "6月17日，成都各团体两千余人在铁路公司开会，成立“四川保路同志会”，推举立宪派人士蒲殿俊、罗纶为正副会长，提出了“破约保路”的宗旨。"
+        ]
+      },
+      {
+        "source_ref": "N50-050-9104a485ce8d2f692d52",
+        "source_id": "9104a485ce8d2f692d52",
+        "supports": [
+          "name",
+          "date",
+          "place"
+        ],
+        "quotes": [
+          "是年6月17日，川汉铁路股东在成都组织了保路同志会，各府、州、县也纷纷成立保路分会。"
+        ]
+      }
+    ],
+    "notes": "来源西历数字与作者历法声明分别记录。未明确声明时仅按格里高利历作条件性日序解释。不补时刻、UTC或坐标。",
+    "utc": null,
+    "production_ready": false
+  }
+]

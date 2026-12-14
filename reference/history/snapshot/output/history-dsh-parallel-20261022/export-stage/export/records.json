@@ -1,0 +1,3854 @@
+[
+  {
+    "id": "H001",
+    "original_id": "H001",
+    "kind": "birth",
+    "name": "欧阳修",
+    "date": {
+      "text": "北宋景德四年六月二十一日（原历）",
+      "calendar": "chinese-historical",
+      "year_ce_hint": 1007,
+      "month": 6,
+      "day": 21,
+      "is_leap_month": false,
+      "ganzhi": "乙卯",
+      "precision": "day",
+      "notes": "原历：北宋景德四年六月二十一日（乙卯，非旧谱丙辰）。作者西历表记：公元1007年8月6日；数值等同儒略历日期，但作者未声明历法。统一前推格里高利日期：1007-08-12。"
+    },
+    "place": {
+      "text": "绵州（今四川绵阳）",
+      "role": "birthplace",
+      "precision": "prefecture",
+      "notes": "《方志四川》引欧阳修自述“先人为绵州军事推官时，某始生”及“修实生绵于州官舍”，并直称“绵州是欧阳修出生地”。本条取绵州（今四川绵阳），不把欧阳氏籍贯吉州庐陵当出生地，也不把州官舍扩成具体宅院。"
+    },
+    "sources": [
+      {
+        "url": "https://www.aisixiang.com/data/104732.html",
+        "title": "王瑞来：欧阳脩生日考辨",
+        "author_or_institution": "王瑞来（爱思想转载《文汇学人》）",
+        "source_type": "scholarly",
+        "quote": [
+          "根据业已确定的景德四年六月二十一日来推算，可知欧阳脩生日的公元表记应当是1007年8月6日。",
+          "六月二十一日寅时，公生。",
+          "丙辰并不是景德四年六月二十一日。"
+        ],
+        "supports": [
+          "date"
+        ],
+        "access": "read",
+        "accessed_at": "2026-10-22",
+        "evidence_file": "source-cache/0dcc07f6e6057c6e32db.txt"
+      },
+      {
+        "url": "https://m.thepaper.cn/newsDetail_forward_8941589",
+        "title": "【方志四川•历史文化】肖佳忆 ‖ 欧公与绵州的关联探析（下）",
+        "author_or_institution": "肖佳忆；四川省地方志工作办公室“方志四川”澎湃号",
+        "source_type": "institution",
+        "quote": [
+          "先人为绵州军事推官时，某始生"
+        ],
+        "supports": [
+          "date",
+          "birthplace"
+        ],
+        "access": "read",
+        "accessed_at": "2026-10-22",
+        "evidence_file": "source-cache/ef2cc87b33b2e3d022ed.txt"
+      }
+    ],
+    "collection_status": "accepted",
+    "notes": "采用王瑞来考证的原历日期，不保留旧谱二十六日/丙辰说；西历表记经数值复核对应儒略历，但作者未明示历法，不能写成作者声明儒略历。出生地仍为绵州（今四川绵阳），不扩为州官舍具体宅院。作者表记 8 月 6 日与文中通说 8 月 1 日并存，本条不把通说当作原历依据。",
+    "is_new_to_seed": false,
+    "person": "欧阳修",
+    "time": {
+      "text": null,
+      "precision": "date-only",
+      "utc": null,
+      "notes": "来源记寅时（约03–05时），但本条仅保留日期精度，不据此换算具体时刻或 UTC；寅时不涉及子时日期分界。"
+    },
+    "remaining_checks": [
+      "作者未声明西历所用历法，作者意图仍需作者自述或独立史料确认，单列缺口。",
+      "8月6日与通说8月1日的史学分歧未由独立西历见证解决，仍需版本与历法研究复核。",
+      "若产品需要出生时刻，须另证寅时（约03–05时）的具体换算，并建立出生 UTC；本轮不补 UTC，寅时不涉及子时日期分界。"
+    ],
+    "production_ready": false,
+    "collection_reason": "复用既有证据包：爱思想所载王瑞来《欧阳脩生日考辨》完整正文提供原历考证与公元1007年8月6日表记；澎湃“方志四川”肖佳忆文提供绵州出生地及州官舍自述；YT Liu 转换器说明仅用于核对显示约定。所引短句均逐段见于缓存正文。",
+    "calendar_check": {
+      "status": "calculated_agreement",
+      "iso_proleptic_gregorian": "1007-08-12",
+      "jdn": 2089082,
+      "methods": [
+        "sxtwl 2.0.7 historical Chinese calendar",
+        "YT Liu published historical table and separate JDN arithmetic"
+      ],
+      "evidence_file": "calendar-results/H001.json",
+      "notes": "Nominal civil day JDN, not a birth/observation UTC instant. Historical reading and original calendar convention remain separate. Historical correction-table ancestry overlaps. Agreement checks calculation consistency; it is not two independent historical witnesses.",
+      "source_convention_status": "numeric_equivalence_verified",
+      "source_convention_notes": "sxtwl 2.0.7 与 YT Liu 历史表两条中历路径一致；sxtwl 原始午正 JD 2089082 与 convertdate 儒略历 1007-08-06 的 JD 2089082 相等；前推格里高利 1007-08-06 的 JD 为 2089076（与 2089082 相差 6 日）；前推格里高利 1007-08-12 的 JD 为 2089082。故按数值对应识别为 julian，前推格里高利规范日期为 1007-08-12。两条中历路径共享历史历表渊源，一致性不等于独立历史见证。",
+      "source_convention_resolution": {
+        "status": "numeric_equivalence_verified",
+        "source_western": {
+          "url": "https://www.aisixiang.com/data/104732.html",
+          "title": "王瑞来：欧阳脩生日考辨",
+          "evidence_file": "convention-evidence/H001/source-1.txt",
+          "reported_date": "1007-08-06",
+          "literal_label": "公元",
+          "quoted_fragments": [
+            "根据业已确定的景德四年六月二十一日来推算，可知欧阳脩生日的公元表记应当是1007年8月6日。"
+          ],
+          "explicit_calendar": "not_stated",
+          "explicit_calendar_quotes": []
+        },
+        "identified_by_equivalence": "julian",
+        "author_intent": "not_established",
+        "canonical_iso_proleptic_gregorian": "1007-08-12",
+        "jdn": 2089082,
+        "calculation_file": "convention-evidence/H001/calculation.json",
+        "converter_convention_evidence": {
+          "url": "https://ytliu0.github.io/ChineseCalendar/",
+          "evidence_file": "convention-evidence/H001/converter-convention.txt",
+          "quoted_fragments": [
+            "Gregorian calendar is shown on Oct. 15, 1582 and afterwards. Julian calendar is shown before Oct. 15, 1582. Proleptic Julian calendar is shown before 8 CE (CE = common era)."
+          ]
+        },
+        "shared_historical_table_ancestry": true,
+        "instant_utc": null,
+        "notes": "原历为北宋景德四年六月二十一日（乙卯），王瑞来据《于役志》及《真宗实录》《长编》干支考证。来源以“公元表记”给出 1007 年 8 月 6 日；该日按 convertdate 儒略历换算的 JDN 2089082 与原历两条计算路径（sxtwl、YT Liu 表）一致，故仅凭数值对应识别为 julian。统一前推格里高利日期为 1007-08-12。来源未出现“儒略历/格里高利历”字样，作者意图不能建立；共同历史表渊源只说明实现一致，不是独立历史见证；名义日 JDN 非出生 UTC。",
+        "remaining_uncertainties": [
+          "作者仅称“公元表记”，未声明所用为儒略历或前推格里高利历，作者意图不能确认，需单独计数。",
+          "作者所推 8 月 6 日与文中所述通说 8 月 1 日并存；本轮只核实作者表记的数值对应，不能解决两说的史学分歧。",
+          "来源记有“寅时”（约03–05时），但本条保持日期精度，未换算具体时刻，出生 UTC 仍未建立；寅时不涉及子时日期分界。"
+        ]
+      }
+    }
+  },
+  {
+    "id": "H002",
+    "original_id": "H002",
+    "kind": "birth",
+    "name": "苏轼",
+    "person": "苏轼",
+    "is_new_to_seed": false,
+    "date": {
+      "text": "景祐三年十二月十九日（中国原历）",
+      "calendar": "chinese-historical",
+      "era": "景祐",
+      "era_year": 3,
+      "year_ce_hint": 1036,
+      "month": 12,
+      "day": 19,
+      "is_leap_month": false,
+      "ganzhi": null,
+      "precision": "day",
+      "disputed": false,
+      "notes": "原历：景祐三年十二月十九日。来源西历表记：1037-01-08，原文仅称「公曆」。数值上该表记与儒略历1037-01-08（JDN 2099830）等价；统一前推格里高利历为1037-01-14，两种西历日期不得混写。"
+    },
+    "place": {
+      "text": "眉州眉山县城纱縠行",
+      "role": "birthplace",
+      "precision": "city",
+      "notes": "采集精度按史料，古址精确坐标另审。以眉山市 centroid 代表眉山县城区域；纱縠行具体门牌未考。"
+    },
+    "time": {
+      "precision": "date-only",
+      "text": "景祐三年十二月十九日（中国原历）",
+      "utc": null,
+      "notes": "记录仅有日期（date-only），没有时辰，不补UTC；记录无时辰，故具体出生瞬间及对应UTC不可确定。"
+    },
+    "sources": [
+      {
+        "url": "https://fns.pdsu.edu.cn/info/1062/1655.htm",
+        "title": "苏轼年谱简编",
+        "author_or_institution": "平顶山学院（年谱简编，作者佚名）",
+        "source_type": "scholarly",
+        "quote": [
+          "蘇軾生於四川眉山縣城紗穀行。時為十二月十九日，依公曆推算，是1037年1月8日。"
+        ],
+        "supports": [
+          "date",
+          "birthplace"
+        ],
+        "access": "read",
+        "accessed_at": "2026-10-22",
+        "evidence_file": "source-cache/619defcc30b9ef6ae4f3.txt"
+      }
+    ],
+    "collection_status": "accepted",
+    "collection_reason": "复用现有《苏轼年谱简编》网页正文；该页明确给出原历景祐三年十二月十九、出生地眉山县城纱縠行及西历表记1037年1月8日，可完成数值复核。采集精度为日期级，地点仅到县城，未扩写门址或时刻；网页只称「公曆」，历法声明缺口单列。",
+    "calendar_check": {
+      "status": "calculated_agreement",
+      "iso_proleptic_gregorian": "1037-01-14",
+      "jdn": 2099830,
+      "methods": [
+        "sxtwl 2.0.7 historical Chinese calendar",
+        "YT Liu published historical table and separate JDN arithmetic"
+      ],
+      "evidence_file": "calendar-results/H002.json",
+      "notes": "Nominal civil day JDN, not a birth/observation UTC instant. Historical reading and original calendar convention remain separate. Historical correction-table ancestry overlaps. Agreement checks calculation consistency; it is not two independent historical witnesses.",
+      "source_convention_status": "numeric_equivalence_verified",
+      "source_convention_notes": "sxtwl 2.0.7中历路径与YT Liu表一致，原始JD与convertdate儒略历、格里高利历运算交叉核对通过，JDN为2099830。依数值等价识别网页表记为儒略历1037-01-08；网页未明确声明Julian，故作者意图仍为not_established。共享历史表渊源，不构成独立双重历史见证。",
+      "source_convention_resolution": {
+        "status": "numeric_equivalence_verified",
+        "source_western": {
+          "url": "https://fns.pdsu.edu.cn/info/1062/1655.htm",
+          "title": "苏轼年谱简编",
+          "evidence_file": "convention-evidence/H002/source-1.txt",
+          "reported_date": "1037-01-08",
+          "literal_label": "公曆",
+          "quoted_fragments": [
+            "蘇軾生於四川眉山縣城紗穀行。時為十二月十九日，依公曆推算，是1037年1月8日。"
+          ],
+          "explicit_calendar": "not_stated",
+          "explicit_calendar_quotes": []
+        },
+        "identified_by_equivalence": "julian",
+        "author_intent": "not_established",
+        "canonical_iso_proleptic_gregorian": "1037-01-14",
+        "jdn": 2099830,
+        "calculation_file": "convention-evidence/H002/calculation.json",
+        "converter_convention_evidence": {
+          "url": "https://ytliu0.github.io/ChineseCalendar/",
+          "evidence_file": "convention-evidence/H002/converter-convention.txt",
+          "quoted_fragments": [
+            "Gregorian calendar is shown on Oct. 15, 1582 and afterwards. Julian calendar is shown before Oct. 15, 1582. Proleptic Julian calendar is shown before 8 CE (CE = common era)."
+          ]
+        },
+        "shared_historical_table_ancestry": true,
+        "instant_utc": null,
+        "notes": "原历为景祐三年十二月十九日。网页以西历表记作1037年1月8日，原文仅称「公曆」，并未明确写Julian或Gregorian。该表记按JDN 2099830与儒略历1037-01-08数值对应，而不是与格里高利历1037-01-08对应；按同一JDN换算为前推格里高利历1037-01-14。数值识别只确定表记可与儒略历等价，不能替代作者本人的历法声明。",
+        "remaining_uncertainties": [
+          "网页仅称「公曆」，未明确声明采用Julian或Gregorian，作者历法意图无法确认。",
+          "儒略历表记与JDN的数值对应成立，但不能据此确定出生当日的具体出生瞬间或对应UTC。",
+          "sxtwl与YT Liu表共享历史历表渊源，二者数值一致属于实现一致性检查，不是两份独立历史见证。",
+          "出生地仅精确到眉山县城，纱縠行的具体门址及古址坐标仍待另审。"
+        ]
+      }
+    },
+    "production_ready": false,
+    "remaining_checks": [
+      "网页或其所据原谱是否明确采用Julian或Gregorian，仍缺作者声明或直接史料。",
+      "复用来源为年谱简编而非更早原典，史源与文本校勘仍需另做。",
+      "出生地「眉山县城纱縠行」的具体古址和坐标精度仍待地理考订。",
+      "出生日期仅日期级，记录无时辰，故具体出生瞬间及对应UTC不可确定。"
+    ],
+    "notes": "本轮复核复用既有已采集网页正文，未新增来源。原历、网页西历表记、数值识别历法、统一前推格里高利日期与作者声明分列保存；数值对应成立不等于作者明确声明儒略历，也不等于出生UTC。"
+  },
+  {
+    "id": "H005",
+    "original_id": "H005",
+    "kind": "birth",
+    "name": "沈复",
+    "date": {
+      "text": "清乾隆二十八年十一月二十二日（原文乾隆癸未冬）",
+      "calendar": "chinese-historical",
+      "year_ce_hint": 1763,
+      "month": 11,
+      "day": 22,
+      "is_leap_month": false,
+      "ganzhi": null,
+      "precision": "day",
+      "notes": "《浮生六记·闺房记乐》自述“余生乾隆癸未冬十一月二十有二日”。乾隆癸未为乾隆二十八年，即1763年，不是二十七年。原文只纪年干支癸未，未给日干支，故ganzhi置null。"
+    },
+    "place": {
+      "text": "长洲（今江苏苏州）",
+      "role": "birthplace",
+      "precision": "county",
+      "notes": "方志页直书“清乾隆二十八年生于长洲（今江苏苏州）”。《浮生六记》自述“居苏州沧浪亭畔”只证明出生时家庭居苏州城，不据此把出生地精确到沧浪亭宅址。"
+    },
+    "sources": [
+      {
+        "url": "https://zh.wikisource.org/zh-hans/閨房記樂",
+        "title": "浮生六记·卷一 闺房记乐",
+        "author_or_institution": "沈复《浮生六记》卷一，维基文库转录",
+        "source_type": "primary-transcription",
+        "quote": [
+          "余生乾隆癸未冬十一月二十有二日",
+          "居苏州沧浪亭畔"
+        ],
+        "supports": [
+          "date",
+          "birthplace"
+        ],
+        "access": "read",
+        "accessed_at": "2026-10-22",
+        "evidence_file": "source-cache/75e814d9638533e835fb.txt"
+      },
+      {
+        "url": "http://diqing.difangzhi.cssn.cn/gjmr/202005/t20200522_5132984.shtml",
+        "title": "沈复",
+        "author_or_institution": "中国地方志工作办公室（中国方志网，来源：浙江地方志网站）",
+        "source_type": "institution",
+        "quote": [
+          "清乾隆二十八年生于长洲（今江苏苏州）"
+        ],
+        "supports": [
+          "date",
+          "birthplace"
+        ],
+        "access": "read",
+        "accessed_at": "2026-10-22",
+        "evidence_file": "source-cache/4faa80db198021ee2031.txt"
+      }
+    ],
+    "collection_status": "accepted",
+    "notes": "原历生日据《浮生六记》自述，乾隆癸未=二十八年1763（纠正二十七年旧错）；出生地由方志页直证长洲（今江苏苏州）。维基文库“居苏州沧浪亭畔”仅作苏州城语境，不升级为沧浪亭宅址。",
+    "is_new_to_seed": false,
+    "person": "沈复",
+    "time": {
+      "text": null,
+      "precision": "date-only",
+      "utc": null,
+      "notes": "无时辰不补时刻。"
+    },
+    "remaining_checks": [
+      "版本与历法表述的进一步复核",
+      "地理范围与显示时刻的产品接入审查"
+    ],
+    "production_ready": false,
+    "collection_reason": "日期和实际出生/事件地点有可读原文或机构正文，全文缓存与短引核对。",
+    "calendar_check": {
+      "status": "calculated_agreement",
+      "iso_proleptic_gregorian": "1763-12-26",
+      "jdn": 2365342,
+      "methods": [
+        "sxtwl 2.0.7 historical Chinese calendar",
+        "YT Liu published historical table and separate JDN arithmetic"
+      ],
+      "evidence_file": "calendar-results/H005.json",
+      "notes": "Nominal civil day JDN, not a birth/observation UTC instant. Historical reading and original calendar convention remain separate. Historical correction-table ancestry overlaps. Agreement checks calculation consistency; it is not two independent historical witnesses."
+    }
+  },
+  {
+    "id": "H006",
+    "original_id": "H006",
+    "kind": "birth",
+    "name": "康熙帝",
+    "person": "爱新觉罗·玄烨",
+    "is_new_to_seed": false,
+    "date": {
+      "text": "顺治十一年三月十八日（中国原历）",
+      "calendar": "chinese-historical",
+      "era": "顺治",
+      "era_year": 11,
+      "year_ce_hint": 1654,
+      "month": 3,
+      "day": 18,
+      "is_leap_month": false,
+      "ganzhi": null,
+      "precision": "day",
+      "disputed": false
+    },
+    "place": {
+      "text": "紫禁城景仁宫",
+      "role": "birthplace",
+      "precision": "building",
+      "notes": "采集精度按史料，古址精确坐标另审。坐标为故宫建筑群 centroid，代表景仁宫所在宫城，不是景仁宫房间中心。"
+    },
+    "time": {
+      "precision": "date-only",
+      "text": "顺治十一年三月十八日（中国原历）",
+      "utc": null,
+      "notes": "无时辰不补UTC；JDN不证明UTC时刻。"
+    },
+    "sources": [
+      {
+        "url": "https://www.dpm.org.cn/court/lineage/226256.html",
+        "title": "康熙皇帝",
+        "author_or_institution": "故宫博物院",
+        "source_type": "institution",
+        "quote": [
+          "顺治十一年（甲午，1654年）三月十八日生于紫禁城 景仁宫 。"
+        ],
+        "supports": [
+          "date",
+          "birthplace"
+        ],
+        "access": "read",
+        "accessed_at": "2026-10-22",
+        "evidence_file": "source-cache/c47fc7405184f65bbfd2.txt"
+      }
+    ],
+    "collection_status": "accepted",
+    "collection_reason": "复用已读来源中明确的原历日期和出生/事件地点，主线程按采集门槛整理；未以正式入库门槛替代采集初核。",
+    "calendar_check": {
+      "status": "calculated_agreement",
+      "iso_proleptic_gregorian": "1654-05-04",
+      "jdn": 2325295,
+      "methods": [
+        "sxtwl 2.0.7 historical Chinese calendar",
+        "YT Liu published historical table and separate JDN arithmetic"
+      ],
+      "evidence_file": "calendar-results/H006.json",
+      "notes": "Nominal civil day JDN, not a birth/observation UTC instant. Historical reading and original calendar convention remain separate. Historical correction-table ancestry overlaps. Agreement checks calculation consistency; it is not two independent historical witnesses."
+    },
+    "production_ready": false,
+    "remaining_checks": [
+      "具体历法约定和史载对应的复核",
+      "地理范围/坐标与误差",
+      "展示时间假设与版本使用说明"
+    ],
+    "notes": "主线程从上一轮模型资料提取的可复用基线，非本次模型新搜集。"
+  },
+  {
+    "id": "H007",
+    "original_id": "H007",
+    "kind": "birth",
+    "name": "乾隆帝",
+    "person": "爱新觉罗·弘历",
+    "is_new_to_seed": false,
+    "date": {
+      "text": "康熙五十年八月十三日（中国原历）",
+      "calendar": "chinese-historical",
+      "era": "康熙",
+      "era_year": 50,
+      "year_ce_hint": 1711,
+      "month": 8,
+      "day": 13,
+      "is_leap_month": false,
+      "ganzhi": null,
+      "precision": "day",
+      "disputed": false
+    },
+    "place": {
+      "text": "雍亲王府（今雍和宫）",
+      "role": "birthplace",
+      "precision": "building",
+      "notes": "采集精度按史料，古址精确坐标另审。坐标取自雍和宫建筑群；为雍亲王府旧邸范围代表点。"
+    },
+    "time": {
+      "precision": "date-only",
+      "text": "康熙五十年八月十三日（中国原历）",
+      "utc": null,
+      "notes": "无时辰不补UTC；JDN不证明UTC时刻。"
+    },
+    "sources": [
+      {
+        "url": "https://www.dpm.org.cn/court/lineage/226263.html",
+        "title": "乾隆皇帝",
+        "author_or_institution": "故宫博物院",
+        "source_type": "institution",
+        "quote": [
+          "康熙五十年（辛卯，1711年）八月十三日生于 雍亲王府 。"
+        ],
+        "supports": [
+          "date",
+          "birthplace"
+        ],
+        "access": "read",
+        "accessed_at": "2026-10-22",
+        "evidence_file": "source-cache/bcfd105a8873ff6ce41d.txt"
+      }
+    ],
+    "collection_status": "accepted",
+    "collection_reason": "复用已读来源中明确的原历日期和出生/事件地点，主线程按采集门槛整理；未以正式入库门槛替代采集初核。",
+    "calendar_check": {
+      "status": "calculated_agreement",
+      "iso_proleptic_gregorian": "1711-09-25",
+      "jdn": 2346257,
+      "methods": [
+        "sxtwl 2.0.7 historical Chinese calendar",
+        "YT Liu published historical table and separate JDN arithmetic"
+      ],
+      "evidence_file": "calendar-results/H007.json",
+      "notes": "Nominal civil day JDN, not a birth/observation UTC instant. Historical reading and original calendar convention remain separate. Historical correction-table ancestry overlaps. Agreement checks calculation consistency; it is not two independent historical witnesses."
+    },
+    "production_ready": false,
+    "remaining_checks": [
+      "具体历法约定和史载对应的复核",
+      "地理范围/坐标与误差",
+      "展示时间假设与版本使用说明"
+    ],
+    "notes": "主线程从上一轮模型资料提取的可复用基线，非本次模型新搜集。"
+  },
+  {
+    "id": "H008",
+    "original_id": "H008",
+    "kind": "birth",
+    "name": "嘉庆帝",
+    "person": "爱新觉罗·颙琰",
+    "is_new_to_seed": false,
+    "date": {
+      "text": "乾隆二十五年十月初六日（中国原历）",
+      "calendar": "chinese-historical",
+      "era": "乾隆",
+      "era_year": 25,
+      "year_ce_hint": 1760,
+      "month": 10,
+      "day": 6,
+      "is_leap_month": false,
+      "ganzhi": null,
+      "precision": "day",
+      "disputed": false
+    },
+    "place": {
+      "text": "圆明园天地一家春",
+      "role": "birthplace",
+      "precision": "building",
+      "notes": "采集精度按史料，古址精确坐标另审。坐标为圆明园遗址 centroid，不是天地一家春单体建筑坐标。"
+    },
+    "time": {
+      "precision": "date-only",
+      "text": "乾隆二十五年十月初六日（中国原历）",
+      "utc": null,
+      "notes": "无时辰不补UTC；JDN不证明UTC时刻。"
+    },
+    "sources": [
+      {
+        "url": "https://www.dpm.org.cn/court/lineage/226238.html",
+        "title": "嘉庆皇帝",
+        "author_or_institution": "故宫博物院",
+        "source_type": "institution",
+        "quote": [
+          "乾隆二十五年（庚辰，1760年）十月六日生于 圆明园 天地一家春。"
+        ],
+        "supports": [
+          "date",
+          "birthplace"
+        ],
+        "access": "read",
+        "accessed_at": "2026-10-22",
+        "evidence_file": "source-cache/d470a15f75dda2d69813.txt"
+      }
+    ],
+    "collection_status": "accepted",
+    "collection_reason": "复用已读来源中明确的原历日期和出生/事件地点，主线程按采集门槛整理；未以正式入库门槛替代采集初核。",
+    "calendar_check": {
+      "status": "calculated_agreement",
+      "iso_proleptic_gregorian": "1760-11-13",
+      "jdn": 2364204,
+      "methods": [
+        "sxtwl 2.0.7 historical Chinese calendar",
+        "YT Liu published historical table and separate JDN arithmetic"
+      ],
+      "evidence_file": "calendar-results/H008.json",
+      "notes": "Nominal civil day JDN, not a birth/observation UTC instant. Historical reading and original calendar convention remain separate. Historical correction-table ancestry overlaps. Agreement checks calculation consistency; it is not two independent historical witnesses."
+    },
+    "production_ready": false,
+    "remaining_checks": [
+      "具体历法约定和史载对应的复核",
+      "地理范围/坐标与误差",
+      "展示时间假设与版本使用说明"
+    ],
+    "notes": "主线程从上一轮模型资料提取的可复用基线，非本次模型新搜集。"
+  },
+  {
+    "id": "H009",
+    "original_id": "H009",
+    "kind": "birth",
+    "name": "道光帝",
+    "person": "爱新觉罗·旻宁",
+    "is_new_to_seed": false,
+    "date": {
+      "text": "乾隆四十七年八月初十日（中国原历）",
+      "calendar": "chinese-historical",
+      "era": "乾隆",
+      "era_year": 47,
+      "year_ce_hint": 1782,
+      "month": 8,
+      "day": 10,
+      "is_leap_month": false,
+      "ganzhi": null,
+      "precision": "day",
+      "disputed": false
+    },
+    "place": {
+      "text": "紫禁城撷芳殿中所",
+      "role": "birthplace",
+      "precision": "building",
+      "notes": "采集精度按史料，古址精确坐标另审。坐标为故宫建筑群 centroid，撷芳殿具体院落未定位。"
+    },
+    "time": {
+      "precision": "date-only",
+      "text": "乾隆四十七年八月初十日（中国原历）",
+      "utc": null,
+      "notes": "无时辰不补UTC；JDN不证明UTC时刻。"
+    },
+    "sources": [
+      {
+        "url": "https://www.dpm.org.cn/court/lineage/226239.html",
+        "title": "道光皇帝",
+        "author_or_institution": "故宫博物院",
+        "source_type": "institution",
+        "quote": [
+          "乾隆四十七年（壬寅，1782年）八月十日生于紫禁城撷芳殿中所。"
+        ],
+        "supports": [
+          "date",
+          "birthplace"
+        ],
+        "access": "read",
+        "accessed_at": "2026-10-22",
+        "evidence_file": "source-cache/7d254e622a1942eae8be.txt"
+      }
+    ],
+    "collection_status": "accepted",
+    "collection_reason": "复用已读来源中明确的原历日期和出生/事件地点，主线程按采集门槛整理；未以正式入库门槛替代采集初核。",
+    "calendar_check": {
+      "status": "calculated_agreement",
+      "iso_proleptic_gregorian": "1782-09-16",
+      "jdn": 2372181,
+      "methods": [
+        "sxtwl 2.0.7 historical Chinese calendar",
+        "YT Liu published historical table and separate JDN arithmetic"
+      ],
+      "evidence_file": "calendar-results/H009.json",
+      "notes": "Nominal civil day JDN, not a birth/observation UTC instant. Historical reading and original calendar convention remain separate. Historical correction-table ancestry overlaps. Agreement checks calculation consistency; it is not two independent historical witnesses."
+    },
+    "production_ready": false,
+    "remaining_checks": [
+      "具体历法约定和史载对应的复核",
+      "地理范围/坐标与误差",
+      "展示时间假设与版本使用说明"
+    ],
+    "notes": "主线程从上一轮模型资料提取的可复用基线，非本次模型新搜集。"
+  },
+  {
+    "id": "H010",
+    "original_id": "H010",
+    "kind": "birth",
+    "name": "顺治帝",
+    "person": "爱新觉罗·福临",
+    "is_new_to_seed": false,
+    "date": {
+      "text": "崇德三年正月三十日（中国原历）",
+      "calendar": "chinese-historical",
+      "era": "崇德",
+      "era_year": 3,
+      "year_ce_hint": 1638,
+      "month": 1,
+      "day": 30,
+      "is_leap_month": false,
+      "ganzhi": null,
+      "precision": "day",
+      "disputed": false
+    },
+    "place": {
+      "text": "盛京永福宫（今沈阳）",
+      "role": "birthplace",
+      "precision": "building",
+      "notes": "采集精度按史料，古址精确坐标另审。坐标为沈阳故宫建筑群 centroid，代表永福宫所在宫城。"
+    },
+    "time": {
+      "precision": "date-only",
+      "text": "崇德三年正月三十日（中国原历）",
+      "utc": null,
+      "notes": "无时辰不补UTC；JDN不证明UTC时刻。"
+    },
+    "sources": [
+      {
+        "url": "https://www.dpm.org.cn/court/lineage/226262.html",
+        "title": "顺治皇帝",
+        "author_or_institution": "故宫博物院",
+        "source_type": "institution",
+        "quote": [
+          "后金崇德三年（明崇祯十一年，戊寅，1638年）正月三十日生于 盛京 （今沈阳）永福宫。"
+        ],
+        "supports": [
+          "date",
+          "birthplace"
+        ],
+        "access": "read",
+        "accessed_at": "2026-10-22",
+        "evidence_file": "source-cache/0621dfeb2df3c2035429.txt"
+      }
+    ],
+    "collection_status": "accepted",
+    "collection_reason": "复用已读来源中明确的原历日期和出生/事件地点，主线程按采集门槛整理；未以正式入库门槛替代采集初核。",
+    "calendar_check": {
+      "status": "calculated_agreement",
+      "iso_proleptic_gregorian": "1638-03-15",
+      "jdn": 2319401,
+      "methods": [
+        "sxtwl 2.0.7 historical Chinese calendar",
+        "YT Liu published historical table and separate JDN arithmetic"
+      ],
+      "evidence_file": "calendar-results/H010.json",
+      "notes": "Nominal civil day JDN, not a birth/observation UTC instant. Historical reading and original calendar convention remain separate. Historical correction-table ancestry overlaps. Agreement checks calculation consistency; it is not two independent historical witnesses."
+    },
+    "production_ready": false,
+    "remaining_checks": [
+      "具体历法约定和史载对应的复核",
+      "地理范围/坐标与误差",
+      "展示时间假设与版本使用说明"
+    ],
+    "notes": "主线程从上一轮模型资料提取的可复用基线，非本次模型新搜集。"
+  },
+  {
+    "id": "H012",
+    "original_id": "H012",
+    "kind": "birth",
+    "name": "宋太祖",
+    "person": "赵匡胤",
+    "is_new_to_seed": true,
+    "date": {
+      "text": "后唐天成二年二月十六日（中国原历）",
+      "calendar": "chinese-historical",
+      "era": "天成",
+      "era_year": 2,
+      "year_ce_hint": 927,
+      "month": 2,
+      "day": 16,
+      "is_leap_month": false,
+      "ganzhi": null,
+      "precision": "day",
+      "disputed": false
+    },
+    "place": {
+      "text": "西京大内甲马营（洛阳）",
+      "role": "birthplace",
+      "precision": "city",
+      "notes": "采集精度按史料，古址精确坐标另审。以洛阳市 centroid 代表后唐西京大内所在城市；甲马营具体位置未考。"
+    },
+    "time": {
+      "precision": "date-only",
+      "text": "后唐天成二年二月十六日（中国原历）",
+      "utc": null,
+      "notes": "无时辰不补UTC；JDN不证明UTC时刻。"
+    },
+    "sources": [
+      {
+        "url": "https://zh.wikisource.org/wiki/%E5%AE%8B%E6%9C%9D%E4%BA%8B%E5%AF%A6_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B701",
+        "title": "宋朝事实·卷一",
+        "author_or_institution": "李攸《宋朝事实》卷一，维基文库四库全书本转录",
+        "source_type": "primary-transcription",
+        "quote": [
+          "天成二年 丁亥嵗二月十六日生于西京大内甲馬營以其日為長春節仕周為歸德軍節度使 〈 原註唐宋州後唐改為歸德軍帝由此受命 景德三年 升應天府 大中祥符七年 升南京 〉 殿前都㸃檢 顯德七年 正月四日受周禪 乾德元年 十一月上尊號曰應天廣運仁聖文武至德皇帝 開寶元年 十一月加上尊號曰應天廣運聖文神武明道至德仁孝皇帝 開寶九年 十月二十日崩 太平興國二年 四月十五日葬河南府鞏縣永昌陵 〈 原註宰臣薛居正撰陵名太祖生于洛陽甲馬營樂其風土國初遣營繕宫室有遷都之志開寳九年西幸郊祀既至而宫殿"
+        ],
+        "supports": [
+          "date",
+          "birthplace"
+        ],
+        "access": "read",
+        "accessed_at": "2026-10-22",
+        "evidence_file": "source-cache/d64f809a1a4e9b461b6e.txt"
+      }
+    ],
+    "collection_status": "accepted",
+    "collection_reason": "复用已读来源中明确的原历日期和出生/事件地点，主线程按采集门槛整理；未以正式入库门槛替代采集初核。",
+    "calendar_check": {
+      "status": "calculated_agreement",
+      "iso_proleptic_gregorian": "0927-03-26",
+      "jdn": 2059724,
+      "methods": [
+        "sxtwl 2.0.7 historical Chinese calendar",
+        "YT Liu published historical table and separate JDN arithmetic"
+      ],
+      "evidence_file": "calendar-results/H012.json",
+      "notes": "Nominal civil day JDN, not a birth/observation UTC instant. Historical reading and original calendar convention remain separate. Historical correction-table ancestry overlaps. Agreement checks calculation consistency; it is not two independent historical witnesses."
+    },
+    "production_ready": false,
+    "remaining_checks": [
+      "具体历法约定和史载对应的复核",
+      "地理范围/坐标与误差",
+      "展示时间假设与版本使用说明"
+    ],
+    "notes": "主线程从上一轮模型资料提取的可复用基线，非本次模型新搜集。"
+  },
+  {
+    "id": "H013",
+    "original_id": "H013",
+    "kind": "birth",
+    "name": "明太祖",
+    "person": "朱元璋",
+    "is_new_to_seed": true,
+    "date": {
+      "text": "元天历元年九月十八日子丑（中国原历）",
+      "calendar": "chinese-historical",
+      "era": "天历",
+      "era_year": 1,
+      "year_ce_hint": 1328,
+      "month": 9,
+      "day": 18,
+      "is_leap_month": false,
+      "ganzhi": null,
+      "precision": "day",
+      "disputed": false
+    },
+    "place": {
+      "text": "濠州钟离东乡",
+      "role": "birthplace",
+      "precision": "region",
+      "notes": "采集精度按史料，古址精确坐标另审。以凤阳县 centroid 代表钟离东乡区域；原文未给村点。"
+    },
+    "time": {
+      "precision": "hour-range",
+      "text": "元天历元年九月十八日子丑（中国原历）",
+      "utc": null,
+      "notes": "无时辰不补UTC；JDN不证明UTC时刻。"
+    },
+    "sources": [
+      {
+        "url": "https://zh.wikisource.org/wiki/%E5%A4%A7%E6%98%8E%E5%A4%AA%E7%A5%96%E9%AB%98%E7%9A%87%E5%B8%9D%E5%AF%A6%E9%8C%84/%E5%8D%B7001",
+        "title": "大明太祖高皇帝实录·卷001",
+        "author_or_institution": "《明太祖高皇帝实录》卷一，维基文库转录",
+        "source_type": "primary-transcription",
+        "quote": [
+          "父仁祖，諱世珍，元世又徙居鐘離之東鄉",
+          "明日，上生，紅光滿室，時元天曆元年戊辰九月十八日子"
+        ],
+        "supports": [
+          "date",
+          "birthplace"
+        ],
+        "access": "read",
+        "accessed_at": "2026-10-22",
+        "evidence_file": "source-cache/8b68812ee1b35a1821ef.txt"
+      }
+    ],
+    "collection_status": "accepted",
+    "collection_reason": "复用已读来源中明确的原历日期和出生/事件地点，主线程按采集门槛整理；未以正式入库门槛替代采集初核。",
+    "calendar_check": {
+      "status": "calculated_agreement",
+      "iso_proleptic_gregorian": "1328-10-29",
+      "jdn": 2206404,
+      "methods": [
+        "sxtwl 2.0.7 historical Chinese calendar",
+        "YT Liu published historical table and separate JDN arithmetic"
+      ],
+      "evidence_file": "calendar-results/H013.json",
+      "notes": "Nominal civil day JDN, not a birth/observation UTC instant. Historical reading and original calendar convention remain separate. Historical correction-table ancestry overlaps. Agreement checks calculation consistency; it is not two independent historical witnesses."
+    },
+    "production_ready": false,
+    "remaining_checks": [
+      "具体历法约定和史载对应的复核",
+      "地理范围/坐标与误差",
+      "展示时间假设与版本使用说明"
+    ],
+    "notes": "主线程从上一轮模型资料提取的可复用基线，非本次模型新搜集。"
+  },
+  {
+    "id": "H014",
+    "original_id": "H014",
+    "kind": "birth",
+    "name": "多尔衮",
+    "person": "爱新觉罗·多尔衮",
+    "is_new_to_seed": true,
+    "date": {
+      "text": "明万历四十年十月二十五日（中国原历）",
+      "calendar": "chinese-historical",
+      "era": "万历",
+      "era_year": 40,
+      "year_ce_hint": 1612,
+      "month": 10,
+      "day": 25,
+      "is_leap_month": false,
+      "ganzhi": null,
+      "precision": "day",
+      "disputed": false
+    },
+    "place": {
+      "text": "赫图阿拉（今辽宁新宾老城）",
+      "role": "birthplace",
+      "precision": "town",
+      "notes": "采集精度按史料，古址精确坐标另审。坐标为赫图阿拉城遗址范围。"
+    },
+    "time": {
+      "precision": "date-only",
+      "text": "明万历四十年十月二十五日（中国原历）",
+      "utc": null,
+      "notes": "无时辰不补UTC；JDN不证明UTC时刻。"
+    },
+    "sources": [
+      {
+        "url": "https://www.dpm.org.cn/lemmas/243192.html",
+        "title": "多尔衮",
+        "author_or_institution": "故宫博物院",
+        "source_type": "institution",
+        "quote": [
+          "明万历四十年十月廿五日(1612年11月17日)生于赫图阿拉(今辽宁新宾老城)。"
+        ],
+        "supports": [
+          "date",
+          "birthplace"
+        ],
+        "access": "read",
+        "accessed_at": "2026-10-22",
+        "evidence_file": "source-cache/8d34f637864a823c3261.txt"
+      }
+    ],
+    "collection_status": "accepted",
+    "collection_reason": "复用已读来源中明确的原历日期和出生/事件地点，主线程按采集门槛整理；未以正式入库门槛替代采集初核。",
+    "calendar_check": {
+      "status": "calculated_agreement",
+      "iso_proleptic_gregorian": "1612-11-17",
+      "jdn": 2310152,
+      "methods": [
+        "sxtwl 2.0.7 historical Chinese calendar",
+        "YT Liu published historical table and separate JDN arithmetic"
+      ],
+      "evidence_file": "calendar-results/H014.json",
+      "notes": "Nominal civil day JDN, not a birth/observation UTC instant. Historical reading and original calendar convention remain separate. Historical correction-table ancestry overlaps. Agreement checks calculation consistency; it is not two independent historical witnesses."
+    },
+    "production_ready": false,
+    "remaining_checks": [
+      "具体历法约定和史载对应的复核",
+      "地理范围/坐标与误差",
+      "展示时间假设与版本使用说明"
+    ],
+    "notes": "主线程从上一轮模型资料提取的可复用基线，非本次模型新搜集。"
+  },
+  {
+    "id": "H015",
+    "original_id": "H015",
+    "kind": "birth",
+    "name": "雍正帝",
+    "person": "爱新觉罗·胤禛",
+    "is_new_to_seed": true,
+    "date": {
+      "text": "康熙十七年十月三十日（中国原历）",
+      "calendar": "chinese-historical",
+      "era": "康熙",
+      "era_year": 17,
+      "year_ce_hint": 1678,
+      "month": 10,
+      "day": 30,
+      "is_leap_month": false,
+      "ganzhi": null,
+      "precision": "day",
+      "disputed": false
+    },
+    "place": {
+      "text": "紫禁城",
+      "role": "birthplace",
+      "precision": "building",
+      "notes": "采集精度按史料，古址精确坐标另审。原文只到紫禁城；坐标为宫城 centroid，不指某一宫室。"
+    },
+    "time": {
+      "precision": "date-only",
+      "text": "康熙十七年十月三十日（中国原历）",
+      "utc": null,
+      "notes": "无时辰不补UTC；JDN不证明UTC时刻。"
+    },
+    "sources": [
+      {
+        "url": "https://www.dpm.org.cn/court/lineage/226259.html",
+        "title": "雍正皇帝",
+        "author_or_institution": "故宫博物院",
+        "source_type": "institution",
+        "quote": [
+          "康熙十七年（1678年）十月三十日生于紫禁城，康熙三十七年（1698年）被封为 贝勒 ，四十八年（1709年）晋封雍 亲王 。"
+        ],
+        "supports": [
+          "date",
+          "birthplace"
+        ],
+        "access": "read",
+        "accessed_at": "2026-10-22",
+        "evidence_file": "source-cache/1d2087b37ece2c7e5790.txt"
+      }
+    ],
+    "collection_status": "accepted",
+    "collection_reason": "复用已读来源中明确的原历日期和出生/事件地点，主线程按采集门槛整理；未以正式入库门槛替代采集初核。",
+    "calendar_check": {
+      "status": "calculated_agreement",
+      "iso_proleptic_gregorian": "1678-12-13",
+      "jdn": 2334284,
+      "methods": [
+        "sxtwl 2.0.7 historical Chinese calendar",
+        "YT Liu published historical table and separate JDN arithmetic"
+      ],
+      "evidence_file": "calendar-results/H015.json",
+      "notes": "Nominal civil day JDN, not a birth/observation UTC instant. Historical reading and original calendar convention remain separate. Historical correction-table ancestry overlaps. Agreement checks calculation consistency; it is not two independent historical witnesses."
+    },
+    "production_ready": false,
+    "remaining_checks": [
+      "具体历法约定和史载对应的复核",
+      "地理范围/坐标与误差",
+      "展示时间假设与版本使用说明"
+    ],
+    "notes": "主线程从上一轮模型资料提取的可复用基线，非本次模型新搜集。"
+  },
+  {
+    "id": "H016",
+    "original_id": "H016",
+    "kind": "birth",
+    "name": "咸丰帝",
+    "person": "爱新觉罗·奕詝",
+    "is_new_to_seed": true,
+    "date": {
+      "text": "道光十一年六月初九日（中国原历）",
+      "calendar": "chinese-historical",
+      "era": "道光",
+      "era_year": 11,
+      "year_ce_hint": 1831,
+      "month": 6,
+      "day": 9,
+      "is_leap_month": false,
+      "ganzhi": null,
+      "precision": "day",
+      "disputed": false
+    },
+    "place": {
+      "text": "圆明园湛静斋（后更名基福堂）",
+      "role": "birthplace",
+      "precision": "building",
+      "notes": "采集精度按史料，古址精确坐标另审。坐标为圆明园遗址 centroid，不是湛静斋单体。"
+    },
+    "time": {
+      "precision": "date-only",
+      "text": "道光十一年六月初九日（中国原历）",
+      "utc": null,
+      "notes": "无时辰不补UTC；JDN不证明UTC时刻。"
+    },
+    "sources": [
+      {
+        "url": "https://www.dpm.org.cn/court/lineage/226247.html",
+        "title": "咸丰皇帝",
+        "author_or_institution": "故宫博物院",
+        "source_type": "institution",
+        "quote": [
+          "道光十一年（辛卯，1831年）六月九日生于 圆明园 湛静斋（后更名基福堂）。"
+        ],
+        "supports": [
+          "date",
+          "birthplace"
+        ],
+        "access": "read",
+        "accessed_at": "2026-10-22",
+        "evidence_file": "source-cache/e92aaf9da85762da9cf4.txt"
+      }
+    ],
+    "collection_status": "accepted",
+    "collection_reason": "复用已读来源中明确的原历日期和出生/事件地点，主线程按采集门槛整理；未以正式入库门槛替代采集初核。",
+    "calendar_check": {
+      "status": "calculated_agreement",
+      "iso_proleptic_gregorian": "1831-07-17",
+      "jdn": 2390016,
+      "methods": [
+        "sxtwl 2.0.7 historical Chinese calendar",
+        "YT Liu published historical table and separate JDN arithmetic"
+      ],
+      "evidence_file": "calendar-results/H016.json",
+      "notes": "Nominal civil day JDN, not a birth/observation UTC instant. Historical reading and original calendar convention remain separate. Historical correction-table ancestry overlaps. Agreement checks calculation consistency; it is not two independent historical witnesses."
+    },
+    "production_ready": false,
+    "remaining_checks": [
+      "具体历法约定和史载对应的复核",
+      "地理范围/坐标与误差",
+      "展示时间假设与版本使用说明"
+    ],
+    "notes": "主线程从上一轮模型资料提取的可复用基线，非本次模型新搜集。"
+  },
+  {
+    "id": "H017",
+    "original_id": "H017",
+    "kind": "birth",
+    "name": "同治帝",
+    "person": "爱新觉罗·载淳",
+    "is_new_to_seed": true,
+    "date": {
+      "text": "咸丰六年三月二十三日（中国原历）",
+      "calendar": "chinese-historical",
+      "era": "咸丰",
+      "era_year": 6,
+      "year_ce_hint": 1856,
+      "month": 3,
+      "day": 23,
+      "is_leap_month": false,
+      "ganzhi": null,
+      "precision": "day",
+      "disputed": false
+    },
+    "place": {
+      "text": "紫禁城储秀宫",
+      "role": "birthplace",
+      "precision": "building",
+      "notes": "采集精度按史料，古址精确坐标另审。坐标为故宫建筑群 centroid，储秀宫单体未定位。"
+    },
+    "time": {
+      "precision": "date-only",
+      "text": "咸丰六年三月二十三日（中国原历）",
+      "utc": null,
+      "notes": "无时辰不补UTC；JDN不证明UTC时刻。"
+    },
+    "sources": [
+      {
+        "url": "https://www.dpm.org.cn/court/lineage/226248.html",
+        "title": "同治皇帝",
+        "author_or_institution": "故宫博物院",
+        "source_type": "institution",
+        "quote": [
+          "氏。"
+        ],
+        "supports": [
+          "date",
+          "birthplace"
+        ],
+        "access": "read",
+        "accessed_at": "2026-10-22",
+        "evidence_file": "source-cache/d87fee81fc394939fcda.txt"
+      }
+    ],
+    "collection_status": "accepted",
+    "collection_reason": "复用已读来源中明确的原历日期和出生/事件地点，主线程按采集门槛整理；未以正式入库门槛替代采集初核。",
+    "calendar_check": {
+      "status": "calculated_agreement",
+      "iso_proleptic_gregorian": "1856-04-27",
+      "jdn": 2399067,
+      "methods": [
+        "sxtwl 2.0.7 historical Chinese calendar",
+        "YT Liu published historical table and separate JDN arithmetic"
+      ],
+      "evidence_file": "calendar-results/H017.json",
+      "notes": "Nominal civil day JDN, not a birth/observation UTC instant. Historical reading and original calendar convention remain separate. Historical correction-table ancestry overlaps. Agreement checks calculation consistency; it is not two independent historical witnesses."
+    },
+    "production_ready": false,
+    "remaining_checks": [
+      "具体历法约定和史载对应的复核",
+      "地理范围/坐标与误差",
+      "展示时间假设与版本使用说明"
+    ],
+    "notes": "主线程从上一轮模型资料提取的可复用基线，非本次模型新搜集。"
+  },
+  {
+    "id": "H018",
+    "original_id": "H018",
+    "kind": "birth",
+    "name": "光绪帝",
+    "person": "爱新觉罗·载湉",
+    "is_new_to_seed": true,
+    "date": {
+      "text": "同治十年六月二十六日（中国原历）",
+      "calendar": "chinese-historical",
+      "era": "同治",
+      "era_year": 10,
+      "year_ce_hint": 1871,
+      "month": 6,
+      "day": 26,
+      "is_leap_month": false,
+      "ganzhi": null,
+      "precision": "day",
+      "disputed": false
+    },
+    "place": {
+      "text": "太平湖醇王府邸槐荫斋",
+      "role": "birthplace",
+      "precision": "unknown",
+      "notes": "采集精度按史料，古址精确坐标另审。原文为太平湖醇王府槐荫斋；现有坐标只覆盖什刹海醇亲王府，不能移用，故不填坐标。"
+    },
+    "time": {
+      "precision": "date-only",
+      "text": "同治十年六月二十六日（中国原历）",
+      "utc": null,
+      "notes": "无时辰不补UTC；JDN不证明UTC时刻。"
+    },
+    "sources": [
+      {
+        "url": "https://www.dpm.org.cn/court/lineage/226254.html",
+        "title": "光绪皇帝",
+        "author_or_institution": "故宫博物院",
+        "source_type": "institution",
+        "quote": [
+          "同治十年（辛未，1871年）六月廿六日生于太平湖醇王府邸槐荫斋。"
+        ],
+        "supports": [
+          "date",
+          "birthplace"
+        ],
+        "access": "read",
+        "accessed_at": "2026-10-22",
+        "evidence_file": "source-cache/a5093ade6d05f51f9fae.txt"
+      }
+    ],
+    "collection_status": "accepted",
+    "collection_reason": "复用已读来源中明确的原历日期和出生/事件地点，主线程按采集门槛整理；未以正式入库门槛替代采集初核。",
+    "calendar_check": {
+      "status": "calculated_agreement",
+      "iso_proleptic_gregorian": "1871-08-12",
+      "jdn": 2404652,
+      "methods": [
+        "sxtwl 2.0.7 historical Chinese calendar",
+        "YT Liu published historical table and separate JDN arithmetic"
+      ],
+      "evidence_file": "calendar-results/H018.json",
+      "notes": "Nominal civil day JDN, not a birth/observation UTC instant. Historical reading and original calendar convention remain separate. Historical correction-table ancestry overlaps. Agreement checks calculation consistency; it is not two independent historical witnesses."
+    },
+    "production_ready": false,
+    "remaining_checks": [
+      "具体历法约定和史载对应的复核",
+      "地理范围/坐标与误差",
+      "展示时间假设与版本使用说明"
+    ],
+    "notes": "主线程从上一轮模型资料提取的可复用基线，非本次模型新搜集。"
+  },
+  {
+    "id": "H019",
+    "original_id": "H019",
+    "kind": "birth",
+    "name": "宣统帝",
+    "person": "爱新觉罗·溥仪",
+    "is_new_to_seed": true,
+    "date": {
+      "text": "光绪三十二年正月十四日（中国原历）",
+      "calendar": "chinese-historical",
+      "era": "光绪",
+      "era_year": 32,
+      "year_ce_hint": 1906,
+      "month": 1,
+      "day": 14,
+      "is_leap_month": false,
+      "ganzhi": null,
+      "precision": "day",
+      "disputed": false
+    },
+    "place": {
+      "text": "什刹海醇王府邸",
+      "role": "birthplace",
+      "precision": "building",
+      "notes": "采集精度按史料，古址精确坐标另审。坐标为什刹海醇亲王府建筑群；与太平湖醇王府为不同府邸。"
+    },
+    "time": {
+      "precision": "date-only",
+      "text": "光绪三十二年正月十四日（中国原历）",
+      "utc": null,
+      "notes": "无时辰不补UTC；JDN不证明UTC时刻。"
+    },
+    "sources": [
+      {
+        "url": "https://www.dpm.org.cn/court/lineage/226255.html",
+        "title": "宣统皇帝",
+        "author_or_institution": "故宫博物院",
+        "source_type": "institution",
+        "quote": [
+          "光绪三十二年（丙午，1906年）正月十四日生于什刹海醇王府邸。"
+        ],
+        "supports": [
+          "date",
+          "birthplace"
+        ],
+        "access": "read",
+        "accessed_at": "2026-10-22",
+        "evidence_file": "source-cache/e619195fe63b6d62aa07.txt"
+      }
+    ],
+    "collection_status": "accepted",
+    "collection_reason": "复用已读来源中明确的原历日期和出生/事件地点，主线程按采集门槛整理；未以正式入库门槛替代采集初核。",
+    "calendar_check": {
+      "status": "calculated_agreement",
+      "iso_proleptic_gregorian": "1906-02-07",
+      "jdn": 2417249,
+      "methods": [
+        "sxtwl 2.0.7 historical Chinese calendar",
+        "YT Liu published historical table and separate JDN arithmetic"
+      ],
+      "evidence_file": "calendar-results/H019.json",
+      "notes": "Nominal civil day JDN, not a birth/observation UTC instant. Historical reading and original calendar convention remain separate. Historical correction-table ancestry overlaps. Agreement checks calculation consistency; it is not two independent historical witnesses."
+    },
+    "production_ready": false,
+    "remaining_checks": [
+      "具体历法约定和史载对应的复核",
+      "地理范围/坐标与误差",
+      "展示时间假设与版本使用说明"
+    ],
+    "notes": "主线程从上一轮模型资料提取的可复用基线，非本次模型新搜集。"
+  },
+  {
+    "id": "H020",
+    "original_id": "H020",
+    "kind": "birth",
+    "name": "岳飞",
+    "person": "岳飞",
+    "is_new_to_seed": true,
+    "date": {
+      "text": "崇宁二年二月十五日（中国原历）",
+      "calendar": "chinese-historical",
+      "year_ce_hint": 1103,
+      "month": 2,
+      "day": 15,
+      "is_leap_month": false,
+      "ganzhi": null,
+      "precision": "day",
+      "notes": "原历为崇宁二年二月十五日（《金佗稡编》卷四）。杭州市档案馆人物页西历表记为 1103年3月24日，未标公元/公历/儒略历等历法用语；不能据此反推网页作者采用了何种历法约定。"
+    },
+    "place": {
+      "text": "相州汤阴县（今河南安阳汤阴县）",
+      "role": "birthplace",
+      "precision": "county",
+      "notes": "杭州市档案馆人物页直书“出生地：相州汤阴县（今河南安阳汤阴县）”。县内具体村宅未由该页直证，故只取县级范围，不填宅址。"
+    },
+    "time": {
+      "text": "崇宁二年二月十五日（时刻未详）",
+      "precision": "day",
+      "utc": null,
+      "notes": "时刻未详，仅到日；不补 UTC，不推具体瞬间。"
+    },
+    "sources": [
+      {
+        "url": "https://zh.wikisource.org/zh-hant/%E9%87%91%E4%BD%97%E7%A8%A1%E7%B7%A8_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B704",
+        "title": "金佗稡编·卷四·行实编年一",
+        "author_or_institution": "岳珂《金佗稡编》卷四，维基文库四库全书本转录",
+        "source_type": "primary-transcription",
+        "quote": [
+          "崇寜二年癸未歲",
+          "二月十五日先臣生名飛字鵬舉"
+        ],
+        "supports": [
+          "date"
+        ],
+        "access": "read",
+        "accessed_at": "2026-10-22",
+        "evidence_file": "source-cache/3f4a84c5b27b50ba554a.txt"
+      },
+      {
+        "url": "https://www.hzarchives.org.cn/info/4732",
+        "title": "人物——岳飞",
+        "author_or_institution": "杭州市档案馆",
+        "source_type": "institution",
+        "quote": [
+          "出生日期： 1103年3月24日",
+          "出生地： 相州汤阴县（今河南安阳汤阴县）"
+        ],
+        "supports": [
+          "birthplace"
+        ],
+        "access": "read",
+        "accessed_at": "2026-10-22",
+        "evidence_file": "source-cache/446014d62336f462a48b.txt"
+      }
+    ],
+    "collection_status": "accepted",
+    "collection_reason": "原历生日由《金佗稡编》卷四直证；杭州市档案馆人物页直书西历出生日期 1103年3月24日及出生地相州汤阴县（今河南安阳汤阴县）。该页未标历法，故西历约定仅作数值识别，不冒充作者声明，也不据此扩充时刻或宅址。",
+    "calendar_check": {
+      "status": "calculated_agreement",
+      "iso_proleptic_gregorian": "1103-03-31",
+      "jdn": 2124011,
+      "methods": [
+        "sxtwl 2.0.7 historical Chinese calendar",
+        "YT Liu published historical table and separate JDN arithmetic"
+      ],
+      "evidence_file": "calendar-results/H020.json",
+      "notes": "Nominal civil day JDN, not a birth/observation UTC instant. Historical reading and original calendar convention remain separate. Historical correction-table ancestry overlaps. Agreement checks calculation consistency; it is not two independent historical witnesses.",
+      "source_convention_status": "numeric_equivalence_verified",
+      "source_convention_notes": "sxtwl 2.0.7 与 YT Liu 表给出同一民生日 JDN 2124011；该显示值仅与 convertdate 儒略历 1103-03-24（正午 JD 2124011.0）数值相等，统一折算为前推格里高利 1103-03-31。两路径共用历史历表渊源，数值一致不代表独立历史见证。",
+      "source_convention_resolution": {
+        "status": "numeric_equivalence_verified",
+        "source_western": {
+          "url": "https://www.hzarchives.org.cn/info/4732",
+          "title": "人物——岳飞",
+          "evidence_file": "convention-evidence/H020/source-2.txt",
+          "reported_date": "1103-03-24",
+          "literal_label": "未标",
+          "quoted_fragments": [
+            "出生日期： 1103年3月24日"
+          ],
+          "explicit_calendar": "not_stated",
+          "explicit_calendar_quotes": []
+        },
+        "identified_by_equivalence": "julian",
+        "author_intent": "not_established",
+        "canonical_iso_proleptic_gregorian": "1103-03-31",
+        "jdn": 2124011,
+        "calculation_file": "convention-evidence/H020/calculation.json",
+        "converter_convention_evidence": {
+          "url": "https://ytliu0.github.io/ChineseCalendar/",
+          "evidence_file": "convention-evidence/H020/converter-convention.txt",
+          "quoted_fragments": [
+            "Gregorian calendar is shown on Oct. 15, 1582 and afterwards. Julian calendar is shown before Oct. 15, 1582."
+          ]
+        },
+        "shared_historical_table_ancestry": true,
+        "instant_utc": null,
+        "notes": "原历为崇宁二年二月十五日，见《金佗稡编》卷四；杭州市档案馆人物页的西历表记为 1103年3月24日，页面未标公元、公历、儒略历或格里高利历。该西历数值只与 convertdate 儒略历 1103-03-24 的正午 JD 相等，故按数值对应识别为 julian，并折算为统一的前推格里高利日期 1103-03-31（JDN 2124011）。数值识别不是网页作者的历法声明；sxtwl 与 YT Liu 表共用历史历表渊源，不能当作两份独立史料见证。",
+        "remaining_uncertainties": [
+          "网页作者未声明该西历日期采用儒略历还是格里高利历；Julian 归属仅由数值对应识别，作者意图未建立",
+          "sxtwl 与 YT Liu 表存在共同历史历表渊源，数值一致只证明实现路径一致，不等于独立史料互证"
+        ]
+      }
+    },
+    "production_ready": false,
+    "remaining_checks": [
+      "网页作者未声明该西历日期采用儒略历还是格里高利历；Julian 仅为数值对应识别，作者意图未建立",
+      "历史朔闰表的独立史料互证未建立；sxtwl 与 YT Liu 表存在共同历表渊源",
+      "出生村宅未纳入：本轮按档案馆“出生地”字段只取县级范围"
+    ],
+    "notes": "原历日期有《金佗稡编》原文直证，西历表记见杭州市档案馆人物页；作者未声明西历历法，儒略历归属由数值对应识别，统一日期为前推格里高利 1103-03-31。出生地按档案馆“出生地”字段只取县级范围。"
+  },
+  {
+    "id": "H021",
+    "original_id": "H021",
+    "kind": "birth",
+    "name": "文天祥",
+    "person": "文天祥",
+    "is_new_to_seed": true,
+    "date": {
+      "text": "端平三年五月初二日子时（中国原历）",
+      "calendar": "chinese-historical",
+      "year_ce_hint": 1236,
+      "month": 5,
+      "day": 2,
+      "is_leap_month": false,
+      "ganzhi": null,
+      "precision": "day",
+      "notes": "原历输入未改动：端平三年五月初二日子时。网页西历表记作1236年6月6日（未标历法）；该日期按JDN数值识别为儒略历表记，统一前推格里高利日期为1236-06-13。"
+    },
+    "place": {
+      "text": "江西吉州庐陵县（今江西吉安地区）",
+      "role": "birthplace",
+      "precision": "county",
+      "notes": "使用博物馆明确出生县份的机构正文；不以“富田人”的籍贯式介绍升级出生村址。"
+    },
+    "time": {
+      "text": "端平三年五月初二日子时（中国原历）",
+      "precision": "hour-range",
+      "utc": null,
+      "notes": "来源仅记子时（hour-range），未给具体时刻，不补UTC；子时跨日界的具体归属无来源说明，本轮不推断。"
+    },
+    "sources": [
+      {
+        "url": "https://zh.wikisource.org/zh/%E5%AE%8B%E5%B0%91%E4%BF%9D%E3%80%81%E5%8F%B3%E4%B8%9E%E7%9B%B8%E5%85%BC%E6%A8%9E%E5%AF%86%E4%BD%BF%E3%80%81%E4%BF%A1%E5%9C%8B%E5%85%AC%E6%96%87%E5%B1%B1%E5%85%88%E7%94%9F%E7%B4%80%E5%B9%B4%E9%8C%84",
+        "title": "宋少保、右丞相兼枢密使、信国公文山先生纪年录",
+        "author_or_institution": "文天祥《纪年录》，维基文库转录",
+        "source_type": "primary-transcription",
+        "quote": [
+          "予以五月二日子時生"
+        ],
+        "supports": [
+          "date"
+        ],
+        "access": "read",
+        "accessed_at": "2026-10-22",
+        "evidence_file": "source-cache/4520dbd39228e9a96092.txt"
+      },
+      {
+        "url": "https://www.shanwei.gov.cn/shanwei/swzdly/whjg/whjg03/gzdt/content/post_1211811.html",
+        "title": "【其他资讯】碑刻项目|方饭亭古代碑刻小考",
+        "author_or_institution": "汕尾市博物馆研究；汕尾市人民政府门户网站发布",
+        "source_type": "institution",
+        "quote": [
+          "南宋理宗端平三年（1236年）出生于江西吉州庐陵县"
+        ],
+        "supports": [
+          "birthplace"
+        ],
+        "access": "read",
+        "accessed_at": "2026-10-22",
+        "evidence_file": "source-cache/5c55a02f8cca0b0ef334.txt"
+      }
+    ],
+    "collection_status": "accepted",
+    "collection_reason": "文天祥《纪年录》维基文库转录给出“予以五月二日子時生”，年次为端平三年；汕尾市博物馆机构正文限定出生县为江西吉州庐陵县；网易号转载页仅用于核对网页西历表记1236年6月6日，不替代原典，也不据此升级出生村址。",
+    "calendar_check": {
+      "status": "calculated_agreement",
+      "iso_proleptic_gregorian": "1236-06-13",
+      "jdn": 2172664,
+      "methods": [
+        "sxtwl 2.0.7 historical Chinese calendar",
+        "YT Liu published historical table and separate JDN arithmetic"
+      ],
+      "evidence_file": "calendar-results/H021.json",
+      "notes": "Nominal civil day JDN, not a birth/observation UTC instant. Historical reading and original calendar convention remain separate. Historical correction-table ancestry overlaps. Agreement checks calculation consistency; it is not two independent historical witnesses.",
+      "source_convention_status": "numeric_equivalence_verified",
+      "source_convention_notes": "sxtwl 2.0.7 与 YT Liu 表均把端平三年五月初二换算为儒略历1236-06-06、JDN 2172664；convertdate的Julian运算得到同一JDN，Gregorian运算得到1236-06-13，故canonical ISO为1236-06-13。两条中历路径共享历史历表渊源，属实现一致性复核，不是独立历史见证。",
+      "source_convention_resolution": {
+        "status": "numeric_equivalence_verified",
+        "source_western": {
+          "url": "https://m.163.com/dy/article/HQKG8DHB0514A3D4.html",
+          "title": "740年前的今天，文天祥舍生取义！（河南卫视账号转载页）",
+          "evidence_file": "convention-evidence/H021/western-report.txt",
+          "reported_date": "1236-06-06",
+          "literal_label": "未标",
+          "quoted_fragments": [
+            "文天祥（1236年6月6日－1283年1月9日）",
+            "文天祥于南宋端平三年五月初二（1236年6月6日），出生在江南西路吉州庐陵县淳化乡富田村（今江西省吉安市青原区富田镇）。"
+          ],
+          "explicit_calendar": "not_stated",
+          "explicit_calendar_quotes": []
+        },
+        "identified_by_equivalence": "julian",
+        "author_intent": "not_established",
+        "canonical_iso_proleptic_gregorian": "1236-06-13",
+        "jdn": 2172664,
+        "calculation_file": "convention-evidence/H021/calculation.json",
+        "converter_convention_evidence": {
+          "url": "https://ytliu0.github.io/ChineseCalendar/",
+          "evidence_file": "convention-evidence/H021/converter-convention.txt",
+          "quoted_fragments": [
+            "Gregorian calendar is shown on Oct. 15, 1582 and afterwards. Julian calendar is shown before Oct. 15, 1582."
+          ]
+        },
+        "shared_historical_table_ancestry": true,
+        "instant_utc": null,
+        "notes": "原历为端平三年五月初二日子时，属中国历史历法，不作西历。网页把同一日期记作1236年6月6日，但未标历法；该写法按JDN数值对应为儒略历表记，而非来源声明。统一前推格里高利日期为1236-06-13。sxtwl与YT Liu表数值一致只证明换算实现一致，且两路径共享历史历表渊源，不构成两份独立史料见证。",
+        "remaining_uncertainties": [
+          "西历网页仅书年月日、未明确声明Julian或Gregorian，作者历法意图无法确认（not_established），不能据数值对应反推作者意图。",
+          "子时仅为时辰范围，来源未给具体时刻，也未说明子时日界归属；本轮不补UTC。",
+          "出生宅址未定位，记录只保留庐陵县精度，未升级到富田村或更细地点。",
+          "两条中历计算路径共享历史历表渊源，数值一致不等于历法史料独立性已建立。"
+        ]
+      }
+    },
+    "production_ready": false,
+    "remaining_checks": [
+      "来源网页未明确声明Julian或Gregorian，作者历法意图仍待独立史料证明。",
+      "子时具体时刻及日界归属无来源支持，UTC瞬间未计算。",
+      "出生宅址未定位，现记录只保留庐陵县精度。",
+      "中历两条计算路径共享历史历表渊源，历法史料独立性未建立。"
+    ],
+    "notes": "本次复核只确认原历日期、网页西历表记及数值对应关系。来源未声明儒略历或格里高利历，作者意图未能确立（not_established）；不据此推断南宋官方、作者或当地使用何种历法。出生县沿用博物馆机构正文，不升级村址。"
+  },
+  {
+    "id": "H022",
+    "original_id": "H022",
+    "kind": "birth",
+    "name": "李鸿章",
+    "person": "李鸿章",
+    "is_new_to_seed": true,
+    "date": {
+      "text": "道光三年正月初五日（中国原历）",
+      "calendar": "chinese-historical",
+      "year_ce_hint": 1823,
+      "month": 1,
+      "day": 5,
+      "is_leap_month": false,
+      "ganzhi": null,
+      "precision": "day",
+      "notes": "李鸿章故居陈列馆大事年表原文“正月初五日生于安徽合肥县东乡磨店乡”；安徽省人民政府页作1823年2月15日，与本条换算一致。"
+    },
+    "place": {
+      "text": "清安徽合肥县东乡磨店乡",
+      "role": "birthplace",
+      "precision": "town",
+      "notes": "陈列馆明确实际出生乡；旧页括号中的现代行政归属未视为现行区划。"
+    },
+    "time": {
+      "text": "道光三年正月初五日（时刻未详）",
+      "precision": "day",
+      "utc": null
+    },
+    "sources": [
+      {
+        "url": "http://lihongzhang.org.cn/a/yjyhd/xszz/265.html",
+        "title": "走进李鸿章",
+        "author_or_institution": "李鸿章故居陈列馆",
+        "source_type": "institution",
+        "quote": [
+          "1823年（道光 3年）",
+          "正月初五日生于安徽合肥县东乡磨店乡"
+        ],
+        "supports": [
+          "date",
+          "birthplace"
+        ],
+        "access": "read",
+        "accessed_at": "2026-10-22",
+        "evidence_file": "source-cache/1ede415a93c1b53135f7.txt"
+      }
+    ],
+    "collection_status": "accepted",
+    "collection_reason": "李鸿章故居陈列馆同时直证原历生日和出生乡镇；省政府页给出同日的西历表记并确认磨店人范围，但“磨店人”不作单独出生地证据。",
+    "calendar_check": {
+      "status": "calculated_agreement",
+      "iso_proleptic_gregorian": "1823-02-15",
+      "jdn": 2386942,
+      "methods": [
+        "sxtwl 2.0.7 historical Chinese calendar",
+        "YT Liu published historical table and separate JDN arithmetic"
+      ],
+      "evidence_file": "calendar-results/H022.json",
+      "notes": "Nominal civil day JDN, not a birth/observation UTC instant. Historical reading and original calendar convention remain separate. Historical correction-table ancestry overlaps. Agreement checks calculation consistency; it is not two independent historical witnesses."
+    },
+    "production_ready": false,
+    "remaining_checks": [
+      "出生宅址未定位；只取磨店乡镇范围",
+      "历法史料独立性未建立"
+    ],
+    "notes": "H022由上轮pending改为accepted：原历日期与出生乡镇均由李鸿章故居陈列馆直证，不再只依赖维基/籍贯表述。"
+  },
+  {
+    "id": "H023",
+    "original_id": "H023",
+    "kind": "birth",
+    "name": "曾国藩",
+    "person": "曾国藩",
+    "is_new_to_seed": true,
+    "date": {
+      "text": "嘉庆十六年十月十一日亥时（中国原历）",
+      "calendar": "chinese-historical",
+      "year_ce_hint": 1811,
+      "month": 10,
+      "day": 11,
+      "is_leap_month": false,
+      "ganzhi": null,
+      "precision": "day",
+      "notes": "《曾文正公年谱》原文“公生十月十一日亥时”，年次嘉庆十六年辛未。"
+    },
+    "place": {
+      "text": "湖南湘乡荷塘都白杨坪（清代湘乡县）",
+      "role": "birthplace",
+      "precision": "town",
+      "notes": "年谱记“星冈公以嘉庆戊辰年迁居白杨坪”，随后记“公生十月十一日亥时”，并以“宅后旧有古树”叙出生宅。今行政区划映射未在本条来源直证，故保留清代湘乡荷塘都白杨坪，不擅填现代县名。"
+    },
+    "time": {
+      "text": "嘉庆十六年十月十一日亥时（中国原历）",
+      "precision": "hour-range",
+      "utc": null
+    },
+    "sources": [
+      {
+        "url": "https://zh.wikisource.org/zh-hans/%E6%9B%BE%E6%96%87%E6%AD%A3%E5%85%AC%E5%B9%B4%E8%AD%9C",
+        "title": "曾文正公年谱·卷一",
+        "author_or_institution": "《曾文正公年谱》卷一，维基文库转录",
+        "source_type": "primary-transcription",
+        "quote": [
+          "星冈公以嘉庆戊辰年迁居白杨坪",
+          "“辛未”嘉庆十六年，公生",
+          "公生十月十一日亥时",
+          "宅后旧有古树"
+        ],
+        "supports": [
+          "date",
+          "birthplace"
+        ],
+        "access": "read",
+        "accessed_at": "2026-10-22",
+        "evidence_file": "source-cache/27fcae54b4744c7903e2.txt"
+      }
+    ],
+    "collection_status": "accepted",
+    "collection_reason": "年谱同一段先记迁居白杨坪、再记嘉庆十六年十月十一日亥时出生并以出生宅后古树叙事，日期与出生地均到日/乡镇。",
+    "calendar_check": {
+      "status": "calculated_agreement",
+      "iso_proleptic_gregorian": "1811-11-26",
+      "jdn": 2382843,
+      "methods": [
+        "sxtwl 2.0.7 historical Chinese calendar",
+        "YT Liu published historical table and separate JDN arithmetic"
+      ],
+      "evidence_file": "calendar-results/H023.json",
+      "notes": "Nominal civil day JDN, not a birth/observation UTC instant. Historical reading and original calendar convention remain separate. Historical correction-table ancestry overlaps. Agreement checks calculation consistency; it is not two independent historical witnesses."
+    },
+    "production_ready": false,
+    "remaining_checks": [
+      "白杨坪对应的现代行政区划未由本条来源直证",
+      "历法史料独立性未建立"
+    ],
+    "notes": "H023由上轮pending改为accepted：以《曾文正公年谱》替代维基百科二手日期地点；不把“湘乡人”籍贯当作出生村，保留年谱所记白杨坪。"
+  },
+  {
+    "id": "H024",
+    "original_id": "H024",
+    "kind": "birth",
+    "name": "左宗棠",
+    "person": "左宗棠",
+    "is_new_to_seed": true,
+    "date": {
+      "text": "嘉庆十七年十月初七日寅时（中国原历）",
+      "calendar": "chinese-historical",
+      "year_ce_hint": 1812,
+      "month": 10,
+      "day": 7,
+      "is_leap_month": false,
+      "ganzhi": null,
+      "precision": "day",
+      "notes": "罗正钧《左文襄公年谱》原文“嘉庆十七年壬申，公一岁十月初七日寅时”。湘阴县政府页作1812年11月10日，与本条换算一致。"
+    },
+    "place": {
+      "text": "湘阴东乡左家塅（今湖南湘阴界头铺镇新光村左家段）",
+      "role": "birthplace",
+      "precision": "town",
+      "notes": "年谱直书“公生于湘阴东乡左家塅”；湘阴县政府页作“出生于今湘阴界头铺镇新光村左家段”，支持现代乡镇/村范围。不填宅址。"
+    },
+    "time": {
+      "text": "嘉庆十七年十月初七日寅时（中国原历）",
+      "precision": "hour-range",
+      "utc": null
+    },
+    "sources": [
+      {
+        "url": "https://www.shidianguji.com/mid-page/7530033373696409638",
+        "title": "左文襄公年谱·卷一",
+        "author_or_institution": "罗正钧《左文襄公年谱》卷一，识典古籍转录",
+        "source_type": "primary-transcription",
+        "quote": [
+          "嘉庆十七年壬申，公一岁十月初七日寅时。公生于湘阴东乡左家塅。"
+        ],
+        "supports": [
+          "date",
+          "birthplace"
+        ],
+        "access": "read",
+        "accessed_at": "2026-10-22",
+        "evidence_file": "source-cache/d4447b9c494ec57d58da.txt"
+      },
+      {
+        "url": "https://www.xiangyin.gov.cn/31165/57978/57981/content_1597278.html",
+        "title": "瑰丽的遗产｜左文襄公祠",
+        "author_or_institution": "湘阴县人民政府",
+        "source_type": "institution",
+        "quote": [
+          "公元1812年11月10日出生于七代秀才传世的耕读世家"
+        ],
+        "supports": [
+          "date"
+        ],
+        "access": "read",
+        "accessed_at": "2026-10-22",
+        "evidence_file": "source-cache/f0e037cd3268d7c8c7e2.txt"
+      },
+      {
+        "url": "https://www.xiangyin.gov.cn/31165/31172/content_978011.html",
+        "title": "筹边大将——左宗棠",
+        "author_or_institution": "湘阴县人民政府",
+        "source_type": "institution",
+        "quote": [
+          "嘉庆十七年出生于今湘阴界头铺镇新光村左家段"
+        ],
+        "supports": [
+          "birthplace"
+        ],
+        "access": "read",
+        "accessed_at": "2026-10-22",
+        "evidence_file": "source-cache/f355d0e1afcd55deccdf.txt"
+      }
+    ],
+    "collection_status": "accepted",
+    "collection_reason": "年谱同时给出原历日、时辰和“生于湘阴东乡左家塅”；湘阴县政府两页分别确认西历日及现代乡镇/村范围。",
+    "calendar_check": {
+      "status": "calculated_agreement",
+      "iso_proleptic_gregorian": "1812-11-10",
+      "jdn": 2383193,
+      "methods": [
+        "sxtwl 2.0.7 historical Chinese calendar",
+        "YT Liu published historical table and separate JDN arithmetic"
+      ],
+      "evidence_file": "calendar-results/H024.json",
+      "notes": "Nominal civil day JDN, not a birth/observation UTC instant. Historical reading and original calendar convention remain separate. Historical correction-table ancestry overlaps. Agreement checks calculation consistency; it is not two independent historical witnesses."
+    },
+    "production_ready": false,
+    "remaining_checks": [
+      "出生宅址未定位；只取左家塅/新光村范围",
+      "历法史料独立性未建立"
+    ],
+    "notes": "H024由上轮仅年精度改为accepted：年谱补齐十月初七日，并直接证明出生于左家塅。"
+  },
+  {
+    "id": "H025",
+    "original_id": "H025",
+    "kind": "birth",
+    "name": "林则徐",
+    "person": "林则徐",
+    "is_new_to_seed": true,
+    "date": {
+      "text": "乾隆五十年七月二十六日（中国原历）",
+      "calendar": "chinese-historical",
+      "era": "乾隆",
+      "era_year": 50,
+      "year_ce_hint": 1785,
+      "month": 7,
+      "day": 26,
+      "is_leap_month": false,
+      "ganzhi": null,
+      "precision": "day",
+      "disputed": false
+    },
+    "place": {
+      "text": "福建侯官鼓东街（今福州鼓楼区）",
+      "role": "birthplace",
+      "precision": "town",
+      "notes": "采集精度按史料，古址精确坐标另审。来源明确出生在侯官鼓东街；坐标为鼓东街道范围。"
+    },
+    "time": {
+      "precision": "date-only",
+      "text": "乾隆五十年七月二十六日（中国原历）",
+      "utc": null,
+      "notes": "无时辰不补UTC；JDN不证明UTC时刻。"
+    },
+    "sources": [
+      {
+        "url": "https://www.minhou.gov.cn/xjwz/mlmh/rwls/gjmr/201706/t20170619_949982.htm",
+        "title": "林则徐",
+        "author_or_institution": "闽侯县人民政府",
+        "source_type": "institution",
+        "quote": [
+          "林则徐于乾隆五十年七月二十六日（1785年8月30日）出生在福建侯官鼓东街（今福州市鼓楼区）一个下层封建知识分子的家庭里。"
+        ],
+        "supports": [
+          "date",
+          "birthplace"
+        ],
+        "access": "read",
+        "accessed_at": "2026-10-22",
+        "evidence_file": "source-cache/4795721e127a5a3bb93b.txt"
+      }
+    ],
+    "collection_status": "accepted",
+    "collection_reason": "复用已读来源中明确的原历日期和出生/事件地点，主线程按采集门槛整理；未以正式入库门槛替代采集初核。",
+    "calendar_check": {
+      "status": "calculated_agreement",
+      "iso_proleptic_gregorian": "1785-08-30",
+      "jdn": 2373260,
+      "methods": [
+        "sxtwl 2.0.7 historical Chinese calendar",
+        "YT Liu published historical table and separate JDN arithmetic"
+      ],
+      "evidence_file": "calendar-results/H025.json",
+      "notes": "Nominal civil day JDN, not a birth/observation UTC instant. Historical reading and original calendar convention remain separate. Historical correction-table ancestry overlaps. Agreement checks calculation consistency; it is not two independent historical witnesses."
+    },
+    "production_ready": false,
+    "remaining_checks": [
+      "具体历法约定和史载对应的复核",
+      "地理范围/坐标与误差",
+      "展示时间假设与版本使用说明"
+    ],
+    "notes": "主线程从上一轮模型资料提取的可复用基线，非本次模型新搜集。"
+  },
+  {
+    "id": "H026",
+    "original_id": "H026",
+    "kind": "birth",
+    "name": "张之洞",
+    "person": "张之洞",
+    "is_new_to_seed": true,
+    "date": {
+      "text": "道光十七年八月初三日（中国原历）",
+      "calendar": "chinese-historical",
+      "era": "道光",
+      "era_year": 17,
+      "year_ce_hint": 1837,
+      "month": 8,
+      "day": 3,
+      "is_leap_month": false,
+      "ganzhi": null,
+      "precision": "day",
+      "disputed": false
+    },
+    "place": {
+      "text": "贵州（具体出生县份未由来源证明；兴义府为成长地）",
+      "role": "birthplace",
+      "precision": "region",
+      "notes": "采集精度按史料，古址精确坐标另审。来源称“出生于贵州，4岁随父来到兴义府”，不能把兴义府当出生地；不填坐标。"
+    },
+    "time": {
+      "precision": "date-only",
+      "text": "待核（常见说法：道光十七年八月初三日，中国原历）",
+      "utc": null,
+      "notes": "无时辰不补UTC；JDN不证明UTC时刻。"
+    },
+    "sources": [
+      {
+        "url": "https://www.gzal.gov.cn/zjal/lsyg/202603/t20260319_89886888.html",
+        "title": "张之洞的老师们 - 安龙县人民政府",
+        "author_or_institution": "安龙县人民政府网站《张之洞的老师们》",
+        "source_type": "institution",
+        "quote": [
+          "道光十七年八月初三日(1837年9月2日)出生于贵州"
+        ],
+        "supports": [
+          "date",
+          "birthplace"
+        ],
+        "access": "read",
+        "accessed_at": "2026-10-22",
+        "evidence_file": "source-cache/d8aa8be139076913c1a1.txt"
+      }
+    ],
+    "collection_status": "accepted",
+    "collection_reason": "复用已读来源中明确的原历日期和出生/事件地点，主线程按采集门槛整理；未以正式入库门槛替代采集初核。",
+    "calendar_check": {
+      "status": "calculated_agreement",
+      "iso_proleptic_gregorian": "1837-09-02",
+      "jdn": 2392255,
+      "methods": [
+        "sxtwl 2.0.7 historical Chinese calendar",
+        "YT Liu published historical table and separate JDN arithmetic"
+      ],
+      "evidence_file": "calendar-results/H026.json",
+      "notes": "Nominal civil day JDN, not a birth/observation UTC instant. Historical reading and original calendar convention remain separate. Historical correction-table ancestry overlaps. Agreement checks calculation consistency; it is not two independent historical witnesses."
+    },
+    "production_ready": false,
+    "remaining_checks": [
+      "具体历法约定和史载对应的复核",
+      "地理范围/坐标与误差",
+      "展示时间假设与版本使用说明"
+    ],
+    "notes": "主线程从上一轮模型资料提取的可复用基线，非本次模型新搜集。"
+  },
+  {
+    "id": "H027",
+    "original_id": "H027",
+    "kind": "birth",
+    "name": "康有为",
+    "person": "康有为",
+    "is_new_to_seed": true,
+    "date": {
+      "text": "咸丰八年二月初五日（中国原历）",
+      "calendar": "chinese-historical",
+      "era": "咸丰",
+      "era_year": 8,
+      "year_ce_hint": 1858,
+      "month": 2,
+      "day": 5,
+      "is_leap_month": false,
+      "ganzhi": null,
+      "precision": "day",
+      "disputed": false
+    },
+    "place": {
+      "text": "南海丹灶银塘苏村敦仁里",
+      "role": "birthplace",
+      "precision": "town",
+      "notes": "采集精度按史料，古址精确坐标另审。来源明确出生于敦仁里；以丹灶镇 centroid 代表，村巷精确点待核。"
+    },
+    "time": {
+      "precision": "date-only",
+      "text": "咸丰八年二月初五日（中国原历）",
+      "utc": null,
+      "notes": "无时辰不补UTC；JDN不证明UTC时刻。"
+    },
+    "sources": [
+      {
+        "url": "http://www.nanhai.gov.cn/fsnhq/rwnh/nhyj/nhmr/content/post_1087145.html",
+        "title": "康有为",
+        "author_or_institution": "佛山市南海区人民政府",
+        "source_type": "institution",
+        "quote": [
+          "咸丰八年二月初五日（1858年3月19日）出生于丹灶银塘苏村敦仁里的官宦世家。"
+        ],
+        "supports": [
+          "date",
+          "birthplace"
+        ],
+        "access": "read",
+        "accessed_at": "2026-10-22",
+        "evidence_file": "source-cache/cff8f3a9e78b1aa7a44e.txt"
+      }
+    ],
+    "collection_status": "accepted",
+    "collection_reason": "复用已读来源中明确的原历日期和出生/事件地点，主线程按采集门槛整理；未以正式入库门槛替代采集初核。",
+    "calendar_check": {
+      "status": "calculated_agreement",
+      "iso_proleptic_gregorian": "1858-03-19",
+      "jdn": 2399758,
+      "methods": [
+        "sxtwl 2.0.7 historical Chinese calendar",
+        "YT Liu published historical table and separate JDN arithmetic"
+      ],
+      "evidence_file": "calendar-results/H027.json",
+      "notes": "Nominal civil day JDN, not a birth/observation UTC instant. Historical reading and original calendar convention remain separate. Historical correction-table ancestry overlaps. Agreement checks calculation consistency; it is not two independent historical witnesses."
+    },
+    "production_ready": false,
+    "remaining_checks": [
+      "具体历法约定和史载对应的复核",
+      "地理范围/坐标与误差",
+      "展示时间假设与版本使用说明"
+    ],
+    "notes": "主线程从上一轮模型资料提取的可复用基线，非本次模型新搜集。"
+  },
+  {
+    "id": "H028",
+    "original_id": "H028",
+    "kind": "birth",
+    "name": "梁启超",
+    "person": "梁启超",
+    "is_new_to_seed": true,
+    "date": {
+      "text": "同治十二年正月二十六日（中国原历）",
+      "calendar": "chinese-historical",
+      "era": "同治",
+      "era_year": 12,
+      "year_ce_hint": 1873,
+      "month": 1,
+      "day": 26,
+      "is_leap_month": false,
+      "ganzhi": null,
+      "precision": "day",
+      "disputed": false
+    },
+    "place": {
+      "text": "广东新会熊子乡茶坑村",
+      "role": "birthplace",
+      "precision": "town",
+      "notes": "采集精度按史料，古址精确坐标另审。来源明确出生于茶坑村；以新会区 centroid 代表，村点待核。"
+    },
+    "time": {
+      "precision": "date-only",
+      "text": "同治十二年正月二十六日（中国原历）",
+      "utc": null,
+      "notes": "无时辰不补UTC；JDN不证明UTC时刻。"
+    },
+    "sources": [
+      {
+        "url": "https://daj.fuzhou.gov.cn/zz/wszt/tslm/fzmr/202104/t20210428_4087947.htm",
+        "title": "梁启超与福州恩师王仁堪",
+        "author_or_institution": "福州市档案馆",
+        "source_type": "institution",
+        "quote": [
+          "同治十二年（1873年）正月二十六日，梁启超出生于广东省新会县熊子乡茶坑村（今广东省新会市会城镇茶坑村）一个半耕半读的小乡绅家庭。"
+        ],
+        "supports": [
+          "date",
+          "birthplace"
+        ],
+        "access": "read",
+        "accessed_at": "2026-10-22",
+        "evidence_file": "source-cache/dac7479a4953fe49e95a.txt"
+      },
+      {
+        "url": "https://www.chinawriter.com.cn/n1/2023/0309/c404064-32640031.html",
+        "title": "梁启超与他的时代｜维新：愿替众生病（1873—1898）",
+        "author_or_institution": "张弛，《传记文学》（中国作家网转载）",
+        "source_type": "scholarly",
+        "quote": [
+          "1873年2月23日，梁启超出生在广东新会县熊子乡的茶坑村。关于自己出生的时代，他曾在《三十自述》中这样描述：“余生同治癸酉正月二十六日，实太平国亡于金陵后十年，清大学士曾国藩卒后一年，普法战争后三年，而意大利建国罗马之岁也。” 1873年"
+        ],
+        "supports": [
+          "date",
+          "birthplace"
+        ],
+        "access": "read",
+        "accessed_at": "2026-10-22",
+        "evidence_file": "source-cache/7807980a5ac29a112c68.txt"
+      }
+    ],
+    "collection_status": "accepted",
+    "collection_reason": "复用已读来源中明确的原历日期和出生/事件地点，主线程按采集门槛整理；未以正式入库门槛替代采集初核。",
+    "calendar_check": {
+      "status": "calculated_agreement",
+      "iso_proleptic_gregorian": "1873-02-23",
+      "jdn": 2405213,
+      "methods": [
+        "sxtwl 2.0.7 historical Chinese calendar",
+        "YT Liu published historical table and separate JDN arithmetic"
+      ],
+      "evidence_file": "calendar-results/H028.json",
+      "notes": "Nominal civil day JDN, not a birth/observation UTC instant. Historical reading and original calendar convention remain separate. Historical correction-table ancestry overlaps. Agreement checks calculation consistency; it is not two independent historical witnesses."
+    },
+    "production_ready": false,
+    "remaining_checks": [
+      "具体历法约定和史载对应的复核",
+      "地理范围/坐标与误差",
+      "展示时间假设与版本使用说明"
+    ],
+    "notes": "主线程从上一轮模型资料提取的可复用基线，非本次模型新搜集。"
+  },
+  {
+    "id": "H029",
+    "original_id": "H029",
+    "kind": "birth",
+    "name": "孙中山",
+    "person": "孙中山",
+    "is_new_to_seed": true,
+    "date": {
+      "text": "同治五年十月初六日（中国原历）",
+      "calendar": "chinese-historical",
+      "era": "同治",
+      "era_year": 5,
+      "year_ce_hint": 1866,
+      "month": 10,
+      "day": 6,
+      "is_leap_month": false,
+      "ganzhi": null,
+      "precision": "day",
+      "disputed": false
+    },
+    "place": {
+      "text": "广东香山（今中山市）翠亨村孙中山故居前院祖屋遗址（1866年11月12日出生于此）",
+      "role": "birthplace",
+      "precision": "town",
+      "notes": "采集精度按史料，古址精确坐标另审。孙中山故居纪念馆原状陈列明确：故居位于南朗街道翠亨村，前院祖屋遗址“1866年11月12日，孙中山先生出生于此”。不再用“翠亨村人”的籍贯句代替出生地。"
+    },
+    "time": {
+      "precision": "date-only",
+      "text": "待核（常见说法：同治五年十月初六日，中国原历）",
+      "utc": null,
+      "notes": "无时辰不补UTC；JDN不证明UTC时刻。"
+    },
+    "sources": [
+      {
+        "url": "https://www.macaumemory.mo/entries_cc80c6d7104c45cf8f3ed8553463344c?lgType=zh-cn",
+        "title": "孙中山,1866-1925",
+        "author_or_institution": "澳门记忆（澳门基金会）",
+        "source_type": "institution",
+        "quote": [
+          "1866年11月12日（清同治五年十月初六）"
+        ],
+        "supports": [
+          "date"
+        ],
+        "access": "read",
+        "accessed_at": "2026-10-22",
+        "evidence_file": "source-cache/894f7a000c5e0c543085.txt"
+      },
+      {
+        "url": "https://sunyat-sen.org/index.php/portal/list/index.html?id=98",
+        "title": "全国重点文物保护单位孙中山故居原状陈列",
+        "author_or_institution": "孙中山故居纪念馆",
+        "source_type": "institution",
+        "quote": [
+          "南朗街道翠亨村",
+          "主楼前面庭院右侧是孙中山祖居遗址",
+          "1866年11月12日，孙中山先生出生于此"
+        ],
+        "supports": [
+          "birthplace"
+        ],
+        "access": "read",
+        "accessed_at": "2026-10-22",
+        "evidence_file": "source-cache/1b981eabad9e21b47316.txt"
+      }
+    ],
+    "collection_status": "accepted",
+    "collection_reason": "复用已读来源中明确的原历日期和出生/事件地点，主线程按采集门槛整理；未以正式入库门槛替代采集初核。",
+    "calendar_check": {
+      "status": "calculated_agreement",
+      "iso_proleptic_gregorian": "1866-11-12",
+      "jdn": 2402918,
+      "methods": [
+        "sxtwl 2.0.7 historical Chinese calendar",
+        "YT Liu published historical table and separate JDN arithmetic"
+      ],
+      "evidence_file": "calendar-results/H029.json",
+      "notes": "Nominal civil day JDN, not a birth/observation UTC instant. Historical reading and original calendar convention remain separate. Historical correction-table ancestry overlaps. Agreement checks calculation consistency; it is not two independent historical witnesses."
+    },
+    "production_ready": false,
+    "remaining_checks": [
+      "具体历法约定和史载对应的复核",
+      "地理范围/坐标与误差",
+      "展示时间假设与版本使用说明"
+    ],
+    "notes": "主线程从上一轮模型资料提取的可复用基线，非本次模型新搜集。"
+  },
+  {
+    "id": "H030",
+    "original_id": "H030",
+    "kind": "birth",
+    "name": "蔡元培",
+    "person": "蔡元培",
+    "is_new_to_seed": true,
+    "date": {
+      "text": "同治六年十二月十七日（中国原历）",
+      "calendar": "chinese-historical",
+      "era": "同治",
+      "era_year": 6,
+      "year_ce_hint": 1867,
+      "month": 12,
+      "day": 17,
+      "is_leap_month": false,
+      "ganzhi": null,
+      "precision": "day",
+      "disputed": false
+    },
+    "place": {
+      "text": "浙江绍兴城内笔飞弄",
+      "role": "birthplace",
+      "precision": "city",
+      "notes": "采集精度按史料，古址精确坐标另审。来源明确出生于绍兴城内笔飞弄；以绍兴市 centroid 代表，巷址精确点待核。"
+    },
+    "time": {
+      "precision": "date-only",
+      "text": "待核（常见说法：同治六年十二月十七日，中国原历）",
+      "utc": null,
+      "notes": "无时辰不补UTC；JDN不证明UTC时刻。"
+    },
+    "sources": [
+      {
+        "url": "https://www.zjda.gov.cn/art/2009/4/15/art_1378529_12510739.html",
+        "title": "蔡元培的家乡情",
+        "author_or_institution": "浙江省档案局",
+        "source_type": "institution",
+        "quote": [
+          "清同治六年十二月十七日 (1868 年1 月11 日 ) 出生于浙江绍兴城内笔飞弄。"
+        ],
+        "supports": [
+          "date",
+          "birthplace"
+        ],
+        "access": "read",
+        "accessed_at": "2026-10-22",
+        "evidence_file": "source-cache/01546d8dc25598d54eb7.txt"
+      }
+    ],
+    "collection_status": "accepted",
+    "collection_reason": "复用已读来源中明确的原历日期和出生/事件地点，主线程按采集门槛整理；未以正式入库门槛替代采集初核。",
+    "calendar_check": {
+      "status": "calculated_agreement",
+      "iso_proleptic_gregorian": "1868-01-11",
+      "jdn": 2403343,
+      "methods": [
+        "sxtwl 2.0.7 historical Chinese calendar",
+        "YT Liu published historical table and separate JDN arithmetic"
+      ],
+      "evidence_file": "calendar-results/H030.json",
+      "notes": "Nominal civil day JDN, not a birth/observation UTC instant. Historical reading and original calendar convention remain separate. Historical correction-table ancestry overlaps. Agreement checks calculation consistency; it is not two independent historical witnesses."
+    },
+    "production_ready": false,
+    "remaining_checks": [
+      "具体历法约定和史载对应的复核",
+      "地理范围/坐标与误差",
+      "展示时间假设与版本使用说明"
+    ],
+    "notes": "主线程从上一轮模型资料提取的可复用基线，非本次模型新搜集。"
+  },
+  {
+    "id": "H051",
+    "original_id": null,
+    "kind": "birth",
+    "name": "龚自珍",
+    "date": {
+      "text": "1792年8月22日（网页Gregorian）",
+      "calendar": "gregorian",
+      "year_ce_hint": 1792,
+      "month": 8,
+      "day": 22,
+      "is_leap_month": false,
+      "ganzhi": null,
+      "precision": "day",
+      "notes": "杭州市档案馆人物页“出生日期： 1792年8月22日”；同页人物生平亦记“清乾隆五十七年七月初五（1792年8月22日）”。按任务要求采用网页Gregorian表记，不另行据维基补古历或换算。"
+    },
+    "place": {
+      "text": "杭州",
+      "role": "birthplace",
+      "precision": "city",
+      "notes": "杭州市档案馆页“出生地： 杭州”。同页人物生平虽写到“杭州城东马坡巷小采园”，按要求只取杭州城市范围，不升级马坡巷。籍贯仁和（今杭州）不作独立出生地证据。"
+    },
+    "sources": [
+      {
+        "url": "https://www.hzarchives.org.cn/info/4742",
+        "title": "龚自珍——杭州市档案馆人物页",
+        "author_or_institution": "杭州市档案馆",
+        "source_type": "institution",
+        "quote": [
+          "龚自珍（1792年8月22日～1841年9月26日）",
+          "出生地： 杭州",
+          "出生日期： 1792年8月22日"
+        ],
+        "supports": [
+          "date",
+          "birthplace"
+        ],
+        "access": "read",
+        "accessed_at": "2026-10-22",
+        "evidence_file": "source-cache/e0c37ee932c37c0d590a.txt"
+      }
+    ],
+    "collection_status": "accepted",
+    "notes": "杭州市档案馆页直书出生日期1792-08-22与出生地杭州；按要求采用网页Gregorian，不据维基补古历；只取杭州，不采用同页更具体的马坡巷地址。作为H003王阳明的替代条目。",
+    "is_new_to_seed": true,
+    "person": "龚自珍",
+    "time": {
+      "text": null,
+      "precision": "date-only",
+      "utc": null,
+      "notes": "无时辰不补时刻。"
+    },
+    "remaining_checks": [
+      "版本与历法表述的进一步复核",
+      "地理范围与显示时刻的产品接入审查"
+    ],
+    "production_ready": false,
+    "collection_reason": "日期和实际出生/事件地点有可读原文或机构正文，全文缓存与短引核对。",
+    "calendar_check": {
+      "status": "calculated_agreement",
+      "iso_proleptic_gregorian": "1792-08-22",
+      "jdn": 2375809,
+      "methods": [
+        "Gregorian integer arithmetic",
+        "convertdate.gregorian 2.5.1"
+      ],
+      "evidence_file": "calendar-results/H051.json",
+      "notes": "Nominal civil day JDN, not a birth/observation UTC instant. Historical reading and original calendar convention remain separate. "
+    }
+  },
+  {
+    "id": "H052",
+    "original_id": null,
+    "kind": "birth",
+    "name": "鲁迅",
+    "date": {
+      "text": "1881年9月25日（网页Gregorian）",
+      "calendar": "gregorian",
+      "year_ce_hint": 1881,
+      "month": 9,
+      "day": 25,
+      "is_leap_month": false,
+      "ganzhi": null,
+      "precision": "day",
+      "notes": "绍兴市地方志官方网页直书1881年9月25日；采用网页Gregorian日期，不补旧历。"
+    },
+    "place": {
+      "text": "绍兴城内东昌坊新台门周家",
+      "role": "birthplace",
+      "precision": "address",
+      "notes": "网页直书出生于绍兴城内东昌坊新台门周家；按原文地址保留，不扩写门牌或更大范围。"
+    },
+    "sources": [
+      {
+        "url": "https://sz.sx.gov.cn/col/col1228978002/art/2026/art_d2d157c46b6e427d992da7b521790e4d.html",
+        "title": "周恩来与鲁迅：亲缘之上的“神交”",
+        "author_or_institution": "钱琦珺；绍兴市委党史室（市志室）",
+        "source_type": "institution",
+        "quote": [
+          "1881年9月25日，鲁迅（原名周樟寿，后改名周树人），出生于绍兴城内东昌坊新台门周家。"
+        ],
+        "supports": [
+          "date",
+          "birthplace"
+        ],
+        "access": "read",
+        "accessed_at": "2026-10-22",
+        "evidence_file": "source-cache/376e327e60c5e8d529fe.txt"
+      }
+    ],
+    "collection_status": "accepted",
+    "notes": "绍兴市地方志官方页直书1881-09-25生于绍兴城内东昌坊新台门周家；采用网页日期。作为H004唐寅的替代条目。",
+    "is_new_to_seed": true,
+    "person": "鲁迅",
+    "time": {
+      "text": null,
+      "precision": "date-only",
+      "utc": null,
+      "notes": "无时辰不补时刻。"
+    },
+    "remaining_checks": [
+      "版本与历法表述的进一步复核",
+      "地理范围与显示时刻的产品接入审查"
+    ],
+    "production_ready": false,
+    "collection_reason": "日期和实际出生/事件地点有可读原文或机构正文，全文缓存与短引核对。",
+    "calendar_check": {
+      "status": "calculated_agreement",
+      "iso_proleptic_gregorian": "1881-09-25",
+      "jdn": 2408349,
+      "methods": [
+        "Gregorian integer arithmetic",
+        "convertdate.gregorian 2.5.1"
+      ],
+      "evidence_file": "calendar-results/H052.json",
+      "notes": "Nominal civil day JDN, not a birth/observation UTC instant. Historical reading and original calendar convention remain separate. "
+    }
+  },
+  {
+    "id": "H060",
+    "original_id": null,
+    "kind": "birth",
+    "name": "查尔斯·达尔文出生",
+    "person": "查尔斯·达尔文（Charles Darwin）",
+    "date": {
+      "text": "1809年2月12日",
+      "calendar": "gregorian",
+      "year_ce_hint": 1809,
+      "month": 2,
+      "day": 12,
+      "is_leap_month": false,
+      "ganzhi": null,
+      "precision": "day",
+      "notes": "原文记1809年2月12日出生；未给时刻，不补UTC。"
+    },
+    "place": {
+      "text": "英格兰什鲁斯伯里（Shrewsbury）",
+      "role": "birthplace",
+      "precision": "city",
+      "notes": "项目正文明确Born in Shrewsbury in 1809，不以成长地点代替出生地。城市范围，未定位出生房间。"
+    },
+    "sources": [
+      {
+        "url": "https://darwinproject.ac.uk/people/about-darwin",
+        "title": "About Darwin | Darwin Correspondence Project",
+        "author_or_institution": "Darwin Correspondence Project, University of Cambridge",
+        "source_type": "institution",
+        "quote": [
+          "Born on 12 February 1809",
+          "Born in Shrewsbury in 1809"
+        ],
+        "supports": [
+          "date",
+          "birthplace"
+        ],
+        "access": "read",
+        "accessed_at": "2026-10-22",
+        "evidence_file": "source-cache/7cdf6f5e680e99dc94e6.txt"
+      }
+    ],
+    "collection_status": "accepted",
+    "notes": "出生日期与城镇由同一机构正文支持；不推断具体出生宅址。",
+    "is_new_to_seed": true,
+    "time": {
+      "text": null,
+      "precision": "date-only",
+      "utc": null,
+      "notes": "无时辰不补时刻。"
+    },
+    "remaining_checks": [
+      "版本与历法表述的进一步复核",
+      "地理范围与显示时刻的产品接入审查"
+    ],
+    "production_ready": false,
+    "collection_reason": "日期和实际出生/事件地点有可读原文或机构正文，全文缓存与短引核对。",
+    "calendar_check": {
+      "status": "calculated_agreement",
+      "iso_proleptic_gregorian": "1809-02-12",
+      "jdn": 2381826,
+      "methods": [
+        "Gregorian integer arithmetic",
+        "convertdate.gregorian 2.5.1"
+      ],
+      "evidence_file": "calendar-results/H060.json",
+      "notes": "Nominal civil day JDN, not a birth/observation UTC instant. Historical reading and original calendar convention remain separate. "
+    }
+  },
+  {
+    "id": "H031",
+    "original_id": "H031",
+    "kind": "event",
+    "name": "兰亭雅集",
+    "person": "王羲之",
+    "is_new_to_seed": false,
+    "date": {
+      "text": "东晋永和九年三月初三日（中国原历）",
+      "calendar": "chinese-historical",
+      "era": "永和",
+      "era_year": 9,
+      "year_ce_hint": 353,
+      "month": 3,
+      "day": 3,
+      "is_leap_month": false,
+      "ganzhi": null,
+      "precision": "day",
+      "disputed": false
+    },
+    "place": {
+      "text": "会稽山阴兰亭（今浙江绍兴）",
+      "role": "event-location",
+      "precision": "building",
+      "notes": "采集精度按史料，古址精确坐标另审。来源只证兰亭雅集在会稽山阴兰亭；今绍兴兰亭为纪念地，东晋原址与今址关系未由来源证明。地点pending，不填坐标。"
+    },
+    "time": {
+      "precision": "date-only",
+      "text": "东晋永和九年三月初三日（中国原历）",
+      "utc": null,
+      "notes": "无时辰不补UTC；JDN不证明UTC时刻。"
+    },
+    "sources": [
+      {
+        "url": "https://www.dpm.org.cn/collection/impres/228604.html",
+        "title": "宋拓定武本兰亭",
+        "author_or_institution": "故宫博物院",
+        "source_type": "institution",
+        "quote": [
+          "东晋永和九年（353年）春三月三日，王羲之、谢安、孙绰等41人，集会于会稽(今浙江绍兴)山阴兰亭，修祓禊之礼。"
+        ],
+        "supports": [
+          "date",
+          "event-location"
+        ],
+        "access": "read",
+        "accessed_at": "2026-10-22",
+        "evidence_file": "source-cache/ce8e771be2b83f5234de.txt"
+      }
+    ],
+    "collection_status": "accepted",
+    "collection_reason": "复用已读来源中明确的原历日期和出生/事件地点，主线程按采集门槛整理；未以正式入库门槛替代采集初核。",
+    "calendar_check": {
+      "status": "calculated_agreement",
+      "iso_proleptic_gregorian": "0353-04-23",
+      "jdn": 1850103,
+      "methods": [
+        "sxtwl 2.0.7 historical Chinese calendar",
+        "YT Liu published historical table and separate JDN arithmetic"
+      ],
+      "evidence_file": "calendar-results/H031.json",
+      "notes": "Nominal civil day JDN, not a birth/observation UTC instant. Historical reading and original calendar convention remain separate. Historical correction-table ancestry overlaps. Agreement checks calculation consistency; it is not two independent historical witnesses."
+    },
+    "production_ready": false,
+    "remaining_checks": [
+      "具体历法约定和史载对应的复核",
+      "地理范围/坐标与误差",
+      "展示时间假设与版本使用说明"
+    ],
+    "notes": "主线程从上一轮模型资料提取的可复用基线，非本次模型新搜集。"
+  },
+  {
+    "id": "H032",
+    "original_id": "H032",
+    "kind": "event",
+    "name": "柳宗元始得西山宴游",
+    "person": "柳宗元",
+    "is_new_to_seed": false,
+    "date": {
+      "text": "唐元和四年九月二十八日（中国原历）",
+      "calendar": "chinese-historical",
+      "era": "元和",
+      "era_year": 4,
+      "year_ce_hint": 809,
+      "month": 9,
+      "day": 28,
+      "is_leap_month": false,
+      "ganzhi": null,
+      "precision": "day",
+      "disputed": false
+    },
+    "place": {
+      "text": "永州西山",
+      "role": "event-location",
+      "precision": "region",
+      "notes": "采集精度按史料，古址精确坐标另审。以永州市 centroid 代表永州西山区域；具体山体未定位。"
+    },
+    "time": {
+      "precision": "date-only",
+      "text": "唐元和四年九月二十八日（中国原历）",
+      "utc": null,
+      "notes": "无时辰不补UTC；JDN不证明UTC时刻。"
+    },
+    "sources": [
+      {
+        "url": "https://zh.wikisource.org/wiki/%E5%85%A8%E5%94%90%E6%96%87/%E5%8D%B70581",
+        "title": "全唐文·卷581·始得西山宴游记",
+        "author_or_institution": "柳宗元《始得西山宴游记》，《全唐文》卷581，维基文库转录",
+        "source_type": "primary-transcription",
+        "quote": [
+          "今年九月二十八日，因坐法華西亭，望西山，始指異之。遂命僕人過湘江，緣 染 一作「冉」 溪，斫榛莽，焚茅茷，窮山之高而止。攀援而登，箕踞而遨，則凡數州之土壤，皆在 袵 一作「衽」 席之下。其高下之勢，岈然 窪 一作「洼」 然，若垤若穴，尺寸千里。攢蹙累積，莫得遯隱。縈青繚白，外與天際，四望如一。然後知是山之特 立 一作「出」 ，不與培塿為類。悠悠乎與顥氣俱，而莫得其涯，洋洋乎與造物者遊，而不知其所窮。引觴滿酌，頹然就醉，不知日之入。蒼然暮色，自遠而至，至無所見，而猶不欲歸。心凝"
+        ],
+        "supports": [
+          "date",
+          "event-location"
+        ],
+        "access": "read",
+        "accessed_at": "2026-10-22",
+        "evidence_file": "source-cache/4a27416e51b8f8b4e7b3.txt"
+      }
+    ],
+    "collection_status": "accepted",
+    "collection_reason": "复用已读来源中明确的原历日期和出生/事件地点，主线程按采集门槛整理；未以正式入库门槛替代采集初核。",
+    "calendar_check": {
+      "status": "calculated_agreement",
+      "iso_proleptic_gregorian": "0809-11-13",
+      "jdn": 2016858,
+      "methods": [
+        "sxtwl 2.0.7 historical Chinese calendar",
+        "YT Liu published historical table and separate JDN arithmetic"
+      ],
+      "evidence_file": "calendar-results/H032.json",
+      "notes": "Nominal civil day JDN, not a birth/observation UTC instant. Historical reading and original calendar convention remain separate. Historical correction-table ancestry overlaps. Agreement checks calculation consistency; it is not two independent historical witnesses."
+    },
+    "production_ready": false,
+    "remaining_checks": [
+      "具体历法约定和史载对应的复核",
+      "地理范围/坐标与误差",
+      "展示时间假设与版本使用说明"
+    ],
+    "notes": "主线程从上一轮模型资料提取的可复用基线，非本次模型新搜集。"
+  },
+  {
+    "id": "H033",
+    "original_id": "H033",
+    "kind": "event",
+    "name": "承天寺夜游",
+    "person": "苏轼",
+    "is_new_to_seed": false,
+    "date": {
+      "text": "北宋元丰六年十月十二日夜（中国原历）",
+      "calendar": "chinese-historical",
+      "era": "元丰",
+      "era_year": 6,
+      "year_ce_hint": 1083,
+      "month": 10,
+      "day": 12,
+      "is_leap_month": false,
+      "ganzhi": null,
+      "precision": "day",
+      "disputed": false
+    },
+    "place": {
+      "text": "黄州承天寺",
+      "role": "event-location",
+      "precision": "city",
+      "notes": "采集精度按史料，古址精确坐标另审。以黄冈市 centroid 代表黄州城区；承天寺具体寺址沿革未定位。"
+    },
+    "time": {
+      "precision": "night",
+      "text": "北宋元丰六年十月十二日夜（中国原历）",
+      "utc": null,
+      "notes": "无时辰不补UTC；JDN不证明UTC时刻。"
+    },
+    "sources": [
+      {
+        "url": "https://zh.wikisource.org/wiki/%E8%A8%98%E6%89%BF%E5%A4%A9%E5%AF%BA%E5%A4%9C%E9%81%8A",
+        "title": "记承天寺夜游",
+        "author_or_institution": "苏轼《记承天寺夜游》，维基文库转录",
+        "source_type": "primary-transcription",
+        "quote": [
+          "据项 元豐 六年 十月十二日夜，解衣欲睡，月色入戶，欣然起行。念無與為樂者，遂至 承天寺 尋 張懷民 。 懷民 亦未寢，相與步於中庭。 庭下如積水空明，水 中 一作「上」 藻荇交橫，蓋竹柏影也。何夜無月？何處無竹柏？但少閑人如吾兩人者耳。 黃州團練副使蘇某書。 [ 1 ] 此北宋作品在全世界都属于 公有领域 ，因为作者逝世已经超过100年，且作品于1931年1月1日之前出版。 Public domain Public domain false false ↑ 此句據《永樂大典》補。 取自“ https://zh.w"
+        ],
+        "supports": [
+          "date",
+          "event-location"
+        ],
+        "access": "read",
+        "accessed_at": "2026-10-22",
+        "evidence_file": "source-cache/ddd21c2f4cb8b417314e.txt"
+      }
+    ],
+    "collection_status": "accepted",
+    "collection_reason": "复用已读来源中明确的原历日期和出生/事件地点，主线程按采集门槛整理；未以正式入库门槛替代采集初核。",
+    "calendar_check": {
+      "status": "calculated_agreement",
+      "iso_proleptic_gregorian": "1083-11-30",
+      "jdn": 2116951,
+      "methods": [
+        "sxtwl 2.0.7 historical Chinese calendar",
+        "YT Liu published historical table and separate JDN arithmetic"
+      ],
+      "evidence_file": "calendar-results/H033.json",
+      "notes": "Nominal civil day JDN, not a birth/observation UTC instant. Historical reading and original calendar convention remain separate. Historical correction-table ancestry overlaps. Agreement checks calculation consistency; it is not two independent historical witnesses."
+    },
+    "production_ready": false,
+    "remaining_checks": [
+      "具体历法约定和史载对应的复核",
+      "地理范围/坐标与误差",
+      "展示时间假设与版本使用说明"
+    ],
+    "notes": "主线程从上一轮模型资料提取的可复用基线，非本次模型新搜集。"
+  },
+  {
+    "id": "H037",
+    "original_id": "H037",
+    "kind": "event",
+    "name": "袁宏道满井游",
+    "person": "袁宏道",
+    "is_new_to_seed": false,
+    "date": {
+      "text": "明万历二十七年二月二十二日（中国原历；文末己亥）",
+      "calendar": "chinese-historical",
+      "era": "万历",
+      "era_year": 27,
+      "year_ce_hint": 1599,
+      "month": 2,
+      "day": 22,
+      "is_leap_month": false,
+      "ganzhi": null,
+      "precision": "day",
+      "disputed": false
+    },
+    "place": {
+      "text": "北京东直门外满井",
+      "role": "event-location",
+      "precision": "town",
+      "notes": "采集精度按史料，古址精确坐标另审。原文只称东直门外满井，满井故址未定位；东直门现代节点及bbox不能代表满井。地点pending，不填坐标。"
+    },
+    "time": {
+      "precision": "date-only",
+      "text": "明万历二十七年二月二十二日（中国原历；文末己亥）",
+      "utc": null,
+      "notes": "无时辰不补UTC；JDN不证明UTC时刻。"
+    },
+    "sources": [
+      {
+        "url": "https://zh.wikisource.org/zh-hans/%E6%BB%BF%E4%BA%95%E9%81%8A%E8%A8%98",
+        "title": "满井游记",
+        "author_or_institution": "袁宏道《满井游记》，维基文库转录",
+        "source_type": "primary-transcription",
+        "quote": [
+          "廿二日天稍和，偕数友出东直，至满井。高柳夹堤，土膏微润，一望空阔，若脱笼之鹄。于时冰皮始解，波色乍明，鳞浪层层，清澈见底，晶晶然如镜之新开而冷光之乍出于匣也。山峦为晴雪所洗，娟然如拭，鲜妍明媚，如倩女之靧面而髻鬟之始掠也。柳条将舒未舒，柔梢披风。麦田浅鬣寸许。游人虽未盛，泉而茗者，罍而歌者，红装而 蹇者，亦时时有。风力虽尚劲，然徒步则汗出浃背。凡曝沙之鸟，呷浪之鳞，悠然自得，毛羽鳞鬣之间，皆有喜气。始知郊田之外，未始无春，而城居者未之知也。 夫不能以游堕事，潇然于山石草木之间者，惟此官也。而此地适与余近，余之游将自此始，恶能无纪？ 己亥 之二月也。 此明朝作品在全世界都属于 公有领域 ，因为作"
+        ],
+        "supports": [
+          "date",
+          "event-location"
+        ],
+        "access": "read",
+        "accessed_at": "2026-10-22",
+        "evidence_file": "source-cache/703520f69d575732aee6.txt"
+      }
+    ],
+    "collection_status": "accepted",
+    "collection_reason": "复用已读来源中明确的原历日期和出生/事件地点，主线程按采集门槛整理；未以正式入库门槛替代采集初核。",
+    "calendar_check": {
+      "status": "calculated_agreement",
+      "iso_proleptic_gregorian": "1599-03-18",
+      "jdn": 2305159,
+      "methods": [
+        "sxtwl 2.0.7 historical Chinese calendar",
+        "YT Liu published historical table and separate JDN arithmetic"
+      ],
+      "evidence_file": "calendar-results/H037.json",
+      "notes": "Nominal civil day JDN, not a birth/observation UTC instant. Historical reading and original calendar convention remain separate. Historical correction-table ancestry overlaps. Agreement checks calculation consistency; it is not two independent historical witnesses."
+    },
+    "production_ready": false,
+    "remaining_checks": [
+      "具体历法约定和史载对应的复核",
+      "地理范围/坐标与误差",
+      "展示时间假设与版本使用说明"
+    ],
+    "notes": "主线程从上一轮模型资料提取的可复用基线，非本次模型新搜集。"
+  },
+  {
+    "id": "H038",
+    "original_id": "H038",
+    "kind": "event",
+    "name": "徐霞客游记开篇出发",
+    "person": "徐霞客",
+    "is_new_to_seed": false,
+    "date": {
+      "text": "明万历四十一年三月晦（中国原历；癸丑年）",
+      "calendar": "chinese-historical",
+      "era": "万历",
+      "era_year": 41,
+      "year_ce_hint": 1613,
+      "month": 3,
+      "day": 30,
+      "is_leap_month": false,
+      "ganzhi": null,
+      "precision": "day",
+      "disputed": false,
+      "notes": "晦按该月最后一日解析为第30日（由两条历法表的月长确定）。"
+    },
+    "place": {
+      "text": "宁海西门",
+      "role": "event-location",
+      "precision": "town",
+      "notes": "采集精度按史料，古址精确坐标另审。以宁海县 centroid 代表县城；西门具体位置未定位。"
+    },
+    "time": {
+      "precision": "date-only",
+      "text": "明万历四十一年三月晦（中国原历；癸丑年）",
+      "utc": null,
+      "notes": "无时辰不补UTC；JDN不证明UTC时刻。"
+    },
+    "sources": [
+      {
+        "url": "https://zh.wikisource.org/wiki/%E5%BE%90%E9%9C%9E%E5%AE%A2%E9%81%8A%E8%A8%98/%E9%81%8A%E5%A4%A9%E5%8F%B0%E5%B1%B1%E6%97%A5%E8%A8%98",
+        "title": "徐霞客游记·游天台山日记",
+        "author_or_institution": "徐霞客《游天台山日记》，维基文库转录",
+        "source_type": "primary-transcription",
+        "quote": [
+          "癸丑之三月晦",
+          "自寧海出西門"
+        ],
+        "supports": [
+          "date",
+          "event-location"
+        ],
+        "access": "read",
+        "accessed_at": "2026-10-22",
+        "evidence_file": "source-cache/57c22320ce0afa5a4f87.txt"
+      }
+    ],
+    "collection_status": "accepted",
+    "collection_reason": "复用已读来源中明确的原历日期和出生/事件地点，主线程按采集门槛整理；未以正式入库门槛替代采集初核。",
+    "calendar_check": {
+      "status": "calculated_agreement",
+      "iso_proleptic_gregorian": "1613-05-19",
+      "jdn": 2310335,
+      "methods": [
+        "sxtwl 2.0.7 historical Chinese calendar",
+        "YT Liu published historical table and separate JDN arithmetic"
+      ],
+      "evidence_file": "calendar-results/H038.json",
+      "notes": "Nominal civil day JDN, not a birth/observation UTC instant. Historical reading and original calendar convention remain separate. Historical correction-table ancestry overlaps. Agreement checks calculation consistency; it is not two independent historical witnesses."
+    },
+    "production_ready": false,
+    "remaining_checks": [
+      "具体历法约定和史载对应的复核",
+      "地理范围/坐标与误差",
+      "展示时间假设与版本使用说明"
+    ],
+    "notes": "主线程从上一轮模型资料提取的可复用基线，非本次模型新搜集。"
+  },
+  {
+    "id": "H040",
+    "original_id": "H040",
+    "kind": "event",
+    "name": "赫歇尔发现天王星",
+    "person": "威廉·赫歇尔",
+    "is_new_to_seed": false,
+    "date": {
+      "text": "1781-03-13（Gregorian）",
+      "calendar": "gregorian",
+      "era": null,
+      "era_year": null,
+      "year_ce_hint": 1781,
+      "month": 3,
+      "day": 13,
+      "is_leap_month": null,
+      "ganzhi": null,
+      "precision": "day",
+      "disputed": false
+    },
+    "place": {
+      "text": "英国巴斯 New King Street 19 号住宅后花园",
+      "role": "event-location",
+      "precision": "building",
+      "notes": "采集精度按史料，古址精确坐标另审。坐标为博物馆门牌建筑，对应发现天王星的后花园住宅。"
+    },
+    "time": {
+      "precision": "night",
+      "text": "1781-03-13（Gregorian）",
+      "utc": null,
+      "notes": "无时辰不补UTC；JDN不证明UTC时刻。"
+    },
+    "sources": [
+      {
+        "url": "https://herschelmuseum.org.uk/about/explore/",
+        "title": "Explore the Herschel Museum of Astronomy",
+        "author_or_institution": "Herschel Museum of Astronomy",
+        "source_type": "institution",
+        "quote": [
+          "From this very garden on the night of 13 March 1781",
+          "discovered the planet Uranus."
+        ],
+        "supports": [
+          "date",
+          "event-location"
+        ],
+        "access": "read",
+        "accessed_at": "2026-10-22",
+        "evidence_file": "source-cache/915f1b1e285aeaefbd26.txt"
+      }
+    ],
+    "collection_status": "accepted",
+    "collection_reason": "复用已读来源中明确的原历日期和出生/事件地点，主线程按采集门槛整理；未以正式入库门槛替代采集初核。",
+    "calendar_check": {
+      "status": "calculated_agreement",
+      "iso_proleptic_gregorian": "1781-03-13",
+      "jdn": 2371629,
+      "methods": [
+        "Gregorian integer arithmetic",
+        "convertdate.gregorian 2.5.1"
+      ],
+      "evidence_file": "calendar-results/H040.json",
+      "notes": "Nominal civil day JDN, not a birth/observation UTC instant. Historical reading and original calendar convention remain separate. "
+    },
+    "production_ready": false,
+    "remaining_checks": [
+      "具体历法约定和史载对应的复核",
+      "地理范围/坐标与误差",
+      "展示时间假设与版本使用说明"
+    ],
+    "notes": "主线程从上一轮模型资料提取的可复用基线，非本次模型新搜集。"
+  },
+  {
+    "id": "H041",
+    "original_id": "H041",
+    "kind": "event",
+    "name": "玄武门之变",
+    "person": "李世民",
+    "is_new_to_seed": true,
+    "date": {
+      "text": "唐武德九年六月初四日（中国原历）",
+      "calendar": "chinese-historical",
+      "era": "武德",
+      "era_year": 9,
+      "year_ce_hint": 626,
+      "month": 6,
+      "day": 4,
+      "is_leap_month": false,
+      "ganzhi": null,
+      "precision": "day",
+      "disputed": false
+    },
+    "place": {
+      "text": "长安宫城玄武门",
+      "role": "event-location",
+      "precision": "city",
+      "notes": "采集精度按史料，古址精确坐标另审。以西安市 centroid 代表唐长安城；玄武门具体门址有争议，不填建筑点。"
+    },
+    "time": {
+      "precision": "date-only",
+      "text": "唐武德九年六月初四日（中国原历）",
+      "utc": null,
+      "notes": "无时辰不补UTC；JDN不证明UTC时刻。"
+    },
+    "sources": [
+      {
+        "url": "https://zh.wikisource.org/wiki/%E8%88%8A%E5%94%90%E6%9B%B8/%E5%8D%B72",
+        "title": "旧唐书·卷二·太宗本纪",
+        "author_or_institution": "刘昫等《旧唐书·太宗本纪》，维基文库转录",
+        "source_type": "primary-transcription",
+        "quote": [
+          "六月四日，太宗率長孫無忌、尉遲敬德、房玄齡、杜如晦、宇文士及、高士廉、侯君集、程知節、秦叔寶、段志玄、屈突通、張士貴等於玄武門誅之。甲子，立為皇太子，庶政皆斷決。太宗乃縱禁苑所養鷹犬，並停諸方所進珍異，政尚簡肅，天下大悅。又令百官各上封事，備陳安人理國之要。己巳，令曰：「依禮，二名不偏諱。近代已來，兩字兼避，廢闕已多，率意而行，有違經典。其官號、人名、公私文籍，有『世民』兩字不連續者，並不須諱。」罷幽州大都督府。辛未，廢陜東道大行臺，置洛州都督府，廢益州道行臺，置益州大都督府"
+        ],
+        "supports": [
+          "date",
+          "event-location"
+        ],
+        "access": "read",
+        "accessed_at": "2026-10-22",
+        "evidence_file": "source-cache/5e22940a4dba4407851c.txt"
+      }
+    ],
+    "collection_status": "accepted",
+    "collection_reason": "复用已读来源中明确的原历日期和出生/事件地点，主线程按采集门槛整理；未以正式入库门槛替代采集初核。",
+    "calendar_check": {
+      "status": "calculated_agreement",
+      "iso_proleptic_gregorian": "0626-07-05",
+      "jdn": 1949887,
+      "methods": [
+        "sxtwl 2.0.7 historical Chinese calendar",
+        "YT Liu published historical table and separate JDN arithmetic"
+      ],
+      "evidence_file": "calendar-results/H041.json",
+      "notes": "Nominal civil day JDN, not a birth/observation UTC instant. Historical reading and original calendar convention remain separate. Historical correction-table ancestry overlaps. Agreement checks calculation consistency; it is not two independent historical witnesses."
+    },
+    "production_ready": false,
+    "remaining_checks": [
+      "具体历法约定和史载对应的复核",
+      "地理范围/坐标与误差",
+      "展示时间假设与版本使用说明"
+    ],
+    "notes": "主线程从上一轮模型资料提取的可复用基线，非本次模型新搜集。"
+  },
+  {
+    "id": "H042",
+    "original_id": "H042",
+    "kind": "event",
+    "name": "安禄山范阳起兵",
+    "person": "安禄山",
+    "is_new_to_seed": true,
+    "date": {
+      "text": "唐天宝十四载十一月甲子（中国原历）",
+      "calendar": "chinese-historical",
+      "era": "天宝",
+      "era_year": 14,
+      "year_ce_hint": 755,
+      "month": 11,
+      "day": 9,
+      "is_leap_month": false,
+      "ganzhi": "甲子",
+      "precision": "day",
+      "disputed": false,
+      "notes": "原历仅记干支甲子，按日序推算落在该月第9日。"
+    },
+    "place": {
+      "text": "范阳（唐幽州蓟城，安禄山起兵地）",
+      "role": "event-location",
+      "precision": "region",
+      "notes": "采集精度按史料，古址精确坐标另审。唐代范阳节度使治蓟城，安禄山起兵地是蓟城，不是现代房山区。四至据北京市人大文章，坐标为OSM代表点；不是考古实测城圈。"
+    },
+    "time": {
+      "precision": "night",
+      "text": "唐天宝十四载十一月甲子（中国原历）",
+      "utc": null,
+      "notes": "无时辰不补UTC；JDN不证明UTC时刻。"
+    },
+    "sources": [
+      {
+        "url": "https://zh.wikisource.org/wiki/%E8%B3%87%E6%B2%BB%E9%80%9A%E9%91%91/%E5%8D%B7217",
+        "title": "资治通鉴·卷217",
+        "author_or_institution": "司马光《资治通鉴》卷217，维基文库转录",
+        "source_type": "primary-transcription",
+        "quote": [
+          "十一月，甲子，祿山發所部兵及同羅、奚、契丹、室韋凡十五萬眾，號二十萬，反於范陽。命范陽節度副使賈循守范陽，平盧節度副使呂知誨守平盧，別將高秀巖守大同；諸將皆引兵夜發。 詰朝，祿山出薊城南，大閱誓眾，以討楊國忠為名，榜軍中曰：「有異議扇動軍人者，斬及三族！」於是引兵而南。祿山乘鐵輿，步騎精銳，煙塵千里，鼓噪震地。時海內久承平，百姓累世不識兵革，猝聞范陽兵起，遠近震駭。河北皆祿山統內，所過州縣，望風瓦解。守令或開門出迎，或棄城竄匿，或為所擒戮，無敢拒之者。祿山先遣將軍何千年、高邈"
+        ],
+        "supports": [
+          "date",
+          "event-location"
+        ],
+        "access": "read",
+        "accessed_at": "2026-10-22",
+        "evidence_file": "source-cache/bbc2b45fbfb219fe07d0.txt"
+      },
+      {
+        "url": "https://www.bjrd.gov.cn/fwhd/bjrdzz/2025n/d2q/bjsq02/202503/t20250318_4037622.html",
+        "title": "北京从这里走来（北京市情栏目）",
+        "author_or_institution": "北京市人民代表大会常务委员会",
+        "source_type": "institution",
+        "quote": [
+          "755年发生的“安史之乱”，就是身兼范阳、平卢（今辽阳朝阳）、河东（今太原）三镇节度使的安禄山发动的，起兵地就是蓟城。"
+        ],
+        "supports": [
+          "event-location"
+        ],
+        "access": "read",
+        "accessed_at": "2026-10-22",
+        "evidence_file": "source-cache/a0cddeff9e4ece1afca1.txt"
+      }
+    ],
+    "collection_status": "accepted",
+    "collection_reason": "复用已读来源中明确的原历日期和出生/事件地点，主线程按采集门槛整理；未以正式入库门槛替代采集初核。",
+    "calendar_check": {
+      "status": "calculated_agreement",
+      "iso_proleptic_gregorian": "0755-12-20",
+      "jdn": 1997171,
+      "methods": [
+        "sxtwl 2.0.7 historical Chinese calendar",
+        "YT Liu published historical table and separate JDN arithmetic"
+      ],
+      "evidence_file": "calendar-results/H042.json",
+      "notes": "Nominal civil day JDN, not a birth/observation UTC instant. Historical reading and original calendar convention remain separate. Historical correction-table ancestry overlaps. Agreement checks calculation consistency; it is not two independent historical witnesses."
+    },
+    "production_ready": false,
+    "remaining_checks": [
+      "具体历法约定和史载对应的复核",
+      "地理范围/坐标与误差",
+      "展示时间假设与版本使用说明"
+    ],
+    "notes": "主线程从上一轮模型资料提取的可复用基线，非本次模型新搜集。"
+  },
+  {
+    "id": "H043",
+    "original_id": "H043",
+    "kind": "event",
+    "name": "陈桥兵变（黄袍加身）",
+    "person": "赵匡胤",
+    "is_new_to_seed": true,
+    "date": {
+      "text": "后周显德七年（宋建隆元年）正月癸卯夜宿陈桥驿，翌日甲辰黄袍加身（中国原历）",
+      "calendar": "chinese-historical",
+      "era": "显德",
+      "era_year": 7,
+      "year_ce_hint": 960,
+      "month": 1,
+      "day": 4,
+      "is_leap_month": false,
+      "ganzhi": "甲辰",
+      "precision": "day",
+      "disputed": false
+    },
+    "place": {
+      "text": "陈桥驿",
+      "role": "event-location",
+      "precision": "town",
+      "notes": "采集精度按史料，古址精确坐标另审。坐标为陈桥镇范围；驿站具体遗址未定位。"
+    },
+    "time": {
+      "precision": "night",
+      "text": "后周显德七年正月初三夜宿陈桥驿，翌日甲辰黄袍加身（中国原历）",
+      "utc": null,
+      "notes": "无时辰不补UTC；JDN不证明UTC时刻。"
+    },
+    "sources": [
+      {
+        "url": "https://zh.wikisource.org/wiki/%E7%BA%8C%E8%B3%87%E6%B2%BB%E9%80%9A%E9%91%91%E9%95%B7%E7%B7%A8_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B7001",
+        "title": "续资治通鉴长编·卷001",
+        "author_or_institution": "李焘《续资治通鉴长编》卷一，维基文库四库全书本转录",
+        "source_type": "primary-transcription",
+        "quote": [
+          "太祖建隆元年春正月辛丑朔",
+          "是夕次陳橋驛",
+          "甲辰黎明四面呌呼而起",
+          "或以黄袍加太祖身"
+        ],
+        "supports": [
+          "date",
+          "event-location"
+        ],
+        "access": "read",
+        "accessed_at": "2026-10-22",
+        "evidence_file": "source-cache/0d9b1d501de1ea4d3a93.txt"
+      }
+    ],
+    "collection_status": "accepted",
+    "collection_reason": "复用已读来源中明确的原历日期和出生/事件地点，主线程按采集门槛整理；未以正式入库门槛替代采集初核。",
+    "calendar_check": {
+      "status": "calculated_agreement",
+      "iso_proleptic_gregorian": "0960-02-08",
+      "jdn": 2071731,
+      "methods": [
+        "sxtwl 2.0.7 historical Chinese calendar",
+        "YT Liu published historical table and separate JDN arithmetic"
+      ],
+      "evidence_file": "calendar-results/H043.json",
+      "notes": "Nominal civil day JDN, not a birth/observation UTC instant. Historical reading and original calendar convention remain separate. Historical correction-table ancestry overlaps. Agreement checks calculation consistency; it is not two independent historical witnesses."
+    },
+    "production_ready": false,
+    "remaining_checks": [
+      "具体历法约定和史载对应的复核",
+      "地理范围/坐标与误差",
+      "展示时间假设与版本使用说明"
+    ],
+    "notes": "主线程从上一轮模型资料提取的可复用基线，非本次模型新搜集。"
+  },
+  {
+    "id": "H044",
+    "original_id": "H044",
+    "kind": "event",
+    "name": "靖康之变汴京城陷",
+    "person": "宋钦宗",
+    "is_new_to_seed": true,
+    "date": {
+      "text": "北宋靖康元年闰十一月丙辰（中国原历）",
+      "calendar": "chinese-historical",
+      "era": "靖康",
+      "era_year": 1,
+      "year_ce_hint": 1126,
+      "month": 11,
+      "day": 25,
+      "is_leap_month": true,
+      "ganzhi": "丙辰",
+      "precision": "day",
+      "disputed": false,
+      "notes": "原历仅记干支丙辰，按日序推算落在该月第25日。"
+    },
+    "place": {
+      "text": "汴京（今河南开封）",
+      "role": "event-location",
+      "precision": "city",
+      "notes": "采集精度按史料，古址精确坐标另审。以开封市 centroid 代表汴京城；城陷具体城门未作为点坐标。"
+    },
+    "time": {
+      "precision": "date-only",
+      "text": "北宋靖康元年闰十一月丙辰（中国原历）",
+      "utc": null,
+      "notes": "无时辰不补UTC；JDN不证明UTC时刻。"
+    },
+    "sources": [
+      {
+        "url": "https://zh.wikisource.org/zh-hant/%E5%AE%8B%E5%8F%B2%E7%B4%80%E4%BA%8B%E6%9C%AC%E6%9C%AB_(%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC)/%E5%8D%B713",
+        "title": "宋史纪事本末·卷13",
+        "author_or_institution": "陈邦瞻《宋史纪事本末》卷十三，维基文库四库全书本转录",
+        "source_type": "primary-transcription",
+        "quote": [
+          "欽宗靖康元年",
+          "十一月詔止援兵",
+          "閏月癸巳尼瑪哈軍至城下",
+          "丙辰郭京盡令守禦人下城",
+          "京城遂䧟"
+        ],
+        "supports": [
+          "date",
+          "event-location"
+        ],
+        "access": "read",
+        "accessed_at": "2026-10-22",
+        "evidence_file": "source-cache/643360068507f48beaa0.txt"
+      }
+    ],
+    "collection_status": "accepted",
+    "collection_reason": "复用已读来源中明确的原历日期和出生/事件地点，主线程按采集门槛整理；未以正式入库门槛替代采集初核。",
+    "calendar_check": {
+      "status": "calculated_agreement",
+      "iso_proleptic_gregorian": "1127-01-16",
+      "jdn": 2132703,
+      "methods": [
+        "sxtwl 2.0.7 historical Chinese calendar",
+        "YT Liu published historical table and separate JDN arithmetic"
+      ],
+      "evidence_file": "calendar-results/H044.json",
+      "notes": "Nominal civil day JDN, not a birth/observation UTC instant. Historical reading and original calendar convention remain separate. Historical correction-table ancestry overlaps. Agreement checks calculation consistency; it is not two independent historical witnesses."
+    },
+    "production_ready": false,
+    "remaining_checks": [
+      "具体历法约定和史载对应的复核",
+      "地理范围/坐标与误差",
+      "展示时间假设与版本使用说明"
+    ],
+    "notes": "主线程从上一轮模型资料提取的可复用基线，非本次模型新搜集。"
+  },
+  {
+    "id": "H046",
+    "original_id": "H046",
+    "kind": "event",
+    "name": "土木堡之变",
+    "person": "明英宗",
+    "is_new_to_seed": true,
+    "date": {
+      "text": "明正统十四年八月壬戌（中国原历）",
+      "calendar": "chinese-historical",
+      "era": "正统",
+      "era_year": 14,
+      "year_ce_hint": 1449,
+      "month": 8,
+      "day": 15,
+      "is_leap_month": false,
+      "ganzhi": "壬戌",
+      "precision": "day",
+      "disputed": false,
+      "notes": "原历仅记干支壬戌，按日序推算落在该月第15日。"
+    },
+    "place": {
+      "text": "土木堡（今河北怀来境内）",
+      "role": "event-location",
+      "precision": "town",
+      "notes": "采集精度按史料，古址精确坐标另审。坐标为土木镇范围；堡址具体点未定位。"
+    },
+    "time": {
+      "precision": "date-only",
+      "text": "明正统十四年八月壬戌（中国原历）",
+      "utc": null,
+      "notes": "无时辰不补UTC；JDN不证明UTC时刻。"
+    },
+    "sources": [
+      {
+        "url": "https://zh.wikisource.org/wiki/%E6%98%8E%E5%8F%B2/%E5%8D%B7304",
+        "title": "明史·卷304·王振传",
+        "author_or_institution": "张廷玉等《明史》卷304，维基文库转录",
+        "source_type": "primary-transcription",
+        "quote": [
+          "瓦剌者，元裔也。十四年",
+          "八月己酉，帝駐大同",
+          "壬戌始次土木。瓦剌兵追至，師大潰。"
+        ],
+        "supports": [
+          "date",
+          "event-location"
+        ],
+        "access": "read",
+        "accessed_at": "2026-10-22",
+        "evidence_file": "source-cache/ba034a3260482397ce09.txt"
+      }
+    ],
+    "collection_status": "accepted",
+    "collection_reason": "复用已读来源中明确的原历日期和出生/事件地点，主线程按采集门槛整理；未以正式入库门槛替代采集初核。",
+    "calendar_check": {
+      "status": "calculated_agreement",
+      "iso_proleptic_gregorian": "1449-09-10",
+      "jdn": 2250549,
+      "methods": [
+        "sxtwl 2.0.7 historical Chinese calendar",
+        "YT Liu published historical table and separate JDN arithmetic"
+      ],
+      "evidence_file": "calendar-results/H046.json",
+      "notes": "Nominal civil day JDN, not a birth/observation UTC instant. Historical reading and original calendar convention remain separate. Historical correction-table ancestry overlaps. Agreement checks calculation consistency; it is not two independent historical witnesses."
+    },
+    "production_ready": false,
+    "remaining_checks": [
+      "具体历法约定和史载对应的复核",
+      "地理范围/坐标与误差",
+      "展示时间假设与版本使用说明"
+    ],
+    "notes": "主线程从上一轮模型资料提取的可复用基线，非本次模型新搜集。"
+  },
+  {
+    "id": "H048",
+    "original_id": "H048",
+    "kind": "event",
+    "name": "中英《南京条约》签订",
+    "person": "耆英、伊里布、牛鉴（清方）；璞鼎查（英方）",
+    "date": {
+      "text": "1842年8月29日（道光二十二年七月二十四日）",
+      "calendar": "gregorian",
+      "year_ce_hint": 1842,
+      "month": 8,
+      "day": 29,
+      "is_leap_month": false,
+      "ganzhi": null,
+      "precision": "day",
+      "notes": "纪念馆原文同时给出西历1842年8月29日与道光二十二年七月二十四日；本条按任务采用西历年月日采集，原历对照保留于此，历法换算交由控制器复核。"
+    },
+    "place": {
+      "text": "南京下关江面英舰康华丽号",
+      "role": "event-location",
+      "precision": "site",
+      "notes": "签约在停泊于南京下关江面的英舰康华丽号上；静海寺为谈判地，不是最后签约地，未混用。"
+    },
+    "sources": [
+      {
+        "url": "https://njjhs.cn/Collection/54.html",
+        "title": "《南京条约》复制件",
+        "author_or_institution": "南京条约史料陈列馆 | 南京静海寺纪念馆",
+        "source_type": "institution",
+        "quote": [
+          "中英《南京条约》是中国近代史上第一个不平等条约。",
+          "该约于1842年8月29日（道光二十二年七月二十四日），由清廷代表耆英、伊里布、牛鉴与英国代表璞鼎查在停泊于南京下关江面的英舰康华丽号上签订。"
+        ],
+        "supports": [
+          "date",
+          "event-location"
+        ],
+        "access": "read",
+        "accessed_at": "2026-10-22",
+        "evidence_file": "source-cache/a3ee9f5c268ea4ac6ff4.txt"
+      }
+    ],
+    "collection_status": "accepted",
+    "notes": "纪念馆正文直证1842-08-29和康华丽号舰上签约；静海寺不并入签约地。",
+    "is_new_to_seed": true,
+    "time": {
+      "text": null,
+      "precision": "date-only",
+      "utc": null,
+      "notes": "无时辰不补时刻。"
+    },
+    "remaining_checks": [
+      "版本与历法表述的进一步复核",
+      "地理范围与显示时刻的产品接入审查"
+    ],
+    "production_ready": false,
+    "collection_reason": "日期和实际出生/事件地点有可读原文或机构正文，全文缓存与短引核对。",
+    "calendar_check": {
+      "status": "calculated_agreement",
+      "iso_proleptic_gregorian": "1842-08-29",
+      "jdn": 2394077,
+      "methods": [
+        "Gregorian integer arithmetic",
+        "convertdate.gregorian 2.5.1"
+      ],
+      "evidence_file": "calendar-results/H048.json",
+      "notes": "Nominal civil day JDN, not a birth/observation UTC instant. Historical reading and original calendar convention remain separate. "
+    }
+  },
+  {
+    "id": "H049",
+    "original_id": "H049",
+    "kind": "event",
+    "name": "武昌起义",
+    "person": "湖北新军工程第八营",
+    "is_new_to_seed": true,
+    "date": {
+      "text": "1911-10-10晚（Gregorian）",
+      "calendar": "gregorian",
+      "era": null,
+      "era_year": null,
+      "year_ce_hint": 1911,
+      "month": 10,
+      "day": 10,
+      "is_leap_month": null,
+      "ganzhi": null,
+      "precision": "day",
+      "disputed": false
+    },
+    "place": {
+      "text": "武昌湖北新军工程第八营",
+      "role": "event-location",
+      "precision": "city",
+      "notes": "采集精度按史料，古址精确坐标另审。以武昌区 centroid 代表营区所在城市区域；蛇山脚下原址精确点待核。"
+    },
+    "time": {
+      "precision": "night",
+      "text": "1911-10-10晚（Gregorian）",
+      "utc": null,
+      "notes": "无时辰不补UTC；JDN不证明UTC时刻。"
+    },
+    "sources": [
+      {
+        "url": "https://www.ezhou.gov.cn/zjez/ezrw/ezss/201408/t20140829_44630.html",
+        "title": "图文：首义工程第八营1949年春节集体照现于我市",
+        "author_or_institution": "鄂州市人民政府",
+        "source_type": "institution",
+        "quote": [
+          "1911年10月10日晚，湖北新军工程第八营传出的一声枪响",
+          "春节辛亥武昌工兵第八营首义"
+        ],
+        "supports": [
+          "date",
+          "event-location"
+        ],
+        "access": "read",
+        "accessed_at": "2026-10-22",
+        "evidence_file": "source-cache/025e3cc335c44e0f3069.txt"
+      }
+    ],
+    "collection_status": "accepted",
+    "collection_reason": "复用已读来源中明确的原历日期和出生/事件地点，主线程按采集门槛整理；未以正式入库门槛替代采集初核。",
+    "calendar_check": {
+      "status": "calculated_agreement",
+      "iso_proleptic_gregorian": "1911-10-10",
+      "jdn": 2419320,
+      "methods": [
+        "Gregorian integer arithmetic",
+        "convertdate.gregorian 2.5.1"
+      ],
+      "evidence_file": "calendar-results/H049.json",
+      "notes": "Nominal civil day JDN, not a birth/observation UTC instant. Historical reading and original calendar convention remain separate. "
+    },
+    "production_ready": false,
+    "remaining_checks": [
+      "具体历法约定和史载对应的复核",
+      "地理范围/坐标与误差",
+      "展示时间假设与版本使用说明"
+    ],
+    "notes": "主线程从上一轮模型资料提取的可复用基线，非本次模型新搜集。"
+  },
+  {
+    "id": "H053",
+    "original_id": null,
+    "kind": "event",
+    "name": "虎门销烟开始",
+    "person": "林则徐",
+    "date": {
+      "text": "1839年6月3日（销烟开始日）",
+      "calendar": "gregorian",
+      "year_ce_hint": 1839,
+      "month": 6,
+      "day": 3,
+      "is_leap_month": false,
+      "ganzhi": null,
+      "precision": "day",
+      "notes": "中国国家博物馆正文记销烟自1839年6月3日持续至6月23日；本条取开始日，不把历时销毁过程写成一天完成。"
+    },
+    "place": {
+      "text": "广东虎门海滩",
+      "role": "event-location",
+      "precision": "site",
+      "notes": "馆藏页原文作广东虎门海滩；取销烟发生地，不把博物馆展陈地或销烟池遗存当事件地点。"
+    },
+    "sources": [
+      {
+        "url": "https://www.chnmuseum.cn/zp/zpml/gmww/202104/t20210402_249493.shtml",
+        "title": "虎门一号销烟池出土的铺地石",
+        "author_or_institution": "中国国家博物馆",
+        "source_type": "institution",
+        "quote": [
+          "1839年6月，在广东虎门主持销烟",
+          "6月3日到23日",
+          "在广东虎门海滩"
+        ],
+        "supports": [
+          "date",
+          "event-location"
+        ],
+        "access": "read",
+        "accessed_at": "2026-10-22",
+        "evidence_file": "source-cache/03a4f9db11a7018c99a1.txt"
+      }
+    ],
+    "collection_status": "accepted",
+    "notes": "日期只记销烟开始，结束日6月23日留在date.notes；不是单日完成。",
+    "is_new_to_seed": true,
+    "time": {
+      "text": null,
+      "precision": "date-only",
+      "utc": null,
+      "notes": "无时辰不补时刻。"
+    },
+    "remaining_checks": [
+      "版本与历法表述的进一步复核",
+      "地理范围与显示时刻的产品接入审查"
+    ],
+    "production_ready": false,
+    "collection_reason": "日期和实际出生/事件地点有可读原文或机构正文，全文缓存与短引核对。",
+    "calendar_check": {
+      "status": "calculated_agreement",
+      "iso_proleptic_gregorian": "1839-06-03",
+      "jdn": 2392894,
+      "methods": [
+        "Gregorian integer arithmetic",
+        "convertdate.gregorian 2.5.1"
+      ],
+      "evidence_file": "calendar-results/H053.json",
+      "notes": "Nominal civil day JDN, not a birth/observation UTC instant. Historical reading and original calendar convention remain separate. "
+    }
+  },
+  {
+    "id": "H054",
+    "original_id": null,
+    "kind": "event",
+    "name": "皮亚齐首次发现谷神星",
+    "person": "朱塞佩·皮亚齐（Giuseppe Piazzi）",
+    "date": {
+      "text": "1801年1月1日（网页日期）",
+      "calendar": "gregorian",
+      "year_ce_hint": 1801,
+      "month": 1,
+      "day": 1,
+      "is_leap_month": false,
+      "ganzhi": null,
+      "precision": "day",
+      "notes": "NASA/JPL正文记1801年元旦夜间观测；皮亚齐先看到一个小而暗的星点，随后数夜见其位置变化，当时并未确认其为现代矮行星。"
+    },
+    "place": {
+      "text": "意大利西西里巴勒莫天文台",
+      "role": "event-location",
+      "precision": "observatory",
+      "notes": "JPL正文与图注均指向Palermo Observatory in Sicily；取天文台，不扩为城市坐标。"
+    },
+    "sources": [
+      {
+        "url": "https://www.jpl.nasa.gov/news/ceres-keeping-well-guarded-secrets-for-215-years/",
+        "title": "Ceres: Keeping Well-Guarded Secrets for 215 Years",
+        "author_or_institution": "NASA Jet Propulsion Laboratory (JPL)",
+        "source_type": "institution",
+        "quote": [
+          "Piazzi had been working on a catalog of star positions on January 1, 1801",
+          "Palermo Observatory in Sicily, Italy"
+        ],
+        "supports": [
+          "date",
+          "event-location"
+        ],
+        "access": "read",
+        "accessed_at": "2026-10-22",
+        "evidence_file": "source-cache/63494950d2cad54c5c09.txt"
+      }
+    ],
+    "collection_status": "accepted",
+    "notes": "只记首次观测到星点；现代矮行星分类为后事，未写成当晚已确认。",
+    "is_new_to_seed": true,
+    "time": {
+      "text": null,
+      "precision": "date-only",
+      "utc": null,
+      "notes": "无时辰不补时刻。"
+    },
+    "remaining_checks": [
+      "版本与历法表述的进一步复核",
+      "地理范围与显示时刻的产品接入审查"
+    ],
+    "production_ready": false,
+    "collection_reason": "日期和实际出生/事件地点有可读原文或机构正文，全文缓存与短引核对。",
+    "calendar_check": {
+      "status": "calculated_agreement",
+      "iso_proleptic_gregorian": "1801-01-01",
+      "jdn": 2378862,
+      "methods": [
+        "Gregorian integer arithmetic",
+        "convertdate.gregorian 2.5.1"
+      ],
+      "evidence_file": "calendar-results/H054.json",
+      "notes": "Nominal civil day JDN, not a birth/observation UTC instant. Historical reading and original calendar convention remain separate. "
+    }
+  },
+  {
+    "id": "H055",
+    "original_id": null,
+    "kind": "event",
+    "name": "伽勒辨认海王星",
+    "person": "约翰·戈特弗里德·伽勒（Johann Gottfried Galle）",
+    "date": {
+      "text": "1846年9月23日（机构采用发现纪念日期）",
+      "calendar": "gregorian",
+      "year_ce_hint": 1846,
+      "month": 9,
+      "day": 23,
+      "is_leap_month": false,
+      "ganzhi": null,
+      "precision": "day",
+      "notes": "NASA NSSDC fact sheet记Discovery Date为23 September 1846；NASA历史页记观测发生在Sept. 23-24, 1846夜间。本条取23日为机构采用纪念日期，保留跨夜过程，不补时刻或UTC。"
+    },
+    "place": {
+      "text": "柏林天文台",
+      "role": "event-location",
+      "precision": "observatory",
+      "notes": "NASA历史页记伽勒在Berlin Observatory用Fraunhofer望远镜作首次观测；地点是天文台，不是海王星本体。"
+    },
+    "sources": [
+      {
+        "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/neptunefact.html",
+        "title": "Neptune Fact Sheet",
+        "author_or_institution": "NASA Space Science Data Coordinated Archive (NSSDC)",
+        "source_type": "institution",
+        "quote": [
+          "Discovery Date: 23 September 1846"
+        ],
+        "supports": [
+          "date"
+        ],
+        "access": "read",
+        "accessed_at": "2026-10-22",
+        "evidence_file": "source-cache/add05c2594c6d8ae680f.txt"
+      },
+      {
+        "url": "https://www.nasa.gov/history/175-years-ago-astronomers-discover-neptune-the-eighth-planet/",
+        "title": "175 Years Ago: Astronomers Discover Neptune, the Eighth Planet",
+        "author_or_institution": "NASA",
+        "source_type": "institution",
+        "quote": [
+          "on the night of Sept. 23-24, 1846, astronomer Johann Gottfried Galle used the Fraunhofer telescope at the Berlin Observatory"
+        ],
+        "supports": [
+          "date",
+          "event-location"
+        ],
+        "access": "read",
+        "accessed_at": "2026-10-22",
+        "evidence_file": "source-cache/fea68df78c3e35189dcc.txt"
+      }
+    ],
+    "collection_status": "accepted",
+    "notes": "NSSDC日期与NASA跨夜叙述并置，23日为机构采用纪念日期。",
+    "is_new_to_seed": true,
+    "time": {
+      "text": null,
+      "precision": "date-only",
+      "utc": null,
+      "notes": "无时辰不补时刻。"
+    },
+    "remaining_checks": [
+      "版本与历法表述的进一步复核",
+      "地理范围与显示时刻的产品接入审查"
+    ],
+    "production_ready": false,
+    "collection_reason": "日期和实际出生/事件地点有可读原文或机构正文，全文缓存与短引核对。",
+    "calendar_check": {
+      "status": "calculated_agreement",
+      "iso_proleptic_gregorian": "1846-09-23",
+      "jdn": 2395563,
+      "methods": [
+        "Gregorian integer arithmetic",
+        "convertdate.gregorian 2.5.1"
+      ],
+      "evidence_file": "calendar-results/H055.json",
+      "notes": "Nominal civil day JDN, not a birth/observation UTC instant. Historical reading and original calendar convention remain separate. "
+    }
+  },
+  {
+    "id": "H056",
+    "original_id": null,
+    "kind": "event",
+    "name": "伽利略首次记下木星附近星点",
+    "person": "伽利略（Galileo Galilei）",
+    "date": {
+      "text": "1610年1月7日",
+      "calendar": "gregorian",
+      "year_ce_hint": 1610,
+      "month": 1,
+      "day": 7,
+      "is_leap_month": false,
+      "ganzhi": null,
+      "precision": "day",
+      "notes": "JPL正文明确1610年1月7日，NASA同记该日；网页未给时刻，不补UTC。"
+    },
+    "place": {
+      "text": "意大利帕多瓦（Padua）",
+      "role": "event-location",
+      "precision": "city",
+      "notes": "JPL正文明确“in Padua, Italy”；只取城市，不推断具体住所或观测点。"
+    },
+    "sources": [
+      {
+        "url": "https://www.nasa.gov/general/415-years-ago-astronomer-galileo-discovers-jupiters-moons/",
+        "title": "415 Years Ago: Astronomer Galileo Discovers Jupiter’s Moons",
+        "author_or_institution": "NASA",
+        "source_type": "institution",
+        "quote": [
+          "On Jan. 7, 1610",
+          "He noticed three other points of light near the planet"
+        ],
+        "supports": [
+          "date"
+        ],
+        "access": "read",
+        "accessed_at": "2026-10-22",
+        "evidence_file": "source-cache/6352e7434c3b26022dfc.txt"
+      },
+      {
+        "url": "https://www.jpl.nasa.gov/videos/whats-up-february-2010-galileos-first-telescopic-view-of-jupiter/",
+        "title": "What's Up February 2010: Galileo's first telescopic view of Jupiter",
+        "author_or_institution": "NASA Jet Propulsion Laboratory (JPL)",
+        "source_type": "institution",
+        "quote": [
+          "On the seventh of January, 1610 in Padua, Italy, Galileo looked up above the constellation Orion.",
+          "Galileo's January 7 observation showed three stars."
+        ],
+        "supports": [
+          "date",
+          "event-location"
+        ],
+        "access": "read",
+        "accessed_at": "2026-10-22",
+        "evidence_file": "source-cache/178eda2d423dda84080a.txt"
+      }
+    ],
+    "collection_status": "accepted",
+    "notes": "当晚只记下木星旁三颗星点，未称同晚确认全部四颗卫星；原交接种子已有条目，非新增。",
+    "is_new_to_seed": false,
+    "time": {
+      "text": null,
+      "precision": "date-only",
+      "utc": null,
+      "notes": "无时辰不补时刻。"
+    },
+    "remaining_checks": [
+      "版本与历法表述的进一步复核",
+      "地理范围与显示时刻的产品接入审查"
+    ],
+    "production_ready": false,
+    "collection_reason": "日期和实际出生/事件地点有可读原文或机构正文，全文缓存与短引核对。",
+    "calendar_check": {
+      "status": "calculated_agreement",
+      "iso_proleptic_gregorian": "1610-01-07",
+      "jdn": 2309107,
+      "methods": [
+        "Gregorian integer arithmetic",
+        "convertdate.gregorian 2.5.1"
+      ],
+      "evidence_file": "calendar-results/H056.json",
+      "notes": "Nominal civil day JDN, not a birth/observation UTC instant. Historical reading and original calendar convention remain separate. "
+    }
+  },
+  {
+    "id": "H057",
+    "original_id": null,
+    "kind": "event",
+    "name": "孟德尔首次报告豌豆杂交研究",
+    "person": "格雷戈尔·孟德尔（Gregor Mendel）",
+    "date": {
+      "text": "1865年2月8日",
+      "calendar": "gregorian",
+      "year_ce_hint": 1865,
+      "month": 2,
+      "day": 8,
+      "is_leap_month": false,
+      "ganzhi": null,
+      "precision": "day",
+      "notes": "1865年2月8日为布尔诺自然史学会会议首场报告；网页未给时刻，不补UTC。"
+    },
+    "place": {
+      "text": "布尔诺（Brno）",
+      "role": "event-location",
+      "precision": "city",
+      "notes": "只取布尔诺城市，不推断学会会址或具体场所。"
+    },
+    "sources": [
+      {
+        "url": "https://mendelzije.mendelu.cz/en/g-j-mendel",
+        "title": "G. J. Mendel - Mendel is still alive",
+        "author_or_institution": "Mendel University in Brno",
+        "source_type": "institution",
+        "quote": [
+          "on 8 February 1865, at a meeting of the Natural History Society in Brno",
+          "he presented the first part of his theory"
+        ],
+        "supports": [
+          "date",
+          "event-location"
+        ],
+        "access": "read",
+        "accessed_at": "2026-10-22",
+        "evidence_file": "source-cache/eae23e89a8841b9a7985.txt"
+      }
+    ],
+    "collection_status": "accepted",
+    "notes": "首场报告日期；网页只记日期，不补时刻。",
+    "is_new_to_seed": true,
+    "time": {
+      "text": null,
+      "precision": "date-only",
+      "utc": null,
+      "notes": "无时辰不补时刻。"
+    },
+    "remaining_checks": [
+      "版本与历法表述的进一步复核",
+      "地理范围与显示时刻的产品接入审查"
+    ],
+    "production_ready": false,
+    "collection_reason": "日期和实际出生/事件地点有可读原文或机构正文，全文缓存与短引核对。",
+    "calendar_check": {
+      "status": "calculated_agreement",
+      "iso_proleptic_gregorian": "1865-02-08",
+      "jdn": 2402276,
+      "methods": [
+        "Gregorian integer arithmetic",
+        "convertdate.gregorian 2.5.1"
+      ],
+      "evidence_file": "calendar-results/H057.json",
+      "notes": "Nominal civil day JDN, not a birth/observation UTC instant. Historical reading and original calendar convention remain separate. "
+    }
+  },
+  {
+    "id": "H058",
+    "original_id": null,
+    "kind": "event",
+    "name": "郑荷投降协议签订",
+    "person": "郑成功；弗雷德里克·揆一（Frederick Coyett）",
+    "date": {
+      "text": "1662年2月1日",
+      "calendar": "gregorian",
+      "year_ce_hint": 1662,
+      "month": 2,
+      "day": 1,
+      "is_leap_month": false,
+      "ganzhi": null,
+      "precision": "day",
+      "notes": "1662年2月1日为投降协议签署日；不采用此后全部撤离的日期。"
+    },
+    "place": {
+      "text": "大员热兰遮城",
+      "role": "event-location",
+      "precision": "site",
+      "notes": "协议签于热兰遮城；只取城堡，不扩展到全岛。"
+    },
+    "sources": [
+      {
+        "url": "https://zh.wikisource.org/wiki/鄭荷之戰荷蘭降書",
+        "title": "郑荷之战荷兰降书 - 维基文库，自由的图书馆",
+        "author_or_institution": "维基文库（《郑荷之战荷兰降书》原文转录）",
+        "source_type": "primary-transcription",
+        "quote": [
+          "1662年2月1日在大员的热兰遮城里"
+        ],
+        "supports": [
+          "date",
+          "event-location"
+        ],
+        "access": "read",
+        "accessed_at": "2026-10-22",
+        "evidence_file": "source-cache/94ea80e73aa7c245f717.txt"
+      }
+    ],
+    "collection_status": "accepted",
+    "notes": "降书签署日；不按荷方全部撤离日处理。",
+    "is_new_to_seed": true,
+    "time": {
+      "text": null,
+      "precision": "date-only",
+      "utc": null,
+      "notes": "无时辰不补时刻。"
+    },
+    "remaining_checks": [
+      "版本与历法表述的进一步复核",
+      "地理范围与显示时刻的产品接入审查"
+    ],
+    "production_ready": false,
+    "collection_reason": "日期和实际出生/事件地点有可读原文或机构正文，全文缓存与短引核对。",
+    "calendar_check": {
+      "status": "calculated_agreement",
+      "iso_proleptic_gregorian": "1662-02-01",
+      "jdn": 2328125,
+      "methods": [
+        "Gregorian integer arithmetic",
+        "convertdate.gregorian 2.5.1"
+      ],
+      "evidence_file": "calendar-results/H058.json",
+      "notes": "Nominal civil day JDN, not a birth/observation UTC instant. Historical reading and original calendar convention remain separate. "
+    }
+  },
+  {
+    "id": "H059",
+    "original_id": null,
+    "kind": "event",
+    "name": "广州三二九起义发动",
+    "person": "黄兴",
+    "date": {
+      "text": "1911年4月27日",
+      "calendar": "gregorian",
+      "year_ce_hint": 1911,
+      "month": 4,
+      "day": 27,
+      "is_leap_month": false,
+      "ganzhi": null,
+      "precision": "day",
+      "notes": "1911年4月27日进攻两广总督衙门，为起义发动日；未给时刻。"
+    },
+    "place": {
+      "text": "广州两广总督署（两广总督衙门）一带",
+      "role": "event-location",
+      "precision": "site",
+      "notes": "起义在总督署一带发动；黄花岗为事后合葬地，不作事件地点。"
+    },
+    "sources": [
+      {
+        "url": "https://www.cppcc.gov.cn/zxww/xinhai100/gmfc/index.shtml",
+        "title": "纪念辛亥革命100周年",
+        "author_or_institution": "中国人民政治协商会议全国委员会",
+        "source_type": "institution",
+        "quote": [
+          "1911年4月27日",
+          "进攻广州两广总督衙门"
+        ],
+        "supports": [
+          "date",
+          "event-location"
+        ],
+        "access": "read",
+        "accessed_at": "2026-10-22",
+        "evidence_file": "source-cache/dca7b65fc0a6202ebc08.txt"
+      }
+    ],
+    "collection_status": "accepted",
+    "notes": "日期为起义发动日；地点取总督署一带，不取黄花岗墓园。",
+    "is_new_to_seed": true,
+    "time": {
+      "text": null,
+      "precision": "date-only",
+      "utc": null,
+      "notes": "无时辰不补时刻。"
+    },
+    "remaining_checks": [
+      "版本与历法表述的进一步复核",
+      "地理范围与显示时刻的产品接入审查"
+    ],
+    "production_ready": false,
+    "collection_reason": "日期和实际出生/事件地点有可读原文或机构正文，全文缓存与短引核对。",
+    "calendar_check": {
+      "status": "calculated_agreement",
+      "iso_proleptic_gregorian": "1911-04-27",
+      "jdn": 2419154,
+      "methods": [
+        "Gregorian integer arithmetic",
+        "convertdate.gregorian 2.5.1"
+      ],
+      "evidence_file": "calendar-results/H059.json",
+      "notes": "Nominal civil day JDN, not a birth/observation UTC instant. Historical reading and original calendar convention remain separate. "
+    }
+  }
+]

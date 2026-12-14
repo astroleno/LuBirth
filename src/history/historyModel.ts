@@ -28,6 +28,7 @@ export type HistoryDateEvidence = {
   originalLabel: string;
   calendarLabel: string;
   era?: string;
+  disputed?: boolean;
   ganzhiYear?: string;
   ganzhiDays?: string[];
   lunar?: { year: number; month: number; day: number };

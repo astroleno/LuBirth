@@ -1,0 +1,3 @@
+# Preserve the historical manifest hashes on all platforms.
+*.csv -text
+*.json -text

@@ -29,9 +29,11 @@ function sourceUrl(value) {
   return url.href;
 }
 
-function safeSourceFile(relative) {
-  const absolute = path.resolve(root, 'output', relative);
-  if (!absolute.startsWith(path.join(root, 'output') + path.sep)) throw new Error('Source must remain in the authorized output directory');
+export const SNAPSHOT = 'reference/history/snapshot';
+
+function safeSourceFile(directory, relative) {
+  const absolute = path.resolve(directory, 'output', relative);
+  if (!absolute.startsWith(path.join(directory, 'output') + path.sep)) throw new Error('Source must remain in the authorized output directory');
   return absolute;
 }
 
@@ -118,18 +120,21 @@ export function catalogDiff(previous, next) {
   return { added, removed, changed, unchanged: next.length - added.length - changed.length };
 }
 
-export async function prepare(input = DEFAULT_INPUT, destination = 'src/history/data', { write = true } = {}) {
-  const raw = await fs.readFile(path.resolve(root, input));
+export async function prepare(input = DEFAULT_INPUT, destination = 'src/history/data', { write = true, snapshot = false } = {}) {
+  // Use a single source tree for the index and all three exports. Keep logical paths stable for provenance.
+  if (snapshot && input !== DEFAULT_INPUT) throw new Error('Only the frozen catalog can use the snapshot');
+  const directory = snapshot ? path.join(root, SNAPSHOT) : root;
+  const raw = await fs.readFile(path.resolve(directory, input));
   const rows = JSON.parse(raw);
   const sources = new Map(), sourceHashes = [];
   for (const relative of [...new Set(rows.map(row => row.record_file))]) {
-    const bytes = await fs.readFile(safeSourceFile(relative));
+    const bytes = await fs.readFile(safeSourceFile(directory, relative));
     const list = JSON.parse(bytes);
     if (!Array.isArray(list)) throw new Error(`Expected source record array: ${relative}`);
     sources.set(relative, list);
     sourceHashes.push({ path: 'output/' + relative, sha256: sha(bytes) });
   }
-  const csv = await fs.readFile(path.join(root, coordinateFile), 'utf8');
+  const csv = await fs.readFile(path.join(directory, coordinateFile), 'utf8');
   const locations = csv.trim().split(/\r?\n/).slice(1).map(line => {
     const [city, district, lon, lat] = line.split(',');
     return { city, district, lon, lat };
@@ -164,8 +169,9 @@ export async function prepare(input = DEFAULT_INPUT, destination = 'src/history/
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
-  const args = process.argv.slice(2), check = args.includes('--check'), paths = args.filter(arg => arg !== '--check');
-  const result = await prepare(paths[0] || DEFAULT_INPUT, paths[1] || 'src/history/data', { write: !check });
+  const args = process.argv.slice(2), check = args.includes('--check'), snapshot = args.includes('--snapshot');
+  const paths = args.filter(arg => arg !== '--check' && arg !== '--snapshot');
+  const result = await prepare(paths[0] || DEFAULT_INPUT, paths[1] || 'src/history/data', { write: !check, snapshot });
   console.log(JSON.stringify({ count: result.count, kinds: result.kinds, monthDays: result.monthDays,
     placesWithRepresentative: result.placesWithRepresentative, placesRequiringChoice: result.placesRequiringChoice,
     ...(check ? { checkOnly: true, diff: result.diff } : {}) }, null, 2));

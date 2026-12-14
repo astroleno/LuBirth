@@ -2,6 +2,8 @@
   "schema": 1,
   "sources": {
     "qingCalendar": { "url": "https://ytliu0.github.io/ChineseCalendar/table_period_chinese.html", "title": "Y. T. Liu：中国历法与西历对照表" },
+    "guangxu": { "url": "https://www.dpm.org.cn/court/lineage/226254.html", "title": "故宫博物院《光绪皇帝》" },
+    "guangxuWedding": { "url": "https://www.dpm.org.cn/court/event/159203.html", "title": "故宫博物院《光绪帝大婚》" },
     "kangxi": { "url": "https://www.dpm.org.cn/court/lineage/226256.html", "title": "故宫博物院：康熙皇帝" },
     "jingren": { "url": "https://www.dpm.org.cn/explore/building/236509.html", "title": "故宫博物院：景仁宫" },
     "tongzhi": { "url": "https://www.dpm.org.cn/court/lineage/226248.html", "title": "故宫博物院：同治皇帝" },
@@ -76,6 +78,9 @@
     "dsh:H017": {
       "date": { "status": "calculated_agreement", "originalLabel": "咸丰六年三月廿三日", "calendarLabel": "清历", "era": "咸丰六年", "ganzhiYear": "丙辰", "lunar": { "year": 1856, "month": 3, "day": 23 }, "note": "故宫博物院明确记咸丰六年为丙辰，清历对照表核得同一日序。", "sources": ["tongzhi", "qingCalendar"] },
       "place": { "name": "紫禁城 · 储秀宫", "latitude": 39.919772, "longitude": 116.389516, "scope": "site", "radiusMeters": 65, "note": "故宫博物院确认出生于储秀宫。坐标为储秀宫建筑轮廓顶点均值，范围覆盖宫院。", "sources": ["tongzhi", "chuxiuMap"] }
+    },
+    "dsh:H018": {
+      "date": { "status": "not_applicable", "originalLabel": "同治十年六月廿六日", "calendarLabel": "清历（生辰有异说）", "era": "同治十年", "ganzhiYear": "辛未", "lunar": { "year": 1871, "month": 6, "day": 26 }, "disputed": true, "note": "故宫《光绪皇帝》记六月廿六日（1871 年 8 月 12 日），《光绪帝大婚》记六月廿八日（8 月 14 日）。此次演示沿用前者，生辰尚无定论。", "sources": ["guangxu", "guangxuWedding", "qingCalendar"] }
     },
     "dsh:H021": {
       "time": { "precision": "window", "start": "23:00", "end": "01:00", "example": "00:00", "dayBoundary": "unverified", "original": "子时", "note": "子时常用近似对应 23:00–次日 01:00。演示取换算日期 00:00，史料未定实际日界。", "source": "wen", "clockBasis": { "kind": "unverified", "note": "原载时辰及日界无法直接换算为精确 UTC。" } }
@@ -193,6 +198,10 @@
     "dsh:H017": {
       "baseRecordHash": "e264daa6eac43213c8137f918866a4db7e0ee12bea1a9f26cafd02e232f5aaf5",
       "recordHash": "91aa3d2d7628f90cf066b553e971b52d9ab9ea26115536e9d01cb9a33e396c1f"
+    },
+    "dsh:H018": {
+      "baseRecordHash": "c203b17f5f56bb8181c8c78e2d72b2460039c57fca545abe287f61e4e6d1bc87",
+      "recordHash": "e7cf2633b64f33907916f6ced5c5ff517ecfb3d51488f827ced7b304be8630fb"
     },
     "dsh:H021": {
       "baseRecordHash": "dc7c0a9913c0f48bc0c7d2200c34f13be0e2f27b4c1511993e406fcf3509ebc1",
