@@ -1,5 +1,15 @@
 # LuBirth 史料校正与公网验收
 
+## 同日后续发布 · 移动端留念
+
+从提交 `bcf1fc85` 发布 `lubirth-a45488085e539bab`。编辑时保留过渡画面，旧卡片不再提供大图链接、触屏保存或下载。新卡生成后，预览、大图和下载使用同一份最新图片。
+
+- 306 个 CDN 资源的摘要、缓存、跨域与媒体 Range 均通过，候选源站 4 个文件比对一致。正式切换后检查三个域名和 19 项跳转。主站 HTML 的 SHA-256 为 `e1c2b0cdabe805e3de45513a6c84393c0c8dc98e470bf1a3f4d3b22073eadf82`。
+- 在公网用 Chromium 模拟 390 像素手机触屏，修改地点显示，核对旧图失效、新图链接及 PNG 下载。未做实体手机验证。
+- 回退前先核对 `/www/wwwroot/lubirth-current` 指向本版，上一版为 `/www/wwwroot/lubirth-releases/lubirth-ace4812bbaab94d9/web`。下方是上一版的发布记录。
+
+## 史料版本
+
 2026-12-14 从提交 `42ba12e32765c96d4f6bed1eb254e0cdeac39a20` 发布网页 `lubirth-ace4812bbaab94d9`。[主入口](https://aitoshuu.art/LuBirth/) 继续使用腾讯上海源站和既有公网路由。本轮冻结网页新增功能。史料依据、未决记录及小程序的独立状态见[收尾复核](../reviews/2026-12-14-verification.md)。
 
 ## 发布与复验
