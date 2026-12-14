@@ -15,7 +15,8 @@ export default function KeepsakeEditor({ draft, onBack, onClose, unified = false
   const [options, setOptions] = React.useState(() => initialCardOptions(draft));
   const [image, setImage] = React.useState<ImageResult | null>(null);
   const current = image?.options === options && image.draftId === draft.id ? image : null;
-  // Leave the last preview in place during edits. Only the current one can be saved.
+  // Keep the previous frame during edits, but never offer it for saving.
+  const fullImage = format === 'original' ? draft.sceneImage : current?.url;
   React.useEffect(() => () => { if (image) URL.revokeObjectURL(image.url); }, [image]);
   const [error, setError] = React.useState(''), [working, setWorking] = React.useState(false);
   const [retryToken, setRetryToken] = React.useState(0), [batchError, setBatchError] = React.useState('');
@@ -85,7 +86,9 @@ export default function KeepsakeEditor({ draft, onBack, onClose, unified = false
     <div className="keepsake-workspace">
       <section className="keepsake-preview" aria-label="纪念卡预览" aria-busy={working}>
         {format === 'original' ? <img src={draft.sceneImage} alt="已冻结的地月截图" />
-          : image && image.draftId === draft.id && !error && prepared ? <img src={image.url} alt={KEEPSAKE_TEMPLATES.find(template => template.id === image.options.templateId)!.text + ' · 地月纪念卡'} />
+          : image && image.draftId === draft.id && !error && prepared ? <img src={image.url}
+              aria-hidden={!current} style={current ? undefined : { pointerEvents: 'none', WebkitTouchCallout: 'none' }}
+              alt={KEEPSAKE_TEMPLATES.find(template => template.id === image.options.templateId)!.text + ' · 地月纪念卡'} />
           : <><img src={cardSceneImage(draft)} alt="已保留的纪念卡取景" /><p role="status">{error ? '纪念卡合成失败，取景已保留。' : !prepared ? '这套手写模板暂不可用，可选择其他寄语或保存原图。' : '正在合成纪念卡…'}</p></>}
       </section>
       <div className="keepsake-side"><section className="keepsake-controls" aria-label="纪念卡设置">
@@ -127,11 +130,11 @@ export default function KeepsakeEditor({ draft, onBack, onClose, unified = false
             : error && !working ? <button className="btn btn-primary" onClick={() => { setError(''); setWorking(true); setRetryToken(value => value + 1); }}>重试纪念卡</button>
             : <button className="btn btn-primary" disabled>{working ? '正在合成…' : '保存 PNG'}</button>}
           {format === 'card' && (error || !prepared) && <a className="btn" href={draft.sceneImage} download="LuBirth.png">保存原图</a>}
-          {format === 'card' && (zip ? <a className="btn" href={zip} download={`LuBirth-三套纪念卡-${draft.observation.civilDate}.zip`}>保存三套 ZIP</a>
+          {format === 'card' && (zip && current ? <a className="btn" href={zip} download={`LuBirth-三套纪念卡-${draft.observation.civilDate}.zip`}>保存三套 ZIP</a>
             : <button className="btn" disabled={!allPrepared || !current || working || !!error || !!batchProgress} onClick={saveAll}>{batchError ? '重试导出三套' : '导出三套'}</button>)}
           {format === 'card' && batchError && <p className="keepsake-error" role="alert">三套导出未完成：{batchError} 当前纪念卡仍可单独保存。</p>}
           {batchProgress > 0 && <><p role="status">正在准备第 {batchProgress} / 3 张</p><button className="btn" onClick={() => batch.current?.abort()}>取消</button></>}
-          {(image || format === 'original') && <p className="keepsake-note"><a href={format === 'original' ? draft.sceneImage : image!.url} target="_blank" rel="noreferrer">查看大图</a> · 手机上可长按预览图片保存</p>}
+          {fullImage && <p className="keepsake-note"><a href={fullImage} target="_blank" rel="noreferrer">查看大图</a> · 手机上可长按预览图片保存</p>}
         </div>
       </div>
     </div>
