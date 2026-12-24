@@ -23,6 +23,19 @@ export function overlapsFigure(rect: ScreenRect, polygon: ScreenPoint[], gap = 6
   });
 }
 
+function distanceToFigure([x, y]: ScreenPoint, figure: ScreenPoint[]) {
+  let nearest = Infinity;
+  for (let i = 0; i < figure.length; i++) {
+    const [ax, ay] = figure[i];
+    const [bx, by] = figure[(i + 1) % figure.length];
+    const dx = bx - ax, dy = by - ay;
+    const lengthSquared = dx * dx + dy * dy;
+    const fraction = lengthSquared ? Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / lengthSquared)) : 0;
+    nearest = Math.min(nearest, Math.hypot(x - ax - fraction * dx, y - ay - fraction * dy));
+  }
+  return nearest;
+}
+
 /** Screen labels move into nearby negative space; stars and figure registration never move. */
 export function layoutSkyLabels(labels: LabelCandidate[], viewport: { width: number; height: number },
   obstructions: ScreenRect[], limit: number, previous: ReadonlyMap<string, PlacedLabel> = new Map(),
@@ -67,8 +80,9 @@ export function layoutSkyLabels(labels: LabelCandidate[], viewport: { width: num
     // A fixed portrait disc can cover an otherwise valid caption anchor. Offer
     // nearby edges before giving up, while keeping the caption tied to its stars.
     const anchor=options[0];
+    const figureSlots = [...options];
     obstructions.forEach((obstacle,index)=>{
-      if(!rectsOverlap(anchor,obstacle,10))return;
+      if(!figureSlots.some(option=>rectsOverlap(option,obstacle,10)))return;
       options.push({x:anchor.x,y:obstacle.y+obstacle.h+12,w,h,slot:`obstacle-${index}-below`},
         {x:obstacle.x-w-12,y:anchor.y,w,h,slot:`obstacle-${index}-left`},
         {x:obstacle.x+obstacle.w+12,y:anchor.y,w,h,slot:`obstacle-${index}-right`},
@@ -77,11 +91,39 @@ export function layoutSkyLabels(labels: LabelCandidate[], viewport: { width: num
     options.push(...edgeSlots);
     const oldSlot=previous.get(label.id)?.slot;
     const stable=options.find(o=>o.slot===oldSlot);
-    const candidates=stable ? [stable,...options.filter(o=>o!==stable)] : options;
-    const chosen=candidates.find(r=>inside(r) && Math.hypot(r.x+r.w/2-x,r.y+r.h/2-y)<=maxTravel
+    const placedRects = [...placed.values()];
+    const fits = (r: PlacedLabel) => inside(r) && Math.hypot(r.x+r.w/2-x,r.y+r.h/2-y)<=maxTravel
       && !obstructions.some(o=>rectsOverlap(r,o,10))
-      && ![...placed.values()].some(o=>rectsOverlap(r,o,8))
-      && !envelopes.some(({p,bounds})=>rectsOverlap(r,bounds,6)&&overlapsFigure(r,p)));
+      && !placedRects.some(o=>rectsOverlap(r,o,8))
+      && !envelopes.some(({p,bounds})=>rectsOverlap(r,bounds,6)&&overlapsFigure(r,p));
+    let chosen: PlacedLabel | undefined;
+    const figure = label.figure;
+    if (figure && ((viewport.width < 600 && label.priority >= 70) || label.priority === 90)) {
+      const feasible = options.filter(fits);
+      if (!feasible.length) continue;
+      const midline = options.find(option => option.slot === 'right')?.y ?? y - h / 2;
+      const neighbors = envelopes.filter(({ p }) => p !== figure);
+      const ranked = feasible.map(option => {
+        const center: ScreenPoint = [option.x + w / 2, option.y + h / 2];
+        const own = distanceToFigure(center, figure);
+        let other = own + 16;
+        for (const { p, bounds } of neighbors) {
+          const dx = Math.max(0, bounds.x - center[0], center[0] - bounds.x - bounds.w);
+          const dy = Math.max(0, bounds.y - center[1], center[1] - bounds.y - bounds.h);
+          if (dx * dx + dy * dy < other * other) {
+            other = Math.min(other, distanceToFigure(center, p));
+          }
+        }
+        const side = /^(left|right)(-|$)/.test(option.slot);
+        const midlineOffset = Math.abs(option.y - midline);
+        const score = own + Math.max(0, own + 16 - other) * 2 + (side ? midlineOffset * .32 : 36);
+        return { option, score };
+      }).sort((a, b) => a.score - b.score);
+      const prior = ranked.find(({ option }) => option === stable);
+      chosen = prior && prior.score <= ranked[0].score + 10 ? prior.option : ranked[0].option;
+    } else {
+      chosen = stable && fits(stable) ? stable : options.find(fits);
+    }
     if(!chosen)continue;
     placed.set(label.id,chosen);if(!label.cardinal)count++;
   }

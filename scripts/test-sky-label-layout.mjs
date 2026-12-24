@@ -52,6 +52,30 @@ test('A primary mansion caption can slide along its figure edge past a nearby ob
   assert.equal(layoutSkyLabels([{...label,priority:10}],viewport,obstructions,6).size,0);
   assert.equal(layoutSkyLabels([label],viewport,obstructions,6,new Map([[label.id,placed]])).get(label.id).slot,placed.slot);
 });
+test('Narrow primary captions favor their own silhouette when figures are staggered',()=>{
+  const viewport={width:390,height:844};
+  const figures=[
+    [[160,388],[211,395],[218,438],[175,447]],
+    [[237,435],[326,451],[350,540],[252,557]],
+  ];
+  const labels=figures.map((figure,i)=>({id:String(i),anchor:i?[246,541]:[184,442],w:58,h:44,priority:70,figure}));
+  const placed=layoutSkyLabels(labels,viewport,[],6);
+  const ghost=placed.get('0'), willow=placed.get('1');
+  assert.ok(ghost && willow);
+  assert.match(ghost.slot,/^left/);
+  assert.match(willow.slot,/^left/);
+  assert.ok(Math.abs(ghost.y + ghost.h / 2 - 417) < 20);
+  assert.ok(Math.abs(willow.y + willow.h / 2 - 496) <= 24);
+});
+test('A lower-edge figure caption stays above the narrow date row',()=>{
+  const viewport={width:390,height:844};
+  const dateRow={x:0,y:780,w:390,h:64};
+  const figure=[[175,801],[315,800],[350,900],[186,902]];
+  const label={id:'kang',anchor:[272,851],w:58,h:44,priority:70,figure};
+  const placed=layoutSkyLabels([label],viewport,[dateRow],6).get(label.id);
+  assert.ok(placed);
+  assert.ok(placed.y + placed.h <= dateRow.y - 10);
+});
 test('Small camera changes retain a valid caption side instead of jumping between positions',()=>{
   const figure=[[130,100],[230,100],[230,250],[130,250]];
   const before=new Map([['a',{x:242,y:153,w:52,h:44,slot:'right'}]]);

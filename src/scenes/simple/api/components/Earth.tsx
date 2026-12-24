@@ -295,7 +295,8 @@ export function Earth({
         cloudShadowStrength: { value: cloudShadowStrength ?? 0.4 },
         enableCloudShadow: { value: enableCloudShadow && !!cloudShadowMap ? 1 : 0 },
         weather: { value: new THREE.Vector4() },
-        cloudField: { value: new THREE.Vector3() },
+        // Texture upgrades can replace the material between frames, even while motion is paused.
+        cloudField: { value: new THREE.Vector3(0, 0, cloudShell?.drift.current ?? 0) },
         moonHaze: { value: new THREE.Vector4() },
         // DEM地形参数 - 只要有高度贴图就启用DEM法线计算
         enableDEMNormal: { value: earthDisplacement ? 1 : 0 },
@@ -736,7 +737,11 @@ export function Earth({
           // 渐变颜色：从边缘的亮蓝到中心的深蓝
           vec3 innerColor = mix(vec3(.46, .72, .95), vec3(.87, .66, .49), dusk * .58);
           vec3 outerColor = mix(vec3(.11, .27, .51), vec3(.36, .29, .35), dusk * .58);
-          vec3 rimColor = mix(outerColor, innerColor, innerRim) * rimEffect;
+          vec3 rimTint = mix(outerColor, innerColor, innerRim);
+          float viewCosine = dot(normalize(vNormalW), normalize(vViewW));
+          float thinLimb = 1.0 - smoothstep(.025, .21, viewCosine);
+          rimTint = mix(rimTint, vec3(.97, .51, .31), dusk * thinLimb * .55);
+          vec3 rimColor = rimTint * rimEffect;
           
           vec3 finalColor = dayCol + nightCol + nightGlowCol + nightEarthCol + liftCol + specCol + tintCol;
           #ifdef CLOUD_SAMPLES

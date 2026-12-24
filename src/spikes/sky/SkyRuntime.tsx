@@ -166,11 +166,21 @@ export function SkyRuntime({ view, revision, labels, overlay, measuring, ground,
       if (perspective.fov !== v.fov) { perspective.fov = v.fov; perspective.updateProjectionMatrix(); }
       const az = THREE.MathUtils.degToRad(v.azimuth), alt = THREE.MathUtils.degToRad(v.altitude);
       camera.lookAt(Math.sin(az) * Math.cos(alt), Math.sin(alt), -Math.cos(az) * Math.cos(alt)); camera.updateMatrixWorld();
+      const narrow = size.width < 600;
+      const canvasBounds = gl.domElement.getBoundingClientRect();
       const obstructions = Array.from(document.querySelectorAll('.sky-dock, .sky-heading, .sky-footer, [data-sky-obstruction]'))
-        .filter(element=>getComputedStyle(element).visibility!=='hidden').map(element => element.getBoundingClientRect())
-        .filter(r=>r.width>0 && r.height>0).map(r=>({x:r.left,y:r.top,w:r.width,h:r.height}));
+        .filter(element=>getComputedStyle(element).visibility!=='hidden').flatMap(element => {
+          const rect = element.getBoundingClientRect();
+          if (!rect.width || !rect.height) return [];
+          const y = rect.top - canvasBounds.top;
+          // Keep the date on its own row on narrow screens.
+          if (narrow && element.classList.contains('experience-observation')) {
+            return [{ x: 0, y, w: size.width, h: Math.max(rect.height, size.height - y) }];
+          }
+          return [{ x: rect.left - canvasBounds.left, y, w: rect.width, h: rect.height }];
+        });
       if (moonBounds) obstructions.push(moonBounds);
-      const narrow = size.width < 600, candidates: LabelCandidate[]=[],figures: ScreenPoint[][]=[];
+      const candidates: LabelCandidate[]=[],figures: ScreenPoint[][]=[];
       for (const label of labels) {
         const el = nodes.current.get(label.id); if (!el) continue;
         projected.set(...label.position).multiplyScalar(100).project(camera);

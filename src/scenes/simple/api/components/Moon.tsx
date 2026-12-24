@@ -650,7 +650,9 @@ export function Moon({
               float terrain = sqrt(max(albedo, 0.));
               float limb = .45 + .55 * smoothstep(0., .8, emission);
               float darkFace = 1. - smoothstep(-edge, 0., signedNdl);
-              float earthshine = min(.20, (20. + 10. * portraitTone) * nightLift * earthshinePhase * terrain * limb * darkFace);
+              float crescent = smoothstep(.5, .8, 1. - fullness);
+              float earthshineGain = 20. + (10. + 1.6 * crescent) * portraitTone;
+              float earthshine = min(.20, earthshineGain * nightLift * earthshinePhase * terrain * limb * darkFace);
               gl_FragColor.rgb += earthshine * vec3(.72, .84, 1.);
             }
             // Scattered light is in front of an opaque disk that still blocks background objects.

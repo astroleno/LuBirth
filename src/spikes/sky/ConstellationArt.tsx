@@ -12,8 +12,8 @@ const urls = import.meta.glob([
 ], { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 export const artworkUrl = (file: string) => urls['./data/' + file];
 
-export function ConstellationArt({ image, frame, ground, daylight, preferMobile, opacity = .24, lineArt = false }: {
-  image: SkyIllustration; frame: SkyFrame; ground: boolean; daylight: number; preferMobile: boolean; opacity?: number; lineArt?: boolean;
+export function ConstellationArt({ image, frame, ground, daylight, preferMobile, opacity = .24, lineArt = false, strokeDepth = 0 }: {
+  image: SkyIllustration; frame: SkyFrame; ground: boolean; daylight: number; preferMobile: boolean; opacity?: number; lineArt?: boolean; strokeDepth?: number;
 }) {
   const { invalidate, gl, camera } = useThree();
   const url = artworkUrl(image.file);
@@ -50,9 +50,28 @@ export function ConstellationArt({ image, frame, ground, daylight, preferMobile,
   const material = useMemo(() => new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, depthTest: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
     uniforms: { artwork: { value: null }, ground: { value: 1 }, daylight: { value: 1 }, opacity: { value: .24 },
-      lineArt: { value: 0 }, ink: { value: new THREE.Color('#e5ddc9') } },
+      lineArt: { value: 0 }, strokeDepth: { value: 0 }, ink: { value: new THREE.Color('#e5ddc9') } },
     vertexShader: 'varying vec2 imageUV; varying float altitude; void main(){ imageUV=uv; altitude=position.y; gl_Position=projectionMatrix*modelViewMatrix*vec4(position*100.0,1.0); }',
-    fragmentShader: 'uniform sampler2D artwork; uniform float ground; uniform float daylight; uniform float opacity; uniform float lineArt; uniform vec3 ink; varying vec2 imageUV; varying float altitude; void main(){ if(ground>.5 && altitude<0.0) discard; vec4 paint=texture2D(artwork,imageUV); gl_FragColor=vec4(mix(paint.rgb,ink,lineArt),paint.a*opacity*daylight);\n#include <colorspace_fragment>\n}',
+    fragmentShader: `
+      uniform sampler2D artwork;
+      uniform float ground;
+      uniform float daylight;
+      uniform float opacity;
+      uniform float lineArt;
+      uniform float strokeDepth;
+      uniform vec3 ink;
+      varying vec2 imageUV;
+      varying float altitude;
+      void main() {
+        if (ground > .5 && altitude < 0.0) discard;
+        vec4 paint = texture2D(artwork, imageUV);
+        // The strongest strokes define the figure. Keep finer folds visible in a softer tone.
+        float weight = smoothstep(.14, .64, paint.a);
+        vec3 stroke = ink * mix(1.0, mix(.78, 1.08, weight), strokeDepth);
+        gl_FragColor = vec4(mix(paint.rgb, stroke, lineArt), paint.a * opacity * daylight);
+        #include <colorspace_fragment>
+      }
+    `,
   }), []);
   useEffect(() => () => { geometry?.dispose(); }, [geometry]);
   useEffect(() => () => {
@@ -85,6 +104,7 @@ export function ConstellationArt({ image, frame, ground, daylight, preferMobile,
   material.uniforms.ground.value = ground ? 1 : 0;
   material.uniforms.daylight.value = daylight;
   material.uniforms.lineArt.value = lineArt ? 1 : 0;
+  material.uniforms.strokeDepth.value = strokeDepth;
   useFrame(() => {
     const progress = revealStart.current ? Math.min(1, (performance.now() - revealStart.current) / 180) : 1;
     material.uniforms.opacity.value = opacity * progress;

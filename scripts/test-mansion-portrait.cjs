@@ -46,17 +46,37 @@ async function check(browser, width) {
       return box.height > 0 && box.top >= tabs.bottom - 1 && box.bottom <= panel.bottom + 1;
     });
     await press('全部二十八宿');
+    const spatial = () => page.evaluate(() => window.getLuBirthSkySpatialState());
+    const before = await spatial();
     await press('同看心月狐与尾火虎');
     await page.waitForTimeout(3200);
     await shot('pair');
     assert.ok(await page.locator('#experience-panel').isHidden(), 'Outer panel should close');
+    const demo = await spatial();
+    assert.equal(demo.ground, false);
+    assert.equal(demo.key, before.key);
+    const notice = page.locator('.sky-pair-notice:visible');
+    assert.match(await notice.innerText(), /地平线/);
+    const banner = await notice.boundingBox();
+    assert.ok(banner && banner.x >= 0 && banner.x + banner.width <= width);
     for (const name of ['心月狐', '尾火虎']) {
       const box = await page.locator('.sky-labels').getByText(name, { exact: true }).boundingBox();
       assert.ok(box && box.x >= 0 && box.x + box.width <= width && box.y >= 0 && box.y + box.height <= viewport.height, name);
+      assert.ok(box.y >= banner.y + banner.height || box.x + box.width <= banner.x ||
+        box.x >= banner.x + banner.width || box.y + box.height <= banner.y, name + ' clear of notice');
     }
+    await press('恢复原观测视野');
+    await page.waitForFunction(() => window.getLuBirthSkySpatialState().skyReady && !document.querySelector('.sky-pair-notice'));
+    await page.waitForTimeout(700);
+    const restored = await spatial();
+    assert.equal(restored.key, before.key);
+    assert.equal(restored.ground, before.ground);
+    assert.equal(restored.cameraFov, before.cameraFov);
+    assert.ok(restored.cameraQuaternion.every((n, i) => Math.abs(n - before.cameraQuaternion[i]) < 1e-6));
+    await shot('restored');
     assert.ok(fits, 'Full portrait should be visible on entry');
     assert.deepEqual(errors, []);
-    console.log('PASS', width, 'catalog, portrait, pair and labels');
+    console.log('PASS', width, 'catalog, portrait, pair, labels and return');
   } finally { await page.close(); }
 }
 
