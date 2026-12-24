@@ -87,7 +87,8 @@ export function AtmosphereEffects({
           
           // Fresnel计算：视角与法线的夹角（视空间）
           vec3 viewNormal = normalize(normalMatrix * normal);
-          vFresnel = pow(1.0 - max(dot(viewNormal, vViewDirection), 0.0), 2.0);
+          // BackSide keeps outward normals, so the signed cosine is negative.
+          vFresnel = pow(1.0 - clamp(abs(dot(viewNormal, vViewDirection)), 0.0, 1.0), 2.0);
           
           // 高度计算：从offset位置(0)到高空(1)的渐变，使用动态厚度
           // offset参数让大气辉光从地表向内偏移开始发光，用于填补高度贴图调整后的空隙
@@ -263,7 +264,8 @@ export function AtmosphereEffects({
           
           // Fresnel计算（视空间）
           vec3 viewNormal = normalize(normalMatrix * normal);
-          vFresnel = pow(1.0 - max(dot(viewNormal, vViewDirection), 0.0), 2.0);
+          // BackSide keeps outward normals, so the signed cosine is negative.
+          vFresnel = pow(1.0 - clamp(abs(dot(viewNormal, vViewDirection)), 0.0, 1.0), 2.0);
           
           gl_Position = projectionMatrix * mvPosition;
         }

@@ -281,6 +281,8 @@ export function Earth({
         dispMid: { value: displacementMid ?? 0.5 },
         dispContrast: { value: displacementContrast ?? 1.0 },
         earthRadius: { value: size },
+        demTexel: { value: new THREE.Vector2(1 / (earthDisplacement?.image?.width || 1),
+          1 / (earthDisplacement?.image?.height || 1)) },
         // 大气弧光参数
         rimStrength: { value: rimStrength },
         rimWidth: { value: rimWidth },
@@ -373,9 +375,19 @@ export function Earth({
         #include <common>
         #include <lights_pars_begin>
         
+        uniform float earthRadius;
+        uniform vec2 demTexel;
+
+        // The upright sphere's U and V axes point east and north respectively.
+        mat3 terrainFrame(vec3 up) {
+          vec3 east = vec3(up.z, 0.0, -up.x);
+          east = length(east) > 1e-5 ? normalize(east) : vec3(1.0, 0.0, 0.0);
+          return mat3(east, cross(up, east), up);
+        }
+
         // DEM法线计算 - Sobel边缘检测
         vec3 calculateDEMNormal(vec2 uv, sampler2D heightMap, float strength) {
-          vec2 texelSize = vec2(1.0 / 8192.0, 1.0 / 4096.0); // 假设8K贴图
+          vec2 texelSize = demTexel;
           
           // Sobel算子
           float h00 = texture2D(heightMap, uv + texelSize * vec2(-1.0, -1.0)).r;
@@ -395,37 +407,39 @@ export function Earth({
           dx = sign(dx) * pow(abs(dx), 1.2); // 降低幂次，减少对比度
           dy = sign(dy) * pow(abs(dy), 1.2);
           
-          // 转换为法线 (Y-up坐标系)，降低强度
-          vec3 normal = normalize(vec3(-dx * strength * 0.5, 1.0, -dy * strength * 0.5)); // 降低强度系数
-          return normal;
+          // A flat height field must leave the radial surface normal unchanged.
+          return normalize(vec3(-0.5 * strength * vec2(dx, dy), 1.0));
         }
-        
-        // 地形阴影(AO)计算 - 环境光遮蔽，基于高度差
 
-        // 地形投影(方向性)计算 - 基于光照方向
-        float calculateDirectionalShadow(vec2 uv, vec3 lightDir, vec3 normal, sampler2D heightMap, int steps, float stepDistance, float softness, float sharpness, float contrast) {
-          if (steps <= 0) return 1.0;
-          
+        float calculateDirectionalShadow(vec2 uv, vec3 lightDir, vec3 normal, sampler2D heightMap,
+            int steps, float heightScale, float softness, float sharpness, float contrast) {
+          vec3 localSun = lightDir * terrainFrame(normal);
+          float horizontal = length(localSun.xy);
+          float latitudeScale = length(normal.xz);
+          if (heightScale <= 0.0 || localSun.z < 0.0 || horizontal < 1e-5 || latitudeScale < 1e-5) return 1.0;
+
+          // Angular distance per texel on an equirectangular map, in local east/north.
+          vec2 angularTexel = demTexel * vec2(6.2831853 * latitudeScale, 3.14159265);
+          vec2 texels = (localSun.xy / horizontal) / angularTexel;
+          float angularStep = 1.0 / length(texels);
+          vec2 stepUV = texels * angularStep * demTexel;
+          float rise = localSun.z / horizontal;
           float currentHeight = texture2D(heightMap, uv).r;
-          float shadow = 1.0;
           float maxBlockage = 0.0;
-          
-          // 计算光照在UV空间的投影方向
-          // 考虑光照的仰角，投影会更长
-          float lightElevation = asin(lightDir.y); // 光照仰角
-          float projectionLength = 1.0 / max(abs(cos(lightElevation)), 0.1); // 投影长度修正
-          vec2 lightDirUV = normalize(lightDir.xz) * stepDistance * projectionLength;
-          
-          // 沿光照方向采样，检查是否有遮挡
           for (int i = 1; i <= steps; i++) {
-            if (i > steps) break;
-            
-            vec2 sampleUV = uv + lightDirUV * float(i);
-            float sampleHeight = texture2D(heightMap, sampleUV).r;
-            
-            // 计算光线在采样点应该达到的高度（考虑光照角度）
-            float rayHeight = currentHeight + float(i) * stepDistance * tan(lightElevation) * 2.0;
-            
+            float arc = float(i) * angularStep;
+            // Account for the surface falling away beneath a near-horizontal ray.
+            float rayHeight = currentHeight + arc * (rise + 0.5 * arc) / heightScale;
+            if (rayHeight >= 1.0) break;
+            vec2 sampleUV = uv + stepUV * float(i);
+            if (sampleUV.y < 0.0 || sampleUV.y > 1.0) break;
+            sampleUV.x = fract(sampleUV.x);
+            #if __VERSION__ >= 300
+              float sampleHeight = textureLod(heightMap, sampleUV, 0.0).r;
+            #else
+              float sampleHeight = texture2D(heightMap, sampleUV).r;
+            #endif
+
             // 如果地形高于光线高度，产生阴影
             if (sampleHeight > rayHeight) {
               float heightDiff = sampleHeight - rayHeight;
@@ -444,7 +458,7 @@ export function Earth({
           float shadowFactor = 1.0 - smoothstep(0.0, 1.0, normalFactor); // 背光面更暗
           
           // 应用对比度参数
-          shadow = 1.0 - clamp(maxBlockage * shadowFactor, 0.0, 0.8); // 限制最大阴影强度
+          float shadow = 1.0 - clamp(maxBlockage * shadowFactor, 0.0, 0.8); // 限制最大阴影强度
           shadow = pow(shadow, 1.0 / contrast); // 应用对比度：值越小对比度越强
           
           return max(shadow, 0.15); // 确保最小亮度
@@ -566,16 +580,8 @@ export function Earth({
           // DEM法线计算 - 基于高度贴图的地形法线
           if (enableDEMNormal == 1) {
             vec3 demNormal = calculateDEMNormal(vUv, displacementMap, demNormalStrength);
-            // 将DEM法线从切线空间转换到世界空间
-            vec3 dp1 = dFdx(vWorldPos);
-            vec3 dp2 = dFdy(vWorldPos);
-            vec2 duv1 = dFdx(vUv);
-            vec2 duv2 = dFdy(vUv);
-            vec3 t = normalize(dp1 * duv2.y - dp2 * duv1.y);
-            vec3 b = normalize(cross(n, t));
-            mat3 tbn = mat3(t, b, n);
-            vec3 demNormalWorld = normalize(tbn * demNormal);
-            
+            vec3 demNormalWorld = terrainFrame(n) * demNormal;
+
             // 混合DEM法线与现有法线
             n = normalize(mix(n, demNormalWorld, demNormalWeight));
           }
@@ -605,8 +611,8 @@ export function Earth({
           }
           
           // 地形投影(方向性) - 基于光照方向，独立计算
-          if (enableDirectionalShadow == 1) {
-            directionalShadow = calculateDirectionalShadow(vUv, lightDir, n, displacementMap, 16, 0.1, directionalShadowSoftness, directionalShadowSharpness, directionalShadowContrast);
+          if (enableDirectionalShadow == 1 && hasDisp == 1) {
+            directionalShadow = calculateDirectionalShadow(vUv, normalize(lightDir), normalize(vNormalW), displacementMap, 16, dispScale / earthRadius, directionalShadowSoftness, directionalShadowSharpness, directionalShadowContrast);
             directionalShadow = mix(1.0, directionalShadow, directionalShadowStrength);
           }
           
@@ -754,8 +760,8 @@ export function Earth({
           } else if (debugMode == 4) {
             // 显示地形投影(方向性)强度
             float shadowStrength = 1.0;
-            if (enableDirectionalShadow == 1) {
-              float directionalShadow = calculateDirectionalShadow(vUv, lightDir, n, displacementMap, 16, 0.1, directionalShadowSoftness, directionalShadowSharpness, directionalShadowContrast);
+            if (enableDirectionalShadow == 1 && hasDisp == 1) {
+              float directionalShadow = calculateDirectionalShadow(vUv, normalize(lightDir), normalize(vNormalW), displacementMap, 16, dispScale / earthRadius, directionalShadowSoftness, directionalShadowSharpness, directionalShadowContrast);
               shadowStrength = directionalShadow;
             }
             gl_FragColor = vec4(vec3(1.0 - shadowStrength), 1.0); // 方向性投影强度（黑色表示强投影）
@@ -895,6 +901,9 @@ export function Earth({
         // 置换相关
         if (earthDNMaterial.uniforms.displacementMap) {
           earthDNMaterial.uniforms.displacementMap.value = earthDisplacement ?? SOLID.zeroLinear;
+          earthDNMaterial.uniforms.demTexel.value.set(1 / (earthDisplacement?.image?.width || 1),
+            1 / (earthDisplacement?.image?.height || 1));
+          earthDNMaterial.uniforms.earthRadius.value = size;
         }
         if (earthDNMaterial.uniforms.dispScale) {
           earthDNMaterial.uniforms.dispScale.value = (displacementScaleRel ?? 0) * size;
