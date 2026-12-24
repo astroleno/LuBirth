@@ -104,8 +104,8 @@ export default function App() {
     [observer, celestial]);
   const forecast = state.current.source.kind === 'forecast';
   const scope = forecast ? 'forecast' : state.current.source.kind === 'history' ? 'history' : 'personal';
-  const [forecastPlacement, setForecastPlacement] = React.useState<MoonPlacement>('physical');
-  const skyPlacement = almanac ? 'physical' : forecast ? forecastPlacement : state.moonPlacement;
+  const [skyMoon, setSkyMoon] = React.useState<MoonPlacement>('physical');
+  const skyPlacement = almanac ? 'physical' : skyMoon;
   const earthViews = React.useRef<Partial<Record<typeof scope, EarthViewState>>>({});
   const skyViews = React.useRef<Partial<Record<typeof scope, SkyViewState>>>({});
   const saveEarthView = React.useCallback((value: EarthViewState) => { earthViews.current[scope] = value; setEarthHidden(value.uiHidden); }, [scope]);
@@ -162,7 +162,6 @@ export default function App() {
   const enterComparison = React.useCallback((observation: Observation) => {
     if (view === 'earth' && state.current.source.kind !== 'example') hold();
     if (observation.source.kind === 'forecast') {
-      setForecastPlacement('physical');
       journeyStore.showForecast(observation);
     } else journeyStore.enterHistory(observation);
     setLastComparison(observation);
@@ -179,23 +178,21 @@ export default function App() {
     setEarthHidden(true); setPanel(null); setView('earth');
   }, []);
   const enterSky = React.useCallback(() => {
+    if (view === 'sky') return;
     setSkyImmersed(earthHidden);
-    if (forecast) setForecastPlacement('physical');
-    const followMoon = earthHidden && state.current.source.kind !== 'example'
-      && apparentHorizonDisk(observer.moon).visibility !== 'below';
+    setSkyMoon('physical');
+    const followMoon = apparentHorizonDisk(observer.moon).visibility !== 'below';
     setTransfer(forecast || followMoon ? createViewTransfer(state.current, 'locate-target', 'body:moon')
       : createViewTransfer(state.current, 'birth-point'));
     setPanel(null); setView('sky');
-  }, [earthHidden, state.current, forecast, observer]);
+  }, [view, earthHidden, state.current, forecast, observer]);
   const locateMoon = React.useCallback(() => {
-    journeyStore.setMoonPlacement('physical');
+    setSkyMoon('physical');
     setTransfer(createViewTransfer(state.current, 'locate-target', 'body:moon')); setPanel(null); setView('sky');
-  }, [state.current]);
-  const showSky = React.useCallback(() => {
-    setTransfer(createViewTransfer(state.current, 'navigation')); setSkyImmersed(false); setView('sky');
   }, [state.current]);
   const showEarth = React.useCallback(() => {
     if (view === 'earth') return;
+    journeyStore.setMoonPlacement('portrait');
     setEarthPresented(null);
     setPanel(null); setView('earth');
   }, [view]);
@@ -292,7 +289,7 @@ export default function App() {
                 chrome={sceneUI} onUIReady={registerEarthUI} onPresented={onEarthPresented} />
                 : <SkyView key={scope} immersed={skyImmersed} trace={almanac ? trace : undefined} observation={observation}
                   birthSky={birthSky} cultureVersion={state.culture} onCultureChange={journeyStore.setCulture}
-                  celestial={celestial} moonPlacement={skyPlacement} onMoonPlacementChange={forecast ? setForecastPlacement : journeyStore.setMoonPlacement} entryTransfer={transfer}
+                  celestial={celestial} moonPlacement={skyPlacement} onMoonPlacementChange={setSkyMoon} entryTransfer={transfer}
                   onEditObservation={() => openPanel('birth')} initialState={skyViews.current[scope]} onStateChange={saveSkyView} chrome={sceneUI} />}
             </React.Suspense>
           </div>
@@ -305,7 +302,7 @@ export default function App() {
         {!immersed && <><span className="experience-brand">LuBirth</span>
           <nav aria-label="观看方式" className="experience-views">
             <button aria-current={view === 'earth' ? 'page' : undefined} onClick={showEarth}>地月</button>
-            <button aria-current={view === 'sky' ? 'page' : undefined} onClick={showSky}>观天</button>
+            <button aria-current={view === 'sky' ? 'page' : undefined} onClick={enterSky}>观天</button>
           </nav></>}
         <div className="experience-toolbar-actions">
           {!immersed && <button ref={exploreButton} className={promptBirth ? 'experience-enter-time' : undefined}

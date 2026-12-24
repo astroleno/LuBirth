@@ -36,8 +36,7 @@ export function createJourneyStore(ports: { session?: StoragePort; preferences?:
       const saved = JSON.parse(value);
       if (!CULTURE_VERSIONS.includes(saved.culture) || !Array.isArray(saved.favorites)
         || saved.favorites.some((id: unknown) => !isHistoryRecordId(id))) throw new Error('Invalid preferences');
-      state = { ...state, culture: saved.culture, favorites: [...new Set<string>(saved.favorites)],
-        moonPlacement: saved.moonPlacement === 'physical' ? 'physical' : 'portrait' };
+      state = { ...state, culture: saved.culture, favorites: [...new Set<string>(saved.favorites)] };
     }
   } catch { state.storageWarning = '本机偏好未能读取，收藏仍可在当前页面使用。'; }
 
@@ -45,7 +44,7 @@ export function createJourneyStore(ports: { session?: StoragePort; preferences?:
     state = next;
     try { ports.session?.setItem(SESSION_KEY, JSON.stringify({ current: state.current, birth: state.birth, beforeHistory: state.beforeHistory })); }
     catch { state = { ...state, storageWarning: '浏览器未允许保存观察信息；当前页面仍可使用。' }; }
-    try { ports.preferences?.setItem(PREF_KEY, JSON.stringify({ culture: state.culture, favorites: state.favorites, moonPlacement: state.moonPlacement })); }
+    try { ports.preferences?.setItem(PREF_KEY, JSON.stringify({ culture: state.culture, favorites: state.favorites })); }
     catch { state = { ...state, storageWarning: '浏览器未允许保存收藏与偏好；当前页面仍可使用。' }; }
     listeners.forEach(listener => listener());
   };
@@ -55,23 +54,23 @@ export function createJourneyStore(ports: { session?: StoragePort; preferences?:
     setBirth(observation: Observation) {
       const parsed = readObservation(observation);
       if (!parsed || parsed.source.kind !== 'birth') throw new Error('Expected a valid personal observation');
-      publish({ ...state, current: parsed, birth: parsed, beforeHistory: null });
+      publish({ ...state, current: parsed, moonPlacement: 'portrait', birth: parsed, beforeHistory: null });
     },
     showForecast(observation: Observation) {
       const parsed = readObservation(observation);
       if (!state.birth || parsed?.source.kind !== 'forecast'
         || parsed.observer.latitude !== state.birth.observer.latitude
         || parsed.observer.longitude !== state.birth.observer.longitude) throw new Error('未来月位与出生地不匹配。');
-      publish({ ...state, current: parsed, beforeHistory: null });
+      publish({ ...state, current: parsed, moonPlacement: 'portrait', beforeHistory: null });
     },
     enterHistory(observation: Observation) {
       const parsed = readObservation(observation);
       if (!parsed || parsed.source.kind !== 'history' || !parsed.source.recordId) throw new Error('Expected a resolved historical demonstration');
-      publish({ ...state, current: parsed, beforeHistory: state.current.source.kind === 'history' ? state.beforeHistory : state.current });
+      publish({ ...state, current: parsed, moonPlacement: 'portrait', beforeHistory: state.current.source.kind === 'history' ? state.beforeHistory : state.current });
     },
     returnToPersonal() {
       const previous = state.birth || state.beforeHistory;
-      if (previous) publish({ ...state, current: previous, beforeHistory: null });
+      if (previous) publish({ ...state, current: previous, moonPlacement: 'portrait', beforeHistory: null });
     },
     setCulture(culture: CultureVersion) {
       if (!CULTURE_VERSIONS.includes(culture)) throw new Error('Unknown culture version');

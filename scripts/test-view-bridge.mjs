@@ -51,21 +51,21 @@ try {
     assert.equal(O.readObservation({...value,clock:'21:00'}),null);
     assert.equal(O.readObservation({...value,source:{...value.source,recordKind:'birth'}}),null);
   });
-  test('portrait is default, physical persists, bad Moon preference retains other preferences',()=>{
+  test('new visits open centered portraits and retain culture and favorites',()=>{
     const session=memory(), preferences=memory(), store=createJourneyStore({session,preferences});
     assert.equal(store.getSnapshot().moonPlacement,'portrait');
     store.setCulture('yuan');store.toggleFavorite(event.id);store.setMoonPlacement('physical');
-    assert.equal(createJourneyStore({session,preferences}).getSnapshot().moonPlacement,'physical');
-    preferences.setItem('lubirth.history-preferences.v1',JSON.stringify({culture:'yuan',favorites:[event.id],moonPlacement:'invalid'}));
+    assert.equal(createJourneyStore({session,preferences}).getSnapshot().moonPlacement,'portrait');
+    preferences.setItem('lubirth.history-preferences.v1',JSON.stringify({culture:'yuan',favorites:[event.id],moonPlacement:'physical'}));
     const restored=createJourneyStore({session,preferences}).getSnapshot();
     assert.equal(restored.moonPlacement,'portrait');assert.equal(restored.culture,'yuan');assert.deepEqual(restored.favorites,[event.id]);
   });
-  test('history return and target transfers preserve personal state and Moon preference',()=>{
+  test('history return restores personal state and centered portrait',()=>{
     const store=createJourneyStore(), before=store.getSnapshot().current;
     store.setMoonPlacement('physical');store.enterHistory(choose(event,P.resolveHistoryChoices(event)));
     const transfer=V.createViewTransfer(store.getSnapshot().current,'locate-target','body:moon');
     assert.equal(transfer.observationKey,V.observationKey(store.getSnapshot().current));
-    store.returnToPersonal();assert.equal(store.getSnapshot().current.utc,before.utc);assert.equal(store.getSnapshot().moonPlacement,'physical');
+    store.returnToPersonal();assert.equal(store.getSnapshot().current.utc,before.utc);assert.equal(store.getSnapshot().moonPlacement,'portrait');
     assert.deepEqual(V.directionToSkyView([1,0,0],85),{azimuth:90,altitude:0,fov:85});
     assert.throws(()=>V.directionToSkyView([0,0,0]));assert.throws(()=>V.createViewTransfer(before,'locate-target'));
   });

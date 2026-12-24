@@ -407,11 +407,10 @@ function SceneContent({
     ? Math.sin(earthAngularRadius) / halfFovSlope
     : composition.earthSize * (profile.mobile && !isAlignedAndZoomed ? Math.min(1, frame.width / frame.height) : 1);
   // Look just above the sphere's tangent ray to put the horizon 61% down.
-  // A small horizontal lens shift moves the apex left of the Moon.
   const viewPitchDeg = examplePortrait
     ? THREE.MathUtils.radToDeg(earthAngularRadius + Math.atan(2 * (0.61 - 0.5) * halfFovSlope))
     : composition.cameraViewPitchDeg;
-  const lensShift = examplePortrait ? { x: (0.5 - 0.38) * size.width, y: 0 } : undefined;
+  const lensShift = examplePortrait ? { x: 0, y: 0 } : undefined;
   const moonRadius = examplePortrait
     ? Math.min(0.118, 0.22 * aspect) * composition.moonDistance * halfFovSlope
     : composition.moonRadius * (isAlignedAndZoomed ? 1.35 : 1);
@@ -419,7 +418,7 @@ function SceneContent({
   const moonTop = examplePortrait ? 0.30 * size.height
     : Math.max((1 - (composition.moonScreenY ?? 0.75)) * frame.height,
       profile.mobile && !uiHidden && !landscapePanel ? 76 + moonRadiusPixels : 0);
-  const moonScreenX = examplePortrait ? 0.67 : (composition.moonScreenX ?? 0.5) * frame.width / size.width;
+  const moonScreenX = (unified ? 0.5 : (composition.moonScreenX ?? 0.5)) * frame.width / size.width;
   
   const useShell = useMemo(() => unified && new URLSearchParams(location.search).get('clouds') !== 'legacy', [unified]);
   const cloudDrift = useMemo(() => ({ current: 0 }), [celestial.utc]);
