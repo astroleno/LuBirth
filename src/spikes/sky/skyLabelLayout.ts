@@ -37,6 +37,7 @@ export function layoutSkyLabels(labels: LabelCandidate[], viewport: { width: num
     const [x,y]=label.anchor,w=label.w,h=label.h;
     let maxTravel=110;
     const options: PlacedLabel[]=[{x:x-w/2,y:y+9,w,h,slot:'anchor'}];
+    const edgeSlots: PlacedLabel[] = [];
     if(label.figure){
       const xs=label.figure.map(p=>p[0]),ys=label.figure.map(p=>p[1]);
       const left=Math.min(...xs),right=Math.max(...xs),top=Math.min(...ys),bottom=Math.max(...ys),cx=(left+right)/2;
@@ -47,6 +48,21 @@ export function layoutSkyLabels(labels: LabelCandidate[], viewport: { width: num
         {x:left-w-12,y:(top+bottom-h)/2,w,h,slot:'left'},
         {x:cx-w/2,y:top-h-12,w,h,slot:'above'},
         {x:x-w/2,y:y+33,w,h,slot:'lower'});
+      if (label.priority >= 70) {
+        const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value));
+        // Slide along the figure edge to find a clear caption position when
+        // its center is boxed in by neighboring figures or the viewport.
+        for (const offset of [-.5, .5, -1, 1]) {
+          const nearX = clamp(cx - w / 2 + offset * w, 12, viewport.width - w - 12);
+          const nearY = clamp((top + bottom - h) / 2 + offset * h, 16, viewport.height - h - 16);
+          edgeSlots.push(
+            { x: nearX, y: bottom + 10, w, h, slot: `below-${offset}` },
+            { x: nearX, y: top - h - 12, w, h, slot: `above-${offset}` },
+            { x: right + 12, y: nearY, w, h, slot: `right-${offset}` },
+            { x: left - w - 12, y: nearY, w, h, slot: `left-${offset}` },
+          );
+        }
+      }
     }
     // A fixed portrait disc can cover an otherwise valid caption anchor. Offer
     // nearby edges before giving up, while keeping the caption tied to its stars.
@@ -58,6 +74,7 @@ export function layoutSkyLabels(labels: LabelCandidate[], viewport: { width: num
         {x:obstacle.x+obstacle.w+12,y:anchor.y,w,h,slot:`obstacle-${index}-right`},
         {x:anchor.x,y:obstacle.y-h-12,w,h,slot:`obstacle-${index}-above`});
     });
+    options.push(...edgeSlots);
     const oldSlot=previous.get(label.id)?.slot;
     const stable=options.find(o=>o.slot===oldSlot);
     const candidates=stable ? [stable,...options.filter(o=>o!==stable)] : options;

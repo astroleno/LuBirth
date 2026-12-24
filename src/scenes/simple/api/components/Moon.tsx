@@ -611,9 +611,11 @@ export function Moon({
             // Lommel-Seeliger single scattering reduces the artificial dark rim at full moon.
             // The geometric terminator above still owns which hemisphere is sunlit.
             float singleScatter = 2.0 * incidence / max(incidence + emission, 0.001);
-            float reflectance = mix(incidence, singleScatter, 0.55);
-            float diffuse = pow(max(reflectance, 0.0), max(0.001, shadingGamma));
             float a = clamp(phaseAngleRad, 0.0, 3.14159265);
+            float nearFull = 1.0 - smoothstep(.16, .60, a);
+            float clearPortrait = portraitTone * (1.0 - step(.5, eclipseEnabled));
+            float reflectance = mix(incidence, singleScatter, .55 + .12 * nearFull * clearPortrait);
+            float diffuse = pow(max(reflectance, 0.0), max(0.001, shadingGamma));
             float surge = 1.0 + surgeStrength * exp(-pow(a / max(1e-4, surgeSigmaRad), 2.0));
             float fullness = 0.5 + 0.5 * cos(phaseAngleRad);
             float earthshinePhase = pow(clamp(1.0 - fullness, 0.0, 1.0), 1.35);

@@ -13,6 +13,7 @@
 .sky-labels button{pointer-events:auto;min-width:44px;min-height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;line-height:1.2}
 .sky-label-title{font-size:13px;letter-spacing:.08em}.sky-label-subtitle{font-size:10px;letter-spacing:.16em;color:#8f9bac}
 .sky-labels button:hover,.sky-labels button[data-selected]{color:#f4dfb7}.sky-labels button[data-selected] .sky-label-subtitle{color:#c0b597}
+.sky-labels button[data-secondary]:not(:hover):not(:focus-visible){color:#a4afc2}.sky-labels button[data-secondary] .sky-label-title{font-size:11px}
 .sky-labels [data-cardinal]{color:#899aac;font-size:11px;letter-spacing:.1em}.sky-labels [hidden]{display:none}
 .sky-dock{position:absolute;bottom:max(24px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(760px,calc(100% - 40px));border:1px solid rgba(207,225,255,.22);border-radius:20px;overflow:hidden;background:linear-gradient(135deg,rgba(89,113,145,.2),rgba(15,25,41,.58) 45%,rgba(35,52,75,.46));backdrop-filter:blur(24px) saturate(135%);-webkit-backdrop-filter:blur(24px) saturate(135%);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 12px 40px #0006}
 .sky-toolbar{display:flex;gap:6px;align-items:center;min-height:64px;padding:9px 12px}
@@ -37,7 +38,7 @@
 .sky-reference-pair{display:grid;grid-template-columns:1fr 1fr;gap:20px}.sky-reference-pair figure{margin:0}.sky-reference-pair img{display:block;width:100%;height:260px;object-fit:contain;background:rgba(0,0,0,.16)}.sky-reference-pair figcaption{font-size:11px;color:#aeb8c5;padding:7px 0}.sky-pane-content a{color:#c4d7ef;text-underline-offset:3px}
 .sky-dock[data-artwork=true]{width:min(860px,calc(100% - 40px))}.sky-dock[data-artwork=true] .sky-pane-content{max-height:calc(100svh - 210px)}
 .sky-portrait{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:center;gap:32px;padding-top:8px}
-.sky-portrait-figure{margin:0;min-width:0}.sky-portrait-figure img{display:block;width:100%;height:min(58svh,500px);object-fit:contain;filter:drop-shadow(0 5px 22px #0006)}
+.sky-portrait-figure{align-self:start;margin:0;min-width:0}.sky-portrait-figure img{display:block;width:100%;height:min(58svh,500px);object-fit:contain;filter:drop-shadow(0 5px 22px #0006)}
 .sky-portrait-figure figcaption{text-align:center;font-size:11px;color:#aeb8c5;margin-top:12px}.sky-portrait-notes{padding-right:12px}
 .sky-portrait-notes .sky-eyebrow{letter-spacing:.1em}.sky-portrait-notes .sky-actions{margin-top:24px}
 .sky-mansion-index section+section{margin-top:22px}.sky-mansion-index h3{font-size:12px;color:#c4ad85;letter-spacing:.12em;font-weight:450;margin:12px 0 6px}
@@ -45,6 +46,7 @@
 .sky-mansion-index button{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-height:64px;padding:9px 6px;border:0;border-radius:10px;background:none;color:#e5ddcf;font-size:13px;white-space:nowrap}
 .sky-mansion-index button small{font-size:10px;color:#7e8c9e;font-variant-numeric:tabular-nums}.sky-mansion-index button:hover{background:rgba(209,227,255,.07)}
 .sky-artwork-pagination{display:flex;justify-content:space-between;gap:4px;margin-top:20px}.sky-artwork-pagination button{border:0;background:none;color:#c4ad85;min-height:44px;padding:6px 0;font-size:12px}
+.sky-portrait-notes .sky-artwork-pagination{margin:0 0 10px}
 .sky-artwork-pagination button:hover{color:#f4dfb7;text-decoration:underline;text-underline-offset:4px}
 .sky-pane-content .sky-error{color:#ffc3bb}.sky-footer{position:absolute;bottom:102px;left:32px;display:flex;flex-direction:column;gap:6px;font-size:11px;line-height:1.4;color:#8798af;pointer-events:none}
 .sky-dock[data-expanded=true]~.sky-footer{display:none}

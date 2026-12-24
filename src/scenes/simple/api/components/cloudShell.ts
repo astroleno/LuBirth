@@ -101,8 +101,10 @@ export const cloudShellFragment = /* glsl */ `
       float occlusion = coverage(center + toSun * reach) * min(4.0, reach / top);
     #endif
     float moon = moonHaze.w * smoothstep(0.017, 0.47, dot(n, moonHaze.xyz)) * (1.0 - smoothstep(-0.22, 0.0, nl));
-    vec3 night = vec3(.078, .106, .162) + moon * vec3(.18, .21, .26);
-    vec3 tint = mix(vec3(1., .53, .32), vec3(.98, .99, 1.), smoothstep(.015, .29, nl));
+    float sunlitCloud = smoothstep(.04, .25, nl);
+    vec3 night = vec3(.072, .091, .123) + moon * vec3(.15, .17, .20);
+    vec3 ambientCloud = mix(night, vec3(.078, .106, .162), sunlitCloud);
+    vec3 tint = mix(vec3(1., .77, .61), vec3(.98, .99, 1.), smoothstep(-.055, .33, nl));
     vec3 day = lightColor * tint * (0.52 + 0.48 * sqrt(max(nl, 0.0)));
     float opacity = 0.0;
     vec3 radiance = vec3(0.0);
@@ -123,9 +125,11 @@ export const cloudShellFragment = /* glsl */ `
       body += vec3(.24, .22, .19) * level * smoothstep(.18, .68, amount);
       // At grazing incidence a higher cloud can still see the Sun after sunset.
       float horizon = sqrt(h * (2.0 + h)) / (1.0 + h);
-      float daylight = smoothstep(-0.014, 0.038, nl + horizon);
+      float daylight = smoothstep(-0.032, 0.066, nl + horizon);
       daylight *= 0.62 + 0.38 * smoothstep(0.0, 0.23, nl);
-      vec3 light = night * (0.76 + 0.54 * level) + day * daylight * body;
+      vec3 light = ambientCloud * (0.76 + 0.54 * level) + day * daylight * body;
+      float peak = max(light.r, max(light.g, light.b));
+      light /= 1.0 + 0.15 * max(peak - 0.62, 0.0) * sunlitCloud;
       // Integrate from the ground toward the eye, with premultiplied color.
       radiance = mix(radiance, light, alpha);
       opacity = mix(opacity, 1.0, alpha);
@@ -162,8 +166,8 @@ export const cloudLimbFragment = /* glsl */ `
       float cloud = sqrt(texture2D(limbMap, weatherUV(uv, limbField.z)).r);
       float density = smoothstep(0.06, 0.8, cloud - 0.5 * pow(h / top, 2.0));
       float altitude = dot(n, sun);
-      float daylight = smoothstep(-0.014, 0.038, altitude + sqrt(h * (2.0 + h)) / (1.0 + h));
-      vec3 tint = mix(vec3(1.0, 0.47, 0.20), vec3(0.85, 0.93, 1.0), smoothstep(0.0, 0.27, altitude));
+      float daylight = smoothstep(-0.032, 0.066, altitude + sqrt(h * (2.0 + h)) / (1.0 + h));
+      vec3 tint = mix(vec3(1.0, 0.72, 0.54), vec3(0.85, 0.93, 1.0), smoothstep(-0.055, 0.32, altitude));
       float moon = moonHaze.w * smoothstep(0.017, 0.47, dot(n, moonHaze.xyz));
       light += density * (tint * daylight + vec3(0.13, 0.18, 0.28) * moon);
       weight += density;

@@ -5,10 +5,11 @@ import { artBounds, visibleArtwork } from './skyPresentation';
 import { ConstellationArt } from './ConstellationArt';
 import type { SkyCulture, SkyFrame } from './skyModel';
 
-export function SkyArtwork({ items, frame, ground, daylight, selected, projectionCamera, opacityScale = 1 }: {
+export function SkyArtwork({ highlighted, items, frame, ground, daylight, selected, projectionCamera, opacityScale = 1 }: {
   items: SkyCulture[]; frame: SkyFrame; ground: boolean; daylight: number; selected: string;
   projectionCamera?: Camera;
   opacityScale?: number;
+  highlighted?: ReadonlySet<string>;
 }) {
   const width = useThree(state => state.size.width);
   const deepZoom = useRef(false);
@@ -37,8 +38,10 @@ export function SkyArtwork({ items, frame, ground, daylight, selected, projectio
   return <>{visible.items.map(item => {
     const lineArt = item.id.includes('chinese_song_dynasty');
     const focused = item.id === selected;
-    // Warm figures sit behind the blue-grey star skeleton; selection stays restrained.
-    const opacity = lineArt ? focused ? .30 : selected === 'all' ? .22 : .14 : focused ? .38 : .22;
+    // The artwork fades in behind the stars and their connecting lines.
+    const opacity = highlighted ? (highlighted.has(item.id) ? .51 : .24)
+      : lineArt ? (focused ? .44 : selected === 'all' ? .36 : .21)
+      : focused ? .38 : .22;
     return <ConstellationArt key={item.id} image={item.image!} frame={frame} ground={ground} daylight={daylight}
       preferMobile={visible.preferMobile} lineArt={lineArt} opacity={Math.min(1, opacity * opacityScale)} />;
   })}</>;

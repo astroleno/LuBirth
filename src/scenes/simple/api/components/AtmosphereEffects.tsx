@@ -75,10 +75,10 @@ export function AtmosphereEffects({
     }
     vec3 limbTint(vec3 tint, float solar, float low) {
       float day = smoothstep(-0.08, 0.32, solar);
-      float dusk = 1.0 - smoothstep(0.0, 0.19, abs(solar + 0.025));
+      float dusk = 1.0 - smoothstep(0.0, 0.25, abs(solar + 0.015));
       vec3 blue = tint * mix(vec3(.74, .86, 1.06), vec3(1.02, 1.02, .97), day);
       vec3 pearl = mix(blue, vec3(.80, .92, 1.), low * day * .73);
-      return mix(pearl, vec3(1., .53, .29), dusk * mix(.18, .92, low));
+      return mix(pearl, vec3(.98, .62, .37), dusk * mix(.12, .72, low));
     }
   `;
   // 主大气层材质

@@ -635,9 +635,9 @@ export function Earth({
             lightFactor = min(lightFactor, dayDiffuseMax);
           }
           float sunHeight = dot(normalize(vNormalW), normalize(lightDir));
-          float dusk = 1.0 - smoothstep(.0, .17, abs(sunHeight + .025));
+          float dusk = 1.0 - smoothstep(0., .23, abs(sunHeight + .015));
           vec3 dayCol = dayTex * (lightFactor + ambient) * lightColor * dayW;
-          dayCol *= mix(vec3(1.), vec3(1.22, .94, .78), dusk);
+          dayCol *= mix(vec3(1.), vec3(1.06, .99, .92), dusk);
           
           // 终止线软化 + 夜景随距离衰减
           float nightW = pow(1.0 - f, nightFalloff);
@@ -647,7 +647,7 @@ export function Earth({
           vec3 nightGlowCol = vec3(0.0);
           if (hasNight == 1) {
             // Limit light to twilight and night. Compress the core as a unit to preserve hue.
-            float cityNight = 1.0 - smoothstep(-.145, .012, sunHeight);
+            float cityNight = 1.0 - smoothstep(-.12, .025, sunHeight);
             vec3 nightTex = texture2D(nightMap, vUv, -.48).rgb;
             nightTex = pow(nightTex, vec3(nightGamma));
             // 夜景只在夜面显示
@@ -676,9 +676,11 @@ export function Earth({
             vec3 moonTint = hslToRgb(nightEarthMapHue, nightEarthMapSaturation, nightEarthMapLightness);
             // 使用更宽的夜半球权重，确保月光效果可见
             float nightEarthW = pow(1.0 - f, max(nightFalloff * 0.5, 0.3));
-            nightEarthCol = dayTex * nightEarthMapIntensity * moonTint * nightEarthW;
+            float surfaceLuma = dot(dayTex, vec3(.2126, .7152, .0722));
+            vec3 nightAlbedo = mix(dayTex, vec3(surfaceLuma), .35);
+            nightEarthCol = nightAlbedo * nightEarthMapIntensity * moonTint * nightEarthW;
             // 应用夜半球整体明度控制
-            nightEarthCol *= nightHemisphereBrightness * 1.28;
+            nightEarthCol *= nightHemisphereBrightness * 1.12;
             nightEarthCol += vec3(.003, .008, .018) * nightEarthW * nightEarthMapIntensity;
           }
           
@@ -728,12 +730,12 @@ export function Earth({
           float rimEffect = (innerRim * 0.7 + outerRim * 0.3) * rimStrength;
           
           // 根据光照方向调整弧光强度（昼侧更亮，夜侧更柔和）
-          float dayNightRim = .16 + .55 * max(sunHeight, 0.) + .17 * dusk;
+          float dayNightRim = .16 + .55 * max(sunHeight, 0.) + .09 * dusk;
           rimEffect *= dayNightRim;
           
           // 渐变颜色：从边缘的亮蓝到中心的深蓝
-          vec3 innerColor = mix(vec3(.46, .72, .95), vec3(.94, .50, .25), dusk);
-          vec3 outerColor = mix(vec3(.11, .27, .51), vec3(.44, .23, .24), dusk);
+          vec3 innerColor = mix(vec3(.46, .72, .95), vec3(.87, .66, .49), dusk * .58);
+          vec3 outerColor = mix(vec3(.11, .27, .51), vec3(.36, .29, .35), dusk * .58);
           vec3 rimColor = mix(outerColor, innerColor, innerRim) * rimEffect;
           
           vec3 finalColor = dayCol + nightCol + nightGlowCol + nightEarthCol + liftCol + specCol + tintCol;

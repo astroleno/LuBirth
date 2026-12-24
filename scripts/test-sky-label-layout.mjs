@@ -38,6 +38,20 @@ test('Selected captions win the label budget and all visible touch targets remai
   const all=[...layoutSkyLabels(labels,{width:800,height:400},[],10).values()];
   for(let i=0;i<all.length;i++)for(let j=i+1;j<all.length;j++)assert.ok(!rectsOverlap(all[i],all[j],8));
 });
+test('A primary mansion caption can slide along its figure edge past a nearby obstruction',()=>{
+  const viewport={width:390,height:400};
+  const figure=[[200,100],[375,100],[375,200],[200,200]];
+  const label={id:'mansion',anchor:[363,194],w:60,h:44,priority:70,figure};
+  const obstructions=[{x:230,y:204,w:76,h:76},{x:240,y:20,w:125,h:60}];
+  const placed=layoutSkyLabels([label],viewport,obstructions,6).get(label.id);
+  assert.ok(placed,'The mansion has space toward the right end of the lower edge');
+  assert.match(placed.slot,/^below-/);
+  assert.ok(placed.x>=12 && placed.x+placed.w<=viewport.width-12);
+  assert.ok(!obstructions.some(o=>rectsOverlap(placed,o,10)));
+  assert.ok(!overlapsFigure(placed,figure));
+  assert.equal(layoutSkyLabels([{...label,priority:10}],viewport,obstructions,6).size,0);
+  assert.equal(layoutSkyLabels([label],viewport,obstructions,6,new Map([[label.id,placed]])).get(label.id).slot,placed.slot);
+});
 test('Small camera changes retain a valid caption side instead of jumping between positions',()=>{
   const figure=[[130,100],[230,100],[230,250],[130,250]];
   const before=new Map([['a',{x:242,y:153,w:52,h:44,slot:'right'}]]);
