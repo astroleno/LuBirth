@@ -421,6 +421,7 @@ function SceneContent({
   const moonScreenX = (unified ? 0.5 : (composition.moonScreenX ?? 0.5)) * frame.width / size.width;
   
   const useShell = useMemo(() => unified && new URLSearchParams(location.search).get('clouds') !== 'legacy', [unified]);
+  const animatePortrait = unified && moonPlacement === 'portrait' && !reducedMotion;
   const cloudDrift = useMemo(() => ({ current: 0 }), [celestial.utc]);
   const cloudShell = useMemo<CloudShell | undefined>(() => useShell ? {
     moon: cloudMoon(celestial, spatialFrame),
@@ -431,14 +432,16 @@ function SceneContent({
       : profile.mobile || profile.quality === 'battery' ? 2 : 4,
     height: composition.cloudHeight,
     strength: composition.cloudStrength,
-    speed: reducedMotion ? 0 : Math.min(composition.cloudScrollSpeedU ?? 0, 0.00004),
-  } : undefined, [useShell, cloudDrift, celestial, spatialFrame, profile, composition.cloudHeight,
+    speed: reducedMotion ? 0 : animatePortrait
+      ? (examplePortrait ? 0.0006 : 0.00045)
+      : Math.min(composition.cloudScrollSpeedU ?? 0, 0.00004),
+  } : undefined, [useShell, animatePortrait, examplePortrait, cloudDrift, celestial, spatialFrame, profile, composition.cloudHeight,
     composition.earthYawDeg, composition.cloudStrength, composition.cloudScrollSpeedU, reducedMotion]);
   useFrame((_, delta) => {
     if (cloudShell && composition.useClouds) {
       cloudDrift.current = (cloudDrift.current + Math.min(delta, 0.6) * cloudShell.speed) % 1;
     }
-  });
+  }, -1);
 
   // 光照系统 - 单光照，与日期时间计算耦合
   // Existing shader uniforms and directionalLight.position both point toward the Sun.
@@ -721,7 +724,7 @@ function SceneContent({
           position={[0, 0, 0]}
           size={earthInfo.size}
           segments={(composition.useSegLOD && (isAlignedAndZoomed || earthInfo.screenSize >= (composition.segLODTriggerSize ?? 1.0))) ? Math.min(composition.earthSegmentsHigh ?? 288, profile.earthSegmentsHigh) : Math.min(composition.earthSegmentsBase ?? 144, profile.earthSegments)}
-          autoRotate={false}
+          autoRotate={examplePortrait && animatePortrait}
           lightDirection={lightDirection}
           tiltDeg={0}
           yawDeg={composition.earthYawDeg}
@@ -948,7 +951,7 @@ function SceneContent({
       />)}
       
       {/* 星空背景 */}
-      {composition.showStars && <React.Suspense fallback={null}><AstronomicalSky
+      {composition.showStars && <React.Suspense fallback={null}><AstronomicalSky drift={animatePortrait}
         celestial={celestial} observer={observerState} frame={spatialFrame} culture={cultureVersion}
         galaxy={composition.useMilkyWay ? .85 : 0} artwork={composition.showSkyCulture !== false} />
       </React.Suspense>}
@@ -1875,7 +1878,10 @@ export default function SimpleTest({ observation, observationControls, initialSt
       >
         <RenderRuntime profile={profile} presentation={presentation} openingCover={openingCover} onMomentTap={onMomentTap}
           restingFps={!chrome || parallax.mode === 'motion' ? undefined
-            : reducedMotion || !composition.useClouds ? 0 : quality === 'battery' ? 2 : 6}
+            : reducedMotion ? 0
+            : moonPlacement === 'portrait' && (composition.showStars || composition.useClouds || observation?.source.kind === 'example')
+              ? (quality === 'battery' ? 6 : 15)
+              : !composition.useClouds ? 0 : quality === 'battery' ? 2 : 6}
           expectedBackgroundKey={renderedComposition.showStars ? spatialFrame.key : null} onPresented={onPresented} />
         <SceneContent 
           composition={renderedComposition}

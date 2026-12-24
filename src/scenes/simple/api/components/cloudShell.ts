@@ -35,7 +35,9 @@ export const weatherGLSL = /* glsl */ `
     float front = sin(3.0 * u + 4.0 * v + weather.y);
     float wind = sin(6.0 * v + weather.z + 0.6 * front);
     float lift = sin(4.0 * u - 3.0 * v + weather.z + 0.8 * wind);
-    return uv + vec2(weather.x + drift * (1.0 + 0.36 * wind) + belt * (0.036 * wind + 0.013 * front),
+    // Periodic shear keeps the weather continuous across the longitude wrap.
+    float shear = 0.006 * sin(50.26548246 * drift) * wind;
+    return uv + vec2(weather.x + drift + shear + belt * (0.036 * wind + 0.013 * front),
       belt * (0.021 * lift + 0.012 * front + weather.w));
   }
 `;

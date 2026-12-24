@@ -94,9 +94,6 @@ export function RenderRuntime({ profile, restingFps, presentation, expectedBackg
     const autoClear = gl.autoClear;
     let calls = 0, triangles = 0;
     try {
-      background.camera.copy(camera as THREE.PerspectiveCamera);
-      background.camera.position.set(0, 0, 0);
-      background.camera.updateMatrixWorld(true);
       gl.autoClear = false;
       gl.clear();
       gl.render(background.scene, background.camera);
@@ -321,6 +318,9 @@ export function RenderRuntime({ profile, restingFps, presentation, expectedBackg
           ? object.getWorldPosition(new THREE.Vector3()).project(camera).toArray() : null;
         return {
           earthCenterNdc: project(earthSurface),
+          earthYaw: earthSurface?.parent?.rotation.y,
+          skyQuaternion: scene.userData.astronomicalBackground?.camera.quaternion.toArray(),
+          cloudDrift: material?.uniforms.cloudField?.value.z,
           earthRadius: material?.uniforms.earthRadius?.value ?? null,
           moonNdc: project(moon),
           moonMaterialIntensity: moonMaterial?.uniforms.sunIntensity?.value ?? null,

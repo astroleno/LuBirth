@@ -107,7 +107,7 @@ npm run build
 
 ### 性能诊断
 
-沉浸地月静置后，均衡和细腻档以 6 FPS 更新云层，省电档为 2 FPS。关闭云层或开启减少动态效果时停止定时重绘。体感跟随期间保持交互帧率。可用 `getLuBirthPerformance()` 查看 `resting` 与 `targetFps`。
+首页示例地球每小时自转一圈，进入合影后地表锁定在对应时刻。地月合影的背景镜头每秒转 0.18°，云层按纬度漂移，画面中的地球与月亮沿中线排列。此动效不改变共享 UTC、真实月位或观天坐标。沉浸合影静置时，均衡和细腻档以 15 FPS 更新，省电档为 6 FPS。真实月位静置时仅更新云层，分别为 6 和 2 FPS。开启减少动态效果时停止自动流动和静置定时重绘。体感跟随期间保持交互帧率。可用 `getLuBirthPerformance()` 查看 `resting` 与 `targetFps`。
 
 本地已提供 playwright-core 和 Chromium 时，执行 `node scripts/test-immersive-browser.cjs http://localhost:5173/LuBirth/` 验证桌面、手机视口的留白、拖动、暂停、跨年和返回。可用 `NODE_PATH` 指向已有依赖目录，`CHROMIUM_PATH` 指定浏览器。
 

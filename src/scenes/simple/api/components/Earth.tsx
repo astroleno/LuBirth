@@ -198,9 +198,13 @@ export function Earth({
   }, [autoRotate, yawDeg]);
   useFrame((_, delta) => {
     if (autoRotate && rotationRef.current) {
-      rotationRef.current.rotation.y += Math.min(delta, 0.1) * Math.PI * 2 / 225;
+      // One turn per hour. Keep the off-limb clouds in the surface's rotating frame.
+      rotationRef.current.rotation.y -= Math.min(delta, 0.6) * Math.PI * 2 / 3600;
     }
-  });
+    if (cloudShell && rotationRef.current) {
+      cloudShell.yawTurns = rotationRef.current.rotation.y / (2 * Math.PI);
+    }
+  }, -0.5);
   // 纹理从父组件传入，不再在这里加载
 
   // Earth Day/Night 混合着色器 - 完整移植自原Scene.tsx
