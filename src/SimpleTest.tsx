@@ -410,13 +410,18 @@ function SceneContent({
   const viewPitchDeg = examplePortrait
     ? THREE.MathUtils.radToDeg(earthAngularRadius + Math.atan(2 * (0.61 - 0.5) * halfFovSlope))
     : composition.cameraViewPitchDeg;
-  const lensShift = examplePortrait ? { x: 0, y: 0 } : undefined;
+  // Move the horizon and Moon closer in tall portraits without changing the observer.
+  // Keep room for the compact controls and for labels when the panel opens.
+  const tall = unified && moonPlacement === 'portrait'
+    ? 1 - THREE.MathUtils.smoothstep(frame.width / frame.height, 0.46, 0.9) : 0;
+  const lensShift = examplePortrait || (isAlignedAndZoomed && tall > 0)
+    ? { x: 0, y: frame.height * tall * 0.055 } : undefined;
   const moonRadius = examplePortrait
     ? Math.min(0.118, 0.22 * aspect) * composition.moonDistance * halfFovSlope
-    : composition.moonRadius * (isAlignedAndZoomed ? 1.35 : 1);
+    : composition.moonRadius * (isAlignedAndZoomed ? 1.35 - 0.23 * tall : 1);
   const moonRadiusPixels = moonRadius * frame.height / (2 * composition.moonDistance * halfFovSlope);
-  const moonTop = examplePortrait ? 0.30 * size.height
-    : Math.max((1 - (composition.moonScreenY ?? 0.75)) * frame.height,
+  const moonTop = examplePortrait ? (0.30 + tall * 0.015) * size.height
+    : Math.max((1 - (composition.moonScreenY ?? 0.75) + 0.06 * tall) * frame.height,
       profile.mobile && !uiHidden && !landscapePanel ? 76 + moonRadiusPixels : 0);
   const moonScreenX = (unified ? 0.5 : (composition.moonScreenX ?? 0.5)) * frame.width / size.width;
   
@@ -561,7 +566,7 @@ function SceneContent({
   const textureConfig = {
     useTextures: composition.useTextures,
     useClouds: composition.useClouds,
-    cloudAnisotropy: cloudShell ? Math.min(2, gl.capabilities.getMaxAnisotropy()) : undefined,
+    cloudAnisotropy: cloudShell ? Math.min(profile.quality === 'battery' ? 2 : 4, gl.capabilities.getMaxAnisotropy()) : undefined,
     useMilkyWay: false,
     useMoon: composition.showMoon ?? true,
     // The NASA terrain is the preferred close-up path. Heavy normal and

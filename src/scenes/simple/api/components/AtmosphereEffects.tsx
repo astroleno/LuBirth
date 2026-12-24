@@ -65,6 +65,22 @@ export function AtmosphereEffects({
   const ref = useRef<THREE.Mesh>(null!);
   const nearShellRef = useRef<THREE.Mesh>(null!);
 
+  // Colour the atmosphere at the tangent point, not the far side of the shell.
+  // The thin lower layer retains more of the warm grazing sunlight.
+  const limbLighting = `
+    float tangentSun(vec3 worldPos, vec3 sun) {
+      vec3 ray = normalize(worldPos - cameraPosition);
+      vec3 tangent = cameraPosition - dot(cameraPosition, ray) * ray;
+      return dot(tangent / max(length(tangent), 1e-5), normalize(sun));
+    }
+    vec3 limbTint(vec3 tint, float solar, float low) {
+      float day = smoothstep(-0.08, 0.32, solar);
+      float dusk = 1.0 - smoothstep(0.0, 0.19, abs(solar + 0.025));
+      vec3 blue = tint * mix(vec3(.74, .86, 1.06), vec3(1.02, 1.02, .97), day);
+      vec3 pearl = mix(blue, vec3(.80, .92, 1.), low * day * .73);
+      return mix(pearl, vec3(1., .53, .29), dusk * mix(.18, .92, low));
+    }
+  `;
   // 主大气层材质
   const atmosphereMaterial = useMemo(() => {
     const mat = new THREE.ShaderMaterial({
@@ -121,15 +137,15 @@ export function AtmosphereEffects({
         varying float vFresnel;
         varying float vHeight;
 
+        ${limbLighting}
         void main() {
-          // 光照方向计算
-          float ndl = dot(normalize(vWorldNormal), normalize(lightDir));
+          float ndl = tangentSun(vWorldPos, lightDir);
           
           // 基础大气颜色
           vec3 baseColor = color;
           
           // 昼夜对比（主层）：0=均匀，1=仅昼侧
-          float day = smoothstep(-0.08, 0.25, ndl);
+          float day = smoothstep(-0.21, 0.32, ndl);
           float dayNightFactor = mix(1.0 - mainContrast, 1.0, day);
           float baseIntensity = intensity * dayNightFactor;
           
@@ -189,7 +205,8 @@ export function AtmosphereEffects({
           }
 
           // 颜色：基础蓝色
-          vec3 finalColor = baseColor * finalIntensity;
+          vec3 finalColor = limbTint(baseColor, ndl, 0.0) * finalIntensity
+            * mix(1.18, .83, day);
 
           // 极小屏幕噪声抖动，减少条带（在暗弱渐变区尤为明显）
           float n = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898,78.233))) * 43758.5453);
@@ -293,12 +310,12 @@ export function AtmosphereEffects({
         varying float vHeight;
         
         ${cloudLimbFragment}
+        ${limbLighting}
         void main() {
-          // 光照方向计算
-          float ndl = dot(normalize(vWorldNormal), normalize(lightDir));
+          float ndl = tangentSun(vWorldPos, lightDir);
           
           // 昼夜对比（0=均匀，1=仅昼侧），在光照项基础上保留夜侧底亮
-          float day = smoothstep(-0.08, 0.25, ndl);
+          float day = smoothstep(-0.21, 0.32, ndl);
           float dayNightFactor = mix(1.0 - nearContrast, 1.0, day);
           
           // 近地薄壳：使用视线最近高度，集中在offset位置
@@ -358,7 +375,8 @@ export function AtmosphereEffects({
           }
 
           // 颜色：地表增强
-          vec3 finalColor = color * finalIntensity * 2.0;
+          float dense = 1.0 - smoothstep(0., .50, heightT);
+          vec3 finalColor = limbTint(color, ndl, dense) * finalIntensity * (1.42 + .64 * dense);
           #ifdef CLOUD_LIMB
             finalColor = cloudLimb(rd, b / earthRadius, finalColor);
           #endif

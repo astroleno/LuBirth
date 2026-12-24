@@ -51,7 +51,7 @@ function PortraitGlow({ radius, lighting, strength }: {
           float r = length(p);
           float edge = max(0., r - 1.);
           float lit = smoothstep(-.15, .46, dot(p, sun.xy) + .65 * sun.z);
-          float glow = .105 * exp2(-19. * edge) + .063 * exp2(-3.4 * edge);
+          float glow = .072 * exp2(-26. * edge) + .022 * exp2(-6.2 * edge);
           gl_FragColor = vec4(.87, .92, 1., gain * lit * glow);
         }`} />
   </mesh>;
@@ -400,6 +400,7 @@ export function Moon({
         depthTest: !enableScreenAnchor,
         depthWrite: !enableScreenAnchor,
         uniforms: {
+          portraitTone: { value: screenSpacePortrait && !skyLayer ? 1 : 0 },
           portraitProjection: { value: screenSpacePortrait && enableScreenAnchor ? 1 : 0 },
           clipGround: { value: horizonClip ? 1 : 0 },
           skyScattering: { value: 0 },
@@ -459,6 +460,7 @@ export function Moon({
           uniform float portraitProjection;
           uniform float eclipseEnabled;
           uniform float moonGeometryRadius;
+          uniform float portraitTone;
           uniform float skyScattering;
           
           void main() {
@@ -529,6 +531,7 @@ export function Moon({
           uniform float surgeStrength;
           uniform float surgeSigmaRad;
           uniform float clipGround;
+          uniform float portraitTone;
           uniform float skyScattering;
           uniform float skyGround;
           uniform vec3 skyAmounts, skySunDirection, skyApparentSunDirection;
@@ -587,7 +590,7 @@ export function Moon({
           void main() {
             if (clipGround > .5 && vPosition.y < 0.) discard;
             // 🌙 基础纹理颜色（使用旋转后的UV实现潮汐锁定）
-            vec3 moonColor = texture2D(moonMap, vUvRotated).rgb;
+            vec3 moonColor = texture2D(moonMap, vUvRotated, -.60 * portraitTone).rgb;
             // Neutral lunar albedo; retain a little of the NASA map's subtle color variation.
             float albedo = dot(moonColor, vec3(0.2126, 0.7152, 0.0722));
             moonColor = mix(vec3(albedo), moonColor, 0.15);
@@ -631,6 +634,10 @@ export function Moon({
             }
             finalColor = mix(finalColor, finalColor * tintColor, clamp(tintStrength, 0.0, 1.0));
 
+            // Preserve bright highlands and lift the maria without changing the terminator.
+            if (portraitTone > .5 && eclipseEnabled < .5) {
+              finalColor *= 1.13 / (1. + .32 * max(finalColor.r, max(finalColor.g, finalColor.b)));
+            }
             gl_FragColor = vec4(finalColor, 1.0);
             #include <tonemapping_fragment>
             #include <colorspace_fragment>
@@ -641,7 +648,7 @@ export function Moon({
               float terrain = sqrt(max(albedo, 0.));
               float limb = .45 + .55 * smoothstep(0., .8, emission);
               float darkFace = 1. - smoothstep(-edge, 0., signedNdl);
-              float earthshine = min(.20, 20. * nightLift * earthshinePhase * terrain * limb * darkFace);
+              float earthshine = min(.20, (20. + 10. * portraitTone) * nightLift * earthshinePhase * terrain * limb * darkFace);
               gl_FragColor.rgb += earthshine * vec3(.72, .84, 1.);
             }
             // Scattered light is in front of an opaque disk that still blocks background objects.

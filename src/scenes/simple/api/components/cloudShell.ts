@@ -67,7 +67,7 @@ export const cloudShellFragment = /* glsl */ `
   }
 
   float coverage(vec2 uv) {
-    return sqrt(texture2D(cloudShadowMap, uv).r);
+    return sqrt(texture2D(cloudShadowMap, uv, -.45).r);
   }
 
   vec4 cloudColumn(vec3 n, vec3 view, vec3 sun, out float shadow) {
@@ -83,10 +83,10 @@ export const cloudShellFragment = /* glsl */ `
     float nl = dot(n, sun);
     float top = cloudField.x;
     vec2 base = vWeather;
-    vec2 shadowUv = base + toSun * shellDistance(max(nl, 0.0), top * 0.55);
+    vec2 shadowUv = base + toSun * shellDistance(max(nl, 0.0), top * 0.68);
     float groundCover = coverage(shadowUv);
     if (enableCloudShadow == 1) {
-      shadow -= cloudShadowStrength * smoothstep(0.04, 0.8, groundCover)
+      shadow -= cloudShadowStrength * 1.18 * smoothstep(0.07, 0.76, groundCover)
         * smoothstep(0.0, 0.09, nl) * min(cloudField.y, 1.0);
     }
 
@@ -101,8 +101,8 @@ export const cloudShellFragment = /* glsl */ `
       float occlusion = coverage(center + toSun * reach) * min(4.0, reach / top);
     #endif
     float moon = moonHaze.w * smoothstep(0.017, 0.47, dot(n, moonHaze.xyz)) * (1.0 - smoothstep(-0.22, 0.0, nl));
-    vec3 night = vec3(0.061, 0.081, 0.13) + moon * vec3(0.156, 0.18, 0.21);
-    vec3 tint = mix(vec3(1.0, 0.51, 0.28), vec3(0.96, 0.98, 1.0), smoothstep(0.02, 0.32, nl));
+    vec3 night = vec3(.078, .106, .162) + moon * vec3(.18, .21, .26);
+    vec3 tint = mix(vec3(1., .53, .32), vec3(.98, .99, 1.), smoothstep(.015, .29, nl));
     vec3 day = lightColor * tint * (0.52 + 0.48 * sqrt(max(nl, 0.0)));
     float opacity = 0.0;
     vec3 radiance = vec3(0.0);
@@ -112,21 +112,26 @@ export const cloudShellFragment = /* glsl */ `
       float h = top * mix(0.12, 1.0, level);
       float next = shellDistance(nv, top * mix(0.12, 1.0, float(i + 1) / float(CLOUD_SAMPLES)));
       float amount = coverage(base + toEye * (0.5 * (previous + next)));
-      float density = max(0.0, amount * (0.84 + detail * 0.99) - 0.04 - level * level * 0.50);
+      // Break up the high, thin edges while keeping the base of dense clouds coherent.
+      float erosion = (detail - .32) * (.16 + .33 * level);
+      float density = max(0., amount * (1.17 + erosion) - .065 - level * level * .46);
+      density *= .84 + .60 * smoothstep(.14, .68, amount);
       float alpha = 1.0 - exp(-density * (next - previous) / top * cloudField.y);
       previous = next;
-      float lit = exp(-occlusion * (1.0 - level) * 3.7);
+      float lit = exp(-occlusion * (1.0 - level) * 4.2);
+      vec3 body = mix(vec3(.22, .28, .39), vec3(.98, .99, 1.), lit);
+      body += vec3(.24, .22, .19) * level * smoothstep(.18, .68, amount);
       // At grazing incidence a higher cloud can still see the Sun after sunset.
       float horizon = sqrt(h * (2.0 + h)) / (1.0 + h);
       float daylight = smoothstep(-0.014, 0.038, nl + horizon);
       daylight *= 0.62 + 0.38 * smoothstep(0.0, 0.23, nl);
-      vec3 light = night * (0.76 + 0.54 * level) + day * daylight * (0.29 + 0.57 * lit);
+      vec3 light = night * (0.76 + 0.54 * level) + day * daylight * body;
       // Integrate from the ground toward the eye, with premultiplied color.
       radiance = mix(radiance, light, alpha);
       opacity = mix(opacity, 1.0, alpha);
     }
     float haze = mix(0.12, 1.0, smoothstep(0.0, 0.38, nv))
-      * mix(0.39 + 0.31 * moon, 0.95, smoothstep(-0.10, 0.04, nl));
+      * mix(0.48 + 0.31 * moon, 0.97, smoothstep(-0.10, 0.04, nl));
     return vec4(radiance, opacity) * haze;
   }
 #endif
