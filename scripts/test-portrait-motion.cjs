@@ -57,7 +57,12 @@ async function check(browser, mobile) {
   assert.deepEqual(a.moonPosition, b.moonPosition);
   assert.deepEqual(a.starSamples, b.starSamples);
   await press('地月');
-  await page.waitForFunction(() => window.getLuBirthPerformance?.().framing.moonNdc);
+  // Test the preference on the presented scene, after the texture/preview swap.
+  await page.locator('[data-view=earth]:not([data-composing])').first().waitFor();
+  await page.waitForFunction(() => {
+    const d = window.getLuBirthPerformance?.();
+    return d?.backgroundFrameKey && d.framing.hasNightMap && d.framing.moonNdc;
+  }, undefined, { timeout: 60000 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.waitForTimeout(2000);
   await measure('reduced', false, false);
