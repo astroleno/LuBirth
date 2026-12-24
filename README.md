@@ -19,7 +19,7 @@
 
 腾讯源站的现有维护入口是腾讯云控制台「轻量云 → 服务器 → 上海 Ubuntu-W5AD（122.51.59.89）→ 登录」，在 OrcaTerm 选择「免密连接（TAT）」、用户 `ubuntu`。发布可通过该已登录会话完成源站暂存、哈希校验和版本链接切换；本机 SSH 不可用时继续使用此入口。`deploy/apply-origin-release.mjs` 的 SSH 目标也固定为腾讯源站，沿用现有可用身份，维护时保留其他项目及回滚版本。
 
-最新核验见[地月居中和真实月位](docs/deployment/lubirth-center-20261224.md)。[史料校正与公网验收](docs/deployment/lubirth-history-20261214.md)。[沉浸与音乐发布记录](docs/deployment/lubirth-immersion-20261212.md)、[上一版同日观天](docs/deployment/lubirth-epoch-20261212.md)和[早期迁移记录](docs/deployment/tencent-origin-migration-20261026.md)供追溯，勿用旧 Nginx 模板覆盖现网。
+最新核验见[地月合影动效](docs/deployment/lubirth-motion-20261224.md)。[地月居中和真实月位](docs/deployment/lubirth-center-20261224.md)。[史料校正与公网验收](docs/deployment/lubirth-history-20261214.md)。[沉浸与音乐发布记录](docs/deployment/lubirth-immersion-20261212.md)、[上一版同日观天](docs/deployment/lubirth-epoch-20261212.md)和[早期迁移记录](docs/deployment/tencent-origin-migration-20261026.md)供追溯，勿用旧 Nginx 模板覆盖现网。
 
 
 ## 🚀 快速开始
