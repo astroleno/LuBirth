@@ -46,13 +46,21 @@ function catalogStarAttributes() {
   return starAttributes;
 }
 
-export function createStarGeometry(frame: SkyFrame) {
+const noHighlightedStars = new Uint8Array(catalog.stars.length);
+
+export function createStarGeometry(frame: SkyFrame, featured: SkyCulture[] = []) {
   if (frame.positions.length !== catalog.stars.length * 3) throw new Error('Sky frame and star attributes must use the same catalog');
   const geometry = new THREE.BufferGeometry();
   const { magnitude, tint } = catalogStarAttributes();
   geometry.setAttribute('position', new THREE.BufferAttribute(frame.positions, 3));
   geometry.setAttribute('magnitude', new THREE.BufferAttribute(magnitude, 1));
   geometry.setAttribute('tint', new THREE.BufferAttribute(tint, 3));
+  const emphasis = featured.length ? new Uint8Array(catalog.stars.length) : noHighlightedStars;
+  for (const item of featured) for (const hip of item.lines.flat()) {
+    const index = typeof hip === 'number' ? frame.hipIndex.get(hip) : undefined;
+    if (index !== undefined) emphasis[index] = 255;
+  }
+  geometry.setAttribute('emphasis', new THREE.BufferAttribute(emphasis, 1, true));
   return geometry;
 }
 
@@ -61,25 +69,28 @@ function lineGeometry(items: SkyCulture[], frame: SkyFrame, selected = 'all') {
 }
 
 export function SkyObjects({ frame, magnitude, culture, items, lines, daylight, dpr, ground, chinese, appearance, view,
-  earthDaylight, lineOpacityScale = 1, lineColor = '#97b9da' }: {
+  earthDaylight, highlighted, lineOpacityScale = 1, lineColor = '#97b9da' }: {
   frame: SkyFrame; magnitude: number; culture: string; items: SkyCulture[]; lines: boolean; daylight: number; dpr: number; ground: boolean; chinese: boolean;
   appearance: StarAppearance;
   view: React.MutableRefObject<SkyView>;
   earthDaylight?: React.RefObject<number>;
+  highlighted?: ReadonlySet<string>;
   lineOpacityScale?: number;
   lineColor?: string;
 }) {
   const { gl, invalidate } = useThree();
   const { brightness, colorStrength, glow } = appearance;
   useEffect(() => { invalidate(); }, [frame, magnitude, culture, items, lines, daylight, dpr, ground, chinese,
-    brightness, colorStrength, glow, lineOpacityScale, lineColor, invalidate]);
-  const stars = useMemo(() => createStarGeometry(frame), [frame]);
+    brightness, colorStrength, glow, highlighted, lineOpacityScale, lineColor, invalidate]);
+  const featured = useMemo(() => lines && highlighted ? items.filter(item => highlighted.has(item.id)) : undefined,
+    [items, lines, highlighted]);
+  const stars = useMemo(() => createStarGeometry(frame, featured), [frame, featured]);
   const baseGeometries = useMemo(() => lines ? [
-    lineGeometry(items.filter(isMajorCulture), frame),
-    lineGeometry(items.filter(item => !isMajorCulture(item)), frame),
-  ] : null, [frame, items, lines]);
-  const selectedGeometry = useMemo(() => lines && culture !== 'all' ? lineGeometry(items, frame, culture) : null,
-    [frame, items, lines, culture]);
+    lineGeometry(items.filter(item => !highlighted?.has(item.id) && isMajorCulture(item)), frame),
+    lineGeometry(items.filter(item => !highlighted?.has(item.id) && !isMajorCulture(item)), frame),
+  ] : null, [frame, items, lines, highlighted]);
+  const selectedGeometry = useMemo(() => featured?.length ? lineGeometry(featured, frame)
+    : lines && culture !== 'all' ? lineGeometry(items, frame, culture) : null, [frame, items, lines, culture, featured]);
   const material = useMemo(() => {
     const context = gl.getContext();
     return createStarMaterial(context.getParameter(context.ALIASED_POINT_SIZE_RANGE)[1]);
@@ -105,8 +116,10 @@ export function SkyObjects({ frame, magnitude, culture, items, lines, daylight, 
     line.uniforms.ground.value = ground ? 1 : 0;
     line.uniforms.color.value.set(lineColor);
   }
-  lineMaterial.uniforms.intensity.value = Math.min(1, (chinese ? .42 : .26) * lineOpacityScale);
-  selectedMaterial.uniforms.intensity.value = .65;
+  lineMaterial.uniforms.intensity.value = Math.min(1, (highlighted ? .19 : chinese ? .42 : .26) * lineOpacityScale);
+  // Cool ink separates the selected asterism from warm portrait strokes.
+  if (highlighted) selectedMaterial.uniforms.color.value.set('#85d3ff');
+  selectedMaterial.uniforms.intensity.value = highlighted ? .81 : .65;
   useFrame(() => {
     material.uniforms.earthDaylight.value = earthDaylight?.current ?? 0;
     minorMaterial.uniforms.intensity.value = Math.min(1, .22 * lineOpacityScale)

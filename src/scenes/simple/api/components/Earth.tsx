@@ -607,18 +607,16 @@ export function Earth({
           // 修复：当太阳在背后时（ndl < 0），日面应该完全黑暗
           float dayLight = max(ndl, 0.0); // 只有面向太阳的面才有光照
           // The specular atlas supplies the mapped water boundary, including islands and lakes.
-          float water = hasSpec == 1
-            ? smoothstep(.25, .75, texture2D(specMap, vUv, surfaceBias).r) : 0.0;
-          // Resolve mixed shoreline texels against the finer day atlas. A coarser
-          // water mask gives a soft coastal transition without tracing a hard outline.
+          float waterMask = hasSpec == 1 ? texture2D(specMap, vUv).r : 0.0;
+          float water = smoothstep(.17, .88, waterMask);
           float nearView = smoothstep(.10, .47, viewCosine);
-          float coastalWater = 0.0;
+          vec3 lowDay = dayTex;
           #ifdef DAY_DETAIL
+          lowDay = textureLod(dayMap, vUv, 1.45).rgb;
           if (hasSpec == 1) {
-            float blue = smoothstep(.005, .09, dayTex.b - dayTex.r);
-            water = mix(water, blue, nearView * 3.6 * water * (1.0 - water));
-            float offshore = textureLod(specMap, vUv, 2.5).r;
-            coastalWater = water * (1.0 - offshore) * nearView;
+            // Resolve atlas disagreement only inside the mixed shoreline texels.
+            float blue = smoothstep(.005, .085, dayTex.b - dayTex.r);
+            water = mix(water, blue, nearView * 2.8 * water * (1.0 - water));
           }
           #endif
           float shadowMask = 1.0;
@@ -644,7 +642,8 @@ export function Earth({
           }
           
           // 组合阴影效果：相乘模式，两种阴影可以同时存在
-          float terrainShadow = aoShadow * directionalShadow;
+          float shore = smoothstep(.05, .40, waterMask);
+          float terrainShadow = mix(clamp(aoShadow * directionalShadow, 0.0, 1.0), 1.0, shore);
           float cloudShadow = 1.0;
           #ifdef CLOUD_SAMPLES
             vec4 clouds = cloudColumn(radialNormal, viewDir, sunDir, cloudShadow);
@@ -653,7 +652,9 @@ export function Earth({
               cloudShadow -= cloudShadowStrength * texture2D(cloudShadowMap, vUv).r;
             }
           #endif
-          float lightFactor = dayLight * sunI * shadowMask * cloudShadow * terrainShadow;
+          float sunHeight = dot(radialNormal, sunDir);
+          float waterLight = max(sunHeight, 0.0);
+          float lightFactor = mix(dayLight, waterLight, shore) * sunI * shadowMask * cloudShadow * terrainShadow;
           // A方案：日面漫反射顶亮控制
           if (dayDiffuseGamma != 1.0) {
             lightFactor = pow(max(lightFactor, 0.0), max(dayDiffuseGamma, 0.0001));
@@ -661,19 +662,17 @@ export function Earth({
           if (dayDiffuseMax > 0.0) {
             lightFactor = min(lightFactor, dayDiffuseMax);
           }
-          float sunHeight = dot(radialNormal, sunDir);
           float dusk = 1.0 - smoothstep(0., .23, abs(sunHeight + .015));
-          // Use the atlas's green-to-blue variation to bring out water already
-          // marked as turquoise, such as shelves and sediment plumes.
-          float coastalTint = smoothstep(.28, .73, dayTex.g / max(dayTex.b, .02));
-          vec3 waterAlbedo = dayTex * mix(vec3(.78, 1.05, .88), vec3(.86, 1.25, 1.02), coastalTint);
-          waterAlbedo += vec3(.008, .029, .045) + vec3(.025, .165, .120) * coastalWater;
+          // The day atlas already contains the shelves and sediment plumes.
+          float coastalTint = smoothstep(.34, .80, dayTex.g / max(dayTex.b, .022));
+          vec3 waterAlbedo = dayTex * mix(vec3(.76, 1.02, .99), vec3(.87, 1.23, 1.01), coastalTint);
+          waterAlbedo += vec3(.009, .036, .052);
           #ifdef DAY_DETAIL
-          // Recover local contrast on land, suppressing sharpening at the horizon.
-          vec3 lowDay = textureLod(dayMap, vUv, 1.45).rgb;
-          dayTex += clamp((dayTex - lowDay) * .68, -.27 * dayTex, .32 * dayTex) * nearView * (1.0 - water);
+          waterAlbedo += clamp(dayTex - lowDay, -.012, .022) * water * nearView * .65;
           #endif
-          vec3 land = mix(dayTex, vec3(dot(dayTex, vec3(.2126, .7152, .0722))), .16);
+          vec3 landTex = dayTex + clamp((dayTex - lowDay) * .54, -.19 * dayTex, .29 * dayTex)
+            * nearView * (1.0 - shore);
+          vec3 land = mix(landTex, vec3(dot(landTex, vec3(.2126, .7152, .0722))), .28);
           vec3 dayAlbedo = mix(land, waterAlbedo, water);
           vec3 dayCol = dayAlbedo * (lightFactor + ambient) * lightColor * dayW;
           dayCol *= mix(vec3(1.), vec3(1.06, .99, .92), dusk);
@@ -685,34 +684,31 @@ export function Earth({
           vec3 nightCol = vec3(0.0);
           vec3 nightGlowCol = vec3(0.0);
           if (hasNight == 1) {
-            // Limit light to twilight and night. Compress the core as a unit to preserve hue.
+            // Limit artificial light to twilight and night.
             float cityNight = 1.0 - smoothstep(-.12, .025, sunHeight);
-            vec3 nightTex = texture2D(nightMap, vUv, surfaceBias).rgb;
-            // Gate the atlas's low blue background by luminance while retaining
-            // the relative brightness of towns, suburbs and dense city centers.
+            vec3 luminance = vec3(.2126, .7152, .0722);
+            float lightBias = mix(-.10, -1.12, smoothstep(.10, .40, viewCosine));
+            float radiance = dot(texture2D(nightMap, vUv, lightBias).rgb, luminance);
           #ifdef NIGHT_DETAIL
-            vec3 localMean = textureLod(nightMap, vUv, 1.2).rgb;
-            nightTex += clamp((nightTex - localMean) * .85, -.48 * nightTex, .64 * nightTex) * smoothstep(.03, .26, viewCosine);
+            float localMean = dot(texture2D(nightMap, vUv, lightBias + 2.3).rgb, luminance);
+            float detail = clamp((radiance - localMean) * 1.6, -.78 * radiance, .72 * radiance);
+            radiance += detail * smoothstep(.07, .28, viewCosine);
           #endif
-            float radiance = dot(nightTex, vec3(.2126, .7152, .0722));
-            nightTex *= smoothstep(.0025, .009, radiance) * pow(max(radiance, .001), nightGamma - 1.0);
-            // 夜景只在夜面显示
-            nightCol = nightTex * nightW * nightBoost * cityNight;
-            float core = max(nightCol.r, max(nightCol.g, nightCol.b));
-            nightCol *= 1.57 / (1.0 + .96 * core);
-            nightCol = mix(nightCol * vec3(1.13, .73, .46), nightCol,
-              smoothstep(.22, .85, core));
-            nightCol = mix(nightCol, vec3(max(nightCol.r, max(nightCol.g, nightCol.b))),
-              .24 * smoothstep(.60, 2.2, core));
+            // Luminance comes from the source atlas. Keep dim gaps and give
+            // dense cores a golden shoulder without clipping them to white.
+            float lightSignal = smoothstep(.0026, .009, radiance) * pow(max(radiance, .001), nightGamma);
+            float emitted = lightSignal * nightW * nightBoost * cityNight;
+            float core = emitted * 1.76 / (1.0 + 1.55 * emitted);
+            vec3 cityTint = mix(vec3(1.0, .56, .25), vec3(1.0, .91, .73), smoothstep(.15, 1.25, emitted));
+            nightCol = cityTint * core;
             
             // 夜景发光层：高斯模糊的夜景贴图
             if (nightGlowBlur > 0.0 && nightGlowOpacity > 0.0) {
-              vec3 nightGlowTex = surfaceCacheReady ? texture2D(surfaceCache, vUv).rgb : vec3(0.0);
-              float glowLuma = dot(nightGlowTex, vec3(.2126, .7152, .0722));
-              nightGlowTex *= smoothstep(.012, .10, glowLuma);
+              float glowLuma = surfaceCacheReady ? dot(texture2D(surfaceCache, vUv).rgb, luminance) : 0.0;
+              float glow = min(glowLuma, radiance * .66) * smoothstep(.020, .12, glowLuma);
               // 发光层使用更宽的权重，创造柔光效果
               float nightGlowW = pow(1.0 - f, max(nightFalloff * 0.3, 0.2));
-              nightGlowCol = nightGlowTex * nightGlowW * nightBoost * nightGlowOpacity * cityNight * .33;
+              nightGlowCol = vec3(1.0, .52, .23) * glow * nightGlowW * nightBoost * nightGlowOpacity * cityNight * .31;
             }
             
             // 应用夜半球整体明度控制
@@ -731,17 +727,25 @@ export function Earth({
             vec3 nightAlbedo = mix(dayTex, vec3(surfaceLuma), .35);
             nightEarthCol = nightAlbedo * nightEarthMapIntensity * moonTint * nightEarthW;
             // 应用夜半球整体明度控制
-            nightEarthCol *= nightHemisphereBrightness * (1.16 - .61 * water);
+            nightEarthCol *= nightHemisphereBrightness * (1.26 - .63 * water);
             nightEarthCol += vec3(.002, .005, .012) * nightEarthW * nightEarthMapIntensity;
           }
           
           // 日侧高光（仅日面，受specMap影响）
           vec3 specCol = vec3(0.0);
-          if (dayLight > 0.0 && hasSpec == 1) {
+          if (waterLight > 0.0 && water > .001) {
             vec3 reflectedSun = reflect(-sunDir, radialNormal);
             float alignedReflection = max(dot(reflectedSun, viewDir), 0.0);
-            float s1 = pow(alignedReflection, shininess);
-            float s2 = pow(alignedReflection, broadShiny);
+            float seaRoughness = .5;
+            #if defined(DAY_DETAIL) && defined(CLOUD_SAMPLES)
+            if (cloudField.y > 0.0) {
+              // The advected weather atlas supplies broad wind variation over the open ocean.
+              float windCover = sqrt(textureLod(cloudShadowMap, vWeather + vec2(.038, -.024), 5.0).r);
+              seaRoughness = smoothstep(.07, .65, windCover);
+            }
+            #endif
+            float s1 = pow(alignedReflection, shininess * mix(1.2, .8, seaRoughness));
+            float s2 = pow(alignedReflection, broadShiny * mix(1.16, .84, seaRoughness));
             float specLight = sunI * shadowMask * cloudShadow * smoothstep(0.0, 0.06, sunHeight);
             
             // 菲涅尔效果：高光随观察角增强
@@ -753,8 +757,11 @@ export function Earth({
             
             float glint = (s1 * specStrength + s2 * broadStrength) * specLight * fresnel;
             specCol = lightColor * water * glint / (1.0 + .65 * glint);
-            float skyReflection = .21 + .79 * pow(1. - viewCosine, 1.8);
-            specCol += vec3(.10, .23, .34) * water * skyReflection * sqrt(dayLight) * cloudShadow;
+            float skyReflection = .26 + .74 * pow(1. - viewCosine, 1.85);
+            float reflectedSkySun = (.70 + .30 * alignedReflection * alignedReflection)
+              * mix(.69, 1.38, seaRoughness);
+            specCol += vec3(.11, .24, .36) * water * skyReflection * reflectedSkySun
+              * sqrt(waterLight) * mix(.40, 1.0, cloudShadow);
           }
           
           // 在终止线附近做少量亮度提拉，便于手动调节"太暗"情况
@@ -779,15 +786,13 @@ export function Earth({
           float rimEffect = (innerRim * 0.7 + outerRim * 0.3) * rimStrength;
           
           // 根据光照方向调整弧光强度（昼侧更亮，夜侧更柔和）
-          float dayNightRim = .16 + .55 * max(sunHeight, 0.) + .09 * dusk;
+          float dayNightRim = .12 + .55 * max(sunHeight, 0.) + .07 * dusk;
           rimEffect *= dayNightRim;
           
           // 渐变颜色：从边缘的亮蓝到中心的深蓝
-          vec3 innerColor = mix(vec3(.46, .72, .95), vec3(.87, .66, .49), dusk * .58);
-          vec3 outerColor = mix(vec3(.11, .27, .51), vec3(.36, .29, .35), dusk * .58);
+          vec3 innerColor = mix(vec3(.46, .72, .95), vec3(.68, .80, .88), dusk * .68);
+          vec3 outerColor = vec3(.11, .27, .51);
           vec3 rimTint = mix(outerColor, innerColor, innerRim);
-          float thinLimb = 1.0 - smoothstep(.025, .21, viewCosine);
-          rimTint = mix(rimTint, vec3(.97, .51, .31), dusk * thinLimb * .55);
           vec3 rimColor = rimTint * rimEffect;
           
           vec3 finalColor = dayCol + nightCol + nightGlowCol + nightEarthCol + liftCol + specCol + tintCol;
@@ -799,9 +804,10 @@ export function Earth({
           // Haze grows with the air column but remains bounded at the curved limb.
           float slant = .15 / (viewCosine + sqrt(viewCosine * viewCosine + .0225));
           float airPath = smoothstep(.065, .70, slant);
-          float sunlitAir = smoothstep(-.055, .38, sunHeight);
+          float sunlitAir = smoothstep(-.075, .38, sunHeight);
           vec3 airTint = mix(vec3(.019, .041, .083), vec3(.40, .62, .87), sunlitAir);
-          finalColor = mix(finalColor, airTint, airPath * mix(.14, .52, sunlitAir));
+          airTint = mix(airTint, vec3(.19, .32, .46), dusk * .38);
+          finalColor = mix(finalColor, airTint, airPath * mix(.14, .45, sunlitAir));
           finalColor += rimColor;
           
           // Debug模式：显示高度信息

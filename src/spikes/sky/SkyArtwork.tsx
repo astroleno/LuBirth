@@ -41,10 +41,10 @@ export function SkyArtwork({ highlighted, items, frame, ground, daylight, select
     // The artwork fades in behind the stars and their connecting lines.
     const emphasized = highlighted?.has(item.id);
     const compact = emphasized && item.id === 'CON chinese_song_dynasty 05A';
-    const opacity = highlighted ? (compact ? .74 : emphasized ? .49 : .26)
+    const opacity = highlighted && lineArt ? (compact ? .84 : emphasized ? .51 : highlighted.size === 1 ? .115 : .16)
       : lineArt ? (focused ? .44 : selected === 'all' ? .36 : .21)
       : focused ? .38 : .22;
     return <ConstellationArt key={item.id} image={item.image!} frame={frame} ground={ground} daylight={daylight}
-      preferMobile={visible.preferMobile} lineArt={lineArt} strokeDepth={lineArt ? (emphasized ? .7 : .3) : 0} opacity={Math.min(1, opacity * opacityScale)} />;
+      preferMobile={visible.preferMobile} lineArt={lineArt} strokeDepth={lineArt ? (emphasized ? 1 : .3) : 0} opacity={Math.min(1, opacity * opacityScale)} />;
   })}</>;
 }

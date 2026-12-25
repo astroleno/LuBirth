@@ -35,6 +35,7 @@ export function createStarMaterial(maxPointSize: number) {
     vertexShader: `
       attribute float magnitude;
       attribute vec3 tint;
+      attribute float emphasis;
       uniform float limit, dpr, ground, brightness, colorStrength, glow, maxPointSize, earthDaylight;
       varying vec3 stellarColor;
       varying vec4 profile;
@@ -46,9 +47,10 @@ export function createStarMaterial(maxPointSize: number) {
         // Bright sources gain area and halo rather than all hitting a fixed alpha=1.
         float flux = pow(10.0, -.4 * .60 * magnitude);
         float zoom = clamp(pow(projectionMatrix[1][1] / 1.0913085, .17), .90, 1.28);
-        float sigma = (.45 + .65 * sqrt(flux)) * zoom;
+        float sigma = (.45 + .65 * sqrt(flux)) * zoom * mix(1.0, 1.34, emphasis);
         float haloSigma = sigma * 2.6 + .35 * sqrt(flux);
         float peak = 1.0 - exp(-2.7 * flux * brightness * pow(zoom, 1.3));
+        peak = mix(peak, .55 + .45 * peak, emphasis);
         float halo = .16 * sqrt(flux) * (1.0 - smoothstep(1.0, 4.0, magnitude)) * glow * brightness;
         float rays = .035 * sqrt(flux) * (1.0 - smoothstep(-.3, 1.0, magnitude)) * glow * brightness;
         float radius = max(sigma * 3.5, haloSigma * 3.0 * step(.0001, halo));

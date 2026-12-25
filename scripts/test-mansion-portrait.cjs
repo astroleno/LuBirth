@@ -6,7 +6,11 @@ const path = require('node:path');
 async function check(browser, width) {
   const viewport = { width, height: ({ 320: 568, 390: 844, 844: 390, 1200: 700 })[width] };
   const page = await browser.newPage({ viewport, locale: 'zh-CN', reducedMotion: 'reduce' });
+  await page.route('**/*.mp3*', route => route.abort());
   const errors = [];
+  page.on('console', message => {
+    if (/Shader Error|VALIDATE_STATUS false/.test(message.text())) errors.push(message.text());
+  });
   page.on('pageerror', e => errors.push(e.message));
   const press = name => page.getByRole('button', { name, exact: true }).first().click();
   const shot = async name => {
@@ -22,6 +26,7 @@ async function check(browser, width) {
     await press('查看出生合照');
     await page.locator('[data-immersed][data-resting]').waitFor({ timeout: 60000 });
     await page.keyboard.press('Escape');
+    const earth = await page.evaluate(() => window.getLuBirthSpatialState());
     await press('观天');
     await page.waitForFunction(() => window.getLuBirthSkySpatialState?.().skyReady, undefined, { timeout: 60000 });
     await page.waitForTimeout(3500);
@@ -48,6 +53,12 @@ async function check(browser, width) {
     await press('全部二十八宿');
     const spatial = () => page.evaluate(() => window.getLuBirthSkySpatialState());
     const before = await spatial();
+    assert.ok(earth.starSamples.length > 0);
+    for (const star of earth.starSamples) {
+      const sky = before.starSamples.find(s => s.hip === star.hip);
+      assert.ok(sky && Math.hypot(...star.local.map((x, i) => x - sky.position[i])) < 1e-5,
+        'Earth and observation agree for HIP ' + star.hip);
+    }
     await press('同看心月狐与尾火虎');
     await page.waitForTimeout(3200);
     await shot('pair');
@@ -55,6 +66,7 @@ async function check(browser, width) {
     const demo = await spatial();
     assert.equal(demo.ground, false);
     assert.equal(demo.key, before.key);
+    assert.deepEqual(demo.starSamples, before.starSamples);
     const notice = page.locator('.sky-pair-notice:visible');
     assert.match(await notice.innerText(), /地平线/);
     const banner = await notice.boundingBox();
@@ -65,18 +77,37 @@ async function check(browser, width) {
       assert.ok(box.y >= banner.y + banner.height || box.x + box.width <= banner.x ||
         box.x >= banner.x + banner.width || box.y + box.height <= banner.y, name + ' clear of notice');
     }
-    await press('恢复原观测视野');
-    await page.waitForFunction(() => window.getLuBirthSkySpatialState().skyReady && !document.querySelector('.sky-pair-notice'));
-    await page.waitForTimeout(700);
-    const restored = await spatial();
-    assert.equal(restored.key, before.key);
-    assert.equal(restored.ground, before.ground);
-    assert.equal(restored.cameraFov, before.cameraFov);
-    assert.ok(restored.cameraQuaternion.every((n, i) => Math.abs(n - before.cameraQuaternion[i]) < 1e-6));
+    async function checkReturn(origin) {
+      await press('恢复原观测视野');
+      await page.waitForFunction(() => window.getLuBirthSkySpatialState().skyReady && !document.querySelector('.sky-pair-notice'));
+      await page.waitForTimeout(700);
+      const restored = await spatial();
+      assert.equal(restored.key, origin.key);
+      assert.equal(restored.ground, origin.ground);
+      assert.equal(restored.cameraFov, origin.cameraFov);
+      assert.ok(restored.cameraQuaternion.every((n, i) => Math.abs(n - origin.cameraQuaternion[i]) < 1e-6));
+    }
+    await checkReturn(before);
     await shot('restored');
+
+    // Entering the prototype already focuses its figure. Record the camera first.
+    const origin = await spatial();
+    await press('探索');
+    await page.getByRole('tab', { name: '星空', exact: true }).click();
+    await page.locator('.sky-feature-link').click();
+    await press('查看心月狐原型');
+    await page.getByRole('button', { name: /看线稿/ }).click();
+    await page.waitForTimeout(2500);
+    await shot('single');
+    const single = await spatial();
+    assert.equal(single.key, origin.key);
+    assert.deepEqual(single.starSamples, origin.starSamples);
+    assert.equal(single.ground, false);
+    assert.match(await notice.innerText(), /地平线/);
+    await checkReturn(origin);
     assert.ok(fits, 'Full portrait should be visible on entry');
     assert.deepEqual(errors, []);
-    console.log('PASS', width, 'catalog, portrait, pair, labels and return');
+    console.log('PASS', width, 'catalog, portrait, pair, labels, single, star positions and return');
   } finally { await page.close(); }
 }
 

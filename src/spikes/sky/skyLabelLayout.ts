@@ -55,6 +55,9 @@ export function layoutSkyLabels(labels: LabelCandidate[], viewport: { width: num
       const xs=label.figure.map(p=>p[0]),ys=label.figure.map(p=>p[1]);
       const left=Math.min(...xs),right=Math.max(...xs),top=Math.min(...ys),bottom=Math.max(...ys),cx=(left+right)/2;
       maxTravel=Math.max(110,Math.min(170,Math.hypot(right-left,bottom-top)*.75));
+      // A large rotated figure can put the foot anchor next to a different
+      // mansion. Allow its side captions to travel across the full silhouette.
+      if (label.priority === 90) maxTravel = Math.max(maxTravel, Math.min(260, right - left + w));
       options.push({x:cx-w/2,y:bottom+10,w,h,slot:'below'},
         {x:x-w-14,y:y+9,w,h,slot:'foot-left'},{x:x+14,y:y+9,w,h,slot:'foot-right'},
         {x:right+12,y:(top+bottom-h)/2,w,h,slot:'right'},
@@ -106,7 +109,7 @@ export function layoutSkyLabels(labels: LabelCandidate[], viewport: { width: num
       const ranked = feasible.map(option => {
         const center: ScreenPoint = [option.x + w / 2, option.y + h / 2];
         const own = distanceToFigure(center, figure);
-        let other = own + 16;
+        let other = own + (label.priority === 90 ? 32 : 16);
         for (const { p, bounds } of neighbors) {
           const dx = Math.max(0, bounds.x - center[0], center[0] - bounds.x - bounds.w);
           const dy = Math.max(0, bounds.y - center[1], center[1] - bounds.y - bounds.h);
@@ -116,7 +119,9 @@ export function layoutSkyLabels(labels: LabelCandidate[], viewport: { width: num
         }
         const side = /^(left|right)(-|$)/.test(option.slot);
         const midlineOffset = Math.abs(option.y - midline);
-        const score = own + Math.max(0, own + 16 - other) * 2 + (side ? midlineOffset * .32 : 36);
+        const paired = label.priority === 90;
+        const ambiguity = Math.max(0, own + (paired ? 32 : 16) - other);
+        const score = own + ambiguity * (paired ? 5 : 2) + (side ? midlineOffset * .32 : paired ? 62 : 36);
         return { option, score };
       }).sort((a, b) => a.score - b.score);
       const prior = ranked.find(({ option }) => option === stable);
