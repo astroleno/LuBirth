@@ -190,7 +190,8 @@ export function AtmosphereEffects({
           if (scaleHeight > 0.0) {
             float Hrad = max(scaleHeight * earthRadius, 1e-5);
             float hClose = max(b - innerRadius, 0.0);
-            float wScale = exp(-hClose / Hrad);
+            // Extend the existing falloff on the night side, keeping its peak at the limb.
+            float wScale = exp(-hClose / (Hrad * mix(1.26, 1.10, day)));
             // 在外半径附近再给一个很小的物理域软带，避免边界小残留
             float edgeSoft = Hrad * 2.0;
             float wEdge = smoothstep(0.0, edgeSoft, outerRadius - b);
@@ -206,7 +207,7 @@ export function AtmosphereEffects({
 
           // 颜色：基础蓝色
           vec3 finalColor = limbTint(baseColor, ndl, 0.0) * finalIntensity
-            * mix(1.18, .83, day);
+            * mix(1.56, .95, day);
 
           // 极小屏幕噪声抖动，减少条带（在暗弱渐变区尤为明显）
           float n = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898,78.233))) * 43758.5453);

@@ -400,6 +400,7 @@ export function Moon({
         depthTest: !enableScreenAnchor,
         depthWrite: !enableScreenAnchor,
         uniforms: {
+          terrainMapActive: { value: terrainReady ? 1 : 0 },
           portraitTone: { value: screenSpacePortrait && !skyLayer ? 1 : 0 },
           portraitProjection: { value: screenSpacePortrait && enableScreenAnchor ? 1 : 0 },
           clipGround: { value: horizonClip ? 1 : 0 },
@@ -489,7 +490,7 @@ export function Moon({
               // A picture-in-picture disc uses orthographic projection within
               // its screen anchor, independent of the sky camera's wide field.
               vec4 centerView = modelViewMatrix * vec4(0., 0., 0., 1.);
-              if (eclipseEnabled > .5) vMoonOffset = (mvPosition.xyz - centerView.xyz) / worldRadius;
+              vMoonOffset = (mvPosition.xyz - centerView.xyz) / worldRadius;
               projectedPosition = vec4(mvPosition.xy, centerView.z, 1.);
             }
             vSkyRay = vec3(0.);
@@ -531,6 +532,7 @@ export function Moon({
           uniform float surgeStrength;
           uniform float surgeSigmaRad;
           uniform float clipGround;
+          uniform float terrainMapActive;
           uniform float portraitTone;
           uniform float skyScattering;
           uniform float skyGround;
@@ -593,6 +595,13 @@ export function Moon({
             vec3 moonColor = texture2D(moonMap, vUvRotated, -.60 * portraitTone).rgb;
             // Neutral lunar albedo; retain a little of the NASA map's subtle color variation.
             float albedo = dot(moonColor, vec3(0.2126, 0.7152, 0.0722));
+            // The GLB has a much wider albedo range than the preview map.
+            // Match the two before shading so the terminator and relief stay intact.
+            if (terrainMapActive > .5 && portraitTone > .5 && eclipseEnabled < .5) {
+              float calibrated = .095 + .86 * albedo;
+              moonColor += vec3(calibrated - albedo);
+              albedo = calibrated;
+            }
             moonColor = mix(vec3(albedo), moonColor, 0.15);
             
             // Regolith: a bounded Lunar-Lambert approximation, retaining crater normals.
@@ -602,7 +611,16 @@ export function Moon({
             }
             // Both vectors are in the actual render camera's view space.
             vec3 lightDir = normalize(sunDirView);
-            float signedNdl = dot(normalize(vNormal), lightDir);
+            vec3 phaseNormal = normalize(vNormal);
+            if (portraitTone > .5 && portraitProjection > .5 && eclipseEnabled < .5) {
+              // At grazing angles subpixel relief can flicker along the limb and cusps.
+              vec3 radial = normalize(vMoonOffset);
+              float relief = smoothstep(.06, .34, radial.z)
+                * smoothstep(0., .16, abs(dot(radial, lightDir)));
+              normal = normalize(mix(radial, normal, relief));
+              phaseNormal = normalize(mix(radial, phaseNormal, .55 * relief));
+            }
+            float signedNdl = dot(phaseNormal, lightDir);
             float edge = clamp(terminatorSoftness + terminatorRadius, 0.001, 0.03);
             float terminator = smoothstep(-edge, edge, signedNdl);
             float incidence = max(dot(normal, lightDir), 0.0);
@@ -638,7 +656,7 @@ export function Moon({
 
             // Preserve bright highlands and lift the maria without changing the terminator.
             if (portraitTone > .5 && eclipseEnabled < .5) {
-              finalColor *= 1.13 / (1. + .32 * max(finalColor.r, max(finalColor.g, finalColor.b)));
+              finalColor *= (1.18 + .78 * (1. - fullness)) / (1. + .32 * max(finalColor.r, max(finalColor.g, finalColor.b)));
             }
             gl_FragColor = vec4(finalColor, 1.0);
             #include <tonemapping_fragment>
@@ -651,9 +669,21 @@ export function Moon({
               float limb = .45 + .55 * smoothstep(0., .8, emission);
               float darkFace = 1. - smoothstep(-edge, 0., signedNdl);
               float crescent = smoothstep(.5, .8, 1. - fullness);
-              float earthshineGain = 20. + (10. + 1.6 * crescent) * portraitTone;
+              if (portraitTone > .5) {
+                // Earth is close to the viewing direction. Fade into direct light
+                // once it is visible, avoiding a black seam along the terminator.
+                limb = .22 + .78 * emission;
+                darkFace = 1. - smoothstep(0., .18, diffuse * terminator);
+              }
+              float earthshineGain = 20. + (10. + 8. * crescent) * portraitTone;
               float earthshine = min(.20, earthshineGain * nightLift * earthshinePhase * terrain * limb * darkFace);
               gl_FragColor.rgb += earthshine * vec3(.72, .84, 1.);
+            }
+            if (clearPortrait > .5 && portraitProjection > .5) {
+              // Use the screen-space gradient length for equal coverage at every angle.
+              float r = length(vMoonOffset.xy);
+              float pixel = max(length(vec2(dFdx(r), dFdy(r))), .0001);
+              gl_FragColor.a *= smoothstep(0., 1.8 * pixel, 1. - r);
             }
             // Scattered light is in front of an opaque disk that still blocks background objects.
             if (skyScattering > 0.) {
