@@ -61,10 +61,11 @@ function lineGeometry(items: SkyCulture[], frame: SkyFrame, selected = 'all') {
 }
 
 export function SkyObjects({ frame, magnitude, culture, items, lines, daylight, dpr, ground, chinese, appearance, view,
-  lineOpacityScale = 1, lineColor = '#97b9da' }: {
+  earthDaylight, lineOpacityScale = 1, lineColor = '#97b9da' }: {
   frame: SkyFrame; magnitude: number; culture: string; items: SkyCulture[]; lines: boolean; daylight: number; dpr: number; ground: boolean; chinese: boolean;
   appearance: StarAppearance;
   view: React.MutableRefObject<SkyView>;
+  earthDaylight?: React.RefObject<number>;
   lineOpacityScale?: number;
   lineColor?: string;
 }) {
@@ -106,8 +107,11 @@ export function SkyObjects({ frame, magnitude, culture, items, lines, daylight, 
   }
   lineMaterial.uniforms.intensity.value = Math.min(1, (chinese ? .42 : .26) * lineOpacityScale);
   selectedMaterial.uniforms.intensity.value = .65;
-  useFrame(() => { minorMaterial.uniforms.intensity.value = Math.min(1, .22 * lineOpacityScale)
-    * (1 - THREE.MathUtils.smoothstep(view.current.fov, 35, 85)); });
+  useFrame(() => {
+    material.uniforms.earthDaylight.value = earthDaylight?.current ?? 0;
+    minorMaterial.uniforms.intensity.value = Math.min(1, .22 * lineOpacityScale)
+      * (1 - THREE.MathUtils.smoothstep(view.current.fov, 35, 85));
+  });
   return <>
     {/* Keep point-source cores above every illustration and line endpoint. */}
     <points name="skyStars" geometry={stars} material={material} frustumCulled={false} renderOrder={10} dispose={null}

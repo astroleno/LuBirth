@@ -74,11 +74,11 @@ export function AtmosphereEffects({
       return dot(tangent / max(length(tangent), 1e-5), normalize(sun));
     }
     float twilight(float solar) {
-      return smoothstep(-.21, -.035, solar) * (1.0 - smoothstep(.025, .26, solar));
+      return smoothstep(-.24, -.055, solar) * (1.0 - smoothstep(-.005, .17, solar));
     }
     vec3 limbTint(vec3 tint, float paleBlue) {
-      vec3 highBlue = tint * vec3(.62, .80, 1.0);
-      vec3 lowBlue = tint * vec3(1.18, 1.15, 1.0);
+      vec3 highBlue = tint * vec3(.35, .61, 1.0);
+      vec3 lowBlue = tint * vec3(1.22, 1.15, 1.0);
       return mix(highBlue, lowBlue, paleBlue);
     }
   `;
@@ -143,10 +143,11 @@ export function AtmosphereEffects({
           float ndl = tangentSun(vWorldPos, lightDir);
           
           // 昼夜对比（主层）：0=均匀，1=仅昼侧
-          float day = smoothstep(-0.21, 0.32, ndl);
+          float day = smoothstep(-0.23, 0.52, ndl);
+          float dusk = twilight(ndl);
           float dayNightFactor = mix(1.0 - mainContrast, 1.0, day);
           float baseIntensity = intensity * dayNightFactor
-            * (mix(1.24, 1.0, day) + .15 * twilight(ndl));
+            * (mix(1.42, 1.09, day) + .33 * dusk);
           
           // 边缘效果：Fresnel边缘增强（可调）
           float edgeEffect = pow(vFresnel, 1.0 / max(0.1, fresnelPower));
@@ -191,7 +192,7 @@ export function AtmosphereEffects({
             float Hrad = max(scaleHeight * earthRadius, 1e-5);
             float hClose = max(b - innerRadius, 0.0);
             // Extend the existing falloff on the night side, keeping its peak at the limb.
-            float wScale = exp(-hClose / (Hrad * mix(1.26, 1.10, day)));
+            float wScale = exp(-hClose / (Hrad * mix(1.34, 1.14, day)));
             // 在外半径附近再给一个很小的物理域软带，避免边界小残留
             float edgeSoft = Hrad * 2.0;
             float wEdge = smoothstep(0.0, edgeSoft, outerRadius - b);
@@ -205,9 +206,10 @@ export function AtmosphereEffects({
             finalIntensity *= pf;
           }
 
-          float paleBlue = exp(-altitude / max(thickness * .12, 1e-5));
+          float paleBlue = exp(-altitude / max(thickness * .14, 1e-5));
+          float warmAltitude = exp(-altitude / max(thickness * .045, 1e-5));
           vec3 finalColor = limbTint(color, paleBlue) * finalIntensity
-            * mix(1.56, .95, day);
+            * (1.0 - .48 * dusk * warmAltitude);
 
           // 极小屏幕噪声抖动，减少条带（在暗弱渐变区尤为明显）
           float n = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898,78.233))) * 43758.5453);
@@ -316,7 +318,7 @@ export function AtmosphereEffects({
           float ndl = tangentSun(vWorldPos, lightDir);
           
           // 昼夜对比（0=均匀，1=仅昼侧），在光照项基础上保留夜侧底亮
-          float day = smoothstep(-0.21, 0.32, ndl);
+          float day = smoothstep(-0.23, 0.52, ndl);
           float dayNightFactor = mix(1.0 - nearContrast, 1.0, day);
           
           // 近地薄壳：使用视线最近高度，集中在offset位置
@@ -358,7 +360,7 @@ export function AtmosphereEffects({
 
           // 最终强度
           float dusk = twilight(ndl);
-          float lowerGain = mix(1.39, .96, day) + .32 * dusk;
+          float lowerGain = mix(1.42, 1.05, day) + .43 * dusk;
           float finalIntensity = intensity * nearStrength * heightEffect * dayNightFactor * edgeEffect * wNightN * sbN * lowerGain;
 
           // 指数尺度高度（近壳同样使用），确保两层一致收尾
@@ -379,10 +381,10 @@ export function AtmosphereEffects({
           }
 
           // Only the shallowest band takes on the orange-red twilight colour.
-          float dense = 1.0 - smoothstep(0., .50, heightT);
-          float warmBand = exp(-altitude / max(thickness * nearFactor * .16, 1e-5));
-          vec3 tint = mix(limbTint(color, .58 + .42 * dense), vec3(1.16, .47, .15), dusk * warmBand);
-          vec3 finalColor = tint * finalIntensity * (1.42 + .64 * dense);
+          float dense = 1.0 - smoothstep(0., .57, heightT);
+          float warmBand = exp(-altitude / max(thickness * nearFactor * .13, 1e-5));
+          vec3 tint = mix(limbTint(color, .59 + .24 * dense), vec3(1.55, .56, .16), dusk * warmBand);
+          vec3 finalColor = tint * finalIntensity * (1.29 + .69 * dense);
           #ifdef CLOUD_LIMB
             finalColor = cloudLimb(rd, b / earthRadius, finalColor);
           #endif

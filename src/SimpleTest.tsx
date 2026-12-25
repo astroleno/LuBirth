@@ -572,7 +572,9 @@ function SceneContent({
     // The NASA terrain is the preferred close-up path. Heavy normal and
     // displacement maps are loaded only if that model fails.
     loadMoonFallbackDetails: isAlignedAndZoomed && moonTerrainStatus === 'error',
-    // Only the night map upgrades in the close-up, after lunar terrain settles.
+    // Defer close-up textures until lunar terrain settles. Skip daylight downloads
+    // on the night side; this only controls texture resolution, never lighting.
+    closeupDay: observerState.sun.altitudeDeg > -8 && gl.capabilities.maxTextureSize >= 4096,
     closeupNightMaxSize: isAlignedAndZoomed && profile.quality !== 'battery'
       && (moonTerrainStatus === 'ready' || moonTerrainStatus === 'error')
       ? Math.min(4096, gl.capabilities.maxTextureSize) : undefined,
@@ -958,6 +960,7 @@ function SceneContent({
       {/* 星空背景 */}
       {composition.showStars && <React.Suspense fallback={null}><AstronomicalSky drift={animatePortrait}
         celestial={celestial} observer={observerState} frame={spatialFrame} culture={cultureVersion}
+        lightDirection={lightDirection}
         galaxy={composition.useMilkyWay ? .85 : 0} artwork={composition.showSkyCulture !== false} />
       </React.Suspense>}
 

@@ -617,10 +617,10 @@ export function Moon({
             if (portraitTone > .5 && portraitProjection > .5 && eclipseEnabled < .5) {
               // At grazing angles subpixel relief can flicker along the limb and cusps.
               vec3 radial = normalize(vMoonOffset);
-              float relief = smoothstep(.06, .34, radial.z)
-                * smoothstep(0., .16, abs(dot(radial, lightDir)));
+              float relief = smoothstep(.10, .40, radial.z)
+                * smoothstep(.02, .20, abs(dot(radial, lightDir)));
               normal = normalize(mix(radial, normal, relief));
-              phaseNormal = normalize(mix(radial, phaseNormal, .55 * relief));
+              phaseNormal = normalize(mix(radial, phaseNormal, .40 * relief));
             }
             float signedNdl = dot(phaseNormal, lightDir);
             float edge = clamp(terminatorSoftness + terminatorRadius, 0.001, 0.03);
@@ -677,7 +677,7 @@ export function Moon({
                 limb = .22 + .78 * emission;
                 darkFace = 1. - smoothstep(0., .18, diffuse * terminator);
               }
-              float earthshineGain = 20. + (10. + 8. * crescent) * portraitTone;
+              float earthshineGain = 20. + (8. + 3. * crescent) * portraitTone;
               float earthshine = min(.20, earthshineGain * nightLift * earthshinePhase * terrain * limb * darkFace);
               gl_FragColor.rgb += earthshine * vec3(.72, .84, 1.);
             }
@@ -686,7 +686,7 @@ export function Moon({
               // on small discs while the larger limb retains a smooth edge.
               float r = length(vMoonOffset.xy);
               float pixel = max(length(vec2(dFdx(r), dFdy(r))), .0001);
-              float edgePixels = mix(1.55, 1.32, smoothstep(.008, .024, pixel));
+              float edgePixels = mix(1.75, 1.5, smoothstep(.008, .024, pixel));
               gl_FragColor.a *= smoothstep(0., edgePixels * pixel, 1. - r);
             }
             // Scattered light is in front of an opaque disk that still blocks background objects.

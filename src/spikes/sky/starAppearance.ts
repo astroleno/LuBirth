@@ -27,7 +27,7 @@ export function createStarMaterial(maxPointSize: number) {
   return new THREE.ShaderMaterial({
     transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false,
     uniforms: {
-      limit: { value: 6.5 }, daylight: { value: 1 }, dpr: { value: 1 }, ground: { value: 1 },
+      limit: { value: 6.5 }, daylight: { value: 1 }, earthDaylight: { value: 0 }, dpr: { value: 1 }, ground: { value: 1 },
       brightness: { value: DEFAULT_STAR_APPEARANCE.brightness },
       colorStrength: { value: DEFAULT_STAR_APPEARANCE.colorStrength }, glow: { value: DEFAULT_STAR_APPEARANCE.glow },
       maxPointSize: { value: maxPointSize },
@@ -35,12 +35,13 @@ export function createStarMaterial(maxPointSize: number) {
     vertexShader: `
       attribute float magnitude;
       attribute vec3 tint;
-      uniform float limit, dpr, ground, brightness, colorStrength, glow, maxPointSize;
+      uniform float limit, dpr, ground, brightness, colorStrength, glow, maxPointSize, earthDaylight;
       varying vec3 stellarColor;
       varying vec4 profile;
       varying vec3 light;
       void main() {
         float visible = step(magnitude, limit) * (ground > .5 ? smoothstep(0.0, .018, position.y) : 1.0);
+        visible *= 1.0 - earthDaylight * mix(.22, .95, smoothstep(.0, 5.8, magnitude));
         // Magnitude remains catalog V; the 0.60 exponent compresses flux for a display.
         // Bright sources gain area and halo rather than all hitting a fixed alpha=1.
         float flux = pow(10.0, -.4 * .60 * magnitude);

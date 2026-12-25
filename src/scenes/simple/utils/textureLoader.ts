@@ -330,11 +330,13 @@ export const TEXTURE_PATHS = {
 // A dedicated 4K derivative avoids decoding the 8K source on the render thread.
 const CLOSEUP_NIGHT_PATHS = TEXTURE_PATHS.earthNight.filter(path => textureTier(path) > 2048);
 
-// General maps follow the profile. The approved close-up night upgrade is separate.
+const CLOSEUP_DAY_PATHS = ['/textures/4k_earth_daymap.webp'];
+const CLOSEUP_CLOUD_PATHS = ['/textures/4k_earth_clouds.webp'];
+
 export function useTextureLoader(config: {
   useTextures: boolean; useClouds?: boolean; useMilkyWay?: boolean; useMoon?: boolean;
   loadMoonFallbackDetails?: boolean; stagedLowFirst?: boolean; maxSize?: number; anisotropy?: number;
-  closeupNightMaxSize?: number; cloudAnisotropy?: number;
+  closeupNightMaxSize?: number; closeupDay?: boolean; cloudAnisotropy?: number;
 }) {
   const enabled = !!config.useTextures;
   const options = { maxSize: config.maxSize, anisotropy: config.anisotropy, staged: config.stagedLowFirst };
@@ -361,8 +363,15 @@ export function useTextureLoader(config: {
   const earthNormal = null;
   const earthSpecular = useManagedTexture(TEXTURE_PATHS.earthSpecular, enabled && baseReady, { ...options, priority: 2 });
   const earthDisplacement = useManagedTexture(TEXTURE_PATHS.earthDisplacement, enabled && baseReady, { ...options, priority: 1 });
-  const earthClouds = useManagedTexture(TEXTURE_PATHS.earthClouds, enabled && baseReady && !!config.useClouds,
+  // Upgrade one layer at a time. Keep the base scene usable during download or failure.
+  const daylightDetail = closeupNightEnabled && baseReady && !!config.closeupDay;
+  const closeupDay = useManagedTexture(CLOSEUP_DAY_PATHS, daylightDetail,
+    { ...options, maxSize: 4096, priority: 13, exclusive: true });
+  const cloudDetail = useManagedTexture(CLOSEUP_CLOUD_PATHS, daylightDetail && !!config.useClouds,
+    { maxSize: 4096, anisotropy: config.cloudAnisotropy ?? options.anisotropy, priority: 14, exclusive: true });
+  const baseClouds = useManagedTexture(TEXTURE_PATHS.earthClouds, enabled && baseReady && !!config.useClouds && !cloudDetail,
     { ...options, anisotropy: config.cloudAnisotropy ?? options.anisotropy, priority: 2 });
+  const earthClouds = cloudDetail ?? baseClouds;
   const moonDetailsEnabled = moonEnabled && baseReady && !!config.loadMoonFallbackDetails;
   const moonNormalMap = useManagedTexture(TEXTURE_PATHS.moonNormal, moonDetailsEnabled, { ...options, priority: 3 });
   const moonDisplacementMap = useManagedTexture(TEXTURE_PATHS.moonDisplacement, moonDetailsEnabled, { ...options, priority: 2 });
@@ -376,7 +385,7 @@ export function useTextureLoader(config: {
       window.dispatchEvent(new CustomEvent('lubirth:assets-ready'));
     }
   }, [earthMap, moonMap, moonEnabled, baseMapsReady]);
-  return { baseMapsReady, previewReady, earthMap: enabled ? earthMap ?? earthPreview : null,
+  return { baseMapsReady, previewReady, earthMap: enabled ? closeupDay ?? earthMap ?? earthPreview : null,
     earthNight, earthNormal, earthSpecular, earthDisplacement, earthClouds,
     moonMap: moonEnabled ? moonMap ?? moonPreview : null, moonNormalMap, moonDisplacementMap, starsMilky };
 }

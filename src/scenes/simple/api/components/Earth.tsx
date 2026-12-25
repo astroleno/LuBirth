@@ -271,7 +271,7 @@ export function Earth({
         specStrength: { value: specStrength },
         shininess: { value: shininess },
         broadStrength: { value: broadStrength },
-        broadShiny: { value: 24.0 }, // 固定值
+        broadShiny: { value: 18.0 },
         specFresnelK: { value: specFresnelK },
         nightGamma: { value: 1.1 }, // 固定值
         nightFalloff: { value: nightFalloff },
@@ -592,9 +592,12 @@ export function Earth({
           float f = smoothstep(-edge, edge, ndl_d);
           float dayW = f;
           
-          vec3 dayTex = texture2D(dayMap, vUv, -0.48).rgb;
+          vec3 dayTex = texture2D(dayMap, vUv, -.72).rgb;
           // 修复：当太阳在背后时（ndl < 0），日面应该完全黑暗
           float dayLight = max(ndl, 0.0); // 只有面向太阳的面才有光照
+          // The specular atlas supplies the mapped water boundary, including islands and lakes.
+          float water = hasSpec == 1
+            ? smoothstep(.2, .82, texture2D(specMap, vUv, -.42).r) : 0.0;
           float shadowMask = 1.0;
           // 暂时禁用WebGL阴影系统，使用DEM自阴影替代
           // if (enableShadow == 1) {
@@ -637,7 +640,11 @@ export function Earth({
           }
           float sunHeight = dot(normalize(vNormalW), normalize(lightDir));
           float dusk = 1.0 - smoothstep(0., .23, abs(sunHeight + .015));
-          vec3 dayCol = dayTex * (lightFactor + ambient) * lightColor * dayW;
+          // Keep the atlas color variation in the water, with a modest gray-blue shift.
+          vec3 waterAlbedo = dayTex * vec3(.80, 1.17, .94) + vec3(.007, .018, .029);
+          vec3 land = mix(dayTex, vec3(dot(dayTex, vec3(.2126, .7152, .0722))), .16);
+          vec3 dayAlbedo = mix(land, waterAlbedo, water);
+          vec3 dayCol = dayAlbedo * (lightFactor + ambient) * lightColor * dayW;
           dayCol *= mix(vec3(1.), vec3(1.06, .99, .92), dusk);
           
           // 终止线软化 + 夜景随距离衰减
@@ -649,12 +656,16 @@ export function Earth({
           if (hasNight == 1) {
             // Limit light to twilight and night. Compress the core as a unit to preserve hue.
             float cityNight = 1.0 - smoothstep(-.12, .025, sunHeight);
-            vec3 nightTex = texture2D(nightMap, vUv, -.48).rgb;
-            nightTex = pow(nightTex, vec3(nightGamma));
+            vec3 nightTex = texture2D(nightMap, vUv, -.65).rgb;
+            float radiance = max(nightTex.r, max(nightTex.g, nightTex.b));
+            // Keep dim streets and dark gaps distinct, with a soft roll-off on the brightest cores.
+            nightTex *= pow(radiance, nightGamma - 1.0) * mix(.68, 1.0, smoothstep(.012, .12, radiance));
             // 夜景只在夜面显示
             nightCol = nightTex * nightW * nightBoost * cityNight;
             float core = max(nightCol.r, max(nightCol.g, nightCol.b));
-            nightCol *= (1.14 / (1.0 + .94 * core)) * vec3(1.0, .95, .86);
+            nightCol *= 1.18 / (1.0 + .87 * core);
+            nightCol = mix(nightCol * vec3(1.08, .82, .63), nightCol,
+              smoothstep(.22, .85, core));
             
             // 夜景发光层：高斯模糊的夜景贴图
             if (nightGlowBlur > 0.0 && nightGlowOpacity > 0.0) {
@@ -662,7 +673,7 @@ export function Earth({
               nightGlowTex = pow(nightGlowTex, vec3(nightGamma));
               // 发光层使用更宽的权重，创造柔光效果
               float nightGlowW = pow(1.0 - f, max(nightFalloff * 0.3, 0.2));
-              nightGlowCol = nightGlowTex * nightGlowW * nightBoost * nightGlowOpacity * cityNight * .53;
+              nightGlowCol = nightGlowTex * nightGlowW * nightBoost * nightGlowOpacity * cityNight * .34;
             }
             
             // 应用夜半球整体明度控制
@@ -681,8 +692,8 @@ export function Earth({
             vec3 nightAlbedo = mix(dayTex, vec3(surfaceLuma), .35);
             nightEarthCol = nightAlbedo * nightEarthMapIntensity * moonTint * nightEarthW;
             // 应用夜半球整体明度控制
-            nightEarthCol *= nightHemisphereBrightness * 1.12;
-            nightEarthCol += vec3(.003, .008, .018) * nightEarthW * nightEarthMapIntensity;
+            nightEarthCol *= nightHemisphereBrightness * (1.04 - .36 * water);
+            nightEarthCol += vec3(.002, .005, .012) * nightEarthW * nightEarthMapIntensity;
           }
           
           // 日侧高光（仅日面，受specMap影响）
@@ -693,7 +704,6 @@ export function Earth({
             vec3 R = reflect(-L, n);
             float s1 = pow(max(dot(R, V), 0.0), shininess);
             float s2 = pow(max(dot(R, V), 0.0), broadShiny);
-            float mask = texture2D(specMap, vUv).r; // 取红通道当mask
             float specLight = sunI * shadowMask * cloudShadow * smoothstep(0.0, 0.06, dot(n, L));
             
             // 菲涅尔效果：高光随观察角增强
@@ -701,12 +711,12 @@ export function Earth({
             if (specFresnelK > 0.0) {
               float NdotV = max(dot(n, V), 0.0);
               // Water retains a small reflection face-on; grazing angles reflect more sky/sun.
-              fresnel = 0.02 + 0.98 * pow(1.0 - NdotV, specFresnelK);
+              fresnel = 0.05 + 0.95 * pow(1.0 - NdotV, specFresnelK);
             }
             
-            specCol = lightColor * (s1 * specStrength + s2 * broadStrength) * mask * specLight * fresnel;
-            float skyReflection = .22 + .78 * pow(1. - clamp(dot(n, V), 0., 1.), 3.);
-            specCol += vec3(.048, .115, .17) * mask * skyReflection * dayLight * cloudShadow;
+            specCol = lightColor * (s1 * specStrength + s2 * broadStrength) * water * specLight * fresnel;
+            float skyReflection = .28 + .72 * pow(1. - clamp(dot(n, V), 0., 1.), 3.);
+            specCol += vec3(.080, .145, .212) * water * skyReflection * dayLight * cloudShadow;
           }
           
           // 在终止线附近做少量亮度提拉，便于手动调节"太暗"情况
@@ -749,6 +759,9 @@ export function Earth({
             rimColor *= 1.0 - 0.44 * smoothstep(0.0, 0.8, ndl);
             rimColor *= 1.0 - 0.45 * clouds.a;
           #endif
+          // Longer paths through the sunlit air wash out distant coastlines first.
+          float airPath = pow(1. - clamp(viewCosine, 0., 1.), 3.) * smoothstep(.0, .42, sunHeight);
+          finalColor = mix(finalColor, vec3(.27, .45, .72), .42 * airPath);
           finalColor += rimColor;
           
           // Debug模式：显示高度信息
