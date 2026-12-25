@@ -65,20 +65,21 @@ export function AtmosphereEffects({
   const ref = useRef<THREE.Mesh>(null!);
   const nearShellRef = useRef<THREE.Mesh>(null!);
 
-  // Colour the atmosphere at the tangent point, not the far side of the shell.
-  // The thin lower layer retains more of the warm grazing sunlight.
+  // Shade each ray at its closest point to Earth. The solar elevation there
+  // sets the twilight band, and its height controls the vertical colour gradient.
   const limbLighting = `
     float tangentSun(vec3 worldPos, vec3 sun) {
       vec3 ray = normalize(worldPos - cameraPosition);
       vec3 tangent = cameraPosition - dot(cameraPosition, ray) * ray;
       return dot(tangent / max(length(tangent), 1e-5), normalize(sun));
     }
-    vec3 limbTint(vec3 tint, float solar, float low) {
-      float day = smoothstep(-0.08, 0.32, solar);
-      float dusk = 1.0 - smoothstep(0.0, 0.25, abs(solar + 0.015));
-      vec3 blue = tint * mix(vec3(.74, .86, 1.06), vec3(1.02, 1.02, .97), day);
-      vec3 pearl = mix(blue, vec3(.80, .92, 1.), low * day * .73);
-      return mix(pearl, vec3(.98, .62, .37), dusk * mix(.12, .72, low));
+    float twilight(float solar) {
+      return smoothstep(-.21, -.035, solar) * (1.0 - smoothstep(.025, .26, solar));
+    }
+    vec3 limbTint(vec3 tint, float paleBlue) {
+      vec3 highBlue = tint * vec3(.62, .80, 1.0);
+      vec3 lowBlue = tint * vec3(1.18, 1.15, 1.0);
+      return mix(highBlue, lowBlue, paleBlue);
     }
   `;
   // 主大气层材质
@@ -141,13 +142,11 @@ export function AtmosphereEffects({
         void main() {
           float ndl = tangentSun(vWorldPos, lightDir);
           
-          // 基础大气颜色
-          vec3 baseColor = color;
-          
           // 昼夜对比（主层）：0=均匀，1=仅昼侧
           float day = smoothstep(-0.21, 0.32, ndl);
           float dayNightFactor = mix(1.0 - mainContrast, 1.0, day);
-          float baseIntensity = intensity * dayNightFactor;
+          float baseIntensity = intensity * dayNightFactor
+            * (mix(1.24, 1.0, day) + .15 * twilight(ndl));
           
           // 边缘效果：Fresnel边缘增强（可调）
           float edgeEffect = pow(vFresnel, 1.0 / max(0.1, fresnelPower));
@@ -159,6 +158,7 @@ export function AtmosphereEffects({
           vec3 oc = cameraPosition; // 地心在(0,0,0)
           vec3 rd = normalize(vWorldPos - cameraPosition);
           float b = length(cross(oc, rd));
+          float altitude = max(b / earthRadius - 1.0, 0.0);
           // 近似光学路径长度（主层），用于更自然扩散
           float tO = sqrt(max(outerRadius*outerRadius - b*b, 0.0));
           float tI = sqrt(max(innerRadius*innerRadius - b*b, 0.0));
@@ -205,8 +205,8 @@ export function AtmosphereEffects({
             finalIntensity *= pf;
           }
 
-          // 颜色：基础蓝色
-          vec3 finalColor = limbTint(baseColor, ndl, 0.0) * finalIntensity
+          float paleBlue = exp(-altitude / max(thickness * .12, 1e-5));
+          vec3 finalColor = limbTint(color, paleBlue) * finalIntensity
             * mix(1.56, .95, day);
 
           // 极小屏幕噪声抖动，减少条带（在暗弱渐变区尤为明显）
@@ -327,6 +327,7 @@ export function AtmosphereEffects({
           vec3 rd = normalize(vWorldPos - cameraPosition);
           float b = length(cross(oc, rd));
           float heightT = clamp((b - innerRadius) / max(outerRadius - innerRadius, 1e-5), 0.0, 1.0);
+          float altitude = max(b / earthRadius - 1.0, 0.0);
           float s = clamp(nearSoftness / 3.0, 0.0, 1.0);
           // 使用近似光学路径长度获得更自然的扩散
           float Ro = earthRadius * (1.0 + thickness * nearFactor);
@@ -356,7 +357,9 @@ export function AtmosphereEffects({
           }
 
           // 最终强度
-          float finalIntensity = intensity * nearStrength * heightEffect * dayNightFactor * edgeEffect * wNightN * sbN;
+          float dusk = twilight(ndl);
+          float lowerGain = mix(1.39, .96, day) + .32 * dusk;
+          float finalIntensity = intensity * nearStrength * heightEffect * dayNightFactor * edgeEffect * wNightN * sbN * lowerGain;
 
           // 指数尺度高度（近壳同样使用），确保两层一致收尾
           if (scaleHeight > 0.0) {
@@ -375,9 +378,11 @@ export function AtmosphereEffects({
             finalIntensity *= pf;
           }
 
-          // 颜色：地表增强
+          // Only the shallowest band takes on the orange-red twilight colour.
           float dense = 1.0 - smoothstep(0., .50, heightT);
-          vec3 finalColor = limbTint(color, ndl, dense) * finalIntensity * (1.42 + .64 * dense);
+          float warmBand = exp(-altitude / max(thickness * nearFactor * .16, 1e-5));
+          vec3 tint = mix(limbTint(color, .58 + .42 * dense), vec3(1.16, .47, .15), dusk * warmBand);
+          vec3 finalColor = tint * finalIntensity * (1.42 + .64 * dense);
           #ifdef CLOUD_LIMB
             finalColor = cloudLimb(rd, b / earthRadius, finalColor);
           #endif

@@ -594,15 +594,17 @@ export function Moon({
             // 🌙 基础纹理颜色（使用旋转后的UV实现潮汐锁定）
             vec3 moonColor = texture2D(moonMap, vUvRotated, -.60 * portraitTone).rgb;
             // Neutral lunar albedo; retain a little of the NASA map's subtle color variation.
-            float albedo = dot(moonColor, vec3(0.2126, 0.7152, 0.0722));
-            // The GLB has a much wider albedo range than the preview map.
-            // Match the two before shading so the terminator and relief stay intact.
+            float mapAlbedo = dot(moonColor, vec3(0.2126, 0.7152, 0.0722));
+            float directAlbedo = mapAlbedo;
+            float earthshineAlbedo = mapAlbedo;
+            // Retain a floor for the darkest maria and preserve the highlands.
             if (terrainMapActive > .5 && portraitTone > .5 && eclipseEnabled < .5) {
-              float calibrated = .095 + .86 * albedo;
-              moonColor += vec3(calibrated - albedo);
-              albedo = calibrated;
+              earthshineAlbedo = .095 + .86 * mapAlbedo;
+              // A narrow crescent needs less contrast than the broad sunlit plains.
+              float contrast = 1. - .68 * smoothstep(1., 2.2, phaseAngleRad);
+              directAlbedo = mix(earthshineAlbedo, .063 + .96 * mapAlbedo, contrast);
             }
-            moonColor = mix(vec3(albedo), moonColor, 0.15);
+            moonColor = vec3(directAlbedo) + .15 * (moonColor - mapAlbedo);
             
             // Regolith: a bounded Lunar-Lambert approximation, retaining crater normals.
             vec3 normal = normalize(vNormal);
@@ -665,7 +667,7 @@ export function Moon({
             // ACES clips the darkest linear values. Keep the faint, textured Earthshine
             // perceptible in display space while leaving direct light and eclipse color alone.
             if (eclipseEnabled < .5 && nightLift > 0.) {
-              float terrain = sqrt(max(albedo, 0.));
+              float terrain = sqrt(max(earthshineAlbedo, 0.));
               float limb = .45 + .55 * smoothstep(0., .8, emission);
               float darkFace = 1. - smoothstep(-edge, 0., signedNdl);
               float crescent = smoothstep(.5, .8, 1. - fullness);
@@ -680,10 +682,12 @@ export function Moon({
               gl_FragColor.rgb += earthshine * vec3(.72, .84, 1.);
             }
             if (clearPortrait > .5 && portraitProjection > .5) {
-              // Use the screen-space gradient length for equal coverage at every angle.
+              // Measure coverage in render pixels so the crescent tips stay defined
+              // on small discs while the larger limb retains a smooth edge.
               float r = length(vMoonOffset.xy);
               float pixel = max(length(vec2(dFdx(r), dFdy(r))), .0001);
-              gl_FragColor.a *= smoothstep(0., 1.8 * pixel, 1. - r);
+              float edgePixels = mix(1.55, 1.32, smoothstep(.008, .024, pixel));
+              gl_FragColor.a *= smoothstep(0., edgePixels * pixel, 1. - r);
             }
             // Scattered light is in front of an opaque disk that still blocks background objects.
             if (skyScattering > 0.) {
