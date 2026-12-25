@@ -19,7 +19,7 @@
 
 腾讯源站的现有维护入口是腾讯云控制台「轻量云 → 服务器 → 上海 Ubuntu-W5AD（122.51.59.89）→ 登录」，在 OrcaTerm 选择「免密连接（TAT）」、用户 `ubuntu`。发布可通过该已登录会话完成源站暂存、哈希校验和版本链接切换；本机 SSH 不可用时继续使用此入口。`deploy/apply-origin-release.mjs` 的 SSH 目标也固定为腾讯源站，沿用现有可用身份，维护时保留其他项目及回滚版本。
 
-最新核验见[近地弧光与月海层次](docs/deployment/lubirth-orbit-20261225.md)。[月面与连续大气渐变](docs/deployment/lubirth-moon-gradient-20261225.md)。[二十八宿演示与观测视野恢复](docs/deployment/lubirth-sky-preview-20261224.md)。[二十八宿同看与地月暮光](docs/deployment/lubirth-mansions-20261224.md)。[地月视觉调整](docs/deployment/lubirth-visual-20261224.md)。[地表光照和大气边缘](docs/deployment/lubirth-lighting-20261224.md)。[地月合影动效](docs/deployment/lubirth-motion-20261224.md)。[地月居中和真实月位](docs/deployment/lubirth-center-20261224.md)。[史料校正与公网验收](docs/deployment/lubirth-history-20261214.md)。[沉浸与音乐发布记录](docs/deployment/lubirth-immersion-20261212.md)、[上一版同日观天](docs/deployment/lubirth-epoch-20261212.md)和[早期迁移记录](docs/deployment/tencent-origin-migration-20261026.md)供追溯，勿用旧 Nginx 模板覆盖现网。
+最新核验见[近地云海与昼夜曝光](docs/deployment/lubirth-clouds-20261225.md)。[近地弧光与月海层次](docs/deployment/lubirth-orbit-20261225.md)。[月面与连续大气渐变](docs/deployment/lubirth-moon-gradient-20261225.md)。[二十八宿演示与观测视野恢复](docs/deployment/lubirth-sky-preview-20261224.md)。[二十八宿同看与地月暮光](docs/deployment/lubirth-mansions-20261224.md)。[地月视觉调整](docs/deployment/lubirth-visual-20261224.md)。[地表光照和大气边缘](docs/deployment/lubirth-lighting-20261224.md)。[地月合影动效](docs/deployment/lubirth-motion-20261224.md)。[地月居中和真实月位](docs/deployment/lubirth-center-20261224.md)。[史料校正与公网验收](docs/deployment/lubirth-history-20261214.md)。[沉浸与音乐发布记录](docs/deployment/lubirth-immersion-20261212.md)、[上一版同日观天](docs/deployment/lubirth-epoch-20261212.md)和[早期迁移记录](docs/deployment/tencent-origin-migration-20261026.md)供追溯，勿用旧 Nginx 模板覆盖现网。
 
 
 ## 🚀 快速开始
@@ -87,7 +87,7 @@ npm run build
 
 ### 手机网页与发布
 
-手机竖屏使用上方场景和底部可收起的面板，横屏使用左右布局。地点、时间、对齐、截图及音乐均可在手机上使用。面板中的“画面品质”提供均衡、省电、细腻三档；手机默认均衡档全景使用 2K 贴图、最多 192 段地球网格、沿视线采样 2 次的薄层云与 30 FPS 渲染目标。放大后仅夜景升级为 4K，强度保持 3.0；省电档仍使用 2K。切到后台会暂停渲染。画质配置集中在 `src/performance/renderProfile.ts`，贴图加载策略在 `src/scenes/simple/utils/textureLoader.ts`。
+手机竖屏使用上方场景和底部可收起的面板，横屏使用左右布局。地点、时间、对齐、截图及音乐均可在手机上使用。面板中的“画面品质”提供均衡、省电、细腻三档；手机默认均衡档全景使用 2K 贴图、最多 192 段地球网格、沿视线采样 2 次的薄层云与 30 FPS 渲染目标。放大后按设备能力升级 4K 夜景，太阳高度高于 −8° 时再升级日景和云图。省电档仍使用 2K。切到后台会暂停渲染。画质配置集中在 `src/performance/renderProfile.ts`，贴图加载策略在 `src/scenes/simple/utils/textureLoader.ts`。
 
 填写时刻后点「查看出生合照」进入地月近景；手机可在折叠面板中点“开启体感”，允许浏览器访问设备姿态后用倾斜驱动视差。“重校准”以当前手持角度为中心；无法获取传感器时，画面保持静态。视差仅改变观察相机及月球的展示偏移，不修改天文位置、月相或太阳方向。近景按需加载 `public/models/nasa-moon-topo-128.glb`，普通视图仍使用原有球体。模型从 [NASA SVS 14959](https://svs.gsfc.nasa.gov/14959/) 的地形 GLB 重采样为 16,384 个三角面，并将内嵌彩色图降为 2K；生成脚本为 `scripts/build_nasa_moon.py`（需 numpy、scipy、Pillow）。模型署名：NASA's Goddard Space Flight Center；此署名不表示 NASA 对本站背书。
 
@@ -117,7 +117,7 @@ npm run build
 
 均衡档统一以 30 FPS 为目标，细腻档为 60 FPS，省电档为 24 FPS。高 DPI 窗口受总像素预算约束，并按持续帧率缓慢调整实际 DPR；界面文字仍由浏览器按原生分辨率绘制。`getLuBirthPerformance()` 的 `frames`、`measuredFps`、`effectiveDpr` 可用于实测，目标帧率不等于实际帧率。运行 `node --experimental-strip-types scripts/test-adaptive-resolution.mjs` 可验证分辨率策略边界。
 
-地形 AO 与夜光模糊使用 UV 缓存，相关纹理/参数改变时重算；太阳方向、地形法线和边缘光保持实时。2K 资源先加载基础地月画面，再加载细节；`scripts/compress-textures.py` 可用 libwebp 重建优先 WebP，高度/高光/法线保持无损，压缩后更大则保留 JPEG。`scripts/build_closeup_night_texture.py` 用 libwebp 从已有 8K 夜景生成独立 4K 资源，避免放大时解码整张 8K 图；升级就绪前继续显示 2K，随后释放旧纹理。夜光模糊为 0.002、发光层不透明度为 0.35，保留城市灯点。加载提示显示真实基础资源完成数，并提供慢连接重试及月球地形状态。
+地形 AO 与夜光模糊使用 UV 缓存，相关纹理/参数改变时重算；太阳方向、地形法线和边缘光保持实时。2K 资源先加载基础地月画面，再加载细节；`scripts/compress-textures.py` 可用 libwebp 重建优先 WebP，高度/高光/法线保持无损，压缩后更大则保留 JPEG。`scripts/build_closeup_night_texture.py` 用 libwebp 从已有 8K 夜景生成独立 4K 资源，避免放大时解码整张 8K 图；加 `--day` 可生成日景与云图的 4K 版本。两张合计约 2.67 MB，解码后按 RGBA8 含 mipmap 估算共约 85 MiB。加载期间及失败时保留基础画面，升级后释放基础夜景和云图。夜光模糊为 0.002、发光层不透明度为 0.35，保留城市灯点。加载提示显示真实基础资源完成数，并提供慢连接重试及月球地形状态。
 
 主页面默认启用薄层云。根据 UTC 时刻生成连续变化的云带位移和季节偏移，同一时刻共享全球云系，进入画面后另有缓慢漂移。主要位移在地球顶点着色器计算，云顶与阴影使用同一坐标场，无额外纹理。`?clouds=legacy` 恢复原叠层云。地球着色器沿视线穿过云层积分，云和阴影共用现有云图。高云可在地面入夜后继续受光，夜云亮度参考真实月位、月相与月食。地球轮廓外的云顶由现有大气着色器沿切线采样 3 次，省电档跳过。均衡档桌面和窄屏的云柱分别采样 4 次和 2 次，细腻档为 5 次和 3 次，省电档均为 2 次。云图是视觉模拟，无法还原当时天气。开发环境使用 `?spatialtest=1` 和 `?spatialtest=1&clouds=legacy` 对照，在相同时刻、构图、画质和实际分辨率下保持交互状态，查看 `getLuBirthPerformance().renderTiming` 的整景耗时。
 
