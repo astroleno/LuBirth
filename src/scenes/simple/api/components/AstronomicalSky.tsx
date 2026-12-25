@@ -30,6 +30,9 @@ export default function AstronomicalSky({ celestial, observer, frame, culture, g
   const forward = useMemo(() => new THREE.Vector3(), []);
   const earthToCamera = useMemo(() => new THREE.Vector3(), []);
   const earthDaylight = useRef(0);
+  // The observer can still be in twilight when the camera faces the dark hemisphere.
+  // Meter that glow separately from the sunlit fraction, only in the Earth portrait.
+  const twilight = THREE.MathUtils.smoothstep(observer.sun.altitudeDeg, -12, 3);
   const items = SKY_SYSTEMS[culture].items;
   const yaw = useRef(0);
   // Use the same direction-only camera for culling, artwork and the background pass.
@@ -37,7 +40,8 @@ export default function AstronomicalSky({ celestial, observer, frame, culture, g
   useFrame((_, delta) => {
     // Meter the sunlit side of the Earth from the live portrait camera.
     camera.getWorldPosition(earthToCamera).normalize();
-    earthDaylight.current = THREE.MathUtils.smoothstep(earthToCamera.dot(lightDirection), -.12, .78);
+    const sunlit = THREE.MathUtils.smoothstep(earthToCamera.dot(lightDirection), -.12, .78);
+    earthDaylight.current = Math.max(sunlit, .68 * twilight);
     yaw.current = drift ? (yaw.current + Math.min(delta, 0.6) * THREE.MathUtils.degToRad(0.18)) % (2 * Math.PI) : 0;
     const sky = background.camera;
     sky.copy(camera as THREE.PerspectiveCamera);
@@ -59,7 +63,7 @@ export default function AstronomicalSky({ celestial, observer, frame, culture, g
   useEffect(() => { background.scene.userData.frameKey = frame.key; invalidate(); }, [background, frame, invalidate]);
   useEffect(() => { background.scene.userData.culture = culture; invalidate(); }, [background, culture, invalidate]);
   return createPortal(<>
-    {galaxy > 0 && <MilkyWay frame={projection} ground={false} daylight={1} strength={galaxy} />}
+    {galaxy > 0 && <MilkyWay frame={projection} ground={false} daylight={1 - .92 * twilight} strength={galaxy} />}
     {artwork && <SkyArtwork items={items} frame={projection} projectionCamera={background.camera} ground={false} daylight={1} selected="all" opacityScale={.82} />}
     <SkyObjects frame={projection} magnitude={6.5} culture="all" items={items} lines={artwork} daylight={1}
       dpr={gl.getPixelRatio()} ground={false} chinese={culture !== 'modern'} appearance={BACKGROUND_STAR_APPEARANCE} view={view}

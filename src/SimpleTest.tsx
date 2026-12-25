@@ -563,10 +563,12 @@ function SceneContent({
   // 纹理加载 - 统一在顶层获取，传递给子组件
   const expectsMoon = (composition.showMoon ?? true) && !validationMoonSuppressed;
   const expectsMarker = isAlignedAndZoomed && !!composition.showBirthPointMarker;
+  const obliqueDetail = isAlignedAndZoomed && profile.quality !== 'battery';
+  const maxAnisotropy = gl.capabilities.getMaxAnisotropy();
   const textureConfig = {
     useTextures: composition.useTextures,
     useClouds: composition.useClouds,
-    cloudAnisotropy: cloudShell ? Math.min(profile.quality === 'battery' ? 2 : 4, gl.capabilities.getMaxAnisotropy()) : undefined,
+    cloudAnisotropy: cloudShell ? Math.min(profile.quality === 'battery' ? 2 : obliqueDetail ? 8 : 4, maxAnisotropy) : undefined,
     useMilkyWay: false,
     useMoon: composition.showMoon ?? true,
     // The NASA terrain is the preferred close-up path. Heavy normal and
@@ -579,7 +581,7 @@ function SceneContent({
       && (moonTerrainStatus === 'ready' || moonTerrainStatus === 'error')
       ? Math.min(4096, gl.capabilities.maxTextureSize) : undefined,
     maxSize: Math.min(profile.maxTextureSize, gl.capabilities.maxTextureSize),
-    anisotropy: Math.min(profile.anisotropy, gl.capabilities.getMaxAnisotropy()),
+    anisotropy: Math.min(obliqueDetail ? Math.max(8, profile.anisotropy) : profile.anisotropy, maxAnisotropy),
     stagedLowFirst: true
   };
   

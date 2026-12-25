@@ -74,11 +74,11 @@ export function AtmosphereEffects({
       return dot(tangent / max(length(tangent), 1e-5), normalize(sun));
     }
     float twilight(float solar) {
-      return smoothstep(-.24, -.055, solar) * (1.0 - smoothstep(-.005, .17, solar));
+      return smoothstep(-.22, -.065, solar) * (1.0 - smoothstep(.015, .20, solar));
     }
     vec3 limbTint(vec3 tint, float paleBlue) {
-      vec3 highBlue = tint * vec3(.35, .61, 1.0);
-      vec3 lowBlue = tint * vec3(1.22, 1.15, 1.0);
+      vec3 highBlue = tint * vec3(.42, .70, 1.0);
+      vec3 lowBlue = tint * vec3(1.34, 1.18, 1.0);
       return mix(highBlue, lowBlue, paleBlue);
     }
   `;
@@ -147,7 +147,7 @@ export function AtmosphereEffects({
           float dusk = twilight(ndl);
           float dayNightFactor = mix(1.0 - mainContrast, 1.0, day);
           float baseIntensity = intensity * dayNightFactor
-            * (mix(1.42, 1.09, day) + .33 * dusk);
+            * (mix(1.24, 1.14, day) + .72 * dusk);
           
           // 边缘效果：Fresnel边缘增强（可调）
           float edgeEffect = pow(vFresnel, 1.0 / max(0.1, fresnelPower));
@@ -192,7 +192,7 @@ export function AtmosphereEffects({
             float Hrad = max(scaleHeight * earthRadius, 1e-5);
             float hClose = max(b - innerRadius, 0.0);
             // Extend the existing falloff on the night side, keeping its peak at the limb.
-            float wScale = exp(-hClose / (Hrad * mix(1.34, 1.14, day)));
+            float wScale = exp(-hClose / (Hrad * (mix(1.34, 1.29, day) + .52 * dusk)));
             // 在外半径附近再给一个很小的物理域软带，避免边界小残留
             float edgeSoft = Hrad * 2.0;
             float wEdge = smoothstep(0.0, edgeSoft, outerRadius - b);
@@ -206,10 +206,10 @@ export function AtmosphereEffects({
             finalIntensity *= pf;
           }
 
-          float paleBlue = exp(-altitude / max(thickness * .14, 1e-5));
-          float warmAltitude = exp(-altitude / max(thickness * .045, 1e-5));
+          float paleBlue = exp(-altitude / max(thickness * .23, 1e-5));
+          float warmAltitude = exp(-altitude / max(thickness * .038, 1e-5));
           vec3 finalColor = limbTint(color, paleBlue) * finalIntensity
-            * (1.0 - .48 * dusk * warmAltitude);
+            * (1.0 - .80 * dusk * warmAltitude);
 
           // 极小屏幕噪声抖动，减少条带（在暗弱渐变区尤为明显）
           float n = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898,78.233))) * 43758.5453);
@@ -328,11 +328,10 @@ export function AtmosphereEffects({
           vec3 oc = cameraPosition;
           vec3 rd = normalize(vWorldPos - cameraPosition);
           float b = length(cross(oc, rd));
-          float heightT = clamp((b - innerRadius) / max(outerRadius - innerRadius, 1e-5), 0.0, 1.0);
           float altitude = max(b / earthRadius - 1.0, 0.0);
           float s = clamp(nearSoftness / 3.0, 0.0, 1.0);
           // 使用近似光学路径长度获得更自然的扩散
-          float Ro = earthRadius * (1.0 + thickness * nearFactor);
+          float Ro = outerRadius;
           float tO2 = sqrt(max(Ro*Ro - b*b, 0.0));
           float tI2 = sqrt(max(innerRadius*innerRadius - b*b, 0.0));
           float pathN = max(tO2 - tI2, 0.0);
@@ -360,7 +359,7 @@ export function AtmosphereEffects({
 
           // 最终强度
           float dusk = twilight(ndl);
-          float lowerGain = mix(1.42, 1.05, day) + .43 * dusk;
+          float lowerGain = mix(1.22, 1.05, day) + .72 * dusk;
           float finalIntensity = intensity * nearStrength * heightEffect * dayNightFactor * edgeEffect * wNightN * sbN * lowerGain;
 
           // 指数尺度高度（近壳同样使用），确保两层一致收尾
@@ -380,11 +379,15 @@ export function AtmosphereEffects({
             finalIntensity *= pf;
           }
 
-          // Only the shallowest band takes on the orange-red twilight colour.
-          float dense = 1.0 - smoothstep(0., .57, heightT);
-          float warmBand = exp(-altitude / max(thickness * nearFactor * .13, 1e-5));
-          vec3 tint = mix(limbTint(color, .59 + .24 * dense), vec3(1.55, .56, .16), dusk * warmBand);
-          vec3 finalColor = tint * finalIntensity * (1.29 + .69 * dense);
+          // Red hugs the horizon, with amber above it and pale blue
+          // filling the remaining shell. The profiles overlap continuously.
+          float height = altitude / max(thickness * nearFactor, 1e-5);
+          float dense = exp(-height * 2.3);
+          float warmBand = exp(-height * 3.3);
+          float red = exp(-height * 19.0);
+          vec3 twilightTint = mix(vec3(1.36, .83, .37), vec3(1.23, .35, .15), red);
+          vec3 tint = mix(limbTint(color, .46 + .48 * dense), twilightTint, dusk * warmBand);
+          vec3 finalColor = tint * finalIntensity * (1.24 + .64 * dense);
           #ifdef CLOUD_LIMB
             finalColor = cloudLimb(rd, b / earthRadius, finalColor);
           #endif

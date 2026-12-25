@@ -66,8 +66,8 @@ export const cloudShellFragment = /* glsl */ `
     return sqrt(cosine * cosine + height * (2.0 + height)) - cosine;
   }
 
-  float coverage(vec2 uv) {
-    return sqrt(texture2D(cloudShadowMap, uv, -.72).r);
+  float coverage(vec2 uv, float lodBias) {
+    return sqrt(texture2D(cloudShadowMap, uv, lodBias).r);
   }
 
   vec4 cloudColumn(vec3 n, vec3 view, vec3 sun, out float shadow) {
@@ -83,63 +83,79 @@ export const cloudShellFragment = /* glsl */ `
     float nl = dot(n, sun);
     float top = cloudField.x;
     vec2 base = vWeather;
-    vec2 shadowUv = base + toSun * shellDistance(max(nl, 0.0), top * 0.68);
-    float groundCover = coverage(shadowUv);
+    float viewCosine = sqrt(nv * nv + 0.0289);
+    float sunCosine = sqrt(max(nl, 0.0) * max(nl, 0.0) + 0.0144);
+    float grazing = 1.0 - smoothstep(0.04, 0.38, nv);
+    float lodBias = mix(-.5, .45, grazing);
+    vec2 shadowUv = base + toSun * shellDistance(sunCosine, top * 0.68);
+    float groundCover = coverage(shadowUv, 0.0);
     if (enableCloudShadow == 1) {
       float extinction = cloudShadowStrength * 1.46 * smoothstep(0.10, 0.79, groundCover)
         * smoothstep(0.0, 0.09, nl) * min(cloudField.y, 1.0);
       shadow = 1.0 - clamp(extinction, 0.0, 1.0);
     }
 
-    // Reuse fine detail and sunward occlusion across the short column.
-    vec2 center = base + toEye * shellDistance(nv, top * 0.55);
-    vec2 detailUv = vec2(center.x * 13.0, abs(fract(center.y * 6.5 + .27) * 2.0 - 1.0));
-    float detail = coverage(detailUv);
-    float reach = shellDistance(max(nl, 0.0), top * 0.38);
+    // Let coverage shape the cloud tops at the same scale as the weather map.
+    vec2 center = base + toEye * shellDistance(viewCosine, top * 0.55);
+    float centerCover = coverage(center, lodBias);
+    float reach = shellDistance(sunCosine, top * 0.55);
     #if CLOUD_SAMPLES <= 2
-      float occlusion = groundCover * min(4.0, reach / top);
+      float sunwardCover = groundCover;
     #else
-      float occlusion = coverage(center + toSun * reach) * min(4.0, reach / top);
+      float sunwardCover = coverage(center + toSun * reach, lodBias);
     #endif
+    float detail = 0.0;
+    #ifdef DAY_DETAIL
+    // Sample the same moving weather field at a finer scale inside cloud banks.
+    // Mirror latitude to keep the lookup continuous across the poles.
+    vec2 fineUV = vec2(center.x * 5.0, .12 + .76 * abs(fract(center.y * 2.5) * 2.0 - 1.0));
+    detail = (coverage(fineUV, .15) - .33) * (1.0 - grazing);
+    #endif
+    float relief = clamp((centerCover - sunwardCover) * 1.9 + detail * .63, -.56, .52);
+    float opticalPath = min(3.2, reach / top);
+    float forwardScatter = pow(max(0.0, -dot(view, sun)), 3.0);
     float moon = moonHaze.w * smoothstep(0.017, 0.47, dot(n, moonHaze.xyz)) * (1.0 - smoothstep(-0.22, 0.0, nl));
     float sunlitCloud = smoothstep(.04, .25, nl);
-    vec3 night = vec3(.072, .091, .123) + moon * vec3(.15, .17, .20);
+    vec3 night = vec3(.083, .103, .145) + moon * vec3(.15, .17, .20);
     vec3 ambientCloud = mix(night, vec3(.078, .106, .162), sunlitCloud);
     vec3 tint = mix(vec3(1., .77, .61), vec3(.98, .99, 1.), smoothstep(-.055, .33, nl));
     vec3 day = lightColor * tint * (0.52 + 0.48 * sqrt(max(nl, 0.0)));
     float opacity = 0.0;
     vec3 radiance = vec3(0.0);
-    // A shallow deck with a varying top keeps the view-ray integration from
-    // dragging the same cloud edge across the surface at grazing angles.
-    float deck = mix(.63, .92, smoothstep(.14, .78, detail));
-    float previous = shellDistance(nv, top * .20);
+    // A shorter effective chord keeps shallow views from stretching cloud bands.
+    float deck = mix(.46, .96, smoothstep(.15, .77, centerCover));
+    float previous = shellDistance(viewCosine, top * .20);
     for (int i = 0; i < CLOUD_SAMPLES; ++i) {
       float level = (float(i) + 0.5) / float(CLOUD_SAMPLES);
       float h = top * mix(.20, deck, level);
-      float next = shellDistance(nv, top * mix(.20, deck, float(i + 1) / float(CLOUD_SAMPLES)));
-      float amount = coverage(base + toEye * (0.5 * (previous + next)));
-      // Break up the high, thin edges while keeping the base of dense clouds coherent.
-      float erosion = (detail - .39) * (.19 + .40 * level);
-      float density = max(0., amount * (1.57 + erosion) - .125 - level * level * .48);
-      density *= .80 + .72 * smoothstep(.18, .70, amount);
+      float next = shellDistance(viewCosine, top * mix(.20, deck, float(i + 1) / float(CLOUD_SAMPLES)));
+      float amount = coverage(base + toEye * (0.5 * (previous + next)), lodBias);
+      amount *= 1.0 + detail * .88;
+      float core = smoothstep(.20, .72, amount);
+      float density = max(0., 1.58 * amount - .09 - level * level * mix(.53, .28, core));
+      density *= mix(.69, 1.48, core);
       float alpha = 1.0 - exp(-density * (next - previous) / top * cloudField.y);
       previous = next;
-      float lit = exp(-occlusion * (1.0 - level) * 4.55);
-      vec3 body = mix(vec3(.18, .24, .36), vec3(1.12, 1.13, 1.16), lit);
-      body += vec3(.39, .37, .32) * level * smoothstep(.18, .68, amount)
-        * mix(.62, 1.12, detail);
+      float sunwardMass = mix(amount, sunwardCover, .62);
+      float overhead = deck * (1.0 - level) * (1.0 - level);
+      float lit = exp(-5.1 * sunwardMass * overhead * opticalPath);
+      vec3 body = mix(vec3(.24, .31, .43), vec3(1.09, 1.11, 1.14), lit);
+      float crown = core * level * level * lit;
+      float thin = (1.0 - core) * lit * (.07 + .23 * forwardScatter);
+      body *= 1.0 + relief * mix(.46, 1.0, core);
+      body += crown * vec3(.38, .37, .33) + thin * vec3(1.0, .96, .85);
       // At grazing incidence a higher cloud can still see the Sun after sunset.
       float horizon = sqrt(h * (2.0 + h)) / (1.0 + h);
       float daylight = smoothstep(-0.032, 0.066, nl + horizon);
       daylight *= 0.62 + 0.38 * smoothstep(0.0, 0.23, nl);
       vec3 light = ambientCloud * (0.76 + 0.54 * level) + day * daylight * body;
       float peak = max(light.r, max(light.g, light.b));
-      light /= 1.0 + 0.15 * max(peak - 0.62, 0.0) * sunlitCloud;
+      light /= 1.0 + 0.34 * max(peak - 0.64, 0.0) * sunlitCloud;
       // Integrate from the ground toward the eye, with premultiplied color.
       radiance = mix(radiance, light, alpha);
       opacity = mix(opacity, 1.0, alpha);
     }
-    float haze = mix(0.12, 1.0, smoothstep(0.0, 0.32, nv))
+    float haze = mix(0.35, 1.0, smoothstep(0.018, 0.32, nv))
       * mix(0.48 + 0.31 * moon, 0.97, smoothstep(-0.10, 0.04, nl));
     return vec4(radiance, opacity) * haze;
   }
@@ -177,8 +193,8 @@ export const cloudLimbFragment = /* glsl */ `
       light += density * (tint * daylight + vec3(0.13, 0.18, 0.28) * moon);
       weight += density;
     }
-    float edge = 1.0 - smoothstep(0.58, 1.0, (impact - 1.0) / top);
-    return glow + (light - 0.36 * weight * glow) * edge * limbField.y;
+    float edge = 1.0 - smoothstep(0.18, 1.0, (impact - 1.0) / top);
+    return glow + (light - 0.36 * weight * glow) * edge * (0.58 * limbField.y);
   }
 #endif
 `;
