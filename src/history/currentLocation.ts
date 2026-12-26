@@ -1,4 +1,3 @@
-import { assetUrl } from '../utils/assetUrl';
 import { ianaOffsetSeconds } from './ianaTime';
 import { resolveObservation, type Observation, type TimeBasis } from './observation';
 
@@ -6,33 +5,23 @@ export const DEVICE_PLACE = 'browser-location';
 
 // A nearby name is only a caption. Keep the actual observer anchored to
 // the device reading, never to a city centroid or a time-zone capital.
-export function nearbyCity(csv: string, latitude: number, longitude: number) {
+export function nearbyCity(latitude: number, longitude: number) {
+  if (latitude < 17 || latitude > 54 || longitude < 73 || longitude > 136) return '当前位置';
+  const labels: [string, number[]][] = import.meta.env.LUBIRTH_NEARBY_CITIES;
   const lonScale = Math.cos(latitude * Math.PI / 180);
   let nearest = 18 ** 2, name = '';
-  for (const row of csv.split('\n')) {
-    const [city, , x, y] = row.split(',');
-    const distance = ((Number(x) - longitude) * 111 * lonScale) ** 2 + ((Number(y) - latitude) * 111) ** 2;
-    if (distance < nearest && city && city.length <= 18) {
-      name = city.trim().replace(/市$/, '');
-      nearest = distance;
+  for (const [city, points] of labels) {
+    for (let i = 0; i < points.length; i += 2) {
+      const dx = (points[i] / 1000 - longitude) * 111 * lonScale;
+      const dy = (points[i + 1] / 1000 - latitude) * 111;
+      const distance = dx * dx + dy * dy;
+      if (distance < nearest) {
+        name = city;
+        nearest = distance;
+      }
     }
   }
   return name ? name + '附近' : '当前位置';
-}
-
-async function placeName(latitude: number, longitude: number) {
-  if (latitude < 17 || latitude > 54 || longitude < 73 || longitude > 136) return '当前位置';
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 450);
-  try {
-    // Only the static catalogue URL leaves the browser, with no location query.
-    const response = await fetch(assetUrl('data/全国各地方省市经纬度及地方行政区号simple.csv'), {
-      credentials: 'omit', signal: controller.signal,
-    });
-    if (response.ok) return nearbyCity(await response.text(), latitude, longitude);
-  } catch { /* The coordinates work offline too. */ }
-  finally { clearTimeout(timeout); }
-  return '当前位置';
 }
 
 export function currentObservation(latitude: number, longitude: number, name: string, now: Date,
@@ -75,14 +64,14 @@ export async function locateCurrent(explicit: boolean, nav: Navigator = navigato
         const access = await nav.permissions?.query({ name: 'geolocation' });
         if (settled || access?.state !== 'granted') return finish(null);
       }
-      nav.geolocation.getCurrentPosition(async ({ coords }) => {
+      nav.geolocation.getCurrentPosition(({ coords }) => {
         if (settled) return;
         try {
           if (!Number.isFinite(coords.latitude) || !Number.isFinite(coords.longitude)
             || Math.abs(coords.latitude) > 90 || Math.abs(coords.longitude) > 180) return finish(null);
           const latitude = Math.round(coords.latitude * 100) / 100;
           const longitude = Math.round(coords.longitude * 100) / 100;
-          const name = await placeName(latitude, longitude);
+          const name = nearbyCity(latitude, longitude);
           finish(currentObservation(latitude, longitude, name, new Date()));
         } catch { finish(null); }
       }, () => finish(null), { maximumAge: 300000, enableHighAccuracy: false, timeout });

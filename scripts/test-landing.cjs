@@ -103,6 +103,7 @@ async function test(browser, mode) {
     await ready.waitFor({ timeout: 90000 });
     if (process.env.RELEASE) assert.ok(await page.locator('script[src*="' + process.env.RELEASE + '/assets/"]').count());
     const initial = await verify(mode === 'granted');
+    if (mode === 'hangzhou') assert.ok(!requests.some(s => s.includes('simple.csv')), 'location name waited on the CSV');
     const first = await page.evaluate(() => window.firstObserver);
     assert.deepEqual(first, initial.observer);
     if (mode !== 'granted') assert.equal(await page.evaluate(() => window.locateCalls),

@@ -1,16 +1,23 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
 import { createServer } from 'vite';
 
-const server = await createServer({ configFile: false, optimizeDeps: { noDiscovery: true, include: [] },
+const server = await createServer({ optimizeDeps: { noDiscovery: true, include: [] },
   server: { middlewareMode: true, hmr: false, ws: false }, appType: 'custom', logLevel: 'error' });
 try {
   const { currentObservation, locateCurrent, nearbyCity } = await server.ssrLoadModule('/src/history/currentLocation.ts');
   const { createJourneyStore } = await server.ssrLoadModule('/src/history/journeyStore.ts');
   const { resolveObservation } = await server.ssrLoadModule('/src/history/observation.ts');
-  const catalog = await readFile('public/data/全国各地方省市经纬度及地方行政区号simple.csv', 'utf8');
-  assert.equal(nearbyCity(catalog, 30.28, 120.15), '杭州附近');
-  assert.equal(nearbyCity(catalog, 25, 135), '当前位置');
+  assert.equal(nearbyCity(30.28, 120.15), '杭州附近');
+  assert.equal(nearbyCity(31.23, 121.47), '上海附近');
+  assert.equal(nearbyCity(25, 135), '当前位置');
+  assert.equal(nearbyCity(40.71, -74.01), '当前位置');
+  const location = await locateCurrent(false, {
+    permissions: { query: async () => ({ state: 'granted' }) },
+    geolocation: { getCurrentPosition(ok) { ok({ coords: { latitude: 30.2815, longitude: 120.1522 } }); } },
+  });
+  assert.equal(location.observer.name, '杭州附近');
+  assert.equal(location.observer.latitude, 30.28);
+  assert.equal(location.observer.longitude, 120.15);
   assert.equal(await locateCurrent(false, { get geolocation() { throw new Error('unavailable'); } }), null);
   let calls = 0;
   const geo = { getCurrentPosition: () => { ++calls; } };
