@@ -182,6 +182,14 @@ async function test(browser, mode) {
       await aimed(25);
       await press('地月');
       await page.locator('.current-phase').waitFor();
+      // Returning from the sky can present a centered preview before both
+      // base maps have decoded. Check that frame as well as the textured one.
+      const [preview, frame] = await page.evaluate(() => [getLuBirthSpatialState(), getLuBirthPerformance().framing]);
+      assert.ok(preview.geometryReady && preview.moonCount === 1 && preview.portraitProjection === 1);
+      assert.equal(preview.utc, instant);
+      assert.equal(preview.moonFrameKey, initial.observerKey);
+      assert.ok(Math.abs(frame.earthCenterNdc[0]) < .002 && Math.abs(frame.moonNdc[0]) < .002);
+      await page.waitForFunction(() => window.getLuBirthSpatialState?.().earthReady);
       await verify(false);
       await press('观天');
       await aimed(85);
