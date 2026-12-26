@@ -3,11 +3,13 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { createServer } from 'vite';
+import { MathUtils, PerspectiveCamera, Vector3 } from 'three';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const read = async path => JSON.parse(await readFile(root + '/' + path, 'utf8'));
 const catalog = await read('src/spikes/sky/data/catalog.json');
 const manifest = await read('src/spikes/sky/data/chinese-art/manifest.json');
+const silhouettes = await read('src/spikes/sky/data/chinese-art/silhouettes.json');
 const placements = await read('reference/sky/yuhuang-temple/placements.json');
 const original = await read('reference/sky/yuhuang-temple/placement-baseline.json');
 const vite = await createServer({ configFile: false, root, optimizeDeps: { noDiscovery: true, include: [] }, server: { middlewareMode: true, hmr: false }, appType: 'custom' });
@@ -18,6 +20,7 @@ function test(name, run) { run(); results.push(name); console.log('PASS', name);
 try {
   const { registerChineseFigure } = await vite.ssrLoadModule('/src/spikes/sky/chineseArtPlacement.ts');
   const { createSkyFrame, illustrationDirection, starDirection } = await vite.ssrLoadModule('/src/spikes/sky/skyModel.ts');
+  const { fitMansionView } = await vite.ssrLoadModule('/src/spikes/sky/mansionFocus.ts');
   test('28 distinct authored placements, ordered as four groups of seven, retain all 56 original asset hashes', () => {
     assert.deepEqual(placements.entries.map(p=>p.number), Array.from({length:28},(_,i)=>i+1));
     assert.deepEqual(manifest.entries.map(e=>e.name), '角亢氐房心尾箕斗牛女虚危室壁奎娄胃昴毕觜参井鬼柳星张翼轸'.split('').map(n=>n+'宿'));
@@ -73,6 +76,41 @@ try {
       assert.ok(err<.0001,e.title+' aspect');assert.ok(Math.abs(dot(x,y)/lx/ly)<.0001,e.title+' shear');assert.ok(x[0]*y[1]-x[1]*y[0]>0,e.title+' mirrored');
       for(const member of e.placement.memberPixels){const p=illustrationDirection(e.image,frame,member.uv[0]*w,member.uv[1]*h);const i=frame.hipIndex.get(member.hip),q=Array.from(frame.positions.slice(i*3,i*3+3));const error=difference(p,q);maxMemberError=Math.max(maxMemberError,error);assert.ok(error<.0001,e.title+' member registration');}
       facts.push({number:e.number,title:e.title,rotationDeg:e.placement.rotationDeg,angularWidthDeg:e.authoredAngularWidth,controls:e.placement.controls,thirdControl:e.placement.thirdControl});
+    }
+  });
+  test('All 28 registered silhouettes and the pair fit the available sky across four screen shapes and epochs', () => {
+    const screens = [[320, 568], [390, 844], [844, 390], [1200, 700]];
+    const epochs = [
+      ['2000-01-21T14:00Z', 31.2304, 121.4737], ['2026-07-21T14:00Z', 31.2304, 121.4737],
+      ['1052-06-21T14:00Z', -33.87, 151.21], ['2000-01-01T12:00Z', 70, 0],
+    ];
+    for (const [date, latitude, longitude] of epochs) {
+      const frame = createSkyFrame(catalog, new Date(date), { latitude, longitude });
+      const all = manifest.entries.map(entry => {
+        const { skyImage } = entry;
+        const hull = silhouettes.entries.find(silhouette => silhouette.cultureId === entry.cultureId).hull;
+        const outline = hull.map(([x, y]) => illustrationDirection(skyImage, frame, x * skyImage.size[0], y * skyImage.size[1]));
+        const members = entry.placement.memberPixels.map(({ hip }) => {
+          const offset = frame.hipIndex.get(hip) * 3;
+          return Array.from(frame.positions.slice(offset, offset + 3));
+        });
+        return { points: [...outline, ...members], name: entry.name, pair: false };
+      });
+      const pair = { points: [...all[4].points, ...all[5].points], name: '心尾同看', pair: true };
+      for (const [width, height] of screens) for (const { points, name, pair: paired } of [...all, pair]) {
+        const safe = { x: 32, y: width < 600 ? 137 : 100, w: width - 64, h: height - (width < 600 ? 267 : 176) };
+        const view = fitMansionView(points, { width, height }, safe, paired);
+        const az = MathUtils.degToRad(view.azimuth), alt = MathUtils.degToRad(view.altitude);
+        const camera = new PerspectiveCamera(view.fov, width / height, .1, 200);
+        camera.lookAt(Math.sin(az) * Math.cos(alt), Math.sin(alt), -Math.cos(az) * Math.cos(alt));
+        camera.updateMatrixWorld();
+        for (const direction of points) {
+          const projected = new Vector3(...direction).multiplyScalar(100).project(camera);
+          const x = (.5 + .5 * projected.x) * width, y = (.5 - .5 * projected.y) * height;
+          assert.ok(x >= safe.x - .1 && x <= safe.x + safe.w + .1 && y >= safe.y - .1 && y <= safe.y + safe.h + .1,
+            `${date} ${name} at ${width} × ${height}: (${x}, ${y})`);
+        }
+      }
     }
   });
   // Check the actual files as well as equality to the pre-placement manifest.

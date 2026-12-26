@@ -1,0 +1,199 @@
+// Production preview with playwright-core on NODE_PATH. No device location is read.
+const { chromium } = require('playwright-core');
+const assert = require('node:assert/strict');
+const { join } = require('node:path');
+const url = process.argv[2] || process.env.LOCAL_URL || 'http://localhost:4199/LuBirth/';
+const instant = '2026-04-21T10:20:00.000Z';
+const cases = ['granted', 'prompt', 'denied', 'unavailable', 'timeout', 'invalid', 'blocked', 'ink',
+  'hangzhou', 'cancel', 'restricted', 'slowClock'];
+
+async function test(browser, mode) {
+  const wide = ['prompt', 'unavailable', 'blocked'].includes(mode);
+  const width = wide ? 1200 : 390, height = wide ? 700 : 844;
+  const motion = ['granted', 'prompt'].includes(mode);
+  const page = await browser.newPage({ viewport: { width, height }, locale: 'zh-CN',
+    isMobile: !wide, hasTouch: !wide, reducedMotion: motion ? 'no-preference' : 'reduce',
+    timezoneId: mode === 'hangzhou' ? 'Asia/Shanghai' : 'America/New_York',
+    ...(mode === 'granted' ? { permissions: ['geolocation'], geolocation: { latitude: 40.7128, longitude: -74.006 } } : {}) });
+  page.setDefaultTimeout(45000);
+  const errors = [], requests = [];
+  page.on('pageerror', error => errors.push(error.message));
+  page.on('console', msg => { if (/Shader Error|VALIDATE_STATUS false/.test(msg.text())) errors.push(msg.text()); });
+  await page.route('**/*.mp3*', route => route.abort());
+  page.on('request', r => requests.push(r.url()));
+  let resumeClock;
+  if (mode === 'slowClock') {
+    // Hold the on-demand Temporal module while the user revises the date.
+    const pending = new Promise(resolve => { resumeClock = resolve; });
+    await page.route(/\/assets\/index\.esm-[^/]+\.js/, async route => {
+      await pending;
+      await route.continue();
+    });
+  }
+  await page.addInitScript(mode => {
+    window.locateCalls = 0;
+    if (mode !== 'granted') {
+      Object.defineProperty(navigator, 'permissions', { value: mode === 'blocked' ? undefined : {
+        query: async () => ({ state: ['prompt', 'ink', 'cancel'].includes(mode) ? 'prompt'
+          : ['denied', 'slowClock'].includes(mode) ? 'denied' : 'granted' }),
+      } });
+      Object.defineProperty(navigator, 'geolocation', mode === 'restricted'
+        ? { get() { throw new DOMException('Blocked', 'SecurityError'); } } : { value: {
+        getCurrentPosition(success, error) {
+          window.locateCalls++;
+          if (mode === 'unavailable') return error({ code: 2 });
+          if (mode === 'hangzhou') return success({ coords: { latitude: 30.2815, longitude: 120.1522 } });
+          if (mode === 'cancel') {
+            window.completePosition = () => success({ coords: { latitude: 40.7128, longitude: -74.006 } });
+            return;
+          }
+          setTimeout(() => success({ coords: { latitude: mode === 'invalid' ? 95 : 40.7128, longitude: -74.006 } }),
+            mode === 'timeout' ? 2500 : 20);
+        },
+      } });
+    }
+    new MutationObserver(() => {
+      if (window.firstObserver || !document.querySelector('[data-experience-root]:not([data-opening]):not([data-composing])')) return;
+      window.firstObserver = window.getLuBirthSpatialState?.().observer;
+    }).observe(document, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-opening', 'data-composing'] });
+  }, mode);
+  const shot = async key => {
+    if (process.env.SHOTS) await page.screenshot({ path: join(process.env.SHOTS, key + '-' + width + '.png') });
+  };
+  const press = name => page.getByRole('button', { name, exact: true }).first().click();
+  const verify = async local => {
+    const [e, framing] = await page.evaluate(() => [getLuBirthSpatialState(), getLuBirthPerformance().framing]);
+    assert.equal(e.utc, instant);
+    assert.equal(e.observer.latitude, mode === 'hangzhou' ? 30.28 : local ? 40.71 : 31.2304);
+    assert.equal(e.observer.longitude, mode === 'hangzhou' ? 120.15 : local ? -74.01 : 121.4737);
+    assert.ok(e.earthReady && e.moonCount === 1 && e.portraitProjection === 1);
+    assert.equal(e.moonFrameKey, e.observerKey);
+    assert.ok(Math.abs(framing.earthCenterNdc[0]) < .002 && Math.abs(framing.moonNdc[0]) < .002);
+    assert.ok(e.markerNdc && Math.abs(e.markerNdc[0]) < .002 && e.markerNdc[1] > -.9 && e.markerNdc[1] < .1);
+    assert.ok(Math.abs((1 + e.moonSunDirectionView[2]) / 2 - e.phaseFraction) < .00001);
+    const text = await page.locator('.current-moment').innerText();
+    assert.ok(text.includes(local ? '06:20' : '18:20'), text);
+    assert.ok(text.includes(mode === 'hangzhou' ? '杭州附近' : local ? '当前位置' : '上海'), text);
+    assert.ok(text.includes('蛾眉月'), text);
+    return e;
+  };
+  try {
+    await page.clock.setFixedTime(new Date(instant));
+    await page.goto(url + (mode === 'ink' ? '?opening=ink' : ''), { waitUntil: 'commit' });
+    await page.locator(mode === 'ink' ? '.loading-handwriting' : '.opening-title').first().waitFor({ state: 'attached' });
+    if (mode !== 'ink') {
+      const heading = page.locator('.opening-wordmark');
+      assert.equal(await heading.locator('b').textContent(), 'LuBirth');
+      assert.equal(await heading.locator('small').textContent(), 'Moon Earth You');
+      for (const tag of ['b', 'small']) {
+        const font = await heading.locator(tag).evaluate(el => getComputedStyle(el).fontFamily);
+        assert.match(font, /sans-serif$/);
+        assert.doesNotMatch(font, /Georgia|Times New Roman|(?:^|,\s*)serif\b/i);
+      }
+      if (!motion) assert.equal(await heading.locator('b').evaluate(b => getComputedStyle(b).animationName), 'none');
+      if (motion) {
+        await page.waitForFunction(() => {
+          const tag = document.querySelector('.opening-wordmark small');
+          return tag && Number(getComputedStyle(tag).opacity) > .94;
+        });
+        await shot('opening');
+      }
+    }
+    const ready = page.locator('[data-experience-root]:not([data-opening]):not([data-composing])');
+    await ready.waitFor({ timeout: 90000 });
+    if (process.env.RELEASE) assert.ok(await page.locator('script[src*="' + process.env.RELEASE + '/assets/"]').count());
+    const initial = await verify(mode === 'granted');
+    const first = await page.evaluate(() => window.firstObserver);
+    assert.deepEqual(first, initial.observer);
+    if (mode !== 'granted') assert.equal(await page.evaluate(() => window.locateCalls),
+      ['timeout', 'unavailable', 'invalid', 'hangzhou'].includes(mode) ? 1 : 0);
+    if (mode === 'restricted') assert.equal(await page.locator('.current-locate').count(), 0);
+    await page.waitForTimeout(1200);
+    await verify(mode === 'granted');
+    await shot('landing-' + mode);
+    if (mode === 'slowClock') {
+      await press('填写时刻');
+      const date = page.locator('input[type=date]');
+      const time = page.locator('input[type=time]');
+      await date.fill('2026-04-21');
+      await time.fill('12:30');
+      const submit = page.getByRole('button', { name: '查看出生合照', exact: true });
+      await page.locator('.birth-submit [role=status]').filter({ hasText: '正在核对当地钟点' }).waitFor();
+      assert.ok(await submit.isDisabled());
+      await date.fill('2000-01-21');
+      await time.fill('22:00');
+      assert.equal(await submit.getAttribute('aria-busy'), 'true');
+      assert.ok(requests.some(s => s.includes('/assets/index.esm-')));
+      resumeClock();
+      await submit.click();
+      await page.locator('[data-immersed][data-resting]').waitFor();
+      const saved = '2000-01-21T14:00:00.000Z';
+      assert.equal(await page.evaluate(() => getLuBirthSpatialState().utc), saved);
+      await page.reload({ waitUntil: 'domcontentloaded' });
+      await ready.waitFor({ timeout: 90000 });
+      assert.equal(await page.evaluate(() => getLuBirthSpatialState().utc), saved);
+      assert.equal(await page.evaluate(() => window.__luBirthJourney.state.current.source.kind), 'birth');
+    }
+    if (mode === 'cancel') {
+      await press('使用当前位置');
+      await press('填写时刻');
+      await page.locator('input[type=date]').waitFor();
+      await page.evaluate(() => window.completePosition());
+      await page.waitForTimeout(500);
+      assert.equal(await page.evaluate(() => window.__luBirthJourney.state.current.observer.name), '上海');
+      assert.ok(await page.locator('input[type=date]').isVisible());
+    }
+    if (mode === 'prompt') {
+      await press('使用当前位置');
+      await page.waitForFunction(() => window.getLuBirthSpatialState?.().observer.latitude === 40.71);
+      await ready.waitFor();
+      await verify(true);
+      assert.equal(await page.evaluate(() => window.locateCalls), 1);
+    }
+    if (motion) {
+      const phase = page.locator('.current-phase');
+      assert.equal(await phase.getAttribute('aria-expanded'), 'false');
+      const homeMoon = await page.evaluate(() => getLuBirthPerformance().framing.moonNdc);
+      const cx = (1 + homeMoon[0]) * width / 2, cy = (1 - homeMoon[1]) * height / 2;
+      if (wide) await page.mouse.click(cx, cy); else await page.touchscreen.tap(cx, cy);
+      await page.locator('.current-phase[aria-expanded=true]').waitFor();
+      assert.match(await page.locator('.current-moon').innerText(), /受光 21%/);
+      await page.waitForTimeout(400);
+      await shot('home-facts');
+      await page.keyboard.press('Escape');
+      await page.locator('.current-phase[aria-expanded=false]').waitFor();
+      await phase.click();
+      await page.locator('.current-moon').waitFor();
+      await phase.click();
+      await page.locator('.current-moon').waitFor({ state: 'hidden' });
+      await press('沉浸');
+      await page.locator('[data-immersed][data-reveal=intro]').waitFor();
+      await page.waitForTimeout(1100);
+      await shot('immersion');
+      await page.locator('[data-immersed][data-resting]').waitFor();
+      await page.waitForFunction(() => Number(getComputedStyle(document.querySelector('.experience-chrome')).opacity) < .005);
+      const ndc = await page.evaluate(() => getLuBirthPerformance().framing.moonNdc);
+      const x = (1 + ndc[0]) * width / 2, y = (1 - ndc[1]) * height / 2;
+      if (wide) await page.mouse.click(x, y); else await page.touchscreen.tap(x, y);
+      await page.locator('[data-reveal=moment] .current-moon').waitFor();
+      await page.waitForTimeout(900);
+      await shot('moon-facts');
+      await page.keyboard.press('Escape');
+      await verify(true);
+    }
+    assert.ok(!requests.some(s => /40\.71|-74\.00|-74\.01|30\.28|120\.15/.test(s)), 'coordinates in network request');
+    if (mode !== 'ink') assert.ok(!requests.some(s => s.includes('/keepsake/')), 'unexpected ink download');
+    assert.deepEqual(errors, []);
+    console.log('PASS', mode, width, initial.observer, initial.phaseFraction, initial.markerNdc[0]);
+  } catch (error) {
+    console.log('failed', mode, errors, await page.evaluate(() => document.body.innerText.slice(0, 270)));
+    await shot('failed-' + mode);
+    throw error;
+  } finally { resumeClock?.(); await page.close(); }
+}
+(async () => {
+  const angle = process.env.LUBIRTH_METAL ? ['--use-angle=metal', '--enable-gpu'] : ['--enable-unsafe-swiftshader'];
+  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH, args: [...angle, '--mute-audio'] });
+  try { for (const mode of cases) if (!process.env.SCENARIOS || process.env.SCENARIOS.split(',').includes(mode)) await test(browser, mode); }
+  finally { await browser.close(); }
+})().catch(error => { console.error(error); process.exitCode = 1; });

@@ -9,10 +9,17 @@ import type { StarAppearance } from './starAppearance';
 import { skyCatalog as catalog } from './skyCatalog';
 import { isMajorCulture } from './skyPresentation';
 import type { SkyView } from './SkyRuntime';
+import { MansionLines } from './MansionLines';
+import { portraitInk, type PortraitDisk } from './portraitInk';
 
 const vertex = `
   varying float altitude;
-  void main() { altitude = position.y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position * 100.0, 1.0); }
+  varying vec3 inkClip;
+  void main() {
+    altitude = position.y;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position * 100.0, 1.0);
+    inkClip = gl_Position.xyw;
+  }
 `;
 const lineFragment = `
   precision highp float;
@@ -21,9 +28,10 @@ const lineFragment = `
   uniform float ground;
   uniform vec3 color;
   uniform float intensity;
+  ${portraitInk}
   void main() {
     if (ground > .5 && altitude < 0.0) discard;
-    gl_FragColor = vec4(color, intensity * daylight * (ground > .5 ? smoothstep(0.0, .025, altitude) : 1.0));
+    gl_FragColor = vec4(color, intensity * daylight * inkVisibility() * (ground > .5 ? smoothstep(0.0, .025, altitude) : 1.0));
   }
 `;
 
@@ -69,19 +77,20 @@ function lineGeometry(items: SkyCulture[], frame: SkyFrame, selected = 'all') {
 }
 
 export function SkyObjects({ frame, magnitude, culture, items, lines, daylight, dpr, ground, chinese, appearance, view,
-  earthDaylight, highlighted, lineOpacityScale = 1, lineColor = '#97b9da' }: {
+  earthDaylight, portraitDisk, highlighted, diagramVisibility = 0, lineOpacityScale = 1, lineColor = '#97b9da' }: {
+  portraitDisk?: PortraitDisk;
   frame: SkyFrame; magnitude: number; culture: string; items: SkyCulture[]; lines: boolean; daylight: number; dpr: number; ground: boolean; chinese: boolean;
   appearance: StarAppearance;
   view: React.MutableRefObject<SkyView>;
   earthDaylight?: React.RefObject<number>;
   highlighted?: ReadonlySet<string>;
-  lineOpacityScale?: number;
+  lineOpacityScale?: number; diagramVisibility?: number;
   lineColor?: string;
 }) {
   const { gl, invalidate } = useThree();
   const { brightness, colorStrength, glow } = appearance;
   useEffect(() => { invalidate(); }, [frame, magnitude, culture, items, lines, daylight, dpr, ground, chinese,
-    brightness, colorStrength, glow, highlighted, lineOpacityScale, lineColor, invalidate]);
+    brightness, colorStrength, glow, highlighted, diagramVisibility, lineOpacityScale, lineColor, invalidate]);
   const featured = useMemo(() => lines && highlighted ? items.filter(item => highlighted.has(item.id)) : undefined,
     [items, lines, highlighted]);
   const stars = useMemo(() => createStarGeometry(frame, featured), [frame, featured]);
@@ -97,7 +106,7 @@ export function SkyObjects({ frame, magnitude, culture, items, lines, daylight, 
   }, [gl]);
   const lineMaterial = useMemo(() => new THREE.ShaderMaterial({ vertexShader: vertex, fragmentShader: lineFragment,
     transparent: true, depthTest: false, depthWrite: false, uniforms: { daylight: { value: 1 }, ground: { value: 1 },
-      intensity: { value: .3 }, color: { value: new THREE.Color() } } }), []);
+      portraitDisk: { value: new THREE.Vector4(0, 0, 0, 0) }, intensity: { value: .3 }, color: { value: new THREE.Color() } } }), []);
   const minorMaterial = useMemo(() => lineMaterial.clone(), [lineMaterial]);
   const selectedMaterial = useMemo(() => lineMaterial.clone(), [lineMaterial]);
   useEffect(() => () => stars.dispose(), [stars]);
@@ -106,6 +115,7 @@ export function SkyObjects({ frame, magnitude, culture, items, lines, daylight, 
   useEffect(() => () => { material.dispose(); lineMaterial.dispose(); minorMaterial.dispose(); selectedMaterial.dispose(); }, [material, lineMaterial, minorMaterial, selectedMaterial]);
   material.uniforms.limit.value = magnitude;
   material.uniforms.daylight.value = daylight;
+  material.uniforms.diagramVisibility.value = diagramVisibility;
   material.uniforms.dpr.value = dpr;
   material.uniforms.ground.value = ground ? 1 : 0;
   material.uniforms.brightness.value = brightness;
@@ -115,14 +125,13 @@ export function SkyObjects({ frame, magnitude, culture, items, lines, daylight, 
     line.uniforms.daylight.value = daylight;
     line.uniforms.ground.value = ground ? 1 : 0;
     line.uniforms.color.value.set(lineColor);
+    line.uniforms.portraitDisk.value.fromArray(portraitDisk ?? [0, 0, 0, 0]);
   }
-  lineMaterial.uniforms.intensity.value = Math.min(1, (highlighted ? .19 : chinese ? .42 : .26) * lineOpacityScale);
-  // Cool ink separates the selected asterism from warm portrait strokes.
-  if (highlighted) selectedMaterial.uniforms.color.value.set('#85d3ff');
-  selectedMaterial.uniforms.intensity.value = highlighted ? .81 : .65;
+  lineMaterial.uniforms.intensity.value = Math.min(1, (highlighted ? .10 : chinese ? .42 : .26) * lineOpacityScale);
+  selectedMaterial.uniforms.intensity.value = .65;
   useFrame(() => {
     material.uniforms.earthDaylight.value = earthDaylight?.current ?? 0;
-    minorMaterial.uniforms.intensity.value = Math.min(1, .22 * lineOpacityScale)
+    minorMaterial.uniforms.intensity.value = Math.min(1, (highlighted ? .08 : .22) * lineOpacityScale)
       * (1 - THREE.MathUtils.smoothstep(view.current.fov, 35, 85));
   });
   return <>
@@ -136,13 +145,15 @@ export function SkyObjects({ frame, magnitude, culture, items, lines, daylight, 
     {baseGeometries && <>
       <lineSegments name="skyConstellationLines" geometry={baseGeometries[0]} material={lineMaterial} frustumCulled={false} dispose={null} />
       <lineSegments name="skyMinorConstellationLines" geometry={baseGeometries[1]} material={minorMaterial} frustumCulled={false} dispose={null} />
-      {selectedGeometry && <lineSegments geometry={selectedGeometry} material={selectedMaterial} frustumCulled={false} renderOrder={1} dispose={null} />}
+      {selectedGeometry && (featured?.length
+        ? <MansionLines segments={selectedGeometry} ground={ground} visibility={Math.max(daylight, diagramVisibility)} />
+        : <lineSegments geometry={selectedGeometry} material={selectedMaterial} frustumCulled={false} renderOrder={1} dispose={null} />)}
     </>}
   </>;
 }
 
 
-export function HorizonGuide({ twilight }: { twilight: number }) {
+export function HorizonGuide({ twilight, subdued = false }: { twilight: number; subdued?: boolean }) {
   const material = useMemo(() => new THREE.LineBasicMaterial({ color: '#71899b', transparent: true, opacity: .42,
     depthTest: false, depthWrite: false }), []);
   const geometry = useMemo(() => {
@@ -155,6 +166,7 @@ export function HorizonGuide({ twilight }: { twilight: number }) {
   }, []);
   useEffect(() => () => geometry.dispose(), [geometry]);
   useEffect(() => () => material.dispose(), [material]);
-  material.opacity = THREE.MathUtils.lerp(.42, .18, twilight);
+  // In an unmasked diagram the horizon may run through the figure's face.
+  material.opacity = THREE.MathUtils.lerp(.42, .18, twilight) * (subdued ? .30 : 1);
   return <lineLoop geometry={geometry} material={material} frustumCulled={false} dispose={null} />;
 }

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { FrameCadence, GpuTimer, percentile, skyMetrics } from './skyPerformance';
-import { layoutSkyLabels } from './skyLabelLayout';
+import { clipPolygon, layoutSkyLabels } from './skyLabelLayout';
 import type { LabelCandidate, PlacedLabel, ScreenPoint, ScreenRect } from './skyLabelLayout';
 
 export type SkyView = { azimuth: number; altitude: number; fov: number };
@@ -10,15 +10,16 @@ export type SkyLabel = { id: string; name: string; subtitle?: string; position: 
   figure?: [number, number, number][]; cardinal?: boolean; priority?: number };
 export const NORTH_VIEW: SkyView = { azimuth: 0, altitude: 30, fov: 85 };
 
-export function SkyRuntime({ view, revision, labels, overlay, measuring, ground, onView }: {
+export function SkyRuntime({ view, revision, labels, overlay, obstructionKey, minFov, measuring, ground, onView }: {
   view: React.MutableRefObject<SkyView>; labels: SkyLabel[]; overlay: React.RefObject<HTMLDivElement>;
-  revision: SkyView;
+  revision: SkyView; obstructionKey: string; minFov: number;
   measuring: boolean; ground: boolean; onView: (view: SkyView) => void;
 }) {
   const { gl, invalidate, setFrameloop, size } = useThree();
   const clock = useMemo(() => new FrameCadence(), []);
   const timer = useMemo(() => new GpuTimer(gl.getContext()), [gl]);
   const projected = useMemo(() => new THREE.Vector3(), []);
+  const forward = useMemo(() => new THREE.Vector3(), []);
   const nodes = useRef(new Map<string, HTMLElement>());
   const dimensions = useRef(new Map<string, { w: number; h: number }>());
   const placements = useRef(new Map<string, PlacedLabel>());
@@ -70,10 +71,11 @@ export function SkyRuntime({ view, revision, labels, overlay, measuring, ground,
   }, [labels, overlay, invalidate, size.width, size.height]);
   useEffect(() => { invalidate(); }, [revision, ground, invalidate]);
   useEffect(() => {
+    lastProjection.current = ''; invalidate();
     const observer = new ResizeObserver(() => { lastProjection.current = ''; invalidate(); });
     document.querySelectorAll('.sky-dock, .sky-heading, .sky-footer, [data-sky-obstruction]').forEach(element => observer.observe(element));
     return () => observer.disconnect();
-  }, [invalidate]);
+  }, [invalidate, obstructionKey]);
   useEffect(() => {
     clock.reset();
     const visibility = () => {
@@ -99,7 +101,7 @@ export function SkyRuntime({ view, revision, labels, overlay, measuring, ground,
     const canvas = gl.domElement;
     const pointers = new Map<number, { x: number; y: number }>();
     const zoom = (factor: number) => { view.current = { ...view.current,
-      fov: THREE.MathUtils.clamp(view.current.fov * factor, 25, 110) }; invalidate(); };
+      fov: THREE.MathUtils.clamp(view.current.fov * factor, minFov, 110) }; invalidate(); };
     const down = (event: PointerEvent) => {
       if (pointers.size >= 2) return;
       pointers.set(event.pointerId, { x: event.clientX, y: event.clientY }); canvas.setPointerCapture(event.pointerId);
@@ -146,7 +148,7 @@ export function SkyRuntime({ view, revision, labels, overlay, measuring, ground,
       canvas.removeEventListener('pointerup', up); canvas.removeEventListener('pointercancel', up);
       canvas.removeEventListener('keydown', key); canvas.removeEventListener('wheel', wheel);
     };
-  }, [gl, invalidate, onView, size, view]);
+  }, [gl, invalidate, minFov, onView, size, view]);
   useFrame(({ camera, scene }) => {
     if (document.hidden) return;
     const now = performance.now(), s = stats.current;
@@ -180,23 +182,35 @@ export function SkyRuntime({ view, revision, labels, overlay, measuring, ground,
           return [{ x: rect.left - canvasBounds.left, y, w: rect.width, h: rect.height }];
         });
       if (moonBounds) obstructions.push(moonBounds);
-      const candidates: LabelCandidate[]=[],figures: ScreenPoint[][]=[];
+      const candidates: LabelCandidate[] = [], figures: ScreenPoint[][] = [];
+      camera.getWorldDirection(forward);
+      const horizonY = size.height * (.5 + .5 * Math.tan(alt) / Math.tan(THREE.MathUtils.degToRad(v.fov / 2)));
+      const depth = (p: [number, number, number]) => p[0] * forward.x + p[1] * forward.y + p[2] * forward.z - .002;
       for (const label of labels) {
         const el = nodes.current.get(label.id); if (!el) continue;
         projected.set(...label.position).multiplyScalar(100).project(camera);
         const x = (projected.x * .5 + .5) * size.width, y = (-projected.y * .5 + .5) * size.height;
         const measured=dimensions.current.get(label.id);if(!measured)continue;
-        const eligible=(!ground||label.cardinal||label.position[1]>.015) && projected.z>-1 && projected.z<1
-          && (label.cardinal||(label.priority??0)>10||v.fov<65);
-        let figure: ScreenPoint[]|undefined;
-        if(label.figure){
-          const points=label.figure.map(point=>projected.set(...point).multiplyScalar(100).project(camera).clone());
-          if(points.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.z>-1&&p.z<1)){
-            figure=points.map((p):ScreenPoint=>[(p.x*.5+.5)*size.width,(-p.y*.5+.5)*size.height]);
-            figures.push(figure);
-          }
+        const priority = label.priority ?? 0;
+        const anchorVisible = (!ground || label.cardinal || label.position[1] > .015) && projected.z > -1 && projected.z < 1;
+        let figure: ScreenPoint[] | undefined;
+        if (label.figure) {
+          const aboveHorizon = ground ? clipPolygon(label.figure, point => point[1]) : label.figure;
+          const visible = clipPolygon(aboveHorizon, depth).map((point): ScreenPoint => {
+            const pixel = projected.set(...point).multiplyScalar(100).project(camera);
+            return [(pixel.x * .5 + .5) * size.width, (-pixel.y * .5 + .5) * size.height];
+          });
+          // Keep partially visible artwork in the collision test, including at the camera's near edge.
+          const clipped = clipPolygon(clipPolygon(clipPolygon(clipPolygon(visible, p => p[0] + 120),
+            p => size.width + 120 - p[0]), p => p[1] + 120), p => size.height + 120 - p[1]);
+          if (clipped.length >= 3) { figure = clipped; figures.push(figure); }
         }
-        if(eligible)candidates.push({id:label.id,anchor:[x,y],...measured,priority:label.priority??0,cardinal:label.cardinal,figure});
+        const anchor = anchorVisible ? [x, y] as ScreenPoint
+          : priority >= 90 && figure ? figure.reduce<ScreenPoint>((sum, [px, py]) =>
+            [sum[0] + px / figure.length, sum[1] + py / figure.length], [0, 0]) : undefined;
+        if (anchor && (label.cardinal || priority > 10 || v.fov < 65)) {
+          candidates.push({ id: label.id, anchor, ...measured, priority, cardinal: label.cardinal, figure, horizonY: ground && priority >= 90 && figure ? horizonY : undefined });
+        }
       }
       const next=layoutSkyLabels(candidates,size,obstructions,narrow?(v.fov<45?10:6):(v.fov<45?18:12),placements.current,figures);
       for(const label of labels){

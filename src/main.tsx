@@ -1,6 +1,8 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
+import { journeyStore } from './history/journeyStore';
+import { locateCurrent } from './history/currentLocation';
 import { EarthScene } from './EarthScene';
 import { ViewBoundary } from './components/experience/ViewBoundary';
 import { initializeBrowserLogger } from './utils/logger';
@@ -18,20 +20,19 @@ const renderExperience = () => createRoot(document.getElementById('root')!).rend
   : <App />);
 
 const opening = window.__lubirthOpening;
-if (opening && !document.hidden) {
-  // Give a ready first stroke one paint before starting scene work. The deadline
-  // keeps scene preparation moving if the opening images are still in flight.
-  let rendered = false;
-  const start = () => {
-    if (rendered) return;
-    rendered = true;
-    clearTimeout(deadline);
-    renderExperience();
-  };
-  const deadline = window.setTimeout(start, 450);
-  void opening.readyToPaint.then(() => {
-    if (!rendered) requestAnimationFrame(start);
+if (opening) {
+  // The title is already in the document. Resolve a previously authorised
+  // position before creating the first camera, with no post-reveal jump.
+  const initial = journeyStore.getSnapshot().current;
+  const locationReady = initial.source.kind === 'example' && !document.hidden
+    ? locateCurrent(false).then(place => { if (place) journeyStore.setCurrentPlace(initial, place); })
+    : Promise.resolve();
+  const firstPaint = new Promise<void>(resolve => {
+    if (document.hidden) return resolve();
+    const deadline = window.setTimeout(resolve, 250);
+    void opening.readyToPaint.then(() => requestAnimationFrame(() => { clearTimeout(deadline); resolve(); }));
   });
+  void Promise.all([locationReady, firstPaint]).then(renderExperience, renderExperience);
 } else {
   renderExperience();
 }

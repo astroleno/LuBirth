@@ -12,7 +12,8 @@ import { personalObservationInitial } from './history/observationDraft';
 import { createCelestialState, createObserverState } from './astro/celestialState';
 import type { SkyTrace } from './components/experience/SkyAlmanac';
 import { apparentHorizonDisk } from './astro/apparentHorizon';
-import { moonBearingText } from './astro/observationStory';
+import { moonBearingText, observationStory } from './astro/observationStory';
+import { CurrentMoment } from './components/experience/CurrentMoment';
 import { useMomentDissolve } from './components/experience/useMomentDissolve';
 import { useImmersiveFade } from './components/experience/useImmersiveFade';
 import type { CaptionMode } from './components/experience/MomentCaption';
@@ -141,18 +142,21 @@ export default function App() {
     else setSkyImmersed(value);
   }, [view]);
   const immersed = view === 'earth' ? earthHidden : skyImmersed;
+  const nowExpanded = view === 'earth' && !immersed && state.current.source.kind === 'example' && caption === 'open';
   const revealCaption = React.useCallback((moment: boolean) => setCaption(moment ? 'open' : 'quiet'), []);
   const markMoon = useImmersiveFade(appRoot, immersed && !panel && !opening && !earthPending, view, revealCaption);
   const promptBirth = !panel && lastPanel.current === 'birth' && !state.birth && state.current.source.kind === 'example';
   React.useEffect(() => {
-    if (!immersed || panel) return;
+    if ((!immersed && !nowExpanded) || panel) return;
     const key = (event: KeyboardEvent) => {
       if (event.key !== 'Escape' || event.defaultPrevented || document.querySelector('.screenshot-preview')) return;
-      event.preventDefault(); setImmersed(false);
+      event.preventDefault();
+      if (nowExpanded) setCaption('quiet');
+      else setImmersed(false);
     };
     document.addEventListener('keydown', key);
     return () => document.removeEventListener('keydown', key);
-  }, [immersed, panel, setImmersed]);
+  }, [immersed, nowExpanded, panel, setImmersed]);
   React.useEffect(() => {
     if (immersed && (document.activeElement === document.body || document.activeElement?.closest('#experience-panel'))) immersionButton.current?.focus();
   }, [immersed]);
@@ -207,7 +211,10 @@ export default function App() {
     setCaption('open');
     journeyStore.returnToPersonal();
   }, [view, state.birth, earthHidden, hold]);
-  const hasMoment = view === 'earth' && !panel && !opening && !earthPending && state.current.source.kind !== 'example';
+  const showMoment = view === 'earth' && !panel && !opening && !earthPending;
+  const hasMoment = showMoment && state.current.source.kind !== 'example';
+  const nowStory = React.useMemo(() => state.current.source.kind === 'example'
+    ? observationStory(celestial, observer) : null, [state.current, celestial, observer]);
   const fullscreen = React.useCallback(async () => {
     if (appFullscreen) {
       if (document.fullscreenElement) await document.exitFullscreen().catch(() => {});
@@ -264,11 +271,11 @@ export default function App() {
       style={view === 'sky' ? { '--sky-daylight': daylight } as React.CSSProperties : undefined}
       data-opening={opening || undefined} data-panel={panel || undefined} data-immersed={immersed || undefined} data-history={state.current.source.kind === 'history' || undefined}>
       {import.meta.env.DEV && new URLSearchParams(location.search).get('spatialtest') === '1' && <SpatialValidationProbe />}
-      {/* The handwriting belongs to landing directly on Earth. */}
+      {/* The opening belongs to landing directly on Earth. */}
       {initialEarthOpening && <div hidden={view !== 'earth'}><LoadingOverlay
         durationMs={12000}
-        minShowMs={mobile ? 300 : 650}
-        fadeMs={mobile ? 380 : 600}
+        minShowMs={0}
+        fadeMs={mobile ? 800 : 940}
         prewarmFrames={1}
         presentationReady={!earthPending}
         appearanceReady={earthPresented?.quality === 'textured'}
@@ -282,7 +289,7 @@ export default function App() {
           <div className="experience-world" {...(earthPending ? { inert: '' } : {})} aria-hidden={earthPending || undefined}>
             <React.Suspense fallback={<div className="journey-loading" role="status">正在打开{view === 'sky' ? '星空' : '地月'}…</div>}>
               {view === 'earth' ? <EarthScene observation={state.current} initialState={earthViews.current[scope]} onStateChange={saveEarthView}
-                openingCover={opening} onMomentTap={hasMoment ? (immersed ? markMoon : toggleMoment) : undefined}
+                openingCover={opening} onMomentTap={showMoment ? (immersed ? markMoon : toggleMoment) : undefined}
                 entryTransfer={activeEarthTransfer} onEntryTransferConsumed={consumeEarthTransfer}
                 celestial={celestial} observerState={observer} cultureVersion={state.culture}
                 moonPlacement={state.moonPlacement} onMoonPlacementChange={journeyStore.setMoonPlacement} onEnterSky={enterSky} onLocateMoon={locateMoon}
@@ -329,7 +336,9 @@ export default function App() {
           trace={trace} onTrace={setTrace} onYear={setComparison}
           onLocate={() => setTransfer(createViewTransfer(observation, 'locate-target', 'body:moon'))} />
       </React.Suspense>}
-      {!panel && !immersed && (view === 'sky' || state.current.source.kind === 'example') && <div className="experience-observation" data-sky-obstruction>
+      {showMoment && nowStory && <CurrentMoment observation={state.current} story={nowStory} immersed={immersed}
+        expanded={nowExpanded} onToggle={toggleMoment} hold={hold} />}
+      {!panel && !immersed && view === 'sky' && <div className="experience-observation" data-sky-obstruction>
         <p>{state.current.source.kind === 'example' ? '此刻 · ' + state.current.observer.name : state.current.source.label}</p>
         <p>{formatCivilDate(state.current.civilDate)} · {state.current.clock.slice(0,5)}{state.current.source.kind !== 'example'
           && ' · ' + observerPlaceLabel(state.current.observer)}</p>

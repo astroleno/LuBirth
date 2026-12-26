@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { Matrix4, PerspectiveCamera, Texture, TextureLoader } from 'three';
+import { Matrix4, PerspectiveCamera, Texture, TextureLoader, Vector4 } from 'three';
 import { createServer } from 'vite';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
@@ -158,6 +158,10 @@ try {
     const visible = ground => presentation.visibleArtwork(entries, projection, ground, 'all', 8).map(item => item.id);
     assert.deepEqual(new Set(visible(true)), new Set(['corner', 'surrounds']));
     assert.ok(visible(false).includes('occluded'));
+    const portrait = disk => presentation.visibleArtwork(entries, projection, false, 'all', 8, disk).map(item => item.id);
+    assert.deepEqual(portrait(new Vector4(0, 0, 1, .99)), ['surrounds']);
+    assert.deepEqual(portrait(new Vector4(0, 0, -1, .99)), []);
+    assert.ok(visible(false).includes('surrounds'));
   });
   test('Offset and roll use the same visible edges as the rendered camera', () => {
     const direction = (x, y) => [x, y, -1].map(value => value / Math.hypot(x, y, 1));

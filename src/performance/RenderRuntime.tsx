@@ -5,7 +5,7 @@ import type { RenderProfile } from './renderProfile';
 import { LiquidGlassRenderer } from './LiquidGlassRenderer';
 import { projectCameraSphereBounds } from './glassMarkerLayout';
 import { captureIsReady, getSceneCapture, previewIsOpen, publishCaptureReady, subscribePreview, type SceneCapture, type SceneCapturePair } from './captureStatus';
-import { adaptResolution, resolutionCeiling, type ResolutionState } from './adaptiveResolution';
+import { adaptResolution, drawingDpr, resolutionCeiling, type ResolutionState } from './adaptiveResolution';
 import { FrameCadence, GpuTimer, percentile } from '../spikes/sky/skyPerformance';
 import type { Observation } from '../history/observation';
 import type { MoonPlacement } from '../history/journeyStore';
@@ -135,12 +135,10 @@ export function RenderRuntime({ profile, restingFps, presentation, expectedBackg
   useFrame(() => {
     // R3F can still deliver an already queued frame after a visibility change.
     if (document.hidden || previewIsOpen()) return;
-    // Canvas resize/layout updates can reapply its declarative DPR. Restore the
-    // adaptive value before drawing so mode transitions never jump back to the
-    // full device DPR for an expensive frame.
-    if (Math.abs(gl.getPixelRatio() - resolution.current.dpr) > 0.001) {
-      setDpr(resolution.current.dpr);
-    }
+    // A slow loading window must not leave a resting portrait permanently
+    // undersampled. On interaction, resume the measured rendering budget.
+    const dpr = drawingDpr(resolution.current.dpr, ceiling, resting.current, profile.quality === 'battery');
+    if (Math.abs(gl.getPixelRatio() - dpr) > 0.001) setDpr(dpr);
     if (validationTimer.current) {
       renderTiming.current.gpu.push(...validationTimer.current.poll());
       renderTiming.current.gpu=renderTiming.current.gpu.slice(-240);
@@ -279,7 +277,8 @@ export function RenderRuntime({ profile, restingFps, presentation, expectedBackg
       measuredFps: sample.current.fps,
       resting: resting.current,
       targetFps: resting.current ? restingFps : profile.fps,
-      effectiveDpr: resolution.current.dpr,
+      effectiveDpr: gl.getPixelRatio(),
+      interactiveDpr: resolution.current.dpr,
       hidden: document.hidden,
       previewPaused: previewIsOpen(),
       drawingBuffer: [gl.domElement.width, gl.domElement.height],

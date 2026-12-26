@@ -21,6 +21,8 @@ import type { SkyLight } from './skyLight';
 import { artCacheSnapshot, disposeArtCache } from './artTextureCache';
 import { NORTH_VIEW, SkyRuntime } from './SkyRuntime';
 import type { SkyLabel, SkyView } from './SkyRuntime';
+import { fitMansionView, MIN_MANSION_FOV } from './mansionFocus';
+import { clipPolygon } from './skyLabelLayout';
 import { skyMetrics } from './skyPerformance';
 import { DEFAULT_STAR_APPEARANCE } from './starAppearance';
 import { skyCatalog as catalog } from './skyCatalog';
@@ -63,7 +65,22 @@ const INITIAL = initialPreview ? { ...BASE, ...YUHUANG_SETTINGS } : BASE;
 const photoFiles = import.meta.glob('../../../reference/sky/yuhuang-temple/photos/*.jpg', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 const referencePhotos = Object.fromEntries(Object.entries(photoFiles).map(([path, url]) => [path.split('/').pop(), url]));
 const artworkSequence = [...CHINESE_ARTWORK.values()];
-const figureContours = new Map(silhouettes.entries.map(entry=>[entry.cultureId,entry.hull]));
+const figureContours = new Map(silhouettes.entries.map(entry => [entry.cultureId, entry.hull]));
+function mansionContour(item: SkyCulture, frame: SkyFrame) {
+  const { image } = item;
+  if (!image) return undefined;
+  return (figureContours.get(item.id) ?? [[0, 0], [1, 0], [1, 1], [0, 1]])
+    .map(([x, y]) => illustrationDirection(image, frame, x * image.size[0], y * image.size[1]))
+    .filter((point): point is [number, number, number] => !!point);
+}
+function mansionMembers(item: SkyCulture, frame: SkyFrame) {
+  return [...new Set(item.lines.flat())].flatMap((hip): [number, number, number][] => {
+    const index = typeof hip === 'number' ? frame.hipIndex.get(hip) : undefined;
+    if (index === undefined) return [];
+    const i = index * 3;
+    return [[frame.positions[i], frame.positions[i + 1], frame.positions[i + 2]]];
+  });
+}
 type Pane = 'catalog' | 'artworks' | 'observation' | 'appearance' | 'detail' | 'reference' | 'sources' | 'diagnostics' | null;
 const PLACES: Record<string, SkyLocation & { name: string; timeZone?: string }> = {
   shanghai: { name: '上海', latitude: 31.2304, longitude: 121.4737, timeZone: 'Asia/Shanghai' },
@@ -111,29 +128,29 @@ function BirthMoonMark({ anchor, frame }: { anchor: ObserverState; frame: SkyFra
   </mesh>;
 }
 
-const Scene = memo(function Scene({ highlighted, frame, settings, items, light, dpr, view, orientation, labels, overlay, onView, moonPlacement, IauLayer, immersed, symbol, birthSky }: {
-  highlighted?: ReadonlySet<string>;
+const Scene = memo(function Scene({ highlighted, diagramVisibility, frame, settings, items, light, dpr, view, orientation, labels, overlay, obstructionKey, onView, moonPlacement, IauLayer, immersed, symbol, birthSky }: {
+  highlighted?: ReadonlySet<string>; diagramVisibility: number;
   frame: SkyFrame; settings: Settings; items: SkyCulture[]; light: SkyLight; dpr: number; view: React.MutableRefObject<SkyView>;
-  orientation: SkyView; labels: SkyLabel[]; overlay: React.RefObject<HTMLDivElement>; onView: (view: SkyView) => void;
+  orientation: SkyView; labels: SkyLabel[]; overlay: React.RefObject<HTMLDivElement>; obstructionKey: string; onView: (view: SkyView) => void;
   moonPlacement: MoonPlacement; immersed: boolean;
   IauLayer?: IauLayer; symbol?: string; birthSky?: ObserverState;
 }) {
   return <Canvas frameloop={settings.measuring ? 'always' : 'demand'} dpr={dpr} camera={CAMERA} gl={GL_OPTIONS}
     fallback={<div className="sky-fallback">请使用支持 WebGL 的浏览器观看交互星空。</div>}>
-    <MilkyWay frame={frame} ground={settings.ground} daylight={light.starlight} strength={settings.galaxy} atmosphere={light}
+    <MilkyWay frame={frame} ground={settings.ground} daylight={light.starlight} strength={settings.galaxy} atmosphere={light} diagramVisibility={diagramVisibility}
       physicalMoon={moonPlacement === 'physical'} />
-    {settings.art && light.starlight > 0 && <SkyArtwork highlighted={highlighted} items={items} frame={frame} ground={settings.ground}
-      daylight={light.starlight} selected={settings.culture} />}
-    <SkyObjects highlighted={highlighted} frame={frame} magnitude={settings.magnitude} culture={settings.culture} items={items}
+    {settings.art && (light.starlight > 0 || diagramVisibility > 0) && <SkyArtwork highlighted={highlighted} items={items} frame={frame} ground={settings.ground}
+      daylight={light.starlight} diagramVisibility={diagramVisibility} selected={settings.culture} />}
+    <SkyObjects highlighted={highlighted} diagramVisibility={diagramVisibility} frame={frame} magnitude={settings.magnitude} culture={settings.culture} items={items}
       lines={settings.lines} daylight={light.starlight} dpr={dpr} ground={settings.ground} chinese={settings.system !== 'modern'} appearance={settings} view={view}
       lineOpacityScale={symbol ? 1.9 : settings.system === 'mansions' ? 1.3 : 1}
       lineColor={settings.system === 'mansions' ? '#f1ce95' : undefined} />
     {birthSky && <BirthMoonMark anchor={birthSky} frame={frame} />}
     {IauLayer && <IauLayer symbol={symbol} frame={frame.observer.eqjToSky} ground={settings.ground} daylight={light.starlight} />}
-    {!immersed && <HorizonGuide twilight={light.twilight} />}
+    {!immersed && <HorizonGuide twilight={light.twilight} subdued={!!highlighted && !settings.ground} />}
     <SolarSystemObjects frame={frame} placement={moonPlacement} ground={settings.ground}
       portraitSize={settings.moonSize ?? 1} light={light} />
-    <SkyRuntime view={view} revision={orientation} labels={labels} overlay={overlay} measuring={settings.measuring} ground={settings.ground} onView={onView} />
+    <SkyRuntime view={view} revision={orientation} labels={labels} overlay={overlay} obstructionKey={obstructionKey} minFov={highlighted?.size === 1 ? MIN_MANSION_FOV : 25} measuring={settings.measuring} ground={settings.ground} onView={onView} />
   </Canvas>;
 });
 class SkyBoundary extends Component<{ children: React.ReactNode }, { failed: boolean }> {
@@ -168,6 +185,13 @@ export default function SkySpike({ observation, cultureVersion, onCultureChange,
   const [showPair, setShowPair] = useState(initialPreview && !observation);
   const [demoOrigin, setDemoOrigin] = useState<DemoOrigin | null>(null);
   const artworkOrigin = useRef<DemoOrigin | null>(null);
+  // The shared panel can close via Escape without going through closePane.
+  // A later visit must start at the user's latest camera, even on the artwork index.
+  const browsingArtwork = chrome ? chrome.section === 'sky' : !!pane;
+  useLayoutEffect(() => {
+    if (!browsingArtwork && !demoOrigin) artworkOrigin.current = null;
+  }, [browsingArtwork, demoOrigin]);
+  const autoFocused = useRef<{ id: string; orientation: SkyView }>();
   const demoNotice = useRef<HTMLDivElement>(null);
   const trace = demoOrigin ? undefined : comparisonTrace;
   const location = observation?.observer || PLACES[settings.place], system = SKY_SYSTEMS[settings.system], chinese = settings.system !== 'modern';
@@ -238,6 +262,8 @@ export default function SkySpike({ observation, cultureVersion, onCultureChange,
   const eclipse = frame.earthShadow?.kind;
   const showMoonHorizon = moonPlacement === 'physical' && moonVisibility !== 'above';
   const eclipseNote = eclipse && moonEclipseNote(eclipse, moonPlacement === 'portrait' ? moonVisibility : undefined);
+  const hasMoonNotes = showMoonHorizon || !!eclipseNote;
+  const foldMoonNotes = hasMoonNotes && !!demoOrigin && !(chrome ? chrome.section : pane);
   const skyNotes = <>
     {showMoonHorizon && <p className="sky-help">
       {MOON_HORIZON_NOTES[moonVisibility]}{moonVisibility === 'below' && (settings.ground
@@ -250,27 +276,34 @@ export default function SkySpike({ observation, cultureVersion, onCultureChange,
   const singleView = !trace && !sampleView && visibleSettings.art && CHINESE_ARTWORK.has(settings.culture);
   const highlighted = useMemo(() => sampleView ? SAMPLE_MANSIONS : singleView ? new Set([settings.culture]) : undefined,
     [sampleView, singleView, settings.culture]);
-  const labels = useMemo(() => [...(trace ? [] : CARDINALS), ...(visibleSettings.lines && light.starlight > .025 ? skyItems.map(item => ({
+  const diagramVisibility = demoOrigin && highlighted
+    ? .92 * (1 - THREE.MathUtils.smoothstep(light.starlight, .35, .75)) : 0;
+  const labels = useMemo(() => [...(trace ? [] : CARDINALS), ...(visibleSettings.lines ? skyItems.filter(item => (!highlighted || highlighted.has(item.id))
+    && (light.starlight > .025 || diagramVisibility)).map(item => ({
     id: item.id, name: visibleSettings.art && chinese && CHINESE_ARTWORK.has(item.id) ? CHINESE_ARTWORK.get(item.id)!.title : item.name,
     subtitle: visibleSettings.art && chinese && CHINESE_ARTWORK.has(item.id) ? item.name : undefined, cardinal: false,
     position: (item.id === visibleSettings.culture || chinese) && visibleSettings.art && item.image
       ? illustrationDirection(item.image, frame, item.image.size[0] * .5, item.image.size[1] * 1.06) : cultureCenter(item, frame),
-    figure: visibleSettings.art && chinese && item.image ? (figureContours.get(item.id)??[[0,0],[1,0],[1,1],[0,1]]).map(([x,y])=>
-      illustrationDirection(item.image!,frame,x*item.image!.size[0],y*item.image!.size[1]))
-      .filter((p):p is [number,number,number]=>p!==null) : undefined,
-    deemphasized: !!highlighted && !highlighted.has(item.id),
+    figure: visibleSettings.art && chinese ? mansionContour(item, frame) : undefined,
     priority: trace || item.id === visibleSettings.culture ? 100
       : sampleView && SAMPLE_MANSIONS.has(item.id) ? 90
       : chinese && /\d{2}A$/.test(item.id) ? 70
       : isMajorCulture(item) ? 50 : 10,
   })).filter((item): item is typeof item & { position: [number, number, number] } => item.position !== null)
-    .sort((a, b) => b.priority - a.priority) : [])], [frame, trace, skyItems, visibleSettings.culture, visibleSettings.lines, visibleSettings.art, light.starlight, chinese, sampleView, highlighted]);
+    .sort((a, b) => b.priority - a.priority) : [])], [frame, trace, skyItems, visibleSettings.culture, visibleSettings.lines, visibleSettings.art, light.starlight, diagramVisibility, chinese, sampleView, highlighted]);
   const visibleStars = useMemo(() => catalog.stars.filter((star, i) => star[4] <= settings.magnitude
     && (!settings.ground || frame.positions[i * 3 + 1] >= 0)).length, [settings.magnitude, settings.ground, frame]);
   const selected = items.find(item => item.id === settings.culture);
   const selectedArtwork = selected ? CHINESE_ARTWORK.get(selected.id) : undefined;
   const center = selected ? cultureCenter(selected, frame) : null;
   const selectedAlt = center ? Math.asin(center[1]) * 180 / Math.PI : null;
+  const selectedDirections = useMemo(() => selected && selectedArtwork
+    ? [...mansionContour(selected, frame) ?? [], ...mansionMembers(selected, frame)] : [], [frame, selected, selectedArtwork]);
+  const originalGround = demoOrigin?.settings.ground ?? settings.ground;
+  const belowHorizon = selectedDirections.some(point => point[1] < 0);
+  const needsUnobstructedSky = originalGround && belowHorizon;
+  const pairBelowHorizon = useMemo(() => SKY_SYSTEMS.mansions.items.some(item => SAMPLE_MANSIONS.has(item.id)
+    && [...mansionContour(item, frame) ?? [], ...mansionMembers(item, frame)].some(point => point[1] < 0)), [frame]);
   const options = items.filter(item => item.lines.flat().some(id => typeof id === 'number')
     && (item.id === settings.culture || (item.name + ' ' + item.english).toLowerCase().includes(search.trim().toLowerCase())));
   const update = <K extends keyof Settings>(key: K, value: Settings[K]) => setSettings(previous => ({ ...previous, [key]: value }));
@@ -278,19 +311,53 @@ export default function SkySpike({ observation, cultureVersion, onCultureChange,
   const focus = (id: string) => {
     const item = items.find(candidate => candidate.id === id);
     const pair = id === 'chinese-samples';
-    const drawings = pair ? items.filter(item => SAMPLE_MANSIONS.has(item.id) && item.image) : settings.art && item?.image ? [item] : [];
-    let p = item ? cultureCenter(item, frame) : null;
-    if (pair) {
-      const centers = drawings.map(({ image }) => illustrationDirection(image!, frame, image!.size[0] / 2, image!.size[1] / 2))
-        .filter((p): p is [number, number, number] => !!p);
-      const sum = centers.reduce<number[]>((a, b) => a.map((value, i) => value + b[i]), [0, 0, 0]);
-      const norm = Math.hypot(...sum); if (norm) p = sum.map(value => value / norm) as [number, number, number];
+    const drawings = pair ? items.filter(item => SAMPLE_MANSIONS.has(item.id) && item.image)
+      : settings.art && item?.image ? [item] : [];
+    const p = item ? cultureCenter(item, frame) : null;
+    const canvas = canvasHost.current?.getBoundingClientRect();
+    if (chinese && drawings.length && canvas && (pair || !settings.ground || !p || p[1] >= 0)) {
+      const points = drawings.flatMap(drawing => {
+        const members = mansionMembers(drawing, frame);
+        const contour = mansionContour(drawing, frame) ?? [];
+        const visibleContour = settings.ground ? clipPolygon(contour, point => point[1]) : contour;
+        return [...visibleContour, ...members.filter(point => !settings.ground || point[1] >= 0)];
+      });
+      const panel = chrome ? chrome.target?.closest('.experience-panel') : dock.current;
+      const topElements = document.querySelectorAll('.experience-toolbar, .experience-sky-notes, .sky-heading, .sky-pair-notice');
+      const viewMidpoint = (canvas.left + canvas.right) / 2;
+      let left = 18, right = canvas.width - 18, top = 20, bottom = canvas.height - 20;
+      for (const element of topElements) {
+        const bounds = element.getBoundingClientRect();
+        if (bounds.left < viewMidpoint && bounds.right > viewMidpoint && bounds.height > 0) {
+          top = Math.max(top, bounds.bottom - canvas.top + 14);
+        }
+      }
+      const bottomElements = document.querySelectorAll('.experience-observation, .sky-footer');
+      for (const element of bottomElements) {
+        const bounds = element.getBoundingClientRect();
+        if (bounds.height && (canvas.width < 600 || bounds.right > viewMidpoint)) {
+          bottom = Math.min(bottom, bounds.top - canvas.top - 14);
+        }
+      }
+      if ((!chrome || chrome.section) && !pair && panel) {
+        const bounds = panel.getBoundingClientRect();
+        if (bounds.width < canvas.width * .8 && bounds.left > canvas.left + 100) {
+          right = Math.min(right, bounds.left - canvas.left - 18);
+        }
+        else bottom = Math.min(bottom, bounds.top - canvas.top - 14);
+      }
+      // A full-height sheet leaves little sky; the open-sky action reframes again after it closes.
+      if (right - left < 100) right = canvas.width - 18;
+      if (bottom - top < 100) bottom = Math.min(canvas.height - 16, top + 100);
+      const padding = Math.min(pair ? 36 : 28, (right - left) * .06);
+      const portraitPair = pair && canvas.width < 600 && canvas.height > canvas.width;
+      const sidePadding = padding + (portraitPair ? 10 : 0);
+      const captionRoom = settings.lines ? Math.min(58, (bottom - top) * .2) : 0;
+      const next = fitMansionView(points, canvas, { x: left + sidePadding, y: top + padding,
+        w: right - left - 2 * sidePadding, h: Math.max(40, bottom - top - 2 * padding - captionRoom) }, pair);
+      if (next) { autoFocused.current = { id, orientation: next }; showView(next); return; }
     }
     if (!p || (settings.ground && p[1] < 0)) return;
-    if(settings.art && chinese && item?.image){
-      const artCenter=illustrationDirection(item.image,frame,item.image.size[0]/2,item.image.size[1]/2);
-      if(artCenter && (!settings.ground || artCenter[1]>=0))p=artCenter;
-    }
     const panel = chrome ? chrome.target?.closest('.experience-panel') : dock.current;
     const panelBounds = chrome && (pair || !chrome.section) ? undefined : panel?.getBoundingClientRect();
     const sidePanel = !!chrome && !!panelBounds && panelBounds.left > innerWidth * .45;
@@ -323,9 +390,9 @@ export default function SkySpike({ observation, cultureVersion, onCultureChange,
   };
   const choose = (id: string, nextPane: Pane = 'detail') => {
     const target = system.items.find(item => item.id === id);
-    if (CHINESE_ARTWORK.has(id) && pane !== 'artworks' && !selectedArtwork) {
-      artworkOrigin.current = { settings, orientation: view.current, showPair };
-    } else if (!CHINESE_ARTWORK.has(id)) {
+    if (CHINESE_ARTWORK.has(id)) {
+      artworkOrigin.current ??= { settings, orientation: view.current, showPair };
+    } else {
       artworkOrigin.current = null;
     }
     setShowPair(false);
@@ -341,22 +408,35 @@ export default function SkySpike({ observation, cultureVersion, onCultureChange,
     choose(next.cultureId, pane === 'reference' ? 'reference' : 'detail');
   };
   const openArtworkCatalog = () => {
-    artworkOrigin.current = { settings, orientation: view.current, showPair };
+    artworkOrigin.current ??= { settings, orientation: view.current, showPair };
     onCultureChange?.('song');
     setSettings(previous => ({ ...previous, system: 'mansions', group: 'all', culture: 'all' }));
     setSearch(''); setPane('artworks');
   };
   const showSelectedLineArt = () => {
-    const needsUnobstructedSky = selectedAlt !== null && selectedAlt < 0 && settings.ground;
-    if (needsUnobstructedSky) {
-      const origin = artworkOrigin.current ?? { settings, orientation: view.current, showPair };
-      setDemoOrigin(previous => previous ?? origin);
-    }
+    const origin = artworkOrigin.current ?? { settings, orientation: view.current, showPair };
+    setDemoOrigin(previous => previous ?? origin);
     setSettings(previous => ({ ...previous, art: true, lines: true,
-      ground: needsUnobstructedSky ? false : previous.ground }));
+      ground: originalGround && !needsUnobstructedSky }));
     closePane();
   };
   useEffect(() => { if (pendingFocus) { focus(pendingFocus); setPendingFocus(null); } }, [pendingFocus, frame, items]);
+  useEffect(() => {
+    const host = canvasHost.current;
+    if (!host || (!singleView && !sampleView)) return;
+    const bounds = host.getBoundingClientRect();
+    let width = bounds.width, height = bounds.height;
+    const observer = new ResizeObserver(([entry]) => {
+      const rect = entry.contentRect;
+      if (rect.width === width && rect.height === height) return;
+      width = rect.width; height = rect.height;
+      const fitted = autoFocused.current;
+      const id = sampleView ? 'chinese-samples' : settings.culture;
+      if (fitted?.id === id && fitted.orientation === view.current) setPendingFocus(id);
+    });
+    observer.observe(host);
+    return () => observer.disconnect();
+  }, [sampleView, singleView, settings.culture]);
   useEffect(() => {
     if (cultureVersion && cultureVersion !== version) {
       setSettings(previous => ({ ...previous, system: cultureVersion, group: 'all', culture: 'all' }));
@@ -408,10 +488,10 @@ export default function SkySpike({ observation, cultureVersion, onCultureChange,
     try { parseUtcInput(next); update('utc', next); setUtcDraft(next); setError(''); } catch (e) { setError((e as Error).message); }
   };
   const sample = () => {
-    const orientation = view.current;
-    setDemoOrigin(origin => origin ?? { settings, orientation, showPair });
+    const origin = artworkOrigin.current ?? { settings, orientation: view.current, showPair };
+    setDemoOrigin(previous => previous ?? origin);
     setSettings(previous => ({ ...previous, system: 'mansions', group: 'dragon', culture: 'all',
-      ground: false, art: true, lines: true }));
+      ground: originalGround && !pairBelowHorizon, art: true, lines: true }));
     setShowPair(true); setSearch(''); setPendingFocus('chinese-samples'); setPane(null);
     chrome?.close();
   };
@@ -420,15 +500,28 @@ export default function SkySpike({ observation, cultureVersion, onCultureChange,
     const { settings: previous, orientation: previousOrientation } = demoOrigin;
     onCultureChange?.(previous.system === 'mansions' ? 'song' : previous.system);
     setSettings(current => ({ ...previous, utc: current.utc, place: current.place }));
-    artworkOrigin.current = null;
+    artworkOrigin.current = null; autoFocused.current = undefined;
     setShowPair(demoOrigin.showPair); setDemoOrigin(null); setPendingFocus(null); setPane(null); setSearch('');
     chrome?.close();
     showView(previousOrientation);
     canvasHost.current?.querySelector('canvas')?.focus({ preventScroll: true });
   };
   const demoControls = demoOrigin && <div ref={demoNotice} className="sky-pair-notice" data-sky-obstruction>
-    <p role="status">{settings.ground ? '星宿演示' : '星宿演示 · 含地平线以下'}</p>
+    <p role="status">{diagramVisibility ? (frame.sunAlt >= 0 ? '白昼星宿示意' : '曙暮光星宿示意') : '星宿演示'}
+      {!settings.ground && (sampleView ? pairBelowHorizon : belowHorizon) && <span className="sky-below-note"> · 含地平线以下</span>}</p>
     <button type="button" onClick={restoreObservation}>恢复原观测视野</button>
+    {foldMoonNotes && <details className="sky-demo-moon" onKeyDown={event => {
+      if (event.key !== 'Escape' || !event.currentTarget.open) return;
+      event.preventDefault();
+      event.stopPropagation();
+      event.currentTarget.open = false;
+      event.currentTarget.querySelector('summary')?.focus();
+    }} onBlur={event => {
+      if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
+    }}>
+      <summary title="月球状态">月况</summary>
+      <div className="sky-demo-moon-notes" data-sky-obstruction>{skyNotes}</div>
+    </details>}
   </div>;
   const title = pane === 'artworks' ? '玉皇庙 · 二十八宿' : pane === 'catalog' ? chinese ? '三垣 · 四象 · 二十八宿' : '现代 88 星座'
     : pane === 'observation' ? '此时，此地' : pane === 'appearance' ? '星光与图绘' : pane === 'sources' ? '这片星空的出处'
@@ -437,14 +530,14 @@ export default function SkySpike({ observation, cultureVersion, onCultureChange,
   const artworkOpen = (!chrome || chrome.section === 'sky') && pane === 'detail' && !!selectedArtwork;
   return <main className="sky-spike" data-portrait={artworkOpen || undefined}
     style={settings.ground ? { backgroundColor: skyGroundCss(light.daylight) } : undefined}>
-    <SkyBoundary><div ref={canvasHost} className="sky-canvas"><Scene highlighted={highlighted} frame={frame} immersed={immersed} settings={visibleSettings} items={skyItems} light={light} dpr={dpr}
-      view={view} orientation={orientation} labels={labels} overlay={overlay} onView={setOrientation} moonPlacement={moonPlacement}
+    <SkyBoundary><div ref={canvasHost} className="sky-canvas"><Scene highlighted={highlighted} diagramVisibility={diagramVisibility} frame={frame} immersed={immersed} settings={visibleSettings} items={skyItems} light={light} dpr={dpr}
+      view={view} orientation={orientation} labels={labels} overlay={overlay} obstructionKey={String(pane) + ':' + chrome?.section + ':' + !!demoOrigin} onView={setOrientation} moonPlacement={moonPlacement}
       birthSky={trace && trace !== 'clear' ? birthSky : undefined} symbol={symbol} IauLayer={showIauBoundaries ? iauLayer : undefined} /></div></SkyBoundary>
     <div ref={overlay} className="sky-labels">{labels.map(label => label.cardinal
       ? <span key={label.id} data-label-id={label.id} data-cardinal="true" hidden aria-hidden="true">{label.name}</span>
       : trace ? <span key={label.id} data-label-id={label.id} hidden className="sky-label-title">{label.name}</span>
       : <button key={label.id} data-label-id={label.id} data-selected={label.id === settings.culture || (sampleView && SAMPLE_MANSIONS.has(label.id)) || undefined}
-        data-secondary={('deemphasized' in label && label.deemphasized) || (chinese && label.priority === 10) || undefined} hidden
+        data-secondary={chinese && label.priority === 10 || undefined} hidden
         tabIndex={artworkOpen ? -1 : 0}
         onClick={() => choose(label.id)} aria-label={'查看'+(label.subtitle?label.subtitle+' · ':'')+label.name}>
         <span className="sky-label-title">{label.name}</span>{label.subtitle&&<span className="sky-label-subtitle">{label.subtitle}</span>}</button>)}</div>
@@ -452,11 +545,11 @@ export default function SkySpike({ observation, cultureVersion, onCultureChange,
       <div>{location.name} · {(sharedUtc || settings.utc).replace('T', ' ').replace(/\.\d+Z$/, '').replace(/Z$/, '')} UTC</div>
       <small>{versionInfo.name}{version === 'song' && settings.art ? ' · 当代人物图绘' : ''}</small>
       {version === 'song' && <button className="sky-feature-link" onClick={openArtworkCatalog}>玉皇庙图绘 · 浏览二十八宿 ↗</button>}
-      {(showMoonHorizon || eclipseNote) && <div role="status">{skyNotes}</div>}
+      {hasMoonNotes && !foldMoonNotes && <div role="status">{skyNotes}</div>}
       {demoControls}
     </header>}
     {chrome && !chrome.section && demoControls}
-    {chrome && (showMoonHorizon || eclipseNote) && <div className="experience-sky-notes" role="status" data-sky-obstruction>{skyNotes}</div>}
+    {chrome && hasMoonNotes && !foldMoonNotes && <div className="experience-sky-notes" role="status" data-sky-obstruction>{skyNotes}</div>}
     <SceneControlsOutlet host={chrome ? chrome.target : undefined} active={!!chrome?.section}>
     <section className={chrome ? 'sky-controls-embedded' : 'sky-dock'} ref={dock} data-expanded={!!pane} data-artwork={pane === 'detail' && !!selectedArtwork || undefined} aria-label="星空控制">
       {pane && <div className="sky-pane" id="sky-pane">
@@ -504,9 +597,10 @@ export default function SkySpike({ observation, cultureVersion, onCultureChange,
               <p className="sky-help">夜空中以高光线稿辨认轮廓，在这里看完整姿态与淡彩。造型参照玉皇庙实物照片，遮挡部位与纹样作绘画补全。</p>
               {selectedArtwork.adaptationNote && <p className="sky-help">{selectedArtwork.adaptationNote}</p>}
               <p className="sky-help">摄影 Patrick20242023 · 转绘 LuBirth（AI 辅助）<br /><SourceLink href={selectedArtwork.photograph.licenseUrl}>CC BY-SA 4.0</SourceLink></p>
-              <div className="sky-actions"><button onClick={showSelectedLineArt}>{selectedAlt !== null && selectedAlt < 0 && settings.ground ? '关闭地平线遮挡看线稿' : '在夜空中看线稿'}</button>
+              <div className="sky-actions"><button onClick={showSelectedLineArt}>{needsUnobstructedSky ? '临时关闭地平线遮挡看线稿' : '在星空中看线稿'}</button>
                 <button onClick={() => setPane('reference')}>实物对照</button><button onClick={() => setPane('sources')}>查看出处</button></div>
-              {selectedAlt !== null && selectedAlt < 0 && settings.ground && <p className="sky-help">这宿当前在地平线下，原型仍可完整浏览。</p>}
+              {needsUnobstructedSky && <p className="sky-help">{selectedDirections.every(point => point[1] < 0)
+                ? '这宿当前在地平线下。' : '这宿当前横跨地平线。'}</p>}
             </div>
           </div> : <>
             <p className="sky-eyebrow">{chinese ? CHINESE_GROUPS.find(([key]) => key === cultureGroup(selected))?.[1] : selected.english}
@@ -554,7 +648,7 @@ export default function SkySpike({ observation, cultureVersion, onCultureChange,
               ['galaxy', '银河氛围', 0, 1.5, .05, 'sky-galaxy'],
             ] as const).map(([key, name, min, max, step, id]) => <div key={key}><label htmlFor={id}>{name}<output>{settings[key].toFixed(2)}</output></label><input id={id} type="range" min={min} max={max} step={step} value={settings[key]} onChange={e => update(key, Number(e.target.value))} /></div>)}</div>
             <div className="sky-actions"><button aria-label="缩小星空" onClick={() => showView({ ...view.current, fov: Math.min(110, view.current.fov * 1.2) })}>− 缩小</button>
-              <button aria-label="放大星空" onClick={() => showView({ ...view.current, fov: Math.max(25, view.current.fov / 1.2) })}>＋ 放大</button><button onClick={() => showView({ ...NORTH_VIEW })}>回到北方</button><button onClick={() => setPane('diagnostics')}>运行记录</button></div>
+              <button aria-label="放大星空" onClick={() => showView({ ...view.current, fov: Math.max(singleView ? MIN_MANSION_FOV : 25, view.current.fov / 1.2) })}>＋ 放大</button><button onClick={() => showView({ ...NORTH_VIEW })}>回到北方</button><button onClick={() => setPane('diagnostics')}>运行记录</button></div>
           </>}
           {pane === 'sources' && <div className="sky-sources">
             {selected && <p className="sky-eyebrow">{selected.name} · {selected.id}</p>}

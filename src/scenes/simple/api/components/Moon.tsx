@@ -598,7 +598,7 @@ export function Moon({
             float directAlbedo = mapAlbedo;
             float earthshineAlbedo = mapAlbedo;
             // Retain a floor for the darkest maria and preserve the highlands.
-            if (terrainMapActive > .5 && portraitTone > .5 && eclipseEnabled < .5) {
+            if (terrainMapActive > .5 && portraitTone > .5) {
               earthshineAlbedo = .095 + .86 * mapAlbedo;
               // A narrow crescent needs less contrast than the broad sunlit plains.
               float contrast = 1. - .68 * smoothstep(1., 2.2, phaseAngleRad);
@@ -614,17 +614,38 @@ export function Moon({
             // Both vectors are in the actual render camera's view space.
             vec3 lightDir = normalize(sunDirView);
             vec3 phaseNormal = normalize(vNormal);
-            if (portraitTone > .5 && portraitProjection > .5 && eclipseEnabled < .5) {
+            float thinFilter = 0., sunCoverage = 1.;
+            if (portraitTone > .5 && portraitProjection > .5) {
               // At grazing angles subpixel relief can flicker along the limb and cusps.
               vec3 radial = normalize(vMoonOffset);
               float relief = smoothstep(.10, .40, radial.z)
                 * smoothstep(.02, .20, abs(dot(radial, lightDir)));
               normal = normalize(mix(radial, normal, relief));
               phaseNormal = normalize(mix(radial, phaseNormal, .40 * relief));
+              // A sliver narrower than one render pixel can vanish between
+              // sample centers. Integrate the sunlit radial interval on the
+              // orthographic disc, using its midpoint for the incidence angle.
+              if (lightDir.z < -.9) {
+                float radius = length(vMoonOffset.xy);
+                float pixel = max(length(vec2(dFdx(radius), dFdy(radius))), .0001);
+                thinFilter = 1. - smoothstep(.85, 3., (1. + lightDir.z) / pixel);
+                vec2 axis = vMoonOffset.xy / max(radius, .0001);
+                float along = max(0., dot(axis, lightDir.xy));
+                float inner = -lightDir.z / length(vec2(along, lightDir.z));
+                float width = max(0., 1. - inner);
+                float depth = (1. - radius) / pixel - .78;
+                thinFilter *= 1. - smoothstep(1., 2., depth - width / pixel);
+                sunCoverage = smoothstep(-.85, .85, width / pixel - depth)
+                  - smoothstep(-.85, .85, -depth);
+                float mid = 1. - .5 * width;
+                vec3 sampleNormal = vec3(axis * mid, sqrt(max(0., 1. - mid * mid)));
+                normal = mix(normal, sampleNormal, thinFilter);
+              }
             }
             float signedNdl = dot(phaseNormal, lightDir);
             float edge = clamp(terminatorSoftness + terminatorRadius, 0.001, 0.03);
             float terminator = smoothstep(-edge, edge, signedNdl);
+            terminator = mix(terminator, sunCoverage, thinFilter);
             float incidence = max(dot(normal, lightDir), 0.0);
             vec3 viewer = portraitProjection > .5 ? vec3(0., 0., 1.) : normalize(-vViewPosition);
             float emission = max(dot(normal, viewer), 0.0);
@@ -633,8 +654,7 @@ export function Moon({
             float singleScatter = 2.0 * incidence / max(incidence + emission, 0.001);
             float a = clamp(phaseAngleRad, 0.0, 3.14159265);
             float nearFull = 1.0 - smoothstep(.16, .60, a);
-            float clearPortrait = portraitTone * (1.0 - step(.5, eclipseEnabled));
-            float reflectance = mix(incidence, singleScatter, .55 + .12 * nearFull * clearPortrait);
+            float reflectance = mix(incidence, singleScatter, .55 + .12 * nearFull * portraitTone);
             float diffuse = pow(max(reflectance, 0.0), max(0.001, shadingGamma));
             float surge = 1.0 + surgeStrength * exp(-pow(a / max(1e-4, surgeSigmaRad), 2.0));
             float fullness = 0.5 + 0.5 * cos(phaseAngleRad);
@@ -648,8 +668,13 @@ export function Moon({
               float fromAxis = length(eclipseOffset + surface - axial * eclipseAxis);
               vec2 cones = eclipseCone.xy + axial * eclipseCone.zw;
               float directSun = visibleSolarDisk(cones, fromAxis);
-              vec3 refractedLight = vec3(.11, .026, .010)
-                * mix(.45, 1., smoothstep(0., cones.x, fromAxis));
+              float rim = smoothstep(0., cones.x, fromAxis);
+              vec3 refractedLight = vec3(.11, .026, .010) * mix(.45, 1., rim);
+              // A longer photographic exposure for the copper umbra in the
+              // keepsake only. Both views use the same solar overlap above.
+              if (portraitTone > .5) {
+                refractedLight = mix(vec3(.108, .028, .016), vec3(.244, .084, .032), rim);
+              }
               finalColor *= mix(refractedLight, vec3(1.), directSun);
               finalColor += moonColor * vec3(.82, .88, 1.) * nightLift
                 * (.2 + .8 * earthshinePhase) * (1. - terminator);
@@ -657,7 +682,7 @@ export function Moon({
             finalColor = mix(finalColor, finalColor * tintColor, clamp(tintStrength, 0.0, 1.0));
 
             // Preserve bright highlands and lift the maria without changing the terminator.
-            if (portraitTone > .5 && eclipseEnabled < .5) {
+            if (portraitTone > .5) {
               finalColor *= (1.18 + .78 * (1. - fullness)) / (1. + .32 * max(finalColor.r, max(finalColor.g, finalColor.b)));
             }
             gl_FragColor = vec4(finalColor, 1.0);
@@ -681,7 +706,7 @@ export function Moon({
               float earthshine = min(.20, earthshineGain * nightLift * earthshinePhase * terrain * limb * darkFace);
               gl_FragColor.rgb += earthshine * vec3(.72, .84, 1.);
             }
-            if (clearPortrait > .5 && portraitProjection > .5) {
+            if (portraitTone > .5 && portraitProjection > .5) {
               // Measure coverage in render pixels so the crescent tips stay defined
               // on small discs while the larger limb retains a smooth edge.
               float r = length(vMoonOffset.xy);

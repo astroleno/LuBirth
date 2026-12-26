@@ -10,7 +10,7 @@ const [silhouetteSource,manifestSource]=await Promise.all([
   readFile(root+'/src/spikes/sky/data/chinese-art/manifest.json','utf8'),
 ]);
 const javascript=ts.transpileModule(source,{compilerOptions:{target:ts.ScriptTarget.ES2020,module:ts.ModuleKind.ESNext}}).outputText;
-const {layoutSkyLabels,overlapsFigure,rectsOverlap}=await import('data:text/javascript;base64,'+Buffer.from(javascript).toString('base64'));
+const {clipPolygon,layoutSkyLabels,overlapsFigure,rectsOverlap}=await import('data:text/javascript;base64,'+Buffer.from(javascript).toString('base64'));
 const results=[];
 function test(name,run){run();results.push(name);console.log('PASS',name);}
 const polygon=[[100,100],[200,50],[300,100],[200,300]];
@@ -18,6 +18,22 @@ test('Rotated drawing envelopes protect the silhouette while retaining empty cor
   assert.equal(overlapsFigure({x:95,y:250,w:30,h:25},polygon,0),false);
   assert.equal(overlapsFigure({x:185,y:140,w:30,h:25},polygon,0),true);
   assert.equal(overlapsFigure({x:200,y:292,w:30,h:25},polygon,6),true);
+});
+test('Clipping a partially visible silhouette retains its visible portion for caption avoidance', () => {
+  const original = [[-100, 50], [190, 50], [190, 340], [-100, 300]];
+  const clipped = clipPolygon(clipPolygon(original, ([x]) => x), ([, y]) => 310 - y);
+  assert.ok(clipped.every(([x, y]) => x >= 0 && y <= 310));
+  assert.ok(overlapsFigure({ x: 10, y: 90, w: 50, h: 44 }, clipped));
+  assert.ok(!overlapsFigure({ x: 210, y: 90, w: 50, h: 44 }, clipped));
+  assert.deepEqual(clipPolygon(original, ([x]) => x - 200), []);
+});
+test('A focused portrait caption stays on the visible side of the horizon', () => {
+  const figure = [[136, 164], [260, 195], [260, 240], [136, 240]];
+  const label = { id: 'focused', anchor: [194, 229], figure, w: 58, h: 44, priority: 100, horizonY: 240 };
+  const placed = layoutSkyLabels([label], { width: 390, height: 390 }, [], 6).get(label.id);
+  assert.ok(placed);
+  assert.ok(placed.y + placed.h <= label.horizonY);
+  assert.ok(!overlapsFigure(placed, figure));
 });
 test('A caption moves away from its own artwork and a footer without entering another drawing',()=>{
   const figures=[[[120,80],[280,100],[250,300],[100,260]],[[325,170],[390,180],[390,310],[325,300]]];
@@ -67,6 +83,27 @@ test('Narrow primary captions favor their own silhouette when figures are stagge
   assert.ok(Math.abs(ghost.y + ghost.h / 2 - 417) < 20);
   assert.ok(Math.abs(willow.y + willow.h / 2 - 496) <= 24);
 });
+test('A large diagonal portrait keeps its caption in the open part of the silhouette bounding box', () => {
+  const figure = [[36, 310], [76, 200], [345, 420], [308, 620]];
+  const adjacent = [[145, 640], [365, 630], [405, 730], [92, 740]];
+  const label = { id: 'focused', anchor: [289, 623], w: 60, h: 44, priority: 100, figure };
+  const viewport = { width: 390, height: 844 };
+  const top = { x: 0, y: 0, w: 390, h: 195 };
+  const date = { x: 0, y: 743, w: 390, h: 101 };
+  const placed = layoutSkyLabels([label], viewport, [top, date], 6, new Map(), [figure, adjacent]).get(label.id);
+  assert.ok(placed);
+  assert.match(placed.slot, /outline/);
+  assert.ok(!overlapsFigure(placed, figure));
+  assert.ok(!overlapsFigure(placed, adjacent));
+});
+test('A focused caption stays attached to a tall rotated portrait with its foot near the header', () => {
+  const figure = [[35, 148], [272, 190], [239, 418], [180, 425], [85, 371]];
+  const label = { id: 'focused', anchor: [155, 115], w: 60, h: 44, priority: 100, figure };
+  const placed = layoutSkyLabels([label], { width: 320, height: 568 }, [{ x: 0, y: 0, w: 320, h: 110 }], 6).get(label.id);
+  assert.ok(placed);
+  assert.ok(placed.y > 425);
+  assert.ok(!overlapsFigure(placed, figure));
+});
 test('A lower-edge figure caption stays above the narrow date row',()=>{
   const viewport={width:390,height:844};
   const dateRow={x:0,y:780,w:390,h:64};
@@ -81,6 +118,28 @@ test('Small camera changes retain a valid caption side instead of jumping betwee
   const before=new Map([['a',{x:242,y:153,w:52,h:44,slot:'right'}]]);
   const placement=layoutSkyLabels([{id:'a',anchor:[180,270],w:52,h:44,priority:100,figure}],{width:500,height:400},[],4,before).get('a');
   assert.equal(placement.slot,'right');
+});
+test('Portrait pair captions favor an inset position and remain clear when moon details open', () => {
+  const small = [[39, 328], [118, 348], [143, 386], [90, 390]];
+  const large = [[106, 405], [325, 377], [352, 431], [286, 507], [161, 497]];
+  const viewport = { width: 390, height: 844 };
+  const labels = [
+    { id: 'small', anchor: [42, 318], w: 56, h: 44, priority: 90, figure: small },
+    { id: 'large', anchor: [279, 497], w: 56, h: 44, priority: 90, figure: large },
+  ];
+  const notice = { x: 20, y: 62, w: 350, h: 46 };
+  const disclosure = { x: 20, y: 114, w: 350, h: 240 };
+  const resting = layoutSkyLabels(labels, viewport, [notice], 2);
+  const expanded = layoutSkyLabels(labels, viewport, [notice, disclosure], 2, resting);
+  for (const [placed, obstacles] of [[resting, [notice]], [expanded, [notice, disclosure]]]) {
+    assert.equal(placed.size, 2);
+    for (const label of placed.values()) {
+      assert.ok(label.x >= 28);
+      assert.ok(label.x + label.w <= viewport.width - 28);
+      assert.ok(!obstacles.some(obstacle => rectsOverlap(label, obstacle, 10)));
+      assert.ok(![small, large].some(outline => overlapsFigure(label, outline)));
+    }
+  }
 });
 test('Portrait Moon resizing relocates a nearby mansion caption without moving its sky anchor',()=>{
   const label={id:'kui',anchor:[320,232],w:60,h:44,priority:100,

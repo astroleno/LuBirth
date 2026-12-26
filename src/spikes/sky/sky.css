@@ -68,7 +68,19 @@
 
 .sky-pair-notice{display:flex;align-items:center;gap:14px;width:max-content;max-width:100%;padding:0 12px;border:1px solid #b8cde330;border-radius:10px;background:#0d162495;color:#e8dfd0;pointer-events:auto}
 .sky-pair-notice p{margin:0;font-size:12px;letter-spacing:normal;line-height:1.4}
-.sky-pair-notice button{min-height:44px;padding:0;border:0;background:none;color:#efdbb5;font-size:12px;text-decoration:underline;text-underline-offset:4px;white-space:nowrap}
+.sky-pair-notice>button{min-height:44px;padding:0;border:0;background:none;color:#efdbb5;font-size:12px;text-decoration:underline;text-underline-offset:4px;white-space:nowrap}
+.sky-pair-notice:has(.sky-demo-moon){gap:8px;padding-inline:10px}
+.sky-demo-moon{flex:none}
+.sky-demo-moon summary{display:grid;place-items:center;min-width:44px;min-height:44px;border-radius:6px;color:#f4dfb7;font-size:12px;list-style:none;cursor:pointer}
+.sky-demo-moon summary::-webkit-details-marker{display:none}
+.sky-demo-moon[open] summary,.sky-demo-moon summary:hover{background:#cbdcf41a}
+.sky-demo-moon summary:focus-visible{outline:2px solid #c4d9f4;outline-offset:-2px}
+.sky-demo-moon:not([open]) .sky-demo-moon-notes{display:none}
+.sky-demo-moon-notes{position:absolute;z-index:1;inset:calc(100% + 6px) 0 auto auto;width:max-content;max-width:min(100%,320px);padding:10px 12px;border:1px solid #b8cde350;border-radius:8px;background:#07101df2;color:#e1e9f2;box-shadow:0 6px 20px #0308154d}
+.sky-demo-moon-notes p+p{margin-top:8px}
+.sky-demo-moon-notes .sky-feature-link{display:block;min-height:44px;padding-block:4px;text-decoration:underline}
+.sky-below-note{white-space:nowrap}
+@media(max-width:359px){.sky-pair-notice:has(.sky-demo-moon) .sky-below-note{display:block;color:#c6d5e3}}
 .sky-spike>.sky-pair-notice{position:absolute;z-index:11;top:max(74px,calc(env(safe-area-inset-top) + 64px));left:50%;transform:translateX(-50%);max-width:calc(100% - 24px)}
 @media(min-width:800px){.sky-spike>.sky-pair-notice{left:auto;right:max(20px,env(safe-area-inset-right));transform:none}}
 @media(max-width:600px){.sky-spike>.sky-pair-notice{top:max(62px,calc(env(safe-area-inset-top) + 54px))}}

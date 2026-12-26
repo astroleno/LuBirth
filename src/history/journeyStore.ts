@@ -27,7 +27,8 @@ export function createJourneyStore(ports: { session?: StoragePort; preferences?:
       const saved = JSON.parse(value);
       const current = readObservation(saved.current), birth = readObservation(saved.birth), before = readObservation(saved.beforeHistory);
       if (!current || (current.source.kind === 'forecast' && !birth) || (saved.birth && (!birth || birth.source.kind !== 'birth')) || (saved.beforeHistory && !before)) throw new Error('Invalid saved observation');
-      state = { ...state, current, birth, beforeHistory: before };
+      // A saved "now" must not freeze yesterday's Moon on a fresh visit.
+      state = { ...state, current: current.source.kind === 'example' ? state.current : current, birth, beforeHistory: before };
     }
   } catch { state.storageWarning = '之前的观察记录未能读取，已使用示例天空。'; }
   try {
@@ -40,9 +41,12 @@ export function createJourneyStore(ports: { session?: StoragePort; preferences?:
     }
   } catch { state.storageWarning = '本机偏好未能读取，收藏仍可在当前页面使用。'; }
 
+  // Do not save passively acquired coordinates along with unrelated favourites.
+  const persistable = (item: Observation | null) => item?.source.kind === 'example'
+    ? exampleObservation(new Date(item.utc)) : item;
   const publish = (next: JourneyState) => {
     state = next;
-    try { ports.session?.setItem(SESSION_KEY, JSON.stringify({ current: state.current, birth: state.birth, beforeHistory: state.beforeHistory })); }
+    try { ports.session?.setItem(SESSION_KEY, JSON.stringify({ current: persistable(state.current), birth: state.birth, beforeHistory: persistable(state.beforeHistory) })); }
     catch { state = { ...state, storageWarning: '浏览器未允许保存观察信息；当前页面仍可使用。' }; }
     try { ports.preferences?.setItem(PREF_KEY, JSON.stringify({ culture: state.culture, favorites: state.favorites })); }
     catch { state = { ...state, storageWarning: '浏览器未允许保存收藏与偏好；当前页面仍可使用。' }; }
@@ -51,6 +55,12 @@ export function createJourneyStore(ports: { session?: StoragePort; preferences?:
   return {
     getSnapshot: () => state,
     subscribe: (listener: () => void) => { listeners.add(listener); return () => { listeners.delete(listener); }; },
+    setCurrentPlace(previous: Observation, observation: Observation) {
+      if (state.current !== previous || previous.source.kind !== 'example' || observation.source.kind !== 'example') return false;
+      state = { ...state, current: observation };
+      listeners.forEach(listener => listener());
+      return true;
+    },
     setBirth(observation: Observation) {
       const parsed = readObservation(observation);
       if (!parsed || parsed.source.kind !== 'birth') throw new Error('Expected a valid personal observation');

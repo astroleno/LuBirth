@@ -1,4 +1,17 @@
-// Shared unchanged kernels: evaluate once in UV space, reuse in the Earth material.
+// Decode the same radiance for the city cores and their scattered light.
+export const nightRadianceGLSL = `
+  float nightRadiance(vec3 texel) {
+    #ifdef NIGHT_LUMA
+      // The scalar atlas already had the compression pedestal removed.
+      return texel.r;
+    #else
+      float luma = dot(texel, vec3(.2126, .7152, .0722));
+      return luma * smoothstep(.007, .016, luma);
+    #endif
+  }
+`;
+
+// Evaluate these once in UV space, reuse in the Earth material.
 export const terrainAOGLSL = `
         float calculateAO(vec2 uv, sampler2D heightMap, int steps, float stepDistance, float heightThreshold, float distanceAttenuation, float maxOcclusion, float smoothFactor) {
           if (steps <= 0) return 1.0;

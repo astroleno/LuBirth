@@ -396,7 +396,7 @@ button, .btn { touch-action: manipulation; }
 
 /* 已移除对齐辅助线样式 */
 
-/* Loading: handwriting, then scene, then app controls. */
+/* Opening title, aligned scene, then app controls. */
 .lubirth-loading-overlay {
   position: fixed;
   inset: 0;
@@ -413,8 +413,12 @@ button, .btn { touch-action: manipulation; }
   isolation: isolate;
 }
 .lubirth-loading-overlay.fading { opacity: 0; }
-.lubirth-loading-overlay.clearing .lubirth-loading-container { opacity: 0; }
-.lubirth-loading-overlay.fading .lubirth-loading-container { visibility: hidden; }
+.lubirth-loading-overlay.wordmark { transition-timing-function: cubic-bezier(.34,0,.32,1); }
+.lubirth-loading-overlay.wordmark .loading-feedback { z-index: 2; }
+.lubirth-loading-overlay.wordmark .opening-wordmark { transition: opacity calc(.64 * var(--fadeMs)) ease; }
+.lubirth-loading-overlay.wordmark.fading .opening-wordmark { opacity: 0; }
+.lubirth-loading-overlay:not(.wordmark).clearing .lubirth-loading-container { opacity: 0; }
+.lubirth-loading-overlay:not(.wordmark).fading .lubirth-loading-container { visibility: hidden; }
 
 .lubirth-loading-container {
   display: flex;

@@ -4,6 +4,15 @@ import { useFrame } from '@react-three/fiber';
 import { cloudLimbFragment, type CloudShell } from './cloudShell';
 import { logger } from '../../../../utils/logger';
 
+function syncCloudLimb(material: THREE.ShaderMaterial, shell?: CloudShell, map?: THREE.Texture | null) {
+  if (!shell) return;
+  const { limbMap, limbField, moonHaze, weather } = material.uniforms;
+  weather.value.set(...shell.weather);
+  limbMap.value = map ?? null;
+  limbField.value.set(Math.max(.0001, shell.height), map ? shell.strength : 0, shell.drift.current, shell.yawTurns);
+  moonHaze.value.set(...shell.moon);
+}
+
 // 大气辉光增强组件 - A1任务：更自然与近地渐变
 // 
 // 功能说明：
@@ -68,13 +77,23 @@ export function AtmosphereEffects({
   // Shade each ray at its closest point to Earth. The solar elevation there
   // sets the twilight band, and its height controls the vertical colour gradient.
   const limbLighting = `
-    float tangentSun(vec3 worldPos, vec3 sun) {
-      vec3 ray = normalize(worldPos - cameraPosition);
+    float tangentSun(vec3 ray, float impact, vec3 sun) {
       vec3 tangent = cameraPosition - dot(cameraPosition, ray) * ray;
-      return dot(tangent / max(length(tangent), 1e-5), normalize(sun));
+      return dot(tangent / max(impact, 1e-5), normalize(sun));
     }
     float twilight(float solar) {
-      return smoothstep(-.22, -.065, solar) * (1.0 - smoothstep(.015, .20, solar));
+      return smoothstep(-.19, -.055, solar) * (1.0 - smoothstep(.025, .21, solar));
+    }
+    float solarVisibility(float solar, float altitude) {
+      // Higher air clears Earth's shadow before the dense layer below.
+      float horizonDip = sqrt(altitude * (2.0 + altitude)) / (1.0 + altitude);
+      return smoothstep(-.13, .035, solar + .66 * horizonDip);
+    }
+    // Fixed-point targets clamp RGB before alpha-weighted blending. Move
+    // excess energy into alpha so a bright blue ray retains its color ratios.
+    vec4 scatter(vec3 rgb, float alpha) {
+      float peak = max(1., max(rgb.r, max(rgb.g, rgb.b)));
+      return vec4(rgb / peak, min(alpha * peak, 1.));
     }
     vec3 limbTint(vec3 tint, float paleBlue) {
       vec3 highBlue = tint * vec3(.42, .70, 1.0);
@@ -140,26 +159,22 @@ export function AtmosphereEffects({
 
         ${limbLighting}
         void main() {
-          float ndl = tangentSun(vWorldPos, lightDir);
-          
-          // 昼夜对比（主层）：0=均匀，1=仅昼侧
-          float day = smoothstep(-0.23, 0.52, ndl);
-          float dusk = twilight(ndl);
-          float dayNightFactor = mix(1.0 - mainContrast, 1.0, day);
-          float baseIntensity = intensity * dayNightFactor
-            * (mix(1.30, 1.09, day) + .84 * dusk);
-          
-          // 边缘效果：Fresnel边缘增强（可调）
-          float edgeEffect = pow(vFresnel, 1.0 / max(0.1, fresnelPower));
-          
-          // 沿视线的近地高度（解析几何）：ray 到地心的最近距离 b
-          // 使用offset调整内半径，让大气辉光从更内层开始计算光学路径
           float outerRadius = earthRadius * (1.0 + thickness);
           float innerRadius = earthRadius * (1.0 - offset);
-          vec3 oc = cameraPosition; // 地心在(0,0,0)
           vec3 rd = normalize(vWorldPos - cameraPosition);
-          float b = length(cross(oc, rd));
+          float b = length(cross(cameraPosition, rd));
           float altitude = max(b / earthRadius - 1.0, 0.0);
+          float ndl = tangentSun(rd, b, lightDir);
+          float day = smoothstep(-.23, .52, ndl);
+          float dusk = twilight(ndl);
+          float litAir = solarVisibility(ndl, altitude);
+          float dayNightFactor = mix(1.0 - mainContrast, 1.0, day);
+          // Ease the peak within the twilight lobe, preserving its shoulders.
+          float duskGain = dusk * (1.0 - .13 * dusk);
+          float baseIntensity = intensity * dayNightFactor
+            * (mix(.94, 1.14, litAir) + duskGain);
+          float edgeEffect = pow(vFresnel, 1.0 / max(.1, fresnelPower));
+
           // 近似光学路径长度（主层），用于更自然扩散
           float tO = sqrt(max(outerRadius*outerRadius - b*b, 0.0));
           float tI = sqrt(max(innerRadius*innerRadius - b*b, 0.0));
@@ -192,7 +207,7 @@ export function AtmosphereEffects({
             float Hrad = max(scaleHeight * earthRadius, 1e-5);
             float hClose = max(b - innerRadius, 0.0);
             // Extend the existing falloff on the night side, keeping its peak at the limb.
-            float wScale = exp(-hClose / (Hrad * (mix(1.36, 1.22, day) + .72 * dusk)));
+            float wScale = exp(-hClose / (Hrad * (mix(1.04, 1.20, litAir) + .92 * dusk)));
             // 在外半径附近再给一个很小的物理域软带，避免边界小残留
             float edgeSoft = Hrad * 2.0;
             float wEdge = smoothstep(0.0, edgeSoft, outerRadius - b);
@@ -208,12 +223,12 @@ export function AtmosphereEffects({
 
           float height = altitude / max(thickness, 1e-5);
           float paleBlue = exp(-height / .23);
-          // The blue scattering layer peaks above the dense orange horizon.
-          float cyanLayer = smoothstep(.005, .085, height) * exp(-height / .30);
-          vec3 duskBlue = mix(color * vec3(.33, .60, 1.0), vec3(.60, .94, 1.06), cyanLayer);
+          // The ice-blue layer rises above the amber horizon and fades into deep blue.
+          float blueLayer = smoothstep(.003, .085, height) * exp(-height / .49) * litAir;
+          vec3 duskBlue = mix(color * vec3(.26, .58, 1.0), vec3(.68, .93, 1.18), blueLayer);
           vec3 limbColor = mix(limbTint(color, paleBlue), duskBlue, dusk);
-          limbColor *= 1.0 - .58 * dusk * exp(-height / .055);
-          vec3 finalColor = limbColor * finalIntensity * (1.0 + .94 * dusk * cyanLayer);
+          limbColor *= 1.0 - .72 * dusk * exp(-height / .046);
+          vec3 finalColor = limbColor * finalIntensity * (1.0 + 1.70 * duskGain * blueLayer);
 
           // 极小屏幕噪声抖动，减少条带（在暗弱渐变区尤为明显）
           float n = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898,78.233))) * 43758.5453);
@@ -222,7 +237,7 @@ export function AtmosphereEffects({
           // 透明度：保持与强度一致的权重
           float alpha = clamp(finalIntensity * 0.8, 0.0, 1.0);
 
-          gl_FragColor = vec4(finalColor, alpha);
+          gl_FragColor = scatter(finalColor, alpha);
         }
       `,
       uniforms: {
@@ -319,20 +334,15 @@ export function AtmosphereEffects({
         ${cloudLimbFragment}
         ${limbLighting}
         void main() {
-          float ndl = tangentSun(vWorldPos, lightDir);
-          
-          // 昼夜对比（0=均匀，1=仅昼侧），在光照项基础上保留夜侧底亮
-          float day = smoothstep(-0.23, 0.52, ndl);
-          float dayNightFactor = mix(1.0 - nearContrast, 1.0, day);
-          
-          // 近地薄壳：使用视线最近高度，集中在offset位置
-          // 与主大气层使用相同的offset参数，确保视觉一致性
           float outerRadius = earthRadius * (1.0 + thickness * nearFactor);
           float innerRadius = earthRadius * (1.0 - offset);
-          vec3 oc = cameraPosition;
           vec3 rd = normalize(vWorldPos - cameraPosition);
-          float b = length(cross(oc, rd));
+          float b = length(cross(cameraPosition, rd));
           float altitude = max(b / earthRadius - 1.0, 0.0);
+          float ndl = tangentSun(rd, b, lightDir);
+          float day = smoothstep(-.23, .52, ndl);
+          float litAir = solarVisibility(ndl, altitude);
+          float dayNightFactor = mix(1.0 - nearContrast, 1.0, day);
           float s = clamp(nearSoftness / 3.0, 0.0, 1.0);
           // 使用近似光学路径长度获得更自然的扩散
           float Ro = outerRadius;
@@ -363,7 +373,7 @@ export function AtmosphereEffects({
 
           // 最终强度
           float dusk = twilight(ndl);
-          float lowerGain = mix(1.22, 1.05, day) + .72 * dusk;
+          float lowerGain = mix(.89, 1.10, litAir) + .52 * dusk;
           float finalIntensity = intensity * nearStrength * heightEffect * dayNightFactor * edgeEffect * wNightN * sbN * lowerGain;
 
           // 指数尺度高度（近壳同样使用），确保两层一致收尾
@@ -383,14 +393,17 @@ export function AtmosphereEffects({
             finalIntensity *= pf;
           }
 
-          // Orange fades into pale cyan above the near-ground air.
+          // The lowest air carries the red-orange stripe. Amber above it
+          // overlaps the blue main shell over a continuous range of altitudes.
           float height = altitude / max(thickness * nearFactor, 1e-5);
           float dense = exp(-height * 2.3);
-          float warmBand = exp(-height * 2.95);
-          float paleBlue = smoothstep(.0, .23, height) * exp(-height * 1.6);
-          vec3 twilightTint = mix(vec3(1.38, .72, .29), vec3(.58, .91, 1.14), paleBlue);
-          vec3 tint = mix(limbTint(color, .46 + .48 * dense), twilightTint, dusk * warmBand);
-          vec3 finalColor = tint * finalIntensity * (1.24 + .48 * dense + .42 * dusk * paleBlue);
+          // Give warm light a longer, quiet tail on the sunset side.
+          float warmDusk = smoothstep(-.224, -.068, ndl) * (1.0 - smoothstep(.025, .21, ndl));
+          float warmBand = warmDusk * exp(-height * 3.05);
+          float amber = smoothstep(.0, .085, height) * exp(-height * 1.65);
+          vec3 warmTint = mix(vec3(1.50, .68, .20), vec3(1.72, 1.05, .45), amber);
+          vec3 tint = mix(limbTint(color, .46 + .48 * dense), warmTint, warmBand);
+          vec3 finalColor = tint * finalIntensity * (1.24 + .48 * dense + .58 * warmBand);
           #ifdef CLOUD_LIMB
             finalColor = cloudLimb(rd, b / earthRadius, finalColor);
           #endif
@@ -402,7 +415,7 @@ export function AtmosphereEffects({
           // 透明度
           float alpha = clamp(finalIntensity * 0.75, 0.0, 1.0);
 
-          gl_FragColor = vec4(finalColor, alpha);
+          gl_FragColor = scatter(finalColor, alpha);
         }
       `,
       uniforms: {
@@ -436,6 +449,7 @@ export function AtmosphereEffects({
     } else {
       mat.blending = THREE.AdditiveBlending;
     }
+    syncCloudLimb(mat, cloudShell, cloudMap);
     return mat;
   }, [hasCloudLimb, lightDirection, intensity, color, thickness, nearShell, radius, nearThicknessFactor, nearStrength, fresnelPower, nearContrast, nearSoftness, useAlphaWeightedAdditive]);
 
@@ -444,14 +458,7 @@ export function AtmosphereEffects({
 
   // 更新uniforms
   useFrame(() => {
-    if (nearShellMaterial && cloudShell) {
-      const { limbMap, limbField, moonHaze } = nearShellMaterial.uniforms;
-      nearShellMaterial.uniforms.weather.value.set(...cloudShell.weather);
-      limbMap.value = cloudMap ?? null;
-      limbField.value.set(Math.max(0.0001, cloudShell.height), cloudMap ? cloudShell.strength : 0,
-        cloudShell.drift.current, cloudShell.yawTurns);
-      moonHaze.value.set(...cloudShell.moon);
-    }
+    if (nearShellMaterial) syncCloudLimb(nearShellMaterial, cloudShell, cloudMap);
     if (atmosphereMaterial.uniforms.lightDir) {
       atmosphereMaterial.uniforms.lightDir.value.copy(lightDirection);
     }

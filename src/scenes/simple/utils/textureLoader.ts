@@ -13,6 +13,7 @@ type TextureOptions = {
   upgradePriority?: number;
   exclusive?: boolean;
   retryOnOnline?: boolean;
+  optional?: boolean;
   onUnavailable?: (unavailable: boolean) => void;
 };
 
@@ -78,6 +79,45 @@ function textureTier(path: string) {
   return 2048;
 }
 
+const COMPACT_NIGHT = '/textures/4k_earth_nightmap.r8.gz';
+const NIGHT_LUMA = '/textures/8k_earth_nightmap.r8.gz';
+const WATER_MASK = '/textures/4k_earth_water.r8.gz';
+
+// Linear data in one channel gives four times the pixel count of RGBA8
+// for the same texture allocation. The maps are prepared bottom row first.
+async function loadScalarMap(path: typeof COMPACT_NIGHT | typeof NIGHT_LUMA | typeof WATER_MASK, controller: AbortController) {
+  const width = textureTier(path), height = width / 2;
+  const timeout = setTimeout(() => controller.abort(), 15000);
+  try {
+    const response = await fetch(assetUrl(path), { signal: controller.signal });
+    if (!response.ok || !response.body) throw new Error('Missing scalar map');
+    // Vite preview declares .gz as an HTTP content encoding (already
+    // decoded by fetch). The asset CDN serves gzip as the file format.
+    const decoded = response.headers.get('content-encoding') === 'gzip'
+      ? response.body : response.body.pipeThrough(new DecompressionStream('gzip'));
+    const reader = decoded.getReader();
+    // Bound the decoded size and reject incomplete data before any GPU upload.
+    const bytes = new Uint8Array(width * height);
+    let offset = 0;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (offset + value.length > bytes.length) {
+        controller.abort();
+        throw new Error('Oversized scalar map');
+      }
+      bytes.set(value, offset);
+      offset += value.length;
+    }
+    if (offset !== bytes.length) throw new Error('Incomplete scalar map');
+    const texture = new THREE.DataTexture(bytes, width, height, THREE.RedFormat);
+    texture.generateMipmaps = true;
+    return texture;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
 // Each hook owns its textures. Requests finishing after unmount are disposed too.
 function useManagedTexture(paths: string[], enabled = true, options: TextureOptions = {}) {
   const [texture, setTexture] = React.useState<THREE.Texture | null>(null);
@@ -91,6 +131,7 @@ function useManagedTexture(paths: string[], enabled = true, options: TextureOpti
     upgradePriority = priority + 10,
     exclusive = false,
     retryOnOnline = false,
+    optional = false,
     onUnavailable,
   } = options;
   React.useEffect(() => {
@@ -100,6 +141,7 @@ function useManagedTexture(paths: string[], enabled = true, options: TextureOpti
     let canceled = false;
     let exhausted = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
+    let scalarRequest: AbortController | undefined;
     const owned = new Set<THREE.Texture>();
     const retired = new Set<THREE.Texture>();
     const retireFrames = new Set<number>();
@@ -124,7 +166,7 @@ function useManagedTexture(paths: string[], enabled = true, options: TextureOpti
         const context = canvas.getContext('2d');
         if (context) { context.drawImage(img, 0, 0, canvas.width, canvas.height); t.image = canvas; }
       }
-      t.colorSpace = THREE.SRGBColorSpace;
+      t.colorSpace = t.format === THREE.RedFormat ? THREE.NoColorSpace : THREE.SRGBColorSpace;
       t.wrapS = THREE.RepeatWrapping;
       t.wrapT = THREE.ClampToEdgeWrapping;
       t.minFilter = THREE.LinearMipmapLinearFilter;
@@ -141,7 +183,7 @@ function useManagedTexture(paths: string[], enabled = true, options: TextureOpti
           exhausted = true;
           onUnavailable?.(true);
         }
-        window.dispatchEvent(new CustomEvent('lubirth:asset-error', { detail: { path: paths[0] } }));
+        if (!optional) window.dispatchEvent(new CustomEvent('lubirth:asset-error', { detail: { path: paths[0] } }));
         return;
       }
       let cancel = () => {};
@@ -154,27 +196,35 @@ function useManagedTexture(paths: string[], enabled = true, options: TextureOpti
           settle();
           load(list, index + 1, onReady, requestPriority, exclusive, onExhausted);
         };
+        const ready = (t: THREE.Texture) => {
+          settle();
+          if (canceled) { t.dispose(); return; }
+          t.name = list[index];
+          configure(t);
+          owned.add(t);
+          const previous = currentTexture.current;
+          currentTexture.current = t;
+          setTexture(t);
+          if (previous && previous !== t) {
+            owned.delete(previous);
+            retired.add(previous);
+            const frame = requestAnimationFrame(() => {
+              retireFrames.delete(frame);
+              retired.delete(previous);
+              previous.dispose();
+            });
+            retireFrames.add(frame);
+          }
+          onReady?.();
+        };
         try {
-          loader.load(assetUrl(list[index]), t => {
-            settle();
-            if (canceled) { t.dispose(); return; }
-            configure(t);
-            owned.add(t);
-            const previous = currentTexture.current;
-            currentTexture.current = t;
-            setTexture(t);
-            if (previous && previous !== t) {
-              owned.delete(previous);
-              retired.add(previous);
-              const frame = requestAnimationFrame(() => {
-                retireFrames.delete(frame);
-                retired.delete(previous);
-                previous.dispose();
-              });
-              retireFrames.add(frame);
-            }
-            onReady?.();
-          }, undefined, advance);
+          const path = list[index];
+          if (path === COMPACT_NIGHT || path === NIGHT_LUMA || path === WATER_MASK) {
+            scalarRequest = new AbortController();
+            void loadScalarMap(path, scalarRequest).then(ready, advance);
+          } else {
+            loader.load(assetUrl(path), ready, undefined, advance);
+          }
         } catch { advance(); }
       }, exclusive);
       pending.add(cancel);
@@ -193,6 +243,7 @@ function useManagedTexture(paths: string[], enabled = true, options: TextureOpti
     start();
     return () => {
       canceled = true;
+      scalarRequest?.abort();
       if (retryOnOnline) window.removeEventListener('online', retry);
       clearTimeout(timer);
       // Three's image requests can complete after unmount. Free logical queue
@@ -203,7 +254,7 @@ function useManagedTexture(paths: string[], enabled = true, options: TextureOpti
       retired.forEach(t => t.dispose());
       currentTexture.current = null;
     };
-  }, [paths, enabled, maxSize, staged, delayMs, priority, upgradePriority, exclusive, retryOnOnline, onUnavailable]);
+  }, [paths, enabled, maxSize, staged, delayMs, priority, upgradePriority, exclusive, retryOnOnline, optional, onUnavailable]);
   React.useEffect(() => {
     if (!texture || texture.anisotropy === anisotropy) return;
     texture.anisotropy = anisotropy;
@@ -327,16 +378,30 @@ export const TEXTURE_PATHS = {
   ]
 };
 
-// A dedicated 4K derivative avoids decoding the 8K source on the render thread.
-const CLOSEUP_NIGHT_PATHS = TEXTURE_PATHS.earthNight.filter(path => textureTier(path) > 2048);
+// On a qualified device this replaces the 2K color base without increasing
+// GPU storage. If decoding fails, allow the original 2K files to take over.
+const BASE_NIGHT_PATHS = [COMPACT_NIGHT, ...TEXTURE_PATHS.earthNight.filter(path => textureTier(path) === 2048)];
+// Keep the compact 4K base on a failed 8K upgrade. A second 4K color
+// atlas would quadruple GPU storage without adding spatial detail.
+const NIGHT_UPGRADE = [NIGHT_LUMA];
+const CLOSEUP_NIGHT_PATHS = [NIGHT_LUMA, '/textures/4k_earth_nightmap.webp'];
+// Desktop detail mode already stages general maps up to 8K. Use the same
+// single-channel radiance there, keeping the existing RGB fallback order.
+const DETAIL_NIGHT_PATHS = [NIGHT_LUMA, ...TEXTURE_PATHS.earthNight];
 
+const CLOSEUP_WATER_PATHS = [WATER_MASK];
 const CLOSEUP_DAY_PATHS = ['/textures/4k_earth_daymap.webp'];
+// Neighboring strips overlap by 45°. The original global day map remains
+// visible outside the strip and during any failed or delayed request.
+const DAY_STRIPS = Array.from({ length: 8 }, (_, band) =>
+  [`/textures/4k_earth_daystrip_${band}.webp`, ...CLOSEUP_DAY_PATHS]);
 const CLOSEUP_CLOUD_PATHS = ['/textures/4k_earth_clouds.webp'];
 
 export function useTextureLoader(config: {
   useTextures: boolean; useClouds?: boolean; useMilkyWay?: boolean; useMoon?: boolean;
   loadMoonFallbackDetails?: boolean; stagedLowFirst?: boolean; maxSize?: number; anisotropy?: number;
-  closeupNightMaxSize?: number; closeupDay?: boolean; cloudAnisotropy?: number;
+  closeupNightMaxSize?: number; scalarMaps?: boolean; closeupDay?: boolean; cloudAnisotropy?: number;
+  stripLongitude?: number; compactNight?: boolean;
 }) {
   const enabled = !!config.useTextures;
   const options = { maxSize: config.maxSize, anisotropy: config.anisotropy, staged: config.stagedLowFirst };
@@ -352,21 +417,35 @@ export function useTextureLoader(config: {
   const baseReady = !!earthMap && (!moonEnabled || !!moonMap);
   const baseMapsReady = !enabled || baseReady;
   const closeupNightEnabled = enabled && (config.closeupNightMaxSize ?? 0) > (config.maxSize ?? 8192);
-  const closeupNight = useManagedTexture(CLOSEUP_NIGHT_PATHS, closeupNightEnabled, {
-    maxSize: config.closeupNightMaxSize, anisotropy: config.anisotropy, priority: 12, exclusive: true,
+  // The compact base already covers daytime close-ups. Skip the duplicate
+  // color download and keep it visible until any 8K upgrade is ready.
+  const needsUpgrade = closeupNightEnabled && !(config.compactNight && config.closeupNightMaxSize === 4096);
+  const closeupNight = useManagedTexture(config.compactNight ? NIGHT_UPGRADE : CLOSEUP_NIGHT_PATHS, needsUpgrade, {
+    maxSize: config.closeupNightMaxSize, anisotropy: config.anisotropy, priority: 12, exclusive: true, optional: true,
   });
-  // Keep the compact map visible until the upgrade succeeds, then release it.
-  const baseNight = useManagedTexture(TEXTURE_PATHS.earthNight, enabled && !closeupNight,
-    { ...options, priority: 1 });
+  const nightPaths = config.compactNight ? BASE_NIGHT_PATHS
+    : config.scalarMaps && config.maxSize === 8192 ? DETAIL_NIGHT_PATHS : TEXTURE_PATHS.earthNight;
+  const baseNight = useManagedTexture(nightPaths, enabled && !closeupNight, config.compactNight
+      ? { maxSize: 4096, anisotropy: config.anisotropy, priority: 1 }
+      : { ...options, priority: 1 });
   const earthNight = closeupNight ?? baseNight;
   // Earth derives its surface normals from DEM; the normal-map shader branch is disabled.
   const earthNormal = null;
-  const earthSpecular = useManagedTexture(TEXTURE_PATHS.earthSpecular, enabled && baseReady, { ...options, priority: 2 });
   const earthDisplacement = useManagedTexture(TEXTURE_PATHS.earthDisplacement, enabled && baseReady, { ...options, priority: 1 });
   // Upgrade one layer at a time. Keep the base scene usable during download or failure.
   const daylightDetail = closeupNightEnabled && baseReady && !!config.closeupDay;
-  const closeupDay = useManagedTexture(CLOSEUP_DAY_PATHS, daylightDetail,
+  const coastDetail = useManagedTexture(CLOSEUP_WATER_PATHS, daylightDetail && !!config.scalarMaps,
+    { maxSize: 4096, anisotropy: config.anisotropy, priority: 15, exclusive: true });
+  const baseSpecular = useManagedTexture(TEXTURE_PATHS.earthSpecular, enabled && baseReady && !coastDetail,
+    { ...options, priority: 2 });
+  const earthSpecular = coastDetail ?? baseSpecular;
+  const stripIndex = config.stripLongitude === undefined ? -1 : Math.round((config.stripLongitude + 180) / 45) % 8;
+  const closeupDay = useManagedTexture(DAY_STRIPS[stripIndex] ?? CLOSEUP_DAY_PATHS, daylightDetail,
     { ...options, maxSize: 4096, priority: 13, exclusive: true });
+  // Derive the center from the texture actually decoded, even if the user
+  // changed location while the old request was finishing.
+  const band = DAY_STRIPS.findIndex(([path]) => path === closeupDay?.name);
+  const earthDayStrip = band >= 0 && closeupDay ? { texture: closeupDay, centerU: band / 8 } : undefined;
   const cloudDetail = useManagedTexture(CLOSEUP_CLOUD_PATHS, daylightDetail && !!config.useClouds,
     { maxSize: 4096, anisotropy: config.cloudAnisotropy ?? options.anisotropy, priority: 14, exclusive: true });
   const baseClouds = useManagedTexture(TEXTURE_PATHS.earthClouds, enabled && baseReady && !!config.useClouds && !cloudDetail,
@@ -385,7 +464,8 @@ export function useTextureLoader(config: {
       window.dispatchEvent(new CustomEvent('lubirth:assets-ready'));
     }
   }, [earthMap, moonMap, moonEnabled, baseMapsReady]);
-  return { baseMapsReady, previewReady, earthMap: enabled ? closeupDay ?? earthMap ?? earthPreview : null,
+  const globalDay = earthDayStrip ? earthMap : closeupDay ?? earthMap;
+  return { baseMapsReady, previewReady, earthDayStrip, earthMap: enabled ? globalDay ?? earthPreview : null,
     earthNight, earthNormal, earthSpecular, earthDisplacement, earthClouds,
     moonMap: moonEnabled ? moonMap ?? moonPreview : null, moonNormalMap, moonDisplacementMap, starsMilky };
 }

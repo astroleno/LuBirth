@@ -6,9 +6,9 @@ import { moonlitHaze, SKY_ATMOSPHERE_GLSL } from './skyLight';
 import type { SkyLight } from './skyLight';
 import textureUrl from './data/milky-way-density.png';
 
-export function MilkyWay({ frame, ground, daylight, strength, atmosphere, physicalMoon = false }: {
+export function MilkyWay({ frame, ground, daylight, strength, atmosphere, physicalMoon = false, diagramVisibility = 0 }: {
   frame: SkyFrame; ground: boolean; daylight: number; strength: number; atmosphere?: SkyLight;
-  physicalMoon?: boolean;
+  physicalMoon?: boolean; diagramVisibility?: number;
 }) {
   const { invalidate } = useThree();
   const [texture, setTexture] = useState<THREE.Texture | null>(null);
@@ -26,12 +26,13 @@ export function MilkyWay({ frame, ground, daylight, strength, atmosphere, physic
   const geometry = useMemo(() => new THREE.SphereGeometry(110, 64, 32), []);
   const material = useMemo(() => new THREE.ShaderMaterial({ side: THREE.DoubleSide, depthTest: false, depthWrite: false,
     uniforms: { map: { value: null }, rotation: { value: new THREE.Matrix3() }, ground: { value: 1 }, brightness: { value: 0 },
+      diagramVisibility: { value: 0 },
       sunDirection: { value: new THREE.Vector3() }, apparentSunDirection: { value: new THREE.Vector3() },
       skyAmounts: { value: new THREE.Vector3() }, nightHaze: { value: 0 }, moonDirection: { value: new THREE.Vector4() } },
     vertexShader: `uniform mat3 rotation; varying vec2 skyUV; varying vec3 skyRay;
       void main(){ skyUV=uv; vec3 world=rotation*position.xzy; skyRay=world/110.; gl_Position=projectionMatrix*modelViewMatrix*vec4(world,1.); }`,
     fragmentShader: `uniform sampler2D map;
-      uniform float ground, brightness, nightHaze;
+      uniform float ground, brightness, nightHaze, diagramVisibility;
       uniform vec3 sunDirection, apparentSunDirection, skyAmounts;
       uniform vec4 moonDirection;
       varying vec2 skyUV;
@@ -60,6 +61,9 @@ export function MilkyWay({ frame, ground, daylight, strength, atmosphere, physic
           float fade=ground>.5 ? smoothstep(0.,.10,skyRay.y) : 1.;
           color+=texture2D(map,skyUV).rgb*vec3(.18,.24,.33)*brightness*fade;
         }
+        // Dim only the daylight illustration backdrop. Preserve the horizon
+        // gradient and the unmodified Sun, Moon and sky on return to observing.
+        color *= mix(vec3(1.), vec3(.32, .39, .49), diagramVisibility);
         gl_FragColor=vec4(color,1.);
       }`,
   }), []);
@@ -71,13 +75,14 @@ export function MilkyWay({ frame, ground, daylight, strength, atmosphere, physic
     material.uniforms.map.value = galaxy;
     material.uniforms.ground.value = ground ? 1 : 0;
     material.uniforms.brightness.value = galaxy ? strength * daylight : 0;
+    material.uniforms.diagramVisibility.value = diagramVisibility;
     material.uniforms.sunDirection.value.set(...frame.observer.sun.direction);
     material.uniforms.apparentSunDirection.value.set(...frame.apparentSun.direction);
     material.uniforms.moonDirection.value.set(...frame.apparentMoon.direction, physicalMoon ? 1 : 0);
     material.uniforms.skyAmounts.value.set(atmosphere?.twilight ?? 0, atmosphere?.daylight ?? 0, atmosphere?.sunset ?? 0);
     material.uniforms.nightHaze.value = ground ? moonlitHaze(frame.apparentMoon.altitudeDeg, frame.observer.phaseFraction, frame.earthShadow) : 0;
     invalidate();
-  }, [material, frame, galaxy, ground, strength, daylight, atmosphere, physicalMoon, invalidate]);
+  }, [material, frame, galaxy, ground, strength, daylight, atmosphere, physicalMoon, diagramVisibility, invalidate]);
   return galaxy || atmosphere?.twilight || (ground && atmosphere) ? <mesh geometry={geometry} material={material}
     renderOrder={-30} frustumCulled={false} dispose={null} /> : null;
 }

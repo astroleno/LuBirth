@@ -178,6 +178,10 @@
 @media(prefers-reduced-motion:reduce) { .moment-body { animation:none; } }
 
 .experience-app { --song: "Songti SC", STSong, "Noto Serif CJK SC", "SimSun", serif; }
+/* Keep the time readable when a bright cloud or coastline crosses the caption. */
+.experience-app[data-view=earth] .experience-observation {
+  text-shadow: 0 1px 2px #03070e, 0 0 5px #02060c, 0 1px 10px #000;
+}
 .experience-app[data-view=earth] .experience-observation p:first-child {
   font-family: var(--song); letter-spacing: .09em; color: #ffe8bd;
 }
@@ -291,4 +295,29 @@
     z-index: 1; mix-blend-mode: normal;
     animation: moment-reveal .85s ease-in-out reverse forwards;
   }
+}
+
+/* Keep local-time controls clear of the Moon and the horizon. */
+.current-moment p:first-child { display: flex; align-items: center; }
+.current-moment button.current-locate {
+  display: inline-grid; place-items: center; width: 44px; height: 44px;
+  margin: -7px 0 0 1px; color: #f3ddb5; filter: drop-shadow(0 1px 3px #020711);
+}
+.current-moment button.current-phase {
+  display: flex; align-items: center; gap: 6px; min-height: 44px; margin: -2px 0 -10px;
+  color: inherit; font: inherit; text-shadow: inherit;
+}
+.current-phase svg { flex: none; }
+.current-phase[aria-expanded=true] svg { transform: rotate(180deg); }
+.current-moment button:is(.current-locate,.current-phase):is(:hover,:focus-visible) { color: white; }
+.current-locate:disabled { opacity: .5; }
+.current-moment p[role=status] { color: #f3ddb5; }
+.current-moon { color: #d1ddee; margin-top: 3px; }
+.experience-app[data-immersed]:not([data-reveal=moment]) .current-moon { display: none; }
+.experience-app[data-immersed] .current-moment { bottom: max(6svh,env(safe-area-inset-bottom)); }
+@media (prefers-reduced-motion:no-preference) {
+  .experience-app[data-reveal=intro] .current-moment,
+  .experience-app[data-reveal=moment] .current-moon { animation: moment-reveal .85s ease-out; }
+  .experience-app:not([data-immersed]) .current-moon { animation: moment-reveal .35s ease-out; }
+  .experience-app[data-view=earth]:not([data-opening]) .current-moment { animation: moment-reveal .75s ease-out; }
 }

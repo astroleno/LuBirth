@@ -27,7 +27,7 @@ export function createStarMaterial(maxPointSize: number) {
   return new THREE.ShaderMaterial({
     transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false,
     uniforms: {
-      limit: { value: 6.5 }, daylight: { value: 1 }, earthDaylight: { value: 0 }, dpr: { value: 1 }, ground: { value: 1 },
+      limit: { value: 6.5 }, daylight: { value: 1 }, earthDaylight: { value: 0 }, diagramVisibility: { value: 0 }, dpr: { value: 1 }, ground: { value: 1 },
       brightness: { value: DEFAULT_STAR_APPEARANCE.brightness },
       colorStrength: { value: DEFAULT_STAR_APPEARANCE.colorStrength }, glow: { value: DEFAULT_STAR_APPEARANCE.glow },
       maxPointSize: { value: maxPointSize },
@@ -36,29 +36,30 @@ export function createStarMaterial(maxPointSize: number) {
       attribute float magnitude;
       attribute vec3 tint;
       attribute float emphasis;
-      uniform float limit, dpr, ground, brightness, colorStrength, glow, maxPointSize, earthDaylight;
+      uniform float limit, dpr, ground, brightness, colorStrength, glow, maxPointSize, earthDaylight, diagramVisibility;
       varying vec3 stellarColor;
       varying vec4 profile;
-      varying vec3 light;
+      varying vec4 light;
       void main() {
-        float visible = step(magnitude, limit) * (ground > .5 ? smoothstep(0.0, .018, position.y) : 1.0);
+        float visible = max(step(magnitude, limit), step(.01, diagramVisibility) * emphasis) * (ground > .5 ? smoothstep(0.0, .018, position.y) : 1.0);
         visible *= 1.0 - earthDaylight * mix(.22, .95, smoothstep(.0, 5.8, magnitude));
         // Magnitude remains catalog V; the 0.60 exponent compresses flux for a display.
         // Bright sources gain area and halo rather than all hitting a fixed alpha=1.
         float flux = pow(10.0, -.4 * .60 * magnitude);
         float zoom = clamp(pow(projectionMatrix[1][1] / 1.0913085, .17), .90, 1.28);
-        float sigma = (.45 + .65 * sqrt(flux)) * zoom * mix(1.0, 1.34, emphasis);
+        float sigma = (.45 + .65 * sqrt(flux)) * zoom * mix(1.0, 1.48, emphasis) + .15 * emphasis;
         float haloSigma = sigma * 2.6 + .35 * sqrt(flux);
         float peak = 1.0 - exp(-2.7 * flux * brightness * pow(zoom, 1.3));
-        peak = mix(peak, .55 + .45 * peak, emphasis);
+        peak = mix(peak, .78 + .22 * peak, emphasis);
         float halo = .16 * sqrt(flux) * (1.0 - smoothstep(1.0, 4.0, magnitude)) * glow * brightness;
+        halo += .075 * emphasis * glow;
         float rays = .035 * sqrt(flux) * (1.0 - smoothstep(-.3, 1.0, magnitude)) * glow * brightness;
         float radius = max(sigma * 3.5, haloSigma * 3.0 * step(.0001, halo));
         float diameter = min(radius * 2.0 * dpr, maxPointSize);
         float grey = dot(tint, vec3(.2126, .7152, .0722));
         stellarColor = clamp(mix(vec3(grey), tint, colorStrength), 0.0, 1.0);
         profile = vec4(sigma, haloSigma, peak, diameter / dpr);
-        light = vec3(halo, rays, visible);
+        light = vec4(halo, rays, visible, emphasis * diagramVisibility);
         gl_Position = projectionMatrix * modelViewMatrix * vec4(position * 100.0, 1.0);
         gl_PointSize = max(1.0, diameter);
       }
@@ -68,9 +69,10 @@ export function createStarMaterial(maxPointSize: number) {
       uniform float daylight;
       varying vec3 stellarColor;
       varying vec4 profile;
-      varying vec3 light;
+      varying vec4 light;
       void main() {
-        if (light.z < .0001 || daylight < .0001) discard;
+        float visibility = max(daylight, light.w);
+        if (light.z < .0001 || visibility < .0001) discard;
         vec2 p = (gl_PointCoord - .5) * profile.w;
         float distanceSq = dot(p, p);
         float core = exp(-.5 * distanceSq / (profile.x * profile.x)) * profile.z;
@@ -79,7 +81,7 @@ export function createStarMaterial(maxPointSize: number) {
         float rays = exp(-crossDistance * crossDistance / .055)
           * exp(-sqrt(distanceSq) / (profile.x * 2.0)) * light.y;
         float energy = core + halo + rays;
-        float opacity = min(1.0, energy * light.z * daylight);
+        float opacity = min(1.0, energy * light.z * visibility);
         if (opacity < .001) discard;
         // Whiten only the tiny central peak. Whitening the entire Gaussian would
         // wash the cold/warm difference out again on low-DPR phone/desktop screens.

@@ -498,8 +498,17 @@ function SceneContent({
         earthNightLighting: earthMaterial ? {
           boost: earthMaterial.uniforms.nightBoost?.value,
           hasNightMap: earthMaterial.uniforms.hasNight?.value === 1,
+          nightMapSize: earthMaterial.uniforms.nightMap?.value.image?.width,
+          waterMapSize: earthMaterial.uniforms.specMap?.value.image?.width,
+          singleChannelNight: earthMaterial.uniforms.nightMap?.value.format === THREE.RedFormat,
+          dayStripCenter: earthMaterial.uniforms.dayStrip?.value
+            ? earthMaterial.uniforms.dayStripCenter.value * 360 - 180 : null,
+          dayMapSize: earthMaterial.uniforms.dayMap?.value.image?.width,
+          cloudMapSize: earthMaterial.uniforms.cloudShadowMap?.value.image?.width,
           glowOpacity: earthMaterial.uniforms.nightGlowOpacity?.value,
           moonlitSurface: earthMaterial.uniforms.nightEarthMapIntensity?.value,
+          moonExposure: earthMaterial.uniforms.moonHaze?.value.w,
+          surfaceMoon: earthMaterial.uniforms.moonHaze?.value.toArray().slice(0, 3),
           rimStrength: earthMaterial.uniforms.rimStrength?.value,
           surfaceCacheReady: earthMaterial.uniforms.surfaceCacheReady?.value,
         } : null,
@@ -565,7 +574,16 @@ function SceneContent({
   const expectsMarker = isAlignedAndZoomed && !!composition.showBirthPointMarker;
   const obliqueDetail = isAlignedAndZoomed && profile.quality !== 'battery';
   const maxAnisotropy = gl.capabilities.getMaxAnisotropy();
+  const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+  const scalarMaps = gl.capabilities.isWebGL2 && typeof DecompressionStream === 'function'
+    && !connection?.saveData && !connection?.effectiveType?.includes('2g');
+  const nightDetail = scalarMaps && observerState.sun.altitudeDeg < 5 && gl.capabilities.maxTextureSize >= 8192;
   const textureConfig = {
+    scalarMaps,
+    compactNight: unified && scalarMaps && profile.quality === 'balanced' && gl.capabilities.maxTextureSize >= 4096,
+    // Longitudes converge near a pole. Use a global atlas for those views.
+    stripLongitude: scalarMaps && Math.abs(observerState.location.latitude) < 55
+      ? observerState.location.longitude : undefined,
     useTextures: composition.useTextures,
     useClouds: composition.useClouds,
     cloudAnisotropy: cloudShell ? Math.min(profile.quality === 'battery' ? 2 : obliqueDetail ? 8 : 4, maxAnisotropy) : undefined,
@@ -579,7 +597,7 @@ function SceneContent({
     closeupDay: observerState.sun.altitudeDeg > -8 && gl.capabilities.maxTextureSize >= 4096,
     closeupNightMaxSize: isAlignedAndZoomed && profile.quality !== 'battery'
       && (moonTerrainStatus === 'ready' || moonTerrainStatus === 'error')
-      ? Math.min(4096, gl.capabilities.maxTextureSize) : undefined,
+      ? Math.min(nightDetail ? 8192 : 4096, gl.capabilities.maxTextureSize) : undefined,
     maxSize: Math.min(profile.maxTextureSize, gl.capabilities.maxTextureSize),
     anisotropy: Math.min(obliqueDetail ? Math.max(8, profile.anisotropy) : profile.anisotropy, maxAnisotropy),
     stagedLowFirst: true
@@ -589,6 +607,7 @@ function SceneContent({
     baseMapsReady,
     previewReady,
     earthMap,
+    earthDayStrip,
     earthNight, 
     earthNormal,
     earthSpecular,
@@ -781,6 +800,7 @@ function SceneContent({
           debugMode={debugMode}
           // 纹理参数
           earthMap={earthMap ?? undefined}
+          earthDayStrip={earthDayStrip}
           earthNight={earthNight ?? undefined}
           earthNormal={earthNormal ?? undefined}
           earthSpecular={earthSpecular ?? undefined}
@@ -960,9 +980,12 @@ function SceneContent({
       />)}
       
       {/* 星空背景 */}
-      {composition.showStars && <React.Suspense fallback={null}><AstronomicalSky drift={animatePortrait}
+      {composition.showStars && <React.Suspense fallback={null}><AstronomicalSky drift={animatePortrait} earthRadius={earthInfo.size}
         celestial={celestial} observer={observerState} frame={spatialFrame} culture={cultureVersion}
         lightDirection={lightDirection}
+        portraitDisk={expectsMoon && moonPlacement === 'portrait' && moonRadiusPixels > 0
+          ? [2 * moonScreenX - 1, 1 - 2 * moonTop / size.height, size.width / (2 * moonRadiusPixels), size.height / (2 * moonRadiusPixels)]
+          : undefined}
         galaxy={composition.useMilkyWay ? .85 : 0} artwork={composition.showSkyCulture !== false} />
       </React.Suspense>}
 
@@ -1155,7 +1178,8 @@ export default function SimpleTest({ observation, observationControls, initialSt
     onUIReady?.({ setImmersed: value => value ? setUiHidden(true) : exitFullscreen() });
     return () => onUIReady?.(null);
   }, [onUIReady, exitFullscreen]);
-  const [isAlignedAndZoomed, setIsAlignedAndZoomed] = useState(initialState?.isAlignedAndZoomed ?? false);
+  const alignOnEntry = !!chrome && !!observation && !initialState && !entryTransfer;
+  const [isAlignedAndZoomed, setIsAlignedAndZoomed] = useState(initialState?.isAlignedAndZoomed ?? alignOnEntry);
   const reducedMotion = useReducedMotion();
   const parallax = useParallaxInput(isAlignedAndZoomed && !reducedMotion);
   // 基础地月贴图就绪后再挂载音频播放器，避免首屏竞争带宽/CPU。
@@ -1761,7 +1785,8 @@ export default function SimpleTest({ observation, observationControls, initialSt
 
   // An edited observation must move an already aligned camera to its new point.
   // Ordinary navigation restores the saved presentation without re-aligning it.
-  const [alignedObservationKey, setAlignedObservationKey] = React.useState(observerState.key);
+  // Gate presentation until the same observer, instant and shot reach the renderer.
+  const [alignedObservationKey, setAlignedObservationKey] = React.useState(alignOnEntry ? '' : observerState.key);
   // Restore the other shot before publishing its state. Keep the WebGL canvas,
   // the lunar terrain and the loaded Earth maps across the change of date.
   const shotScope = observation?.source.kind === 'history' || observation?.source.kind === 'forecast'
@@ -1795,8 +1820,6 @@ export default function SimpleTest({ observation, observationControls, initialSt
       && lonDeg === observation.observer.longitude && composition.birthPointMarkerLabel === markerLabel
       ? observation : null)
     : undefined;
-
-  // 保持首屏：晨昏线居中（不自动对齐出生点；改为用户手动触发）
 
   const clientAppearanceControls = <>
     {onMoonPlacementChange && <MoonPlacementControl value={moonPlacement} onChange={onMoonPlacementChange}

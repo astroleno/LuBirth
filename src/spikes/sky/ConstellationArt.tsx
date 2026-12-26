@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { illustrationDirection } from './skyModel';
+import { portraitInk, type PortraitDisk } from './portraitInk';
 import type { SkyFrame, SkyIllustration } from './skyModel';
 import { createArtworkTextureRequest, type ArtworkTexture } from './artTextureCache';
 
@@ -12,7 +13,8 @@ const urls = import.meta.glob([
 ], { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 export const artworkUrl = (file: string) => urls['./data/' + file];
 
-export function ConstellationArt({ image, frame, ground, daylight, preferMobile, opacity = .24, lineArt = false, strokeDepth = 0 }: {
+export function ConstellationArt({ image, frame, ground, daylight, preferMobile, portraitDisk, opacity = .24, lineArt = false, strokeDepth = 0 }: {
+  portraitDisk?: PortraitDisk;
   image: SkyIllustration; frame: SkyFrame; ground: boolean; daylight: number; preferMobile: boolean; opacity?: number; lineArt?: boolean; strokeDepth?: number;
 }) {
   const { invalidate, gl, camera } = useThree();
@@ -50,8 +52,18 @@ export function ConstellationArt({ image, frame, ground, daylight, preferMobile,
   const material = useMemo(() => new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, depthTest: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
     uniforms: { artwork: { value: null }, ground: { value: 1 }, daylight: { value: 1 }, opacity: { value: .24 },
+      portraitDisk: { value: new THREE.Vector4(0, 0, 0, 0) },
       lineArt: { value: 0 }, strokeDepth: { value: 0 }, ink: { value: new THREE.Color('#e5ddc9') } },
-    vertexShader: 'varying vec2 imageUV; varying float altitude; void main(){ imageUV=uv; altitude=position.y; gl_Position=projectionMatrix*modelViewMatrix*vec4(position*100.0,1.0); }',
+    vertexShader: `
+      varying vec2 imageUV;
+      varying float altitude;
+      varying vec3 inkClip;
+      void main() {
+        imageUV = uv;
+        altitude = position.y;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position * 100.0, 1.0);
+        inkClip = gl_Position.xyw;
+      }`,
     fragmentShader: `
       uniform sampler2D artwork;
       uniform float ground;
@@ -60,6 +72,7 @@ export function ConstellationArt({ image, frame, ground, daylight, preferMobile,
       uniform float lineArt;
       uniform float strokeDepth;
       uniform vec3 ink;
+      ${portraitInk}
       varying vec2 imageUV;
       varying float altitude;
       void main() {
@@ -67,8 +80,11 @@ export function ConstellationArt({ image, frame, ground, daylight, preferMobile,
         vec4 paint = texture2D(artwork, imageUV);
         // The strongest strokes define the figure. Keep finer folds visible in a softer tone.
         float weight = smoothstep(.14, .64, paint.a);
-        vec3 stroke = ink * mix(1.0, mix(.78, 1.08, weight), strokeDepth);
-        gl_FragColor = vec4(mix(paint.rgb, stroke, lineArt), paint.a * opacity * daylight);
+        vec3 stroke = ink * mix(1.0, mix(.71, 1.09, weight), strokeDepth);
+        // Downsampling can leave an entire fine curve below quarter coverage.
+        // Lift that part of the alpha range without thickening solid contours.
+        float coverage = paint.a * (1. + lineArt * strokeDepth * .31 * (1. - paint.a));
+        gl_FragColor = vec4(mix(paint.rgb, stroke, lineArt), coverage * opacity * daylight * inkVisibility());
         #include <colorspace_fragment>
       }
     `,
@@ -101,6 +117,7 @@ export function ConstellationArt({ image, frame, ground, daylight, preferMobile,
   }, [loaded, prepared, geometry, material, url, mobileUrl, camera, gl, invalidate]);
   useEffect(() => { if (prepared?.url === url) request.current?.dropMobile(); }, [prepared, url]);
   material.uniforms.artwork.value = prepared?.texture;
+  material.uniforms.portraitDisk.value.fromArray(portraitDisk ?? [0, 0, 0, 0]);
   material.uniforms.ground.value = ground ? 1 : 0;
   material.uniforms.daylight.value = daylight;
   material.uniforms.lineArt.value = lineArt ? 1 : 0;

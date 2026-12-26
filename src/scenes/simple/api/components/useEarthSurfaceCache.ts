@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
-import { terrainAOGLSL, nightGlowGLSL } from './earthSurfaceKernels';
+import { terrainAOGLSL, nightGlowGLSL, nightRadianceGLSL } from './earthSurfaceKernels';
 
 type SurfaceInputs = {
   heightMap: THREE.Texture;
@@ -45,6 +45,7 @@ export function useEarthSurfaceCache(inputs: SurfaceInputs) {
     const geometry = new THREE.PlaneGeometry(2, 2);
     const material = new THREE.ShaderMaterial({
       depthTest: false, depthWrite: false, toneMapped: false,
+      defines: nightMap.format === THREE.RedFormat ? { NIGHT_LUMA: 1 } : {},
       uniforms: {
         heightMap: { value: heightMap }, nightMap: { value: nightMap },
         aoEnabled: { value: aoEnabled }, blur: { value: blur },
@@ -56,13 +57,15 @@ export function useEarthSurfaceCache(inputs: SurfaceInputs) {
         varying vec2 vUv;
         uniform sampler2D heightMap, nightMap;
         uniform bool aoEnabled;
+        ${nightRadianceGLSL}
         uniform float blur, heightThreshold, distanceAttenuation, maxOcclusion, smoothFactor;
         ${terrainAOGLSL}
         ${nightGlowGLSL}
         void main() {
           float ao = aoEnabled ? calculateAO(vUv, heightMap, 16, 0.1,
             heightThreshold, distanceAttenuation, maxOcclusion, smoothFactor) : 1.0;
-          gl_FragColor = vec4(sampleNightGlow(nightMap, vUv, blur), ao);
+          float glow = nightRadiance(sampleNightGlow(nightMap, vUv, blur));
+          gl_FragColor = vec4(vec3(glow), ao);
         }`,
     });
     const scene = new THREE.Scene();

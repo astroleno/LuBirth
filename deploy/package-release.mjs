@@ -19,7 +19,11 @@ const deployableExtensions = new Set([
   '.avif', '.css', '.csv', '.gif', '.glb', '.ico', '.jpeg', '.jpg', '.js', '.json', '.mjs',
   '.mp3', '.mp4', '.ogg', '.png', '.svg', '.vtt', '.wav', '.webm', '.webp', '.woff', '.woff2',
 ]);
+const scalarMaps = new Set([
+  'textures/4k_earth_nightmap.r8.gz', 'textures/8k_earth_nightmap.r8.gz', 'textures/4k_earth_water.r8.gz',
+]);
 const mime = {
+  '.gz': 'application/gzip',
   '.avif': 'image/avif', '.css': 'text/css; charset=utf-8', '.csv': 'text/csv; charset=utf-8',
   '.gif': 'image/gif', '.glb': 'model/gltf-binary', '.ico': 'image/x-icon',
   '.jpeg': 'image/jpeg', '.jpg': 'image/jpeg', '.js': 'text/javascript; charset=utf-8',
@@ -41,7 +45,10 @@ async function walk(path) {
   if (info.isFile()) return [path];
   if (!info.isDirectory()) fail(`unsupported source path: ${path}`);
   const names = (await readdir(path)).sort();
-  const nested = await Promise.all(names.filter(name => name !== '.DS_Store').map(name => walk(join(path, name))));
+  // macOS stores extended attributes in AppleDouble sidecars on exFAT.
+  // They can end in .js, .webp etc. and must never become release assets.
+  const nested = await Promise.all(names.filter(name => name !== '.DS_Store' && !name.startsWith('._'))
+    .map(name => walk(join(path, name))));
   return nested.flat();
 }
 function ext(path) { return path.slice(path.lastIndexOf('.')).toLowerCase(); }
@@ -93,7 +100,7 @@ async function main() {
     const path = relative(buildDir, file).split(sep).join('/');
     if (path === 'index.html' || originStaticFiles.has(path)) continue;
     if (isPrototype(path)) continue;
-    if (!deployableExtensions.has(ext(path))) continue;
+    if (!deployableExtensions.has(ext(path)) && !scalarMaps.has(path)) continue;
     const channel = /^(?:bgm|sfx)\//.test(path) ? 'media' : 'assets';
     const packagePath = `${channel}/${path}`;
     const bytes = await readFile(file);

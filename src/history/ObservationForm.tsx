@@ -257,8 +257,9 @@ export default function ObservationForm({ initial, onSave, active = true, submit
     </div>
     {error && <p className="journey-error" role="alert">{error}</p>}
     <div className="birth-submit">
-      <button className="journey-primary" type="submit" disabled={!observer || !canUseDate || !clock || !basis}>{submitLabel}</button>
-      <p className="journey-hint">仅本次会话保存</p>
+      <button className="journey-primary" type="submit" aria-busy={(check.loading && !basis) || undefined}
+        disabled={!observer || !canUseDate || !clock || !basis}>{submitLabel}</button>
+      <p className="journey-hint" role="status">{!expanded && check.loading && !basis ? '正在核对当地钟点…' : '仅本次会话保存'}</p>
     </div>
     {saved && <p className="journey-status" role="status">已保存出生时刻</p>}
   </form>;

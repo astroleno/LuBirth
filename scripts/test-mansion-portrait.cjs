@@ -7,6 +7,7 @@ async function check(browser, width) {
   const viewport = { width, height: ({ 320: 568, 390: 844, 844: 390, 1200: 700 })[width] };
   const page = await browser.newPage({ viewport, locale: 'zh-CN', reducedMotion: 'reduce' });
   await page.route('**/*.mp3*', route => route.abort());
+  page.setDefaultTimeout(60000);
   const errors = [];
   page.on('console', message => {
     if (/Shader Error|VALIDATE_STATUS false/.test(message.text())) errors.push(message.text());
@@ -35,9 +36,11 @@ async function check(browser, width) {
     await page.mouse.wheel(0, -450);
     await page.waitForTimeout(2200);
     await shot('zoom');
+    const spatial = () => page.evaluate(() => window.getLuBirthSkySpatialState());
+    const before = await spatial();
     await press('探索');
     await page.getByRole('tab', { name: '星空', exact: true }).click();
-    await page.locator('.sky-feature-link').click();
+    await page.locator('.sky-feature-link').filter({ hasText: '二十八宿' }).click();
     assert.equal(await page.locator('.sky-mansion-index button').count(), 28);
     await press('查看心月狐原型');
     const image = page.locator('.sky-portrait-figure img');
@@ -51,8 +54,6 @@ async function check(browser, width) {
       return box.height > 0 && box.top >= tabs.bottom - 1 && box.bottom <= panel.bottom + 1;
     });
     await press('全部二十八宿');
-    const spatial = () => page.evaluate(() => window.getLuBirthSkySpatialState());
-    const before = await spatial();
     assert.ok(earth.starSamples.length > 0);
     for (const star of earth.starSamples) {
       const sky = before.starSamples.find(s => s.hip === star.hip);
@@ -94,7 +95,7 @@ async function check(browser, width) {
     const origin = await spatial();
     await press('探索');
     await page.getByRole('tab', { name: '星空', exact: true }).click();
-    await page.locator('.sky-feature-link').click();
+    await page.locator('.sky-feature-link').filter({ hasText: '二十八宿' }).click();
     await press('查看心月狐原型');
     await page.getByRole('button', { name: /看线稿/ }).click();
     await page.waitForTimeout(2500);
@@ -104,7 +105,57 @@ async function check(browser, width) {
     assert.deepEqual(single.starSamples, origin.starSamples);
     assert.equal(single.ground, false);
     assert.match(await notice.innerText(), /地平线/);
+    const selected = page.locator('.sky-labels button[data-selected]:visible');
+    assert.equal(await selected.count(), 1);
+    assert.match(await selected.innerText(), /心月狐/);
+    if (width === 390) {
+      // Reframe an untouched diagram on rotation. After a manual zoom the
+      // same resize must leave the user's camera alone.
+      await page.setViewportSize({ width: 844, height: 390 });
+      await page.waitForFunction(fov => Math.abs(window.getLuBirthSkySpatialState().cameraFov - fov) > .1,
+        single.cameraFov, { timeout: 10000 });
+      await page.waitForTimeout(500);
+      const wide = await spatial();
+      assert.deepEqual(wide.starSamples, origin.starSamples);
+      const wideLabel = await selected.boundingBox();
+      assert.ok(wideLabel && wideLabel.y >= 0 && wideLabel.y + wideLabel.height <= 390);
+      await page.mouse.move(422, 185);
+      await page.mouse.wheel(0, 180);
+      await page.waitForFunction(fov => window.getLuBirthSkySpatialState().cameraFov > fov, wide.cameraFov);
+      const manual = await spatial();
+      await page.setViewportSize(viewport);
+      await page.waitForTimeout(700);
+      const portrait = await spatial();
+      assert.equal(portrait.cameraFov, manual.cameraFov);
+      assert.ok(portrait.cameraQuaternion.every((n, i) => Math.abs(n - manual.cameraQuaternion[i]) < 1e-6));
+    }
     await checkReturn(origin);
+
+    // Cancel a visit, then reframe by hand. The next preview must not
+    // restore the camera from the cancelled catalog session.
+    const openCatalog = async () => {
+      await press('探索');
+      await page.getByRole('tab', { name: '星空', exact: true }).click();
+      const link = page.locator('.sky-feature-link').filter({ hasText: '二十八宿' });
+      const catalog = page.locator('.sky-mansion-index');
+      await link.or(catalog).first().waitFor();
+      if (await link.isVisible()) await link.click();
+      await catalog.waitFor();
+    };
+    await openCatalog();
+    await page.keyboard.press('Escape');
+    await page.locator('#experience-panel').waitFor({ state: 'hidden' });
+    await page.mouse.move(width * .52, viewport.height * .51);
+    await page.mouse.wheel(0, 230);
+    await page.waitForFunction(oldFov => window.getLuBirthSkySpatialState().cameraFov !== oldFov, origin.cameraFov);
+    const reframed = await spatial();
+    await openCatalog();
+    await press('查看觜火猴原型');
+    await page.getByRole('button', { name: /看线稿/ }).click();
+    await notice.waitFor();
+    await selected.getByText('觜火猴', { exact: true }).waitFor();
+    assert.equal((await spatial()).ground, true, 'Above the horizon should keep the ground');
+    await checkReturn(reframed);
     assert.ok(fits, 'Full portrait should be visible on entry');
     assert.deepEqual(errors, []);
     console.log('PASS', width, 'catalog, portrait, pair, labels, single, star positions and return');
@@ -114,7 +165,7 @@ async function check(browser, width) {
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH, args: ['--enable-unsafe-swiftshader', '--mute-audio'] });
   try {
-    const results = await Promise.allSettled((process.env.SMALL ? [320, 844] : [390, 1200]).map(width => check(browser, width)));
-    for (const r of results) if (r.status === 'rejected') throw r.reason;
+    const widths = process.env.SMALL ? [320, 844] : [390, 1200];
+    for (const width of widths) await check(browser, width);
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

@@ -32,7 +32,6 @@ export default function LoadingOverlay(props: LoadingOverlayProps) {
   } = props;
   const reducedMotion = useReducedMotion();
   const fadeMs = reducedMotion ? 0 : configuredFadeMs;
-  const contentFadeMs = reducedMotion ? 0 : 180;
 
   const [visible, setVisible] = React.useState(true);
   const [clearing, setClearing] = React.useState(false);
@@ -42,19 +41,25 @@ export default function LoadingOverlay(props: LoadingOverlayProps) {
   const [failed, setFailed] = React.useState(false);
   const [sceneReady, setSceneReady] = React.useState(false);
   const [skipOpening, setSkipOpening] = React.useState(false);
-  const [handwritingComplete, setHandwritingComplete] = React.useState(false);
-  const completeHandwriting = React.useCallback(() => setHandwritingComplete(true), []);
+  const [titleComplete, setTitleComplete] = React.useState(false);
+  const completeTitle = React.useCallback(() => setTitleComplete(true), []);
   const [bootOpening] = React.useState(() => window.__lubirthOpening);
-  const handwritingHost = React.useRef<HTMLDivElement>(null);
+  const wordmark = bootOpening?.element.classList.contains('opening-title') ?? false;
+  const contentFadeMs = reducedMotion || wordmark ? 0 : 180;
+  const titleHost = React.useRef<HTMLDivElement>(null);
   React.useLayoutEffect(() => {
-    const host = handwritingHost.current;
+    const host = titleHost.current;
     if (!bootOpening || !host) return;
+    // Continue the animation clock when the pre-React title changes parents.
+    if (bootOpening.mountedAt !== undefined) {
+      bootOpening.element.style.setProperty('--opening-clock', (bootOpening.mountedAt - performance.now()) + 'ms');
+    }
     host.append(bootOpening.element);
     document.getElementById('opening-boot')?.remove();
     let active = true;
-    void bootOpening.complete.then(() => { if (active) completeHandwriting(); });
+    void bootOpening.complete.then(() => { if (active) completeTitle(); });
     return () => { active = false; };
-  }, [bootOpening, completeHandwriting]);
+  }, [bootOpening, completeTitle]);
   React.useEffect(() => {
     if (!visible) bootOpening?.dispose();
   }, [bootOpening, visible]);
@@ -74,7 +79,7 @@ export default function LoadingOverlay(props: LoadingOverlayProps) {
     clearTimeout(fadeTimerRef.current);
   }, []);
 
-  // 先在不透明黑底上收起文字，再露出场景，避免手写与场景叠印。
+  // Let the English title dissolve directly into the aligned horizon.
   const startFadeOut = React.useCallback(() => {
     if (finishedRef.current) return;
     finishedRef.current = true;
@@ -90,7 +95,7 @@ export default function LoadingOverlay(props: LoadingOverlayProps) {
     }, contentFadeMs);
   }, [contentFadeMs, fadeMs, onComplete]);
 
-  // Resource readiness and the handwriting timeline run independently.
+  // Resource readiness and the opening timeline run independently.
   React.useEffect(() => {
     const onReady = () => setSceneReady(true);
     window.addEventListener(readyEventName, onReady);
@@ -104,7 +109,7 @@ export default function LoadingOverlay(props: LoadingOverlayProps) {
 
   // Even manual entry requires a frame for the requested observation.
   React.useEffect(() => {
-    if (!presentationReady || (!skipOpening && (!sceneReady || !handwritingComplete || !appearanceReady))) return;
+    if (!presentationReady || (!skipOpening && (!sceneReady || !titleComplete || !appearanceReady))) return;
     let rafId: number;
     let prewarmCount = 0;
     const pump = () => {
@@ -114,27 +119,27 @@ export default function LoadingOverlay(props: LoadingOverlayProps) {
     const timer = setTimeout(() => { rafId = requestAnimationFrame(pump); },
       Math.max(0, minShowMs - (performance.now() - mountedAtRef.current)));
     return () => { clearTimeout(timer); cancelAnimationFrame(rafId); };
-  }, [sceneReady, handwritingComplete, presentationReady, appearanceReady, skipOpening, minShowMs, prewarmFrames, startFadeOut]);
+  }, [sceneReady, titleComplete, presentationReady, appearanceReady, skipOpening, minShowMs, prewarmFrames, startFadeOut]);
 
   if (!visible) return null;
 
   return (
     <div
-      className={`lubirth-loading-overlay${clearing ? ' clearing' : ''}${fading ? ' fading' : ''}`}
-      data-phase={fading ? 'revealing' : clearing ? 'clearing' : 'writing'}
+      className={`lubirth-loading-overlay${wordmark ? ' wordmark' : ''}${clearing ? ' clearing' : ''}${fading ? ' fading' : ''}`}
+      data-phase={fading ? 'revealing' : clearing ? 'clearing' : wordmark ? 'title' : 'writing'}
       role="status"
       aria-live="polite"
       style={{ ['--fadeMs' as any]: `${fadeMs}ms`, ['--contentFadeMs' as any]: `${contentFadeMs}ms` }}
     >
       <div className="lubirth-loading-container">
         {bootOpening
-          ? <div ref={handwritingHost} style={{ display: 'contents' }} />
-          : <LoadingHandwriting onComplete={completeHandwriting} reducedMotion={reducedMotion} />}
+          ? <div ref={titleHost} style={{ display: 'contents' }} />
+          : <LoadingHandwriting onComplete={completeTitle} reducedMotion={reducedMotion} />}
         <span className="sr-only">地月基础画面已加载 {progress.loaded} / {progress.total}。</span>
       </div>
       {(failed || slow) && !clearing && <div className="loading-feedback">
         <p>{skipOpening || (sceneReady && !presentationReady) ? '正在对齐地月…'
-          : failed ? '部分画面细节未能加载' : sceneReady ? '开场文字仍在准备…' : '连接较慢，画面细节仍在加载…'}</p>
+          : failed ? '部分画面细节未能加载' : sceneReady ? '正在准备地月画面…' : '连接较慢，画面细节仍在加载…'}</p>
         <div className="loading-actions"><button onClick={() => window.location.reload()}>重新加载</button>
           <button disabled={skipOpening} onClick={() => setSkipOpening(true)}>先进入场景</button></div>
       </div>}

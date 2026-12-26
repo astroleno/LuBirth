@@ -37,7 +37,7 @@ export default defineConfig({
       transformIndexHtml: {
         order: 'pre',
         async handler(html) {
-          const [script, css] = await Promise.all([
+          const [script, css, titleCss] = await Promise.all([
             build({
               absWorkingDir: __dirname,
               entryPoints: ['src/components/keepsake/openingBootstrap.ts'],
@@ -47,10 +47,11 @@ export default defineConfig({
               target: 'es2020',
             }),
             readFile(path.resolve(__dirname, 'src/components/keepsake/loading-handwriting.css'), 'utf8'),
+            readFile(path.resolve(__dirname, 'src/components/keepsake/opening-title.css'), 'utf8'),
           ]);
           return html
             .replace('<!-- opening-bootstrap -->', () =>
-              `<style>${css}</style><script data-base="%BASE_URL%">${script.outputFiles[0].text}</script>`);
+              `<style>${css}\n${titleCss}</style><script data-base="%BASE_URL%">${script.outputFiles[0].text}</script>`);
         },
       },
     },

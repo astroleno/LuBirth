@@ -1,4 +1,4 @@
-import type { Matrix4 } from 'three';
+import type { Matrix4, Vector4 } from 'three';
 import { illustrationDirection, starDirection } from './skyModel';
 import type { SkyCatalog, SkyCulture, SkyFrame, SkyIllustration } from './skyModel';
 import type { Vec3 } from '../../astro/referenceFrames';
@@ -77,14 +77,23 @@ function intersectsArtwork(corners: Vec3[], planes: number[][]) {
   return true;
 }
 
-export function visibleArtwork(bounds: NonNullable<ReturnType<typeof artBounds>>[], projection: Matrix4, ground: boolean, selected: string, limit: number) {
+export function visibleArtwork(bounds: NonNullable<ReturnType<typeof artBounds>>[], projection: Matrix4, ground: boolean,
+  selected: string, limit: number, earthDisk?: Vector4) {
   const { elements } = projection;
   // Clip-space side planes are w ± x and w ± y. Perspective w also ranks forward alignment.
   const forward = [elements[3], elements[7], elements[11]];
   const planes = [0, 1].flatMap(row => [-1, 1].map(sign =>
     forward.map((component, column) => component + sign * elements[column * 4 + row])));
   if (ground) planes.push([0, 1, 0]);
-  return bounds.filter(bound => intersectsArtwork(bound.corners, planes))
+  return bounds.filter(({ center, corners }) => {
+    // Portraits should not show a stray fragment whose main figure is
+    // outside the frame or behind Earth. The navigable sky keeps partials.
+    if (earthDisk) {
+      if (center[0] * earthDisk.x + center[1] * earthDisk.y + center[2] * earthDisk.z >= earthDisk.w) return false;
+      if (!planes.every(plane => dot(center, plane) > 0)) return false;
+    }
+    return intersectsArtwork(corners, planes);
+  })
     .map(({ item, center }) => ({ item, alignment: dot(center, forward) }))
     .sort((a, b) => Number(b.item.id === selected) - Number(a.item.id === selected) || b.alignment - a.alignment)
     .slice(0, limit).map(b => b.item);

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { adaptResolution, resolutionCeiling } from '../src/performance/adaptiveResolution.ts';
+import { adaptResolution, drawingDpr, resolutionCeiling } from '../src/performance/adaptiveResolution.ts';
 const ceiling = resolutionCeiling(916, 1201, 2, 2, 2_500_000);
 assert.ok(916 * 1201 * ceiling ** 2 <= 2_500_001);
 assert.equal(resolutionCeiling(390, 844, 1, 1.5, 1_500_000), 1);
@@ -16,4 +16,9 @@ state = adaptResolution(state, 60, 60, ceiling);
 assert.ok(state.dpr > 0.75, 'recover after sustained healthy rendering');
 assert.deepEqual(adaptResolution(state, NaN, 60, ceiling), state);
 assert.ok(adaptResolution(state, 60, 60, 0.6).dpr <= 0.6, 'resize respects new ceiling');
-console.log('Adaptive resolution: 8 checks passed');
+assert.equal(drawingDpr(.85, 1.5, true, false), 1, 'a resting portrait recovers from boot stalls');
+assert.equal(drawingDpr(.85, 1.5, false, false), .85, 'restore the interactive estimate');
+assert.equal(drawingDpr(.85, 1.5, true, true), .85, 'respect the battery profile');
+assert.equal(drawingDpr(.75, .65, true, false), .65, 'a large canvas keeps the pixel budget');
+assert.equal(drawingDpr(1.4, 1.5, true, false), 1.4, 'retain high-DPI detail');
+console.log('Adaptive resolution checks passed');

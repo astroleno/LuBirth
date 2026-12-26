@@ -5,6 +5,7 @@ const { chromium } = require('playwright-core');
 async function check(browser, mobile) {
   const viewport = mobile ? { width: 390, height: 844 } : { width: 1200, height: 700 };
   const page = await browser.newPage({ viewport, isMobile: mobile, hasTouch: mobile, reducedMotion: 'no-preference' });
+  await page.route('**/*.mp3*', route => route.abort());
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
   const press = name => page.getByRole('button', { name, exact: true }).first().click();
@@ -28,7 +29,8 @@ async function check(browser, mobile) {
   await page.clock.setFixedTime(new Date('2026-12-24T14:00:00Z'));
   await page.goto(process.argv[2] || 'http://localhost:4197/LuBirth/', { waitUntil: 'domcontentloaded' });
   await page.locator('[data-experience-root]:not([data-opening]):not([data-composing])').waitFor({ timeout: 90000 });
-  await measure('home', true, true);
+  // The home observer stays fixed while the stars and weather drift.
+  await measure('home', false, true);
   await press('填写时刻');
   await page.locator('input[type=date]').fill('2000-01-21');
   await page.locator('input[type=time]').fill('22:00');
@@ -72,6 +74,9 @@ async function check(browser, mobile) {
 
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH, args: ['--enable-unsafe-swiftshader', '--mute-audio'] });
-  try { await Promise.all([check(browser, false), check(browser, true)]); }
+  try {
+    await check(browser, false);
+    await check(browser, true);
+  }
   finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });
