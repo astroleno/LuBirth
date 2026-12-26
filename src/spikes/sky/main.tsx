@@ -246,11 +246,16 @@ export default function SkySpike({ observation, cultureVersion, onCultureChange,
   const moonMansion = useMemo(() => songBoundaries
     && reconstructedSongMansion(frame.observer.moon.directionEqj, frame.date, songBoundaries), [songBoundaries, frame]);
   const lastTransfer = useRef<ViewTransfer>();
+  const initialFov = useRef(orientation.fov);
   useEffect(() => {
     if (!entryTransfer || lastTransfer.current === entryTransfer || !observation || entryTransfer.observationKey !== observationKey(observation)) return;
     lastTransfer.current = entryTransfer;
     if (entryTransfer.reason === 'locate-target' && entryTransfer.targetId === 'body:moon') {
-      const fov = immersed || observation.source.kind === 'forecast' ? Math.min(view.current.fov, mobile ? 74 : 60) : view.current.fov;
+      // Zoom the whole sky so that even a narrow crescent is easy to find.
+      // The physical Moon always keeps its apparent angular diameter.
+      const fov = entryTransfer.framing === 'close' ? 25
+        : entryTransfer.framing === 'wide' ? NORTH_VIEW.fov
+        : immersed || observation.source.kind === 'forecast' ? Math.min(view.current.fov, mobile ? 74 : 60) : view.current.fov;
       const next = directionToSkyView(frame.apparentMoon.direction, fov);
       view.current = next; setOrientation(next);
     } else if (entryTransfer.reason === 'birth-point' && !initialState) {
@@ -444,10 +449,13 @@ export default function SkySpike({ observation, cultureVersion, onCultureChange,
     }
   }, [cultureVersion, version]);
   useEffect(() => {
+    // A temporary close-up should not replace the user's normal sky zoom.
+    const saved = entryTransfer?.framing === 'close' && orientation.fov === 25
+      ? { ...orientation, fov: initialFov.current } : orientation;
     onStateChange?.(demoOrigin
       ? { settings: { ...demoOrigin.settings, utc: settings.utc, place: settings.place }, orientation: demoOrigin.orientation, pane: null }
-      : { settings, orientation, pane });
-  }, [settings, orientation, pane, demoOrigin, onStateChange]);
+      : { settings, orientation: saved, pane });
+  }, [settings, orientation, pane, demoOrigin, onStateChange, entryTransfer]);
   const embeddedSection = chrome?.section;
   useLayoutEffect(() => {
     const controls = dock.current;

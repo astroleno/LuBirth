@@ -10,9 +10,10 @@ export function moonBearingText(moon: ObserverState['moon']) {
   if (azimuthDeg === null) return `真实月位 · ${moon.altitudeDeg > 0 ? '天顶' : '天底 · 地平线下'}`;
   const direction = compass[Math.round(azimuthDeg / 45) % 8];
   const azimuth = Math.round(azimuthDeg) % 360;
-  const { visibility } = apparentHorizonDisk(moon);
+  const { visibility, altitudeDeg } = apparentHorizonDisk(moon);
+  const elevation = Math.abs(altitudeDeg) < 1 ? altitudeDeg.toFixed(1) : Math.round(altitudeDeg);
   const horizon = { above: '', partial: '部分月面露出地平线', below: '地平线下' }[visibility];
-  return `真实月位 · ${direction} ${azimuth}°${horizon ? ` · ${horizon}` : ''}`;
+  return `真实月位 · ${direction} ${azimuth}° · 高度 ${elevation}°${horizon ? ` · ${horizon}` : ''}`;
 }
 
 /** Describe the local sky, even when the portrait Moon is composed above Earth. */

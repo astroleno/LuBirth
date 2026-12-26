@@ -10,15 +10,17 @@ assert.equal(edges.length, 2);
 const shell = readFileSync('src/scenes/simple/api/components/cloudShell.ts', 'utf8');
 const weather = shell.split('export const weatherGLSL')[1].split('`')[1];
 assert.ok(weather.includes('weatherUV'));
+const cloudColumn = shell.split('export const cloudShellFragment')[1].split('`')[1];
 const moonlight = shell.slice(shell.indexOf('float moonlightAt'), shell.indexOf('float shellDistance'));
+const ocean = readFileSync('src/scenes/simple/api/components/oceanReflection.ts', 'utf8').split('`')[1];
 const kernels = readFileSync('src/scenes/simple/api/components/earthSurfaceKernels.ts', 'utf8');
 const night = kernels.split('export const nightRadianceGLSL')[1].split('`')[1];
 
 (async () => {
-  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH, args: ['--enable-unsafe-swiftshader'] });
+  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH, executablePath: process.env.CHROMIUM_PATH, args: ['--enable-unsafe-swiftshader'] });
   try {
     const page = await browser.newPage();
-    const result = await page.evaluate(({ helpers, edges, weather, moonlight, night }) => {
+    const result = await page.evaluate(({ helpers, edges, weather, moonlight, night, ocean, cloudColumn }) => {
       const canvas = document.createElement('canvas');
       canvas.width = 360; canvas.height = 180;
       const gl = canvas.getContext('webgl2');
@@ -132,9 +134,87 @@ const night = kernels.split('export const nightRadianceGLSL')[1].split('`')[1];
         gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,pixel);
         return [...pixel];
       });
-      return { ...terrain, failures, lighting };
-    }, { helpers, edges, weather, moonlight, night });
+      // Sample the actual ocean function with a neutral slope atlas. The light
+      // and the eye are mirror images about the surface normal at the glint.
+      program = gl.createProgram();
+      compile(gl.VERTEX_SHADER, 'void main(){gl_Position=vec4(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.,0.,1.);}');
+      compile(gl.FRAGMENT_SHADER, `
+        #define texture2D texture
+        #define CLOUD_SAMPLES 4
+        #define varying uniform
+        uniform sampler2D cloudShadowMap;
+        const int enableCloudShadow = 1;
+        const float cloudShadowStrength = .4;
+        uniform vec3 source, eye;
+        uniform vec3 surface;
+        const vec2 vUv = vec2(.5);
+        const vec3 lightColor = vec3(1.);
+        const float shininess=80., broadShiny=18., specStrength=.8, broadStrength=.4, specFresnelK=1.8, sunI=2.45;
+        out vec4 color;
+        ${cloudColumn}
+        ${ocean}
+        void main() {
+          if (surface.z < 0.) {
+            float sunPath, viewPath, moonPath;
+            vec4 clouds = cloudColumn(vec3(0,0,1),eye,source,sunPath,viewPath,moonPath);
+            color = vec4(sunPath, viewPath, moonPath, clouds.a);
+            return;
+          }
+          color = vec4(oceanReflection(vec3(0,0,1),eye,source,eye.z,source.z,surface.x,surface.y,surface.z),1.);
+        }`);
+      gl.linkProgram(program);
+      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program));
+      gl.useProgram(program);
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4).fill(128));
+      const above = [.8, 0, .6], below = [0, 0, -1], mirror = [-.8, 0, .6];
+      function blue(sun, moon, exposure, water=1, shadow=1, view=mirror, moonPath=1) {
+        gl.uniform3fv(gl.getUniformLocation(program,'source'),sun);
+        gl.uniform3fv(gl.getUniformLocation(program,'eye'),view);
+        gl.uniform4f(gl.getUniformLocation(program,'moonHaze'),...moon,exposure);
+        gl.uniform3f(gl.getUniformLocation(program,'surface'),water,shadow,moonPath);
+        gl.drawArrays(gl.TRIANGLES,0,3);
+        const pixel = new Uint8Array(4);
+        gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,pixel);
+        if (gl.getError() !== gl.NO_ERROR) throw Error('Failed to evaluate ocean shader');
+        return pixel[2];
+      }
+      const sea = {
+        day: blue(above,above,0), dayMoon: blue(above,above,1), land: blue(above,above,1,0),
+        shade: blue(above,above,0,1,.2), off: blue(above,above,0,1,1,above),
+        full: blue(below,above,1), quarter: blue(below,above,.25), eclipsed: blue(below,above,0),
+        blocked: blue(below,above,1,1,1,mirror,0), hazy: blue(below,above,1,1,1,mirror,.5),
+        set: blue(below,below,1), nightLand: blue(below,above,1,0), nightOff: blue(below,above,1,1,1,above)
+      };
+      // Put a sharp bank on the Moon side of the mirror point, then on
+      // the observer side. A dark-looking cloud can still be optically thick.
+      gl.uniform3f(gl.getUniformLocation(program,'cloudField'), .003, 1.6, 0);
+      gl.uniform3f(gl.getUniformLocation(program,'vEast'), 1, 0, 0);
+      gl.uniform2f(gl.getUniformLocation(program,'vWeather'), .5, .5);
+      gl.activeTexture(gl.TEXTURE1);
+      gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
+      gl.uniform1i(gl.getUniformLocation(program,'cloudShadowMap'),1);
+      const paths = [[0,255],[255,0],[0,0]].map(row => {
+        gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,2,1,0,gl.RED,gl.UNSIGNED_BYTE,new Uint8Array(row));
+        blue(below,above,1,1,1,mirror,-1);
+        const pixel = new Uint8Array(4);
+        gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,pixel);
+        return [...pixel];
+      });
+      return { ...terrain, failures, lighting, sea, paths };
+    }, { helpers, edges, weather, moonlight, night, ocean, cloudColumn });
     console.log(result);
+    const { sea, paths: [incoming, foreground, clear] } = result;
+    assert.deepEqual(clear.slice(0,3), [255,255,255]);
+    assert.ok(incoming[1] === 255 && incoming[2] < 120, 'moonward cloud only blocks incoming light');
+    assert.ok(foreground[1] < 120 && foreground[2] === 255, 'foreground cloud only blocks the view');
+    assert.deepEqual([sea.land, sea.nightLand, sea.eclipsed, sea.set], [0,0,0,0]);
+    assert.equal(sea.blocked, 0, 'opaque clouds block moonlight');
+    assert.ok(Math.abs(2 * sea.hazy - sea.full) <= 1, 'halve the reflection, not the surface roughness');
+    assert.equal(sea.day, sea.dayMoon, 'no moon path in daylight');
+    assert.ok(sea.day > sea.off && sea.day > sea.shade && sea.day < 255, 'solar reflection, clouds and rolloff');
+    assert.ok(sea.full > sea.quarter && sea.quarter > sea.nightOff && sea.full < sea.day, 'lunar reflection');
     assert.deepEqual(result.lighting[0].slice(0,3), [255,0,0], 'Moon overhead, below horizon, dark atlas');
     assert.deepEqual(result.lighting[1].slice(0,3), [0,0,0], 'Moon fully eclipsed');
     assert.ok(Math.abs(result.lighting[0][3] - 127.5) < 1, 'retain brighter city signal');

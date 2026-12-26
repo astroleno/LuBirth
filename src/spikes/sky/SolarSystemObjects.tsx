@@ -9,7 +9,7 @@ import { projectLunarShadow } from '../../astro/lunarShadow';
 import { projectLunarSurface } from '../../astro/lunarOrientation';
 import { assetUrl } from '../../utils/assetUrl';
 import type { ScreenRect } from './skyLabelLayout';
-import type { SkyLight } from './skyLight';
+import { moonlitHaze, type SkyLight } from './skyLight';
 
 export function SolarSystemObjects({ frame, placement, ground, portraitSize = 1, light }: {
   frame: SkyFrame; placement: MoonPlacement; ground: boolean; portraitSize?: number; light: SkyLight;
@@ -33,7 +33,9 @@ export function SolarSystemObjects({ frame, placement, ground, portraitSize = 1,
   }, [invalidate]);
   const { observer, celestial, apparentMoon, apparentSun } = frame;
   const skyAtmosphere = useMemo(() => ({ sunDirection: observer.sun.direction, apparentSunDirection: apparentSun.direction,
-    light, ground }), [observer.sun.direction, apparentSun.direction, light, ground]);
+    moonDirection: apparentMoon.direction,
+    nightHaze: moonlitHaze(apparentMoon.altitudeDeg, observer.phaseFraction, frame.earthShadow),
+    light, ground }), [observer.sun.direction, apparentSun.direction, apparentMoon, observer.phaseFraction, frame.earthShadow, light, ground]);
   const portrait = placement === 'portrait';
   const moonFrame = portrait ? observer.eqjToMoonPortrait : observer.eqjToSky;
   const earthShadow = useMemo(() => projectLunarShadow(frame.earthShadow, moonFrame), [frame.earthShadow, moonFrame]);

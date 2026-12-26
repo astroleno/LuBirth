@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
 import { weatherGLSL, cloudShellFragment, type CloudShell } from './cloudShell';
 import { createCloudRelief } from './cloudRelief';
+import { oceanReflectionGLSL } from './oceanReflection';
 import { nightRadianceGLSL } from './earthSurfaceKernels';
 import { useEarthSurfaceCache } from './useEarthSurfaceCache';
 import { logger } from '../../../../utils/logger';
@@ -589,6 +590,7 @@ export function Earth({
         
         ${cloudShellFragment}
         ${nightRadianceGLSL}
+        ${oceanReflectionGLSL}
 
         void main(){
           // 基础法线
@@ -669,14 +671,15 @@ export function Earth({
           // 组合阴影效果：相乘模式，两种阴影可以同时存在
           float terrainShadow = mix(clamp(aoShadow * directionalShadow, 0.0, 1.0), 1.0, water);
           float cloudShadow = 1.0;
-          float nightTransmission = 1.0;
+          float viewTransmission = 1.0;
+          float moonTransmission = 1.0;
           #ifdef CLOUD_SAMPLES
-            vec4 clouds = cloudColumn(radialNormal, viewDir, sunDir, cloudShadow, nightTransmission);
+            vec4 clouds = cloudColumn(radialNormal, viewDir, sunDir, cloudShadow, viewTransmission, moonTransmission);
           #else
             if (enableCloudShadow == 1) {
               float coverage = texture2D(cloudShadowMap, vUv).r;
               cloudShadow -= cloudShadowStrength * coverage;
-              nightTransmission = 1.0 - .85 * smoothstep(.025, .58, coverage);
+              viewTransmission = 1.0 - .85 * smoothstep(.025, .58, coverage);
             }
           #endif
           float sunHeight = dot(radialNormal, sunDir);
@@ -738,10 +741,11 @@ export function Earth({
             float lightSignal = smoothstep(.0026, .011, radiance) * pow(max(radiance, .001), nightGamma);
             float emitted = lightSignal * nightW * nightBoost * cityNight;
             float range = 1.0 - smoothstep(.0, .31, viewCosine);
-            float core = 1.0 - exp(-1.38 * emitted);
+            float core = 1.0 - exp(-1.30 * emitted);
             vec3 cityTint = mix(vec3(1.0, .365, .083), vec3(1.0, .825, .52), smoothstep(.16, 2.92, emitted));
             vec3 extinction = mix(vec3(1.0), vec3(.75, .61, .46), range);
-            nightCol = cityTint * core * nightTransmission * extinction;
+            // Limit broad coastal spill without removing offshore points entirely.
+            nightCol = cityTint * core * viewTransmission * extinction * (1. - .55 * water);
 
             if (nightGlowBlur > 0.0 && nightGlowOpacity > 0.0) {
               float glowLuma = surfaceCacheReady ? texture2D(surfaceCache, vUv).r : 0.0;
@@ -755,9 +759,9 @@ export function Earth({
               float glow = pow(max(glowLuma - .0015, 0.), .75) / (1. + 2.6 * glowLuma);
               float nightGlowW = pow(1.0 - f, max(nightFalloff * .30, .20));
               // A small fraction of the glow can scatter through cloud cover.
-              float glowTransmission = mix(.20, 1.0, nightTransmission);
+              float glowTransmission = mix(.20, 1.0, viewTransmission);
               nightGlowCol = vec3(1.0, .39, .105) * glow * nightGlowW * nightBoost
-                * nightGlowOpacity * cityNight * .82 * glowTransmission * extinction;
+                * nightGlowOpacity * cityNight * .74 * glowTransmission * extinction * (1. - .40 * water);
             }
 
             // 应用夜半球整体明度控制
@@ -778,7 +782,7 @@ export function Earth({
             // reflected light follows lunar elevation, phase and Earth's shadow.
             float surfaceLight = 1.0;
             #ifdef CLOUD_SAMPLES
-              surfaceLight = mix(.26, 1.0, moonlightAt(radialNormal));
+              surfaceLight = mix(.26, 1.0, moonlightAt(radialNormal) * moonTransmission);
             #endif
             nightAlbedo /= 1.0 + 1.9 * surfaceLuma;
             nightEarthCol = nightAlbedo * nightEarthMapIntensity * moonTint * nightEarthW * surfaceLight;
@@ -787,38 +791,9 @@ export function Earth({
             nightEarthCol += vec3(.002, .005, .012) * nightEarthW * nightEarthMapIntensity;
           }
           
-          // Low-frequency roughness modulates sky reflection across large
-          // stretches of open water. Sample in geographic space, not cloud UV.
-          float seaRoughness = 0.;
-          #ifdef CLOUD_SAMPLES
-            seaRoughness = texture2D(cloudRelief, vUv * vec2(8., 4.), 1.).r - .5;
-          #endif
-          // 日侧高光（仅日面，受specMap影响）
-          vec3 specCol = vec3(0.0);
-          if (waterLight > 0.0 && water > .001) {
-            vec3 reflectedSun = reflect(-sunDir, radialNormal);
-            float alignedReflection = max(dot(reflectedSun, viewDir), 0.0);
-            float s1 = pow(alignedReflection, shininess);
-            float s2 = pow(alignedReflection, broadShiny);
-            float specLight = sunI * shadowMask * cloudShadow * smoothstep(0.0, 0.06, sunHeight);
-            
-            // 菲涅尔效果：高光随观察角增强
-            float fresnel = 1.0;
-            if (specFresnelK > 0.0) {
-              // Water retains a small reflection face-on; grazing angles reflect more sky/sun.
-              fresnel = 0.10 + 0.90 * pow(1.0 - viewCosine, specFresnelK);
-            }
-            
-            float glint = (s1 * specStrength + s2 * broadStrength) * specLight * fresnel;
-            glint *= 1.0 - seaRoughness * .62;
-            specCol = lightColor * water * glint / (1.0 + .65 * glint);
-            float skyReflection = .23 + .77 * pow(1. - viewCosine, 1.85);
-            skyReflection *= max(.42, 1.0 + 1.36 * seaRoughness);
-            float reflectedSkySun = .75 + .25 * alignedReflection * alignedReflection;
-            specCol += vec3(.14, .26, .39) * water * skyReflection * reflectedSkySun
-              * sqrt(waterLight) * mix(.53, 1.0, cloudShadow);
-          }
-          
+          vec3 specCol = oceanReflection(radialNormal, viewDir, sunDir, viewCosine,
+            sunHeight, water, shadowMask * cloudShadow, moonTransmission);
+
           // 在终止线附近做少量亮度提拉，便于手动调节"太暗"情况
           vec3 liftCol = vec3(lift) * rim;
           
@@ -850,11 +825,15 @@ export function Earth({
           vec3 rimTint = mix(outerColor, innerColor, innerRim);
           vec3 rimColor = rimTint * rimEffect;
           
-          vec3 finalColor = dayCol + nightEarthCol + liftCol + specCol + tintCol;
+          vec3 finalColor = dayCol + nightEarthCol + liftCol + tintCol;
           #ifdef CLOUD_SAMPLES
-            finalColor = finalColor * (1.0 - clouds.a) + clouds.rgb;
+            // Keep the artistic haze on the diffuse surface. A glint goes through
+            // the actual cloud column once, just like the city lights.
+            finalColor = finalColor * (1.0 - clouds.a) + clouds.rgb + specCol * viewTransmission;
             rimColor *= 1.0 - 0.44 * smoothstep(0.0, 0.8, ndl);
             rimColor *= 1.0 - 0.45 * clouds.a;
+          #else
+            finalColor += specCol;
           #endif
           // Haze grows with the air column but remains bounded at the curved limb.
           float slant = .15 / (viewCosine + sqrt(viewCosine * viewCosine + .0225));

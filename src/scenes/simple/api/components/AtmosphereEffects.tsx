@@ -172,7 +172,7 @@ export function AtmosphereEffects({
           // Ease the peak within the twilight lobe, preserving its shoulders.
           float duskGain = dusk * (1.0 - .13 * dusk);
           float baseIntensity = intensity * dayNightFactor
-            * (mix(.94, 1.14, litAir) + duskGain);
+            * (mix(.94, 1.08, litAir) + duskGain);
           float edgeEffect = pow(vFresnel, 1.0 / max(.1, fresnelPower));
 
           // 近似光学路径长度（主层），用于更自然扩散
@@ -207,7 +207,7 @@ export function AtmosphereEffects({
             float Hrad = max(scaleHeight * earthRadius, 1e-5);
             float hClose = max(b - innerRadius, 0.0);
             // Extend the existing falloff on the night side, keeping its peak at the limb.
-            float wScale = exp(-hClose / (Hrad * (mix(1.04, 1.20, litAir) + .92 * dusk)));
+            float wScale = exp(-hClose / (Hrad * (mix(1.04, 1.31, litAir) + .92 * dusk)));
             // 在外半径附近再给一个很小的物理域软带，避免边界小残留
             float edgeSoft = Hrad * 2.0;
             float wEdge = smoothstep(0.0, edgeSoft, outerRadius - b);
@@ -380,7 +380,7 @@ export function AtmosphereEffects({
           if (scaleHeight > 0.0) {
             float Hrad = max(scaleHeight * earthRadius, 1e-5);
             float hClose = max(b - innerRadius, 0.0);
-            float wScale = exp(-hClose / Hrad);
+            float wScale = exp(-hClose / (Hrad * (1. + .20 * dusk)));
             float edgeSoft = Hrad * 2.0;
             float wEdge = smoothstep(0.0, edgeSoft, Ro - b);
             finalIntensity *= (wScale * wEdge);
@@ -399,11 +399,11 @@ export function AtmosphereEffects({
           float dense = exp(-height * 2.3);
           // Give warm light a longer, quiet tail on the sunset side.
           float warmDusk = smoothstep(-.224, -.068, ndl) * (1.0 - smoothstep(.025, .21, ndl));
-          float warmBand = warmDusk * exp(-height * 3.05);
-          float amber = smoothstep(.0, .085, height) * exp(-height * 1.65);
+          float warmBand = warmDusk * exp(-height * 2.35);
+          float amber = smoothstep(.0, .063, height) * exp(-height * 1.45);
           vec3 warmTint = mix(vec3(1.50, .68, .20), vec3(1.72, 1.05, .45), amber);
           vec3 tint = mix(limbTint(color, .46 + .48 * dense), warmTint, warmBand);
-          vec3 finalColor = tint * finalIntensity * (1.24 + .48 * dense + .58 * warmBand);
+          vec3 finalColor = tint * finalIntensity * (1.24 + .42 * dense + .48 * warmBand);
           #ifdef CLOUD_LIMB
             finalColor = cloudLimb(rd, b / earthRadius, finalColor);
           #endif

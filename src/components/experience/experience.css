@@ -298,21 +298,40 @@
 }
 
 /* Keep local-time controls clear of the Moon and the horizon. */
+.experience-world canvas[data-moment-hit] { cursor: pointer; }
 .current-moment p:first-child { display: flex; align-items: center; }
+.experience-app[data-view=earth] .current-moment p:first-child { margin-bottom: 0; }
+.current-moment::before {
+  content: ""; position: absolute; inset: -52px -80px -56px -72px;
+  background: radial-gradient(ellipse at 36% 62%, #010815aa, #01081566 40%, transparent 72%);
+  z-index: -1; pointer-events: none;
+}
+.current-moment .immersion-hint { display: none; }
+.experience-app[data-first-intro][data-reveal=intro] .immersion-hint {
+  display: block; margin-top: 5px; color: #ccd7e4; font-size: 12px;
+}
 .current-moment button.current-locate {
   display: inline-grid; place-items: center; width: 44px; height: 44px;
   margin: -7px 0 0 1px; color: #f3ddb5; filter: drop-shadow(0 1px 3px #020711);
 }
 .current-moment button.current-phase {
-  display: flex; align-items: center; gap: 6px; min-height: 44px; margin: -2px 0 -10px;
-  color: inherit; font: inherit; text-shadow: inherit;
+  display: flex; align-items: center; gap: 6px; min-height: 44px; margin: 0 0 -10px;
+  padding: 0 0 8px; text-align: left; color: inherit; font: inherit; font-size: 13px;
+  font-variant-numeric: tabular-nums; text-shadow: inherit;
+}
+.current-moment button.current-phase[aria-expanded=true] { margin-bottom: 0; }
+@media (max-width: 360px) {
+  .current-moment button.current-phase { gap: 4px; font-size: 12px; }
 }
 .current-phase svg { flex: none; }
-.current-phase[aria-expanded=true] svg { transform: rotate(180deg); }
+.current-phase[aria-expanded=true] svg:last-child { transform: rotate(180deg); }
 .current-moment button:is(.current-locate,.current-phase):is(:hover,:focus-visible) { color: white; }
 .current-locate:disabled { opacity: .5; }
 .current-moment p[role=status] { color: #f3ddb5; }
-.current-moon { color: #d1ddee; margin-top: 3px; }
+.current-moon { color: #d1ddee; font-size: 13px; }
+.current-details { display: flex; gap: 16px; align-items: center; }
+.current-details button { font: inherit; text-shadow: inherit; color: #ffe1aa; margin-bottom: -8px; }
+.current-details button:is(:hover,:focus-visible) { color: white; text-decoration: underline; text-underline-offset: 4px; }
 .experience-app[data-immersed]:not([data-reveal=moment]) .current-moon { display: none; }
 .experience-app[data-immersed] .current-moment { bottom: max(6svh,env(safe-area-inset-bottom)); }
 @media (prefers-reduced-motion:no-preference) {

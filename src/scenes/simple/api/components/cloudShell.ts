@@ -79,9 +79,10 @@ export const cloudShellFragment = /* glsl */ `
     return sqrt(texture2D(cloudShadowMap, uv, lodBias).r);
   }
 
-  vec4 cloudColumn(vec3 n, vec3 view, vec3 sun, out float shadow, out float nightTransmission) {
+  vec4 cloudColumn(vec3 n, vec3 view, vec3 sun, out float shadow, out float viewTransmission, out float moonTransmission) {
     shadow = 1.0;
-    nightTransmission = 1.0;
+    viewTransmission = 1.0;
+    moonTransmission = 1.0;
     if (cloudField.y <= 0.0) return vec4(0.0);
     float latitudeScale = max(length(vEast), 0.04);
     vec3 east = vEast / latitudeScale;
@@ -98,12 +99,26 @@ export const cloudShellFragment = /* glsl */ `
     float sunCosine = sqrt(max(nl, 0.0) * max(nl, 0.0) + 0.0100);
     float grazing = 1.0 - smoothstep(0.08, 0.51, nv);
     float lodBias = mix(-.28, .80, grazing);
-    vec2 shadowUv = base + toSun * shellDistance(sunCosine, top * 0.60);
-    float groundCover = coverage(shadowUv, .12);
+    // Once the Sun is below the cloud deck, reuse its shadow lookup
+    // for the path from the surface to the Moon. The view ray is separate.
+    float moonCosine = dot(n, moonHaze.xyz);
+    float lunarWeight = (1. - smoothstep(-.12, -.04, nl)) * smoothstep(.017, .16, moonCosine);
+    vec2 tangentMoon = vec2(dot(moonHaze.xyz, east), dot(moonHaze.xyz, north));
+    vec2 lightOffset = toSun * shellDistance(sunCosine, top * .60);
+    if (lunarWeight > 0.) {
+      vec2 moonOffset = tangentMoon * scale * shellDistance(moonCosine, top * .60);
+      lightOffset = mix(lightOffset, moonOffset, lunarWeight);
+    }
+    float groundCover = coverage(base + lightOffset, .12);
     if (enableCloudShadow == 1) {
       float shadowMass = smoothstep(.14, .81, groundCover);
       float opticalDepth = min(cloudField.y, 1.75) * shadowMass * (0.79 + .45 * (1.0 - sunCosine));
       shadow = 1.0 - cloudShadowStrength * (1.0 - exp(-opticalDepth)) * smoothstep(0.0, .09, nl);
+      // Grazing moonlight crosses a longer section of the cloud bank.
+      if (lunarWeight > 0.) {
+        float depth = cloudField.y * shadowMass / max(.28, moonCosine);
+        moonTransmission = mix(1., exp(-depth), lunarWeight * min(1., 2. * cloudShadowStrength));
+      }
     }
 
     // Use the same moving weather at two scales to separate structure from
@@ -153,7 +168,7 @@ export const cloudShellFragment = /* glsl */ `
     float opticalPath = min(3.2, reach / top);
     float forwardScatter = pow(max(0.0, -dot(view, sun)), 3.0);
     float moon = moonlightAt(n) * (1.0 - smoothstep(-0.22, 0.0, nl));
-    float moonSlope = dot(slope, vec2(dot(moonHaze.xyz, east), dot(moonHaze.xyz, north)));
+    float moonSlope = dot(slope, tangentMoon);
     float moonFace = clamp(.63 + .94 * moonSlope + .21 * cell.x, .18, .98);
     float sunlitCloud = smoothstep(.04, .25, nl);
     vec3 ambientCloud = mix(vec3(.024, .033, .049), vec3(.086, .113, .154), sunlitCloud);
@@ -209,7 +224,7 @@ export const cloudShellFragment = /* glsl */ `
     }
     float haze = mix(0.34, 1.0, smoothstep(0.018, 0.32, nv))
       * mix(.36 + .30 * moon, 0.98, smoothstep(-0.10, 0.04, nl));
-    nightTransmission = 1.0 - opacity;
+    viewTransmission = 1.0 - opacity;
     return vec4(radiance, opacity) * haze;
   }
 #endif

@@ -8,9 +8,9 @@ import { MoonGlyph } from './MoonGlyph';
 
 export type CaptionMode = 'open' | 'quiet';
 
-export default function MomentCaption({ observation, celestial, observer, mode, onChange, onSky, onCompare, onReturn, lastComparison, onRevisit }: {
+export default function MomentCaption({ observation, celestial, observer, portrait, mode, onChange, onSky, onCompare, onReturn, lastComparison, onRevisit }: {
   observation: Observation; celestial: CelestialState; observer: ObserverState;
-  mode: CaptionMode; onChange: (mode: CaptionMode) => void;
+  portrait: boolean; mode: CaptionMode; onChange: (mode: CaptionMode) => void;
   lastComparison?: Observation; onRevisit: (moment: Observation) => void;
   onSky: () => void; onCompare: () => void; onReturn: () => void;
 }) {
@@ -42,13 +42,13 @@ export default function MomentCaption({ observation, celestial, observer, mode, 
         {history && observation.observer.precision === 'representative' ? place.replace(/代表点$/, '') : place}
         <span> · {observation.clock}{estimated && ' 演示'}</span>
         {!history && <span> · {name}{forecast && ' · 推算'}</span>}
-        {belowHorizon && <span>（地平线下）</span>}
+        {belowHorizon && <span>（当地地平线下）</span>}
       </button>
       {more && <div className="moment-facts">
         {lunar && <button type="button" className="moment-calendar" onClick={() => setTraditional(value => !value)}>
           {traditional ? civil : lunarDateLabel(lunar)} ⇄
         </button>}
-        <p>{history && name + ' · '}{day}，{position}。</p>
+        <p>{history && name + ' · '}{day}，{position}。{belowHorizon && portrait && '合影展示这一刻的月相。'}</p>
         {name !== light && <p>{light}</p>}
         {history && <p>{place} · {observation.timeSelection.label}</p>}
         {!history && !forecast && lastComparison && <button onClick={onCompare}>相近月相</button>}

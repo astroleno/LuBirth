@@ -70,7 +70,8 @@ async function test(browser, mode) {
     assert.equal(e.moonFrameKey, e.observerKey);
     assert.ok(Math.abs(framing.earthCenterNdc[0]) < .002 && Math.abs(framing.moonNdc[0]) < .002);
     assert.ok(e.markerNdc && Math.abs(e.markerNdc[0]) < .002 && e.markerNdc[1] > -.9 && e.markerNdc[1] < .1);
-    assert.ok(Math.abs((1 + e.moonSunDirectionView[2]) / 2 - e.phaseFraction) < .00001);
+    assert.ok(Math.abs((1 + e.moonSunDirectionView[2]) / 2 - e.phaseFraction) < .00001,
+      'portrait lighting ' + e.moonSunDirectionView + ' for fraction ' + e.phaseFraction);
     const text = await page.locator('.current-moment').innerText();
     assert.ok(text.includes(local ? '06:20' : '18:20'), text);
     assert.ok(text.includes(mode === 'hangzhou' ? '杭州附近' : local ? '当前位置' : '上海'), text);
@@ -151,12 +152,63 @@ async function test(browser, mode) {
       await verify(true);
       assert.equal(await page.evaluate(() => window.locateCalls), 1);
     }
+    if (mode === 'hangzhou') {
+      await page.locator('.current-phase').click();
+      await press('查看真实月位');
+      const aimed = fov => page.waitForFunction(angle => {
+        const sky = window.getLuBirthSkySpatialState?.();
+        return sky?.skyReady && sky.cameraFov === angle && sky.moonNdc && Math.hypot(...sky.moonNdc.slice(0, 2)) < .002;
+      }, fov);
+      await aimed(25);
+      const close = await page.evaluate(() => getLuBirthSkySpatialState());
+      assert.equal(close.placement, 'physical');
+      assert.match(await page.locator('.experience-moon-bearing').innerText(), /高度 \d+°/);
+      // Sample the unlit portion and nearby sky at equal altitude in the
+      // known dusk crescent. The Moon can mask stars but not foreground air.
+      const pixels = await page.screenshot({ clip: { x: width/2 - 16, y: height/2 - 4, width: 32, height: 8 } });
+      const [dark, air] = await page.evaluate(async bytes => {
+        const image = await createImageBitmap(new Blob([new Uint8Array(bytes)], { type: 'image/png' }));
+        const ctx = new OffscreenCanvas(32,8).getContext('2d');
+        ctx.drawImage(image,0,0);
+        return [16,3].map(x => ctx.getImageData(x,2,1,1).data[2]);
+      }, Array.from(pixels));
+      assert.ok(air > 40 && dark >= air - 2, 'dark face must not cut a hole in the twilight sky');
+      await press('看周围星空');
+      await aimed(85);
+      const wideSky = await page.evaluate(() => getLuBirthSkySpatialState());
+      assert.equal(wideSky.moonAngularRadius, close.moonAngularRadius);
+      assert.deepEqual(wideSky.moonDirection, close.moonDirection);
+      await press('对准月亮');
+      await aimed(25);
+      await press('地月');
+      await page.locator('.current-phase').waitFor();
+      await verify(false);
+      await press('观天');
+      await aimed(85);
+    }
     if (motion) {
       const phase = page.locator('.current-phase');
       assert.equal(await phase.getAttribute('aria-expanded'), 'false');
       const homeMoon = await page.evaluate(() => getLuBirthPerformance().framing.moonNdc);
       const cx = (1 + homeMoon[0]) * width / 2, cy = (1 - homeMoon[1]) * height / 2;
-      if (wide) await page.mouse.click(cx, cy); else await page.touchscreen.tap(cx, cy);
+      assert.ok((await phase.boundingBox()).height >= 44);
+      if (wide) {
+        const settle = () => page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+        await page.mouse.move(cx, cy);
+        await page.locator('canvas[data-moment-hit]').waitFor();
+        await page.mouse.down();
+        await page.mouse.move(cx + 22, cy + 4, { steps: 3 });
+        await page.mouse.move(cx, cy);
+        await page.mouse.up();
+        await settle();
+        assert.equal(await phase.getAttribute('aria-expanded'), 'false', 'out-and-back drag');
+        await page.mouse.down();
+        await page.waitForTimeout(850);
+        await page.mouse.up();
+        await settle();
+        assert.equal(await phase.getAttribute('aria-expanded'), 'false', 'long press');
+        await page.mouse.click(cx, cy);
+      } else await page.touchscreen.tap(cx, cy);
       await page.locator('.current-phase[aria-expanded=true]').waitFor();
       assert.match(await page.locator('.current-moon').innerText(), /受光 21%/);
       await page.waitForTimeout(400);
@@ -180,6 +232,20 @@ async function test(browser, mode) {
       await page.waitForTimeout(900);
       await shot('moon-facts');
       await page.keyboard.press('Escape');
+      await verify(true);
+      if (await phase.getAttribute('aria-expanded') !== 'true') await phase.click();
+      assert.match(await page.locator('.current-moon').innerText(), /当地月亮在地平线下，合影展示此刻月相/);
+      await press('查看真实月位');
+      await page.waitForFunction(() => window.getLuBirthSkySpatialState?.().skyReady);
+      const sky = await page.evaluate(() => getLuBirthSkySpatialState());
+      assert.equal(sky.placement, 'physical');
+      assert.equal(+new Date(sky.utc), +new Date(instant));
+      await page.getByText(/查看地平线下的天空/).first().waitFor();
+      assert.match(await page.locator('.experience-moon-bearing').innerText(), /高度 -.*地平线下/);
+      await shot('real-moon');
+      await press('地月');
+      await page.locator('[data-view=earth]:not([data-composing]) .current-phase').waitFor();
+      await page.waitForFunction(() => window.getLuBirthSpatialState?.().earthReady);
       await verify(true);
     }
     assert.ok(!requests.some(s => /40\.71|-74\.00|-74\.01|30\.28|120\.15/.test(s)), 'coordinates in network request');

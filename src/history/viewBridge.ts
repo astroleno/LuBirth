@@ -5,6 +5,7 @@ export type ViewTransfer = {
   observationKey: string;
   reason: 'navigation' | 'birth-point' | 'locate-target';
   targetId?: string;
+  framing?: 'close' | 'wide';
 };
 export function observationKey(observation: Observation) {
   return `${observation.utc}/${observation.observer.latitude}/${observation.observer.longitude}`;

@@ -43,20 +43,7 @@ export function MilkyWay({ frame, ground, daylight, strength, atmosphere, physic
       void main(){
         bool belowGround=ground>.5 && skyRay.y<0.;
         if(belowGround && skyRay.y<-SKY_HAZE_WIDTH) discard;
-        vec3 color=skyAtmosphereColor(skyRay,sunDirection,apparentSunDirection,skyAmounts,ground);
-        if (ground > .5 && skyAmounts.x < 1.) {
-          float low = 1. - smoothstep(0., .60, skyRay.y);
-          float rim = 1. - smoothstep(0., .13, skyRay.y);
-          vec3 air = vec3(.006,.016,.040) + low * vec3(.014,.037,.073) + rim * vec3(.020,.031,.045);
-          air += nightHaze * (1. + low) * vec3(.022,.040,.062);
-          if (moonDirection.w * nightHaze > 0. && !belowGround) {
-            vec3 offset = normalize(skyRay) - moonDirection.xyz;
-            float angle2 = dot(offset, offset);
-            float scatter = .15 / (1. + 5500. * angle2) + .044 / (1. + 92. * angle2);
-            air += nightHaze * scatter * vec3(.88, .93, 1.);
-          }
-          color += air * (1. - skyAmounts.x) * smoothstep(-SKY_HAZE_WIDTH, 0., skyRay.y);
-        }
+        vec3 color=skyForeground(skyRay,sunDirection,apparentSunDirection,skyAmounts,ground,moonDirection,nightHaze);
         if(brightness>0. && !belowGround) {
           float fade=ground>.5 ? smoothstep(0.,.10,skyRay.y) : 1.;
           color+=texture2D(map,skyUV).rgb*vec3(.18,.24,.33)*brightness*fade;

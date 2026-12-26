@@ -3,9 +3,11 @@ import type { Observation } from '../../history/observation';
 import type { observationStory } from '../../astro/observationStory';
 import { canLocate, locateCurrent } from '../../history/currentLocation';
 import { journeyStore } from '../../history/journeyStore';
+import { MoonGlyph } from './MoonGlyph';
 import { formatCivilDate } from '../../utils/formatCivilDate';
 
-export function CurrentMoment({ observation, story, immersed, expanded, onToggle, hold }: {
+export function CurrentMoment({ observation, story, immersed, expanded, portrait, onLocateMoon, onToggle, hold }: {
+  portrait: boolean; onLocateMoon: () => void;
   expanded: boolean; onToggle: () => void;
   observation: Observation; story: ReturnType<typeof observationStory>; immersed: boolean; hold: () => void;
 }) {
@@ -45,12 +47,22 @@ export function CurrentMoment({ observation, story, immersed, expanded, onToggle
     </p>
     {immersed ? <p>{date}</p> : <button type="button" className="current-phase" onClick={onToggle}
       aria-expanded={expanded} title={expanded ? '收起月相详情' : '查看月相详情'}>
-      {date}
+      <MoonGlyph phase={story.phase} size={19} />
+      <span>{date}</span>
       <svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" aria-hidden="true">
         <path d="M2 8L6 4L10 8" />
       </svg>
     </button>}
-    {(immersed || expanded) && <p className="current-moon">{story.position}{story.light !== story.name && ' · ' + story.light}</p>}
+    {(immersed || expanded) && <div className="current-moon">
+      <div>当地{story.position}{portrait && story.belowHorizon && '，合影展示此刻月相'}</div>
+      <div className="current-details">
+        {story.light !== story.name && <span>{story.light}</span>}
+        {!immersed && <button type="button" onClick={onLocateMoon}>
+          查看真实月位 <span aria-hidden="true">↗</span>
+        </button>}
+      </div>
+    </div>}
+    {immersed && <small className="immersion-hint">轻点月亮看月况，轻点空白唤回操作</small>}
     {!immersed && status !== 'idle' && <p role="status">{status === 'locating'
       ? '正在获取当前位置…' : '暂时无法定位，仍显示' + observation.observer.name + '。'}</p>}
   </div>;

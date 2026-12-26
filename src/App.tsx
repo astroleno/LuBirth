@@ -191,9 +191,15 @@ export default function App() {
     setPanel(null); setView('sky');
   }, [view, earthHidden, state.current, forecast, observer]);
   const locateMoon = React.useCallback(() => {
+    setSkyImmersed(earthHidden);
     setSkyMoon('physical');
-    setTransfer(createViewTransfer(state.current, 'locate-target', 'body:moon')); setPanel(null); setView('sky');
-  }, [state.current]);
+    const target = createViewTransfer(state.current, 'locate-target', 'body:moon');
+    if (state.current.source.kind === 'example' && apparentHorizonDisk(observer.moon).visibility !== 'below') {
+      target.framing = 'close';
+    }
+    setTransfer(target);
+    setPanel(null); setView('sky');
+  }, [earthHidden, state.current, observer]);
   const showEarth = React.useCallback(() => {
     if (view === 'earth') return;
     journeyStore.setMoonPlacement('portrait');
@@ -329,7 +335,7 @@ export default function App() {
       </header>
       {hasMoment && <React.Suspense fallback={null}>
         <MomentCaption key={observer.key} observation={state.current} celestial={celestial} observer={observer}
-          mode={caption} lastComparison={lastComparison} onRevisit={enterComparison} onChange={setCaption} onSky={enterSky} onCompare={showPairing} onReturn={returnToPersonal} />
+          portrait={state.moonPlacement === 'portrait'} mode={caption} lastComparison={lastComparison} onRevisit={enterComparison} onChange={setCaption} onSky={enterSky} onCompare={showPairing} onReturn={returnToPersonal} />
       </React.Suspense>}
       {almanac && <React.Suspense fallback={null}>
         <SkyAlmanac origin={state.current} birth={state.birth} anchor={birthSky} current={observation} observer={observer}
@@ -337,13 +343,18 @@ export default function App() {
           onLocate={() => setTransfer(createViewTransfer(observation, 'locate-target', 'body:moon'))} />
       </React.Suspense>}
       {showMoment && nowStory && <CurrentMoment observation={state.current} story={nowStory} immersed={immersed}
+        portrait={state.moonPlacement === 'portrait'} onLocateMoon={locateMoon}
         expanded={nowExpanded} onToggle={toggleMoment} hold={hold} />}
       {!panel && !immersed && view === 'sky' && <div className="experience-observation" data-sky-obstruction>
         <p>{state.current.source.kind === 'example' ? '此刻 · ' + state.current.observer.name : state.current.source.label}</p>
         <p>{formatCivilDate(state.current.civilDate)} · {state.current.clock.slice(0,5)}{state.current.source.kind !== 'example'
           && ' · ' + observerPlaceLabel(state.current.observer)}</p>
-        {view === 'sky' && skyPlacement === 'portrait' && <small className="experience-moon-bearing">
+        {(skyPlacement === 'portrait' || transfer?.targetId === 'body:moon') && <small className="experience-moon-bearing">
           {moonBearingText(observer.moon)}</small>}
+        {skyPlacement === 'physical' && transfer?.framing && <button type="button"
+          onClick={() => setTransfer({ ...transfer, framing: transfer.framing === 'close' ? 'wide' : 'close' })}>
+          {transfer.framing === 'close' ? '看周围星空' : '对准月亮'}
+        </button>}
         {scope !== 'personal' && <>{!forecast && <small>{state.current.timeSelection.origin === 'event-default-20' ? '默认当地 20:00 演示' : '所选当地时刻演示'}</small>}
           <button onClick={returnToPersonal}>{state.birth ? '回到我的出生时刻' : '回到此前天空'} ↗</button></>}
       </div>}

@@ -29,7 +29,7 @@ export function lunarExposure(illuminated: number, shadow?: { offset: Vec3; umbr
 export function moonlitHaze(altitude: number, illuminated: number, shadow?: { offset: Vec3; umbra: number } | null) {
   return smoothstep(0, 23, altitude) * lunarExposure(illuminated, shadow);
 }
-export type SkyAtmosphere = { sunDirection: Vec3; apparentSunDirection: Vec3; light: SkyLight; ground: boolean };
+export type SkyAtmosphere = { sunDirection: Vec3; apparentSunDirection: Vec3; moonDirection: Vec3; nightHaze: number; light: SkyLight; ground: boolean };
 
 const NIGHT_GROUND: Vec3 = [2, 6, 12];
 const DAY_GROUND: Vec3 = [55, 76, 97];
@@ -75,5 +75,28 @@ export const SKY_ATMOSPHERE_GLSL = `
       return mix(groundColor, sky, smoothstep(-hazeWidth, 0., ray.y));
     }
     return mix(night, sky, smoothstep(-.35, 0., ray.y));
+  }
+
+  // Foreground air is visible in front of the Moon too. Do not include
+  // the solar disc, stars or galaxy here: the opaque Moon hides those.
+  vec3 skyForeground(vec3 direction, vec3 sun, vec3 apparentSun, vec3 skyAmounts,
+                     float ground, vec4 moonDirection, float nightHaze) {
+    vec3 skyRay = normalize(direction);
+    bool belowGround = ground > .5 && skyRay.y < 0.;
+    vec3 color = skyAtmosphereColor(skyRay, sun, apparentSun, skyAmounts, ground);
+    if (ground > .5 && skyAmounts.x < 1.) {
+      float low = 1. - smoothstep(0., .60, skyRay.y);
+      float rim = 1. - smoothstep(0., .13, skyRay.y);
+      vec3 air = vec3(.006,.016,.040) + low * vec3(.014,.037,.073) + rim * vec3(.020,.031,.045);
+      air += nightHaze * (1. + low) * vec3(.022,.040,.062);
+      if (moonDirection.w * nightHaze > 0. && !belowGround) {
+        vec3 offset = skyRay - moonDirection.xyz;
+        float angle2 = dot(offset, offset);
+        float scatter = .15 / (1. + 5500. * angle2) + .044 / (1. + 92. * angle2);
+        air += nightHaze * scatter * vec3(.88, .93, 1.);
+      }
+      color += air * (1. - skyAmounts.x) * smoothstep(-SKY_HAZE_WIDTH, 0., skyRay.y);
+    }
+    return color;
   }
 `;

@@ -3,6 +3,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { RenderProfile } from './renderProfile';
 import { LiquidGlassRenderer } from './LiquidGlassRenderer';
+import { completedTap, movedBeyondTap, tapStart, type TapStart } from './momentGesture';
 import { projectCameraSphereBounds } from './glassMarkerLayout';
 import { captureIsReady, getSceneCapture, previewIsOpen, publishCaptureReady, subscribePreview, type SceneCapture, type SceneCapturePair } from './captureStatus';
 import { adaptResolution, drawingDpr, resolutionCeiling, type ResolutionState } from './adaptiveResolution';
@@ -49,39 +50,60 @@ export function RenderRuntime({ profile, restingFps, presentation, expectedBackg
   useEffect(() => {
     if (!onMomentTap) return;
     const canvas = gl.domElement;
-    // Use the current projection only on a tap. No per-frame hit mesh or DOM tracking.
-    let down: PointerEvent | null = null;
-    const start = (event: PointerEvent) => { down = event.isPrimary && event.button === 0 ? event : null; };
-    const cancel = () => { down = null; };
-    const end = (event: PointerEvent) => {
-      const first = down;
-      down = null;
-      if (!first || first.pointerId !== event.pointerId || previewIsOpen()
-        || Math.hypot(first.clientX - event.clientX, first.clientY - event.clientY) > 7) return;
+    // Project only on demand. A mouse move never invalidates the scene.
+    const hit = (event: PointerEvent) => {
       const rect = canvas.getBoundingClientRect();
       const x = event.clientX - rect.left, y = event.clientY - rect.top;
       const marker = glass.current?.stats.markerBounds;
       if (marker && Math.hypot(x - (marker.left + marker.right) / 2, y - (marker.top + marker.bottom) / 2) < 24) {
-        onMomentTap();
-        return;
+        return true;
       }
       const moon = scene.getObjectByName('moonMesh');
-      if (!(moon instanceof THREE.Mesh) || !moon.visible || moon.userData.placement !== 'portrait') return;
+      if (!(moon instanceof THREE.Mesh) || !moon.visible || moon.userData.placement !== 'portrait') return false;
       if (!moon.geometry.boundingSphere) moon.geometry.computeBoundingSphere();
       const sphere = moon.geometry.boundingSphere?.clone().applyMatrix4(moon.matrixWorld).applyMatrix4(camera.matrixWorldInverse);
       const bounds = sphere && projectCameraSphereBounds(sphere, camera.projectionMatrix.elements, rect.width, rect.height);
-      if (!bounds) return;
+      if (!bounds) return false;
       const { left, right, top, bottom } = bounds;
-      if (Math.hypot((2*x-left-right)/Math.max(44,right-left), (2*y-top-bottom)/Math.max(44,bottom-top)) <= 1) onMomentTap();
+      return Math.hypot((2*x-left-right)/Math.max(44,right-left), (2*y-top-bottom)/Math.max(44,bottom-top)) <= 1;
     };
-    canvas.addEventListener('pointerdown', start);
-    canvas.addEventListener('pointercancel', cancel);
-    canvas.addEventListener('pointerup', end);
-    return () => {
-      canvas.removeEventListener('pointerdown', start);
-      canvas.removeEventListener('pointercancel', cancel);
-      canvas.removeEventListener('pointerup', end);
+    let down: TapStart | null = null;
+    let hover: PointerEvent | null = null;
+    let frame = 0;
+    const cancel = () => {
+      down = hover = null;
+      if (frame) cancelAnimationFrame(frame);
+      frame = 0;
+      canvas.removeAttribute('data-moment-hit');
     };
+    const start = (event: PointerEvent) => {
+      cancel();
+      if (event.isPrimary && event.button === 0 && !previewIsOpen()) down = tapStart(event);
+    };
+    const move = (event: PointerEvent) => {
+      if (down && movedBeyondTap(down, event)) down = null;
+      if (event.pointerType !== 'mouse' || event.buttons) return;
+      hover = event;
+      if (!frame) frame = requestAnimationFrame(() => {
+        frame = 0;
+        canvas.toggleAttribute('data-moment-hit', !!hover && !previewIsOpen() && hit(hover));
+        hover = null;
+      });
+    };
+    const end = (event: PointerEvent) => {
+      const first = down;
+      down = null;
+      if (completedTap(first, event) && !previewIsOpen() && hit(event)) onMomentTap();
+    };
+    const events = new AbortController();
+    const options = { signal: events.signal, passive: true };
+    canvas.addEventListener('pointerdown', start, options);
+    canvas.addEventListener('pointermove', move, options);
+    canvas.addEventListener('pointercancel', cancel, options);
+    canvas.addEventListener('pointerleave', cancel, options);
+    canvas.addEventListener('pointerup', end, options);
+    window.addEventListener('blur', cancel, options);
+    return () => { events.abort(); cancel(); };
   }, [gl, scene, camera, onMomentTap]);
   useEffect(() => {
     if (!import.meta.env.DEV || new URLSearchParams(location.search).get('spatialtest') !== '1') return;

@@ -404,7 +404,9 @@ export function Moon({
           portraitTone: { value: screenSpacePortrait && !skyLayer ? 1 : 0 },
           portraitProjection: { value: screenSpacePortrait && enableScreenAnchor ? 1 : 0 },
           clipGround: { value: horizonClip ? 1 : 0 },
-          skyScattering: { value: 0 },
+          skyScattering: { value: -1 },
+          nightHaze: { value: 0 },
+          skyMoonDirection: { value: new THREE.Vector4() },
           skyAmounts: { value: new THREE.Vector3() },
           skySunDirection: { value: new THREE.Vector3() },
           skyApparentSunDirection: { value: new THREE.Vector3() },
@@ -419,8 +421,10 @@ export function Moon({
           displacementMap: { value: activeDisplacementMap },
           // 🌙 新增：UV旋转角度（简化传递）
           uvRotationAngle: { value: THREE.MathUtils.degToRad(lonDeg || 0) },
-          // 选择相机锁定或真实几何月相
-          sunDirView: { value: new THREE.Vector3(0, 0, 1) },
+          // Texture upgrades can replace the material between frames. A
+          // portrait's light is already in view space, even before useFrame.
+          sunDirView: { value: screenSpacePortrait && enableScreenAnchor && sunDirectionInfo
+            ? sunDirectionInfo.sunDirection.clone() : new THREE.Vector3(0, 0, 1) },
           lightColor: { value: lightColor },
           sunIntensity: { value: sunIntensity },
           moonIntensityRatio: { value: 1.0 }, // 将在useEffect中动态更新
@@ -494,7 +498,7 @@ export function Moon({
               projectedPosition = vec4(mvPosition.xy, centerView.z, 1.);
             }
             vSkyRay = vec3(0.);
-            if (skyScattering > 0.) {
+            if (skyScattering >= 0.) {
               // Rotate the actual projected view ray back to local horizon coordinates.
               vec3 ray = projectedPosition.xyz;
               vSkyRay = vec3(dot(viewMatrix[0].xyz, ray), dot(viewMatrix[1].xyz, ray), dot(viewMatrix[2].xyz, ray));
@@ -535,7 +539,8 @@ export function Moon({
           uniform float terrainMapActive;
           uniform float portraitTone;
           uniform float skyScattering;
-          uniform float skyGround;
+          uniform float skyGround, nightHaze;
+          uniform vec4 skyMoonDirection;
           uniform vec3 skyAmounts, skySunDirection, skyApparentSunDirection;
           uniform float eclipseEnabled;
           uniform vec3 eclipseAxis;
@@ -699,10 +704,10 @@ export function Moon({
               if (portraitTone > .5) {
                 // Earth is close to the viewing direction. Fade into direct light
                 // once it is visible, avoiding a black seam along the terminator.
-                limb = .22 + .78 * emission;
+                limb = mix(.34 + .66 * emission, .46 + .54 * emission, crescent);
                 darkFace = 1. - smoothstep(0., .18, diffuse * terminator);
               }
-              float earthshineGain = 20. + (8. + 3. * crescent) * portraitTone;
+              float earthshineGain = 20. + (17. + 1.5 * crescent) * portraitTone;
               float earthshine = min(.20, earthshineGain * nightLift * earthshinePhase * terrain * limb * darkFace);
               gl_FragColor.rgb += earthshine * vec3(.72, .84, 1.);
             }
@@ -715,11 +720,15 @@ export function Moon({
               gl_FragColor.a *= smoothstep(0., edgePixels * pixel, 1. - r);
             }
             // Scattered light is in front of an opaque disk that still blocks background objects.
-            if (skyScattering > 0.) {
+            if (skyScattering >= 0.) {
               float unlit = 1. - smoothstep(.02, .18, diffuse * terminator);
               float scattering = mix(.60 * skyAmounts.y, skyScattering, unlit);
-              vec3 air = skyAtmosphereColor(vSkyRay, skySunDirection, skyApparentSunDirection, skyAmounts, skyGround);
-              gl_FragColor.rgb = mix(gl_FragColor.rgb, air, scattering);
+              vec3 air = skyForeground(vSkyRay, skySunDirection, skyApparentSunDirection,
+                skyAmounts, skyGround, skyMoonDirection, nightHaze);
+              // Add transmitted moonlight to the same air seen outside the
+              // limb. Approximate linear addition in the display-space pass.
+              vec3 disk = gl_FragColor.rgb * (1. - scattering);
+              gl_FragColor.rgb = sqrt(air * air + disk * disk * max(vec3(0.), 1. - air * air));
             }
           }
         `
@@ -753,14 +762,17 @@ export function Moon({
   React.useLayoutEffect(() => {
     if (!(moonMaterial instanceof THREE.ShaderMaterial)) return;
     const { uniforms } = moonMaterial;
-    uniforms.skyScattering.value = skyAtmosphere?.light.moonScattering ?? 0;
+    // Zero is a night sky with foreground air. Only a space portrait skips it.
+    uniforms.skyScattering.value = skyAtmosphere?.light.moonScattering ?? -1;
     if (!skyAtmosphere) return;
     const { light, sunDirection, apparentSunDirection, ground } = skyAtmosphere;
     uniforms.skyAmounts.value.set(light.twilight, light.daylight, light.sunset);
     uniforms.skySunDirection.value.set(...sunDirection);
     uniforms.skyApparentSunDirection.value.set(...apparentSunDirection);
     uniforms.skyGround.value = ground ? 1 : 0;
-  }, [moonMaterial, skyAtmosphere]);
+    uniforms.skyMoonDirection.value.set(...skyAtmosphere.moonDirection, screenSpacePortrait ? 0 : 1);
+    uniforms.nightHaze.value = skyAtmosphere.nightHaze;
+  }, [moonMaterial, skyAtmosphere, screenSpacePortrait]);
 
   // 🌙 每帧更新屏幕锚定位置
   useFrame(() => {

@@ -1,5 +1,6 @@
 import { useCallback, useLayoutEffect, useRef } from 'react';
 import type { RefObject } from 'react';
+import { completedTap, movedBeyondTap, tapStart, type TapStart } from '../../performance/momentGesture';
 import { previewIsOpen, subscribePreview } from '../../performance/captureStatus';
 
 type Reveal = 'intro' | 'controls' | 'moment';
@@ -7,13 +8,14 @@ type Reveal = 'intro' | 'controls' | 'moment';
 // The renderer can wake for a drag without uncovering any controls.
 export function useImmersiveFade(root: RefObject<HTMLDivElement>, active: boolean,
   view: 'earth' | 'sky', onReveal: (moment: boolean) => void) {
+  const seenIntro = useRef(false);
   const hitMoon = useRef(false);
   const markMoon = useCallback(() => { hitMoon.current = true; }, []);
   useLayoutEffect(() => {
     const el = root.current;
     if (!el || !active) return;
     let timer = 0;
-    let tap: PointerEvent | undefined;
+    let tap: TapStart | undefined;
     const canvasTouches = new Set<number>();
     const focused = () => el.querySelector('.experience-chrome :focus-visible, .sky-labels :focus-visible');
     const awake = () => {
@@ -49,20 +51,17 @@ export function useImmersiveFade(root: RefObject<HTMLDivElement>, active: boolea
       awake();
       hitMoon.current = false;
       canvasTouches.add(event.pointerId);
-      tap = event.isPrimary && event.button === 0 && canvasTouches.size === 1 ? event : undefined;
+      tap = event.isPrimary && event.button === 0 && canvasTouches.size === 1 ? tapStart(event) : undefined;
       if (!tap) hide();
     };
-    const moved = (event: PointerEvent) => tap &&
-      Math.hypot(event.clientX - tap.clientX, event.clientY - tap.clientY) > 7;
     const move = (event: PointerEvent) => {
-      if (event.pointerId !== tap?.pointerId || !moved(event)) return;
+      if (event.pointerId !== tap?.pointerId || !movedBeyondTap(tap, event)) return;
       tap = undefined;
       hide();
     };
     const up = (event: PointerEvent) => {
       if (!canvasTouches.delete(event.pointerId)) return;
-      const valid = event.pointerId === tap?.pointerId && event.type === 'pointerup'
-        && !moved(event) && event.timeStamp - tap.timeStamp < 550;
+      const valid = completedTap(tap, event);
       tap = undefined;
       if (canvasTouches.size || previewIsOpen()) return;
       const moon = hitMoon.current;
@@ -96,7 +95,10 @@ export function useImmersiveFade(root: RefObject<HTMLDivElement>, active: boolea
       if (!previewIsOpen() && !document.hidden) hide();
     };
     if (focused()) show('controls');
-    else if (view === 'earth') show('intro');
+    else if (view === 'earth') {
+      if (!seenIntro.current) el.dataset.firstIntro = 'true';
+      show('intro');
+    }
     else hide();
     const events = new AbortController();
     const options = { signal: events.signal, passive: true };
@@ -117,6 +119,10 @@ export function useImmersiveFade(root: RefObject<HTMLDivElement>, active: boolea
       unsubscribe();
       awake();
       delete el.dataset.quiet;
+      if (el.dataset.firstIntro) {
+        seenIntro.current = true;
+        delete el.dataset.firstIntro;
+      }
       delete el.dataset.reveal;
     };
   }, [active, root, view, onReveal]);
