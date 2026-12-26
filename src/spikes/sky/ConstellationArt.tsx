@@ -13,8 +13,10 @@ const urls = import.meta.glob([
 ], { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 export const artworkUrl = (file: string) => urls['./data/' + file];
 
-export function ConstellationArt({ image, frame, ground, daylight, preferMobile, portraitDisk, opacity = .24, lineArt = false, strokeDepth = 0 }: {
+export function ConstellationArt({ image, frame, onPrepared, hold = false, ground, daylight, preferMobile, portraitDisk, opacity = .24, lineArt = false, strokeDepth = 0 }: {
   portraitDisk?: PortraitDisk;
+  onPrepared?: (file: string) => void;
+  hold?: boolean;
   image: SkyIllustration; frame: SkyFrame; ground: boolean; daylight: number; preferMobile: boolean; opacity?: number; lineArt?: boolean; strokeDepth?: number;
 }) {
   const { invalidate, gl, camera } = useThree();
@@ -116,6 +118,15 @@ export function ConstellationArt({ image, frame, ground, daylight, preferMobile,
     return () => { cancelled = true; staging.clear(); };
   }, [loaded, prepared, geometry, material, url, mobileUrl, camera, gl, invalidate]);
   useEffect(() => { if (prepared?.url === url) request.current?.dropMobile(); }, [prepared, url]);
+  useEffect(() => {
+    if (prepared && (prepared.url === url || prepared.url === mobileUrl)) onPrepared?.(image.file);
+  }, [prepared, onPrepared, image.file, url, mobileUrl]);
+  useEffect(() => {
+    if (!hold && onPrepared) {
+      revealStart.current = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : performance.now();
+      invalidate();
+    }
+  }, [hold, onPrepared, invalidate]);
   material.uniforms.artwork.value = prepared?.texture;
   material.uniforms.portraitDisk.value.fromArray(portraitDisk ?? [0, 0, 0, 0]);
   material.uniforms.ground.value = ground ? 1 : 0;
@@ -124,8 +135,8 @@ export function ConstellationArt({ image, frame, ground, daylight, preferMobile,
   material.uniforms.strokeDepth.value = strokeDepth;
   useFrame(() => {
     const progress = revealStart.current ? Math.min(1, (performance.now() - revealStart.current) / 180) : 1;
-    material.uniforms.opacity.value = opacity * progress;
-    if (prepared && progress < 1) invalidate();
+    material.uniforms.opacity.value = hold ? 0 : opacity * progress;
+    if (!hold && prepared && progress < 1) invalidate();
   });
   if (!geometry || !prepared || (prepared.url !== url && prepared.url !== mobileUrl)) return null;
   return <mesh name="skyConstellationArt" userData={{ file: image.file }} geometry={geometry} material={material} frustumCulled={false} renderOrder={-10} dispose={null} />;

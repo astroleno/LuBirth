@@ -31,6 +31,7 @@ try {
     assert.deepEqual(skyLight(-18), night);
     assert.deepEqual(skyLight(42), { starlight: 0, twilight: 1, daylight: 1, sunset: 0, moonScattering: 1 });
     const sunset = skyLight(0), civil = skyLight(-6), nautical = skyLight(-12);
+    assert.ok(sunset.daylight > .42 && sunset.daylight < skyLight(5).daylight && civil.daylight === 0);
     assert.ok(sunset.sunset > civil.sunset && civil.sunset > nautical.sunset);
     assert.ok(sunset.twilight > civil.twilight && civil.twilight > nautical.twilight && nautical.twilight > night.twilight);
     assert.ok(sunset.starlight < civil.starlight && civil.starlight < nautical.starlight && nautical.starlight < night.starlight);

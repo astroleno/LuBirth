@@ -27,12 +27,12 @@ export const oceanReflectionGLSL = /* glsl */ `
       #endif
       // Shear the fine pattern off the geographic grid without opening the seam.
       vec2 uv = mat2(59., -7., 12., 83.) * vUv + cloudField.z * vec2(7., -4.);
-      vec4 chop = texture2D(cloudRelief, uv + .021 * swell.gb, -.25) * 2. - 1.;
+      vec4 chop = texture2D(cloudRelief, uv + .021 * swell.gb, .80) * 2. - 1.;
       vec3 east = vEast / max(length(vEast), .05);
-      vec2 slope = (.024 * swell.gb + .051 * chop.gb) * smoothstep(.03, .35, nv);
+      vec2 slope = (.010 * swell.gb + .016 * chop.gb) * smoothstep(.03, .35, nv);
       facet = normalize(n + east * slope.x + cross(n, east) * slope.y);
       wind = swell.r;
-      textureGain = clamp(1. + .58 * chop.b + .46 * chop.a - .24 * wind, .27, 1.85);
+      textureGain = clamp(1. + .21 * chop.b + .16 * chop.a - .14 * wind, .66, 1.36);
     #endif
     if (water < .001) return vec3(0.);
     float sharpness = .73 + .18 * wind;
@@ -64,7 +64,7 @@ export const oceanReflectionGLSL = /* glsl */ `
       float moon = moonPath * moonlightAt(n) * (1. - smoothstep(-.18, 0., nl));
       if (moon > .0001) {
         float lunar = seaGlitter(n, view, moonHaze.xyz, facet, sharpness);
-        lunar *= textureGain * (1.40 + fresnel);
+        lunar *= textureGain * (1.19 + fresnel);
         color += vec3(.63, .80, 1.) * moon * lunar / (1. + 2.06 * lunar);
       }
     #endif

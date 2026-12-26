@@ -8,7 +8,9 @@ function smoothstep(low: number, high: number, value: number) {
 /** Continuous display weights, driven by the Sun's geometric altitude in degrees. */
 export function skyLight(sunAltitudeDeg: number) {
   const twilight = smoothstep(-18, -1, sunAltitudeDeg);
-  const daylight = smoothstep(-6, 18, sunAltitudeDeg);
+  // Diffuse daylight still fills the sky at sunset. Keep the star
+  // visibility curve independent of this display exposure.
+  const daylight = .72 * smoothstep(-6, 4, sunAltitudeDeg) + .28 * smoothstep(-6, 18, sunAltitudeDeg);
   return {
     starlight: smoothstep(0, 18, -sunAltitudeDeg),
     twilight,
@@ -56,6 +58,8 @@ export const SKY_ATMOSPHERE_GLSL = `
     vec3 sky = mix(mix(night, twilight, amounts.x), blueSky, amounts.y);
     float sunward = max(0., dot(ray, sunDirection));
     float glow = sunward * sunward * sunward;
+    // Wide forward scattering remains visible above the warm horizon.
+    sky += vec3(.16, .145, .105) * glow * amounts.z * (1. - horizon);
     float warm = (1. - smoothstep(0., .48, ray.y)) * glow * glow * amounts.z;
     sky = mix(sky, vec3(.91, .59, .35), .78 * warm);
 

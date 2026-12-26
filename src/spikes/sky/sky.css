@@ -2,6 +2,9 @@
 .sky-spike *{box-sizing:border-box}.sky-spike button,.sky-spike input,.sky-spike select{font:inherit;-webkit-tap-highlight-color:transparent}.sky-spike button{cursor:pointer}.sky-spike button:disabled{opacity:.4;cursor:default}
 .sky-spike button:focus-visible,.sky-spike input:focus-visible,.sky-spike select:focus-visible,.sky-spike a:focus-visible{outline:2px solid #c4d9f4;outline-offset:3px}
 .sky-spike{width:100%;height:100svh;min-height:360px;overflow:hidden;position:relative;background:#02060c}
+.sky-moon-guide{position:absolute;top:50%;left:calc(50% + max(18px,2.2svh));transform:translateY(-50%);display:flex;align-items:center;gap:7px;color:#fffdf1d9;font-size:11px;letter-spacing:.14em;text-shadow:0 1px 4px #192b48;pointer-events:none}
+.sky-moon-guide::before{content:"";width:22px;height:1px;background:linear-gradient(90deg,#fffa,#fff4)}
+.sky-spike:has(canvas:active) .sky-moon-guide{visibility:hidden}
 .sky-canvas,.sky-labels{position:absolute;inset:0}.sky-canvas canvas{touch-action:none;display:block}
 .sky-spike[data-portrait=true] .sky-canvas,.sky-spike[data-portrait=true] .sky-labels{opacity:.3}.sky-spike[data-portrait=true] .sky-labels button{pointer-events:none}
 .sky-heading{position:absolute;top:max(28px,env(safe-area-inset-top));left:32px;pointer-events:none;max-width:calc(100% - 64px)}

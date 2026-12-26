@@ -61,9 +61,40 @@ async function check(browser, width) {
         'Earth and observation agree for HIP ' + star.hip);
     }
     await press('同看心月狐与尾火虎');
-    await page.waitForTimeout(3200);
+    await page.locator('.sky-pair-notice:visible').waitFor();
+    // A loaded label or a successful image request alone doesn't guarantee
+    // the drawing was decoded, compiled and painted. Sample the warm strokes
+    // away from labels and blue star lines in the two reference compositions.
+    const regions = {
+      390: [[45, 320, 140, 390], [105, 388, 340, 495]],
+      1200: [[200, 120, 450, 305], [365, 300, 988, 562]],
+    }[width];
+    if (regions) {
+      const deadline = Date.now() + 30000;
+      for (;;) {
+        const bytes = await page.screenshot();
+        const counts = await page.evaluate(async ([png, regions]) => {
+          const image = await createImageBitmap(new Blob([new Uint8Array(png)], { type: 'image/png' }));
+          const ctx = new OffscreenCanvas(image.width, image.height).getContext('2d');
+          ctx.drawImage(image, 0, 0);
+          image.close();
+          return regions.map(([x, y, right, bottom]) => {
+            const { data } = ctx.getImageData(x, y, right - x, bottom - y);
+            let ink = 0;
+            for (let i = 0; i < data.length; i += 4) {
+              if (data[i] > 65 && data[i] > data[i+2] + 2 && Math.abs(data[i] - data[i+1]) < 20) ink++;
+            }
+            return ink;
+          });
+        }, [Array.from(bytes), regions]);
+        if (counts.every(n => n >= 100)) break;
+        assert.ok(Date.now() < deadline, 'Missing line art (heart, tail): ' + counts);
+        await page.waitForTimeout(250);
+      }
+    } else await page.waitForTimeout(3200);
     await shot('pair');
     assert.ok(await page.locator('#experience-panel').isHidden(), 'Outer panel should close');
+    assert.ok(await page.locator('.experience-moon-bearing').isHidden(), 'Moon position is unrelated to the star diagram');
     const demo = await spatial();
     assert.equal(demo.ground, false);
     assert.equal(demo.key, before.key);
@@ -89,6 +120,7 @@ async function check(browser, width) {
       assert.ok(restored.cameraQuaternion.every((n, i) => Math.abs(n - origin.cameraQuaternion[i]) < 1e-6));
     }
     await checkReturn(before);
+    assert.ok(await page.locator('.experience-moon-bearing').isVisible(), 'return restores lunar bearing');
     await shot('restored');
 
     // Entering the prototype already focuses its figure. Record the camera first.
@@ -163,7 +195,8 @@ async function check(browser, width) {
 }
 
 (async () => {
-  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH, args: ['--enable-unsafe-swiftshader', '--mute-audio'] });
+  const angle = process.env.LUBIRTH_METAL ? ['--use-angle=metal', '--enable-gpu'] : ['--enable-unsafe-swiftshader'];
+  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH, args: [...angle, '--mute-audio'] });
   try {
     const widths = process.env.SMALL ? [320, 844] : [390, 1200];
     for (const width of widths) await check(browser, width);

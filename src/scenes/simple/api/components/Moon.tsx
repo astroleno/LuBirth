@@ -722,12 +722,16 @@ export function Moon({
             // Scattered light is in front of an opaque disk that still blocks background objects.
             if (skyScattering >= 0.) {
               float unlit = 1. - smoothstep(.02, .18, diffuse * terminator);
-              float scattering = mix(.60 * skyAmounts.y, skyScattering, unlit);
+              float scattering = mix((.60 - .29 * skyAmounts.z) * skyAmounts.y, skyScattering, unlit);
               vec3 air = skyForeground(vSkyRay, skySunDirection, skyApparentSunDirection,
                 skyAmounts, skyGround, skyMoonDirection, nightHaze);
               // Add transmitted moonlight to the same air seen outside the
               // limb. Approximate linear addition in the display-space pass.
               vec3 disk = gl_FragColor.rgb * (1. - scattering);
+              // Preserve the thin sunlit arc against the brighter dusk sky.
+              // Keep the foreground on the unlit side identical to adjacent air.
+              disk *= 1. + .34 * skyAmounts.z * (1. - unlit) * smoothstep(.3, .7, 1. - fullness);
+              disk = min(disk, vec3(1.));
               gl_FragColor.rgb = sqrt(air * air + disk * disk * max(vec3(0.), 1. - air * air));
             }
           }

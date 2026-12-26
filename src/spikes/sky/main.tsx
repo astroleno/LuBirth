@@ -264,6 +264,11 @@ export default function SkySpike({ observation, cultureVersion, onCultureChange,
   }, [entryTransfer, observation, frame, initialState, immersed, mobile]);
   const light = useMemo(() => skyLight(frame.sunAlt), [frame.sunAlt]);
   const moonVisibility = frame.apparentMoon.visibility;
+  const moonAim = directionToSkyView(frame.apparentMoon.direction);
+  const markMoon = !immersed && !demoOrigin && !chrome?.section && moonPlacement === 'physical'
+    && entryTransfer?.framing === 'close' && moonVisibility === 'above' && light.starlight < .05
+    && orientation.fov === 25 && Math.abs(orientation.azimuth - moonAim.azimuth) < .01
+    && Math.abs(orientation.altitude - moonAim.altitude) < .01;
   const eclipse = frame.earthShadow?.kind;
   const showMoonHorizon = moonPlacement === 'physical' && moonVisibility !== 'above';
   const eclipseNote = eclipse && moonEclipseNote(eclipse, moonPlacement === 'portrait' ? moonVisibility : undefined);
@@ -541,6 +546,7 @@ export default function SkySpike({ observation, cultureVersion, onCultureChange,
     <SkyBoundary><div ref={canvasHost} className="sky-canvas"><Scene highlighted={highlighted} diagramVisibility={diagramVisibility} frame={frame} immersed={immersed} settings={visibleSettings} items={skyItems} light={light} dpr={dpr}
       view={view} orientation={orientation} labels={labels} overlay={overlay} obstructionKey={String(pane) + ':' + chrome?.section + ':' + !!demoOrigin} onView={setOrientation} moonPlacement={moonPlacement}
       birthSky={trace && trace !== 'clear' ? birthSky : undefined} symbol={symbol} IauLayer={showIauBoundaries ? iauLayer : undefined} /></div></SkyBoundary>
+    {markMoon && <span className="sky-moon-guide" aria-hidden="true">月亮</span>}
     <div ref={overlay} className="sky-labels">{labels.map(label => label.cardinal
       ? <span key={label.id} data-label-id={label.id} data-cardinal="true" hidden aria-hidden="true">{label.name}</span>
       : trace ? <span key={label.id} data-label-id={label.id} hidden className="sky-label-title">{label.name}</span>

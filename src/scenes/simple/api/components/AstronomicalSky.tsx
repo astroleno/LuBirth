@@ -77,7 +77,7 @@ export default function AstronomicalSky({ celestial, observer, frame, culture, g
       ground={false} daylight={1} selected="all" earthDisk={earthDisk} opacityScale={.82} />}
     <SkyObjects frame={projection} magnitude={6.5} culture="all" items={items} lines={artwork} daylight={1}
       dpr={gl.getPixelRatio()} ground={false} chinese={culture !== 'modern'} appearance={BACKGROUND_STAR_APPEARANCE} view={view}
-      earthDaylight={earthDaylight} portraitDisk={portraitDisk}
+      earthDaylight={earthDaylight} earthDisk={earthDisk} portraitDisk={portraitDisk}
       lineColor={culture === 'song' ? '#b8a991' : undefined} lineOpacityScale={culture === 'song' ? .74 : 1.05} />
   </>, background.scene, { camera: background.camera });
 }

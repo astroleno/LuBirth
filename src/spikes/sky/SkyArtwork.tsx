@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Matrix4, PerspectiveCamera, type Camera, type Vector4 } from 'three';
 import { artBounds, visibleArtwork } from './skyPresentation';
@@ -16,6 +16,21 @@ export function SkyArtwork({ highlighted, items, frame, ground, daylight, select
 }) {
   const width = useThree(state => state.size.width);
   const deepZoom = useRef(false);
+  // In the two-mansion demonstration the images can finish seconds apart.
+  // Let both textures compile before revealing either. A failed partner
+  // must not keep the other hidden indefinitely.
+  const paired = highlighted?.size === 2;
+  const [prepared, setPrepared] = useState<string[]>([]);
+  const [allowPartial, setAllowPartial] = useState(false);
+  const noteReady = useCallback((file: string) => {
+    setPrepared(files => files.includes(file) ? files : [...files, file]);
+  }, []);
+  useEffect(() => {
+    if (!paired) { setPrepared(files => files.length ? [] : files); setAllowPartial(false); return; }
+    if (prepared.length !== 1) return;
+    const timer = setTimeout(() => setAllowPartial(true), 5000);
+    return () => clearTimeout(timer);
+  }, [paired, prepared.length]);
   const bounds = useMemo(() => items.filter(item => !highlighted || highlighted.has(item.id))
     .map(item => artBounds(item, frame)).filter((item): item is NonNullable<typeof item> => !!item), [items, frame, highlighted]);
   const emphasisScale = useMemo(() => {
@@ -57,7 +72,8 @@ export function SkyArtwork({ highlighted, items, frame, ground, daylight, select
       : lineArt ? (focused ? .44 : selected === 'all' ? .36 : .21)
       : focused ? .38 : .22;
     return <ConstellationArt key={item.id} image={item.image!} frame={frame} ground={ground} portraitDisk={portraitDisk}
+      onPrepared={paired ? noteReady : undefined} hold={paired && prepared.length < 2 && !allowPartial}
       daylight={emphasized ? Math.max(daylight, diagramVisibility) : daylight}
-      preferMobile={visible.preferMobile && !emphasized} lineArt={lineArt} strokeDepth={lineArt ? (emphasized ? 1 : .3) : 0} opacity={Math.min(1, opacity * opacityScale)} />;
+      preferMobile={visible.preferMobile && !emphasized} lineArt={lineArt} strokeDepth={lineArt ? (emphasized ? 1 : .3) : 0} opacity={Math.min(1, opacity * opacityScale * (paired && width < 600 ? .87 : 1))} />;
   })}</>;
 }

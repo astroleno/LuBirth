@@ -351,7 +351,7 @@ export default function App() {
           && ' · ' + observerPlaceLabel(state.current.observer)}</p>
         {(skyPlacement === 'portrait' || transfer?.targetId === 'body:moon') && <small className="experience-moon-bearing">
           {moonBearingText(observer.moon)}</small>}
-        {skyPlacement === 'physical' && transfer?.framing && <button type="button"
+        {skyPlacement === 'physical' && transfer?.framing && <button type="button" className="experience-moon-zoom"
           onClick={() => setTransfer({ ...transfer, framing: transfer.framing === 'close' ? 'wide' : 'close' })}>
           {transfer.framing === 'close' ? '看周围星空' : '对准月亮'}
         </button>}

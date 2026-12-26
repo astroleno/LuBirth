@@ -222,10 +222,12 @@ export const cloudShellFragment = /* glsl */ `
       radiance = mix(radiance, light, alpha);
       opacity = mix(opacity, 1.0, alpha);
     }
-    float haze = mix(0.34, 1.0, smoothstep(0.018, 0.32, nv))
-      * mix(.36 + .30 * moon, 0.98, smoothstep(-0.10, 0.04, nl));
+    // Low light dims the cloud, not its optical depth. Keep the limb
+    // blend separate from physical transmission to the sea and city cores.
+    float limb = mix(.34, 1., smoothstep(.018, .32, nv));
+    float exposure = mix(.36 + .30 * moon, .98, smoothstep(-.10, .04, nl));
     viewTransmission = 1.0 - opacity;
-    return vec4(radiance, opacity) * haze;
+    return vec4(radiance * exposure, opacity * .98) * limb;
   }
 #endif
 `;

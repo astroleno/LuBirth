@@ -160,6 +160,7 @@ async function test(browser, mode) {
         return sky?.skyReady && sky.cameraFov === angle && sky.moonNdc && Math.hypot(...sky.moonNdc.slice(0, 2)) < .002;
       }, fov);
       await aimed(25);
+      await page.locator('.sky-moon-guide').waitFor();
       const close = await page.evaluate(() => getLuBirthSkySpatialState());
       assert.equal(close.placement, 'physical');
       assert.match(await page.locator('.experience-moon-bearing').innerText(), /高度 \d+°/);
@@ -175,6 +176,7 @@ async function test(browser, mode) {
       assert.ok(air > 40 && dark >= air - 2, 'dark face must not cut a hole in the twilight sky');
       await press('看周围星空');
       await aimed(85);
+      assert.equal(await page.locator('.sky-moon-guide').count(), 0);
       const wideSky = await page.evaluate(() => getLuBirthSkySpatialState());
       assert.equal(wideSky.moonAngularRadius, close.moonAngularRadius);
       assert.deepEqual(wideSky.moonDirection, close.moonDirection);

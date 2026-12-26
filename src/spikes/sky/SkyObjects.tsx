@@ -14,9 +14,11 @@ import { portraitInk, type PortraitDisk } from './portraitInk';
 
 const vertex = `
   varying float altitude;
+  varying vec3 sightLine;
   varying vec3 inkClip;
   void main() {
     altitude = position.y;
+    sightLine = position;
     gl_Position = projectionMatrix * modelViewMatrix * vec4(position * 100.0, 1.0);
     inkClip = gl_Position.xyw;
   }
@@ -26,12 +28,17 @@ const lineFragment = `
   varying float altitude;
   uniform float daylight;
   uniform float ground;
+  varying vec3 sightLine;
+  uniform vec4 earthDisk;
   uniform vec3 color;
   uniform float intensity;
   ${portraitInk}
   void main() {
     if (ground > .5 && altitude < 0.0) discard;
-    gl_FragColor = vec4(color, intensity * daylight * inkVisibility() * (ground > .5 ? smoothstep(0.0, .025, altitude) : 1.0));
+    // Clip per fragment so that even a long chord between two visible
+    // stars cannot cut across the luminous atmospheric limb.
+    float clearSky = smoothstep(.004, .043, earthDisk.w - dot(normalize(sightLine), earthDisk.xyz));
+    gl_FragColor = vec4(color, clearSky * intensity * daylight * inkVisibility() * (ground > .5 ? smoothstep(0.0, .025, altitude) : 1.0));
   }
 `;
 
@@ -77,12 +84,13 @@ function lineGeometry(items: SkyCulture[], frame: SkyFrame, selected = 'all') {
 }
 
 export function SkyObjects({ frame, magnitude, culture, items, lines, daylight, dpr, ground, chinese, appearance, view,
-  earthDaylight, portraitDisk, highlighted, diagramVisibility = 0, lineOpacityScale = 1, lineColor = '#97b9da' }: {
+  earthDaylight, earthDisk, portraitDisk, highlighted, diagramVisibility = 0, lineOpacityScale = 1, lineColor = '#97b9da' }: {
   portraitDisk?: PortraitDisk;
   frame: SkyFrame; magnitude: number; culture: string; items: SkyCulture[]; lines: boolean; daylight: number; dpr: number; ground: boolean; chinese: boolean;
   appearance: StarAppearance;
   view: React.MutableRefObject<SkyView>;
   earthDaylight?: React.RefObject<number>;
+  earthDisk?: THREE.Vector4;
   highlighted?: ReadonlySet<string>;
   lineOpacityScale?: number; diagramVisibility?: number;
   lineColor?: string;
@@ -106,6 +114,7 @@ export function SkyObjects({ frame, magnitude, culture, items, lines, daylight, 
   }, [gl]);
   const lineMaterial = useMemo(() => new THREE.ShaderMaterial({ vertexShader: vertex, fragmentShader: lineFragment,
     transparent: true, depthTest: false, depthWrite: false, uniforms: { daylight: { value: 1 }, ground: { value: 1 },
+      earthDisk: { value: new THREE.Vector4(0, 0, 0, 1) },
       portraitDisk: { value: new THREE.Vector4(0, 0, 0, 0) }, intensity: { value: .3 }, color: { value: new THREE.Color() } } }), []);
   const minorMaterial = useMemo(() => lineMaterial.clone(), [lineMaterial]);
   const selectedMaterial = useMemo(() => lineMaterial.clone(), [lineMaterial]);
@@ -113,6 +122,8 @@ export function SkyObjects({ frame, magnitude, culture, items, lines, daylight, 
   useEffect(() => () => baseGeometries?.forEach(geometry => geometry.dispose()), [baseGeometries]);
   useEffect(() => () => selectedGeometry?.dispose(), [selectedGeometry]);
   useEffect(() => () => { material.dispose(); lineMaterial.dispose(); minorMaterial.dispose(); selectedMaterial.dispose(); }, [material, lineMaterial, minorMaterial, selectedMaterial]);
+  const disk = earthDisk ?? material.uniforms.earthDisk.value;
+  material.uniforms.earthDisk.value = disk;
   material.uniforms.limit.value = magnitude;
   material.uniforms.daylight.value = daylight;
   material.uniforms.diagramVisibility.value = diagramVisibility;
@@ -122,6 +133,7 @@ export function SkyObjects({ frame, magnitude, culture, items, lines, daylight, 
   material.uniforms.colorStrength.value = colorStrength;
   material.uniforms.glow.value = glow;
   for (const line of [lineMaterial, minorMaterial, selectedMaterial]) {
+    line.uniforms.earthDisk.value = disk;
     line.uniforms.daylight.value = daylight;
     line.uniforms.ground.value = ground ? 1 : 0;
     line.uniforms.color.value.set(lineColor);
