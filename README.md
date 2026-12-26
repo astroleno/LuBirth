@@ -19,7 +19,7 @@
 
 腾讯源站的现有维护入口是腾讯云控制台「轻量云 → 服务器 → 上海 Ubuntu-W5AD（122.51.59.89）→ 登录」，在 OrcaTerm 选择「免密连接（TAT）」、用户 `ubuntu`。发布可通过该已登录会话完成源站暂存、哈希校验和版本链接切换；本机 SSH 不可用时继续使用此入口。`deploy/apply-origin-release.mjs` 的 SSH 目标也固定为腾讯源站，沿用现有可用身份，维护时保留其他项目及回滚版本。
 
-最新核验见[从此刻的地月进入星空](docs/deployment/lubirth-opening-20261226.md)。上版见[云海、暮光与星宿聚焦](docs/deployment/lubirth-trio-20261225.md)。[云顶、海岸与暮色](docs/deployment/lubirth-depth-20261225.md)。[近地云海与昼夜曝光](docs/deployment/lubirth-clouds-20261225.md)。[近地弧光与月海层次](docs/deployment/lubirth-orbit-20261225.md)。[月面与连续大气渐变](docs/deployment/lubirth-moon-gradient-20261225.md)。[二十八宿演示与观测视野恢复](docs/deployment/lubirth-sky-preview-20261224.md)。[二十八宿同看与地月暮光](docs/deployment/lubirth-mansions-20261224.md)。[地月视觉调整](docs/deployment/lubirth-visual-20261224.md)。[地表光照和大气边缘](docs/deployment/lubirth-lighting-20261224.md)。[地月合影动效](docs/deployment/lubirth-motion-20261224.md)。[地月居中和真实月位](docs/deployment/lubirth-center-20261224.md)。[史料校正与公网验收](docs/deployment/lubirth-history-20261214.md)。[沉浸与音乐发布记录](docs/deployment/lubirth-immersion-20261212.md)、[上一版同日观天](docs/deployment/lubirth-epoch-20261212.md)和[早期迁移记录](docs/deployment/tencent-origin-migration-20261026.md)供追溯，勿用旧 Nginx 模板覆盖现网。
+最新核验见[海面反光与真实月位](docs/deployment/lubirth-sea-20261226.md)。上版见[从此刻的地月进入星空](docs/deployment/lubirth-opening-20261226.md)。[云海、暮光与星宿聚焦](docs/deployment/lubirth-trio-20261225.md)。[云顶、海岸与暮色](docs/deployment/lubirth-depth-20261225.md)。[近地云海与昼夜曝光](docs/deployment/lubirth-clouds-20261225.md)。[近地弧光与月海层次](docs/deployment/lubirth-orbit-20261225.md)。[月面与连续大气渐变](docs/deployment/lubirth-moon-gradient-20261225.md)。[二十八宿演示与观测视野恢复](docs/deployment/lubirth-sky-preview-20261224.md)。[二十八宿同看与地月暮光](docs/deployment/lubirth-mansions-20261224.md)。[地月视觉调整](docs/deployment/lubirth-visual-20261224.md)。[地表光照和大气边缘](docs/deployment/lubirth-lighting-20261224.md)。[地月合影动效](docs/deployment/lubirth-motion-20261224.md)。[地月居中和真实月位](docs/deployment/lubirth-center-20261224.md)。[史料校正与公网验收](docs/deployment/lubirth-history-20261214.md)。[沉浸与音乐发布记录](docs/deployment/lubirth-immersion-20261212.md)、[上一版同日观天](docs/deployment/lubirth-epoch-20261212.md)和[早期迁移记录](docs/deployment/tencent-origin-migration-20261026.md)供追溯，勿用旧 Nginx 模板覆盖现网。
 
 
 ## 🚀 快速开始
@@ -43,6 +43,8 @@
 如果浏览器已允许定位，首页使用设备给出的约略位置与当前时刻，按设备时区显示钟点。坐标舍入到 0.01°，浏览器用随页面打包的地名索引匹配附近城市，名称不参与月相或日照计算。未匹配到城市时显示「当前位置」，仍使用设备坐标。没有权限、无法定位或超时时使用上海。首页不会主动弹出授权框。点击地名旁的定位按钮可重新定位。打开表单或切换到观天后，未完成的定位不会改变镜头。自动定位结果不随偏好保存。刷新时「此刻」会更新，当前会话中的出生时刻及历史记录仍可继续使用。
 
 地月和观天共用一份 UTC 与地点。太阳保持固定方位，仰角随真实太阳赤纬变化；地球、恒星背景和真实月球通过同一个天文坐标变换对齐。地轴保持直立，相机与星空独立于地球。
+
+首页点月亮、地标或日期可查看月相、方位和高度。点「查看真实月位」进入观天。月亮在地平线上方时，近看使用 25° 视场，可点「看周围星空」回到 85°，再点「对准月亮」近看。月亮在地平线下时会给出提示。切换视场保持观测时刻与月球角径不变。
 
 首页和地月合影默认让地球与月亮沿画面中线排列。进入观天时自动使用真实月位，拖动视角时月亮随星空移动，返回地月时恢复居中合影。手动切换只在当前场景生效。「画面设置／画面 → 月球位置」可切换为「真实位置」。真实模式保持物理位置、月距和尺寸比例，可能不在当前画面中；点「定位月球」主动转向当地天空，地平线下会提示。两种模式共用月相与天文状态；月面姿态和纹理仍有近似，真实位置不代表完整模拟天平动。
 
@@ -111,7 +113,7 @@ npm run build
 
 界面玻璃通过当前帧的 GPU 纹理副本实现局部折射；材质、背景扩散与唯一的光学边缘统一由 `LiquidGlassRenderer` 绘制，DOM 负责文字和普通控件，不再叠加玻璃边框、内阴影或内圈高光。面板、音乐按钮外壳和工具条统一使用清透材质，基础深色覆盖率为 14%，亮背景时自适应加深；外壳为 12px 小圆角矩形，按钮为 8px 小圆角矩形。Xiu 使用半透明填充和一条边缘，共享面板已有的玻璃，不额外叠加折射层。每帧不重复渲染地月场景；省电、减少透明度及增强对比设置会跳过界面折射，使用单层 CSS 实色后备；地标仍按自己的透明度偏好决定是否复用副本。“隐藏 UI”与“全屏查看”是独立操作，恢复设置会保留地点和时间输入。截图调用 `captureLuBirth()`，只输出干净场景。`getLuBirthPerformance()` 可检查玻璃绘制次数、纹理字节数与场景资源。
 
-海面保留菲涅尔高光并按视角、太阳方向和海面粗糙度变化。大气沿切线方向采样，低层暖色与高层蓝光随太阳高度变化。月面结合 Lambert 与 Lommel–Seeliger 近似保留地形层次。合影中极窄的月牙按像素覆盖率柔化，几何月相仍由天文算法确定。光照和曝光为视觉近似。
+海面高光随视角、海面粗糙度和日月方向变化。夜间月光受月相、月食、当地海面的月亮高度以及来光和视线两段云层遮挡影响。合影中放大居中的月亮只用于构图，海面仍按真实月位计算反光。大气沿切线方向采样，低层暖色与高层蓝光随太阳高度变化。月面结合 Lambert 与 Lommel–Seeliger 近似保留地形层次。合影中极窄的月牙按像素覆盖率柔化，几何月相仍由天文算法确定。光照和曝光为视觉近似。
 
 ### 性能诊断
 
