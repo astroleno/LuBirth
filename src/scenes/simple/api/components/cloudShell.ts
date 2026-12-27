@@ -149,7 +149,18 @@ export const cloudShellFragment = /* glsl */ `
     #endif
     // The relief travels with the atlas. It cannot create cloud in clear
     // air, and the mip chain averages out distant, subpixel billows.
-    vec4 cell = texture2D(cloudRelief, center * vec2(48., 24.)) * 2.0 - 1.0;
+    vec2 reliefUV = center * vec2(48., 24.);
+    #if __VERSION__ >= 300
+      // The relief mask below is exactly zero in clear air. Compute the
+      // footprint before the branch so wisps at the boundary keep their mip.
+      vec2 reliefDx = dFdx(reliefUV), reliefDy = dFdy(reliefUV);
+      vec4 cell = vec4(0.);
+      if (centerCover > .04) {
+        cell = textureGrad(cloudRelief, reliefUV, reliefDx, reliefDy) * 2.0 - 1.0;
+      }
+    #else
+      vec4 cell = texture2D(cloudRelief, reliefUV) * 2.0 - 1.0;
+    #endif
 
     // Finish the derivative-dependent samples together. Empty rays need no
     // scattering work. Leave the ground shadow intact under an offset bank.

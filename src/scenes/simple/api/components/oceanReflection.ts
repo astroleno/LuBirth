@@ -2,12 +2,18 @@
 // never the composited disc on the screen. The slope distribution broadens
 // along the line of sight, with a soft shoulder for unresolved wave facets.
 export const oceanReflectionGLSL = /* glsl */ `
-  float seaGlitter(vec3 n, vec3 view, vec3 source, vec3 facet, float sharpness) {
+  vec3 seaHalf(vec3 view, vec3 source) {
     vec3 h = source + view;
-    h *= inversesqrt(max(dot(h, h), 1.e-6));
+    return h * inversesqrt(max(dot(h, h), 1.e-6));
+  }
+
+  float seaMismatch(vec3 n, vec3 view, vec3 h, vec3 facet) {
     vec3 offset = h - facet;
     float across = dot(offset, cross(n, view));
-    float mismatch = dot(offset, offset) + 4.65 * across * across;
+    return dot(offset, offset) + 4.65 * across * across;
+  }
+
+  float seaGlitter(float mismatch, float sharpness) {
     // Smooth patches return more light close to the mirror normal and
     // less off-axis. Keep a broad, dim shoulder for rougher water.
     float core = 1. / (1. + mismatch * shininess * (2.05 * sharpness));
@@ -20,8 +26,20 @@ export const oceanReflectionGLSL = /* glsl */ `
     float wind = 0.;
     float textureGain = 1.;
     #ifdef CLOUD_SAMPLES
-      vec3 localMoon = localMoonRay(n);
-      float moon = moonPath * moonlightAt(n, localMoon) * (1. - smoothstep(-.18, 0., nl));
+      float moon = 0.;
+      vec3 lunarHalf = vec3(0.);
+      if (nl < 0. && water >= .001 && moonHaze.w * moonPath > .0001) {
+        vec3 localMoon = localMoonRay(n);
+        moon = moonPath * moonlightAt(n, localMoon) * (1. - smoothstep(-.18, 0., nl));
+        if (moon > .0001) {
+          // Taper the far tail of the lunar lobe before sampling waves.
+          // Use the unperturbed normal for the envelope so the edge never
+          // flickers with individual ripples. Daylight has its own sky fill.
+          lunarHalf = seaHalf(view, localMoon);
+          float distance2 = seaMismatch(n, view, lunarHalf, n);
+          moon *= 1. - smoothstep(.14, .44, distance2);
+        }
+      }
       bool unlit = water < .001 || (nl <= -.09 && moon <= .0001);
       // Capture the footprint before diverging at the shore. On WebGL 2
       // neither land nor unlit water needs the wave atlas at all.
@@ -77,7 +95,7 @@ export const oceanReflectionGLSL = /* glsl */ `
       sky += vec3(.32, .145, .057) * sunset * proximity * horizon * shadow;
       color = sky;
       if (nl > 0.) {
-        float solar = seaGlitter(n, view, sun, facet, sharpness);
+        float solar = seaGlitter(seaMismatch(n, view, seaHalf(view, sun), facet), sharpness);
         solar *= textureGain * sunI * fresnel * 2.48 * shadow * shadow * smoothstep(0., .11, nl);
         vec3 tint = mix(vec3(1., .58, .32), lightColor, smoothstep(.01, .35, nl));
         color += tint * solar / (1. + 1.33 * solar);
@@ -85,10 +103,12 @@ export const oceanReflectionGLSL = /* glsl */ `
     }
     #ifdef CLOUD_SAMPLES
       if (moon > .0001) {
-        float lunar = seaGlitter(n, view, localMoon, facet, sharpness);
-        lunar *= textureGain * (1.19 + fresnel);
-        float light = lunar / (1. + 1.15 * lunar);
-        vec3 silver = mix(vec3(.61, .78, 1.), vec3(.98, .98, 1.), smoothstep(.05, .82, light));
+        float lunar = seaGlitter(seaMismatch(n, view, lunarHalf, facet), sharpness);
+        // Calm facets near the mirror point hold narrow pearls of neutral
+        // light. Let the rough, dim shoulders keep the blue of the night.
+        lunar *= textureGain * (1.19 + fresnel) * (.82 + .24 * sharpness);
+        float light = lunar / (1. + 1.02 * lunar);
+        vec3 silver = mix(vec3(.56, .73, .96), vec3(1., .99, .97), smoothstep(.05, .65, light));
         color += silver * moon * light;
       }
     #endif
