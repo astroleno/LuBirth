@@ -342,7 +342,7 @@ export default function App() {
         </div>
       </header>
       {hasMoment && <React.Suspense fallback={null}>
-        <MomentCaption key={observer.key} observation={state.current} celestial={celestial} observer={observer}
+        <MomentCaption key={observer.key} birth={state.birth} observation={state.current} celestial={celestial} observer={observer}
           portrait={state.moonPlacement === 'portrait'} mode={caption} lastComparison={lastComparison} onRevisit={enterComparison} onChange={setCaption} onSky={enterSky} onCompare={showPairing} onReturn={returnToPersonal} />
       </React.Suspense>}
       {almanac && <React.Suspense fallback={null}>

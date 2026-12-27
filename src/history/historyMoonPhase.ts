@@ -43,6 +43,7 @@ function computePhase(record: HistoryRecord) {
       : observation ? `月相估算 · ${name}（默认演示钟点 ${observation.clock}）`
         : `月相估算 · ${name}（换算日期 12:00 UTC）`,
     estimated: !documentedClock,
+    clock: observation?.clock,
     horizon: observer && moonHorizon(observer),
     ...appearance,
   };

@@ -1,13 +1,16 @@
 import React, { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { historyCatalog } from './historyCatalog';
 import { historyMoonPhase } from './historyMoonPhase';
-import { personalPhase, storyMatches } from './moonPairing';
+import { storyMatches, withinPhaseRange } from './moonPairing';
+import { CLOSE_PHASE, momentMoon, phaseDifference } from './moonComparison';
+import { phasePercent } from '../astro/moonAppearance';
+import { historyReadings } from './historyReadings';
 import { FutureMoon } from './FutureMoon';
 import { MoonGlyph } from '../components/experience/MoonGlyph';
 import type { Observation } from './observation';
 import { journeyStore, CULTURE_VERSIONS } from './journeyStore';
 import { CULTURE_INFO } from './cultureVersions';
-import { EARLY_PERIODS, WORLD_PERIOD, historyViewingNeeds, localToday, matchedHistorySource, relationLabel, selectHistory, type HistoryFilter } from './historyRelations';
+import { EARLY_PERIODS, WORLD_PERIOD, historyViewingNeeds, localToday, historyMatchLabel, relationLabel, selectHistory, type HistoryFilter } from './historyRelations';
 import ObservationForm, { ObservationSummary } from './ObservationForm';
 import HistoricalObservation from './HistoricalObservation';
 import { createHistoryDraftCache, personalObservationInitial } from './observationDraft';
@@ -35,12 +38,14 @@ export default function JourneyPanel({ active = true, initialTab = 'history', pa
   const setTab = (next: JourneyTab) => { if (activeTab === undefined) setLocalTab(next); onTabChange?.(next); };
   const [period, setPeriod] = useState('all'), [selectedId, setSelectedId] = useState<string | null>(null);
   const [paired, setPaired] = useState(pairedEntry);
-  const birthMoon = useMemo(() => paired && state.birth ? personalPhase(state.birth) : null, [paired, state.birth]);
   const [similarMoonPhase, setSimilarMoonPhase] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const panel = useRef<HTMLElement>(null), scroll = useRef<HTMLDivElement>(null);
   const filterTrigger = useRef<HTMLButtonElement>(null), search = useRef<HTMLInputElement>(null);
   const selected = records.find(record => record.id === selectedId);
+  const readingPassage = selected && historyReadings[selected.id];
+  const referenceMoon = state.birth && (paired || similarMoonPhase) ? momentMoon(state.birth) : null;
+  const birthMoon = paired ? referenceMoon : null;
   const [draftCache] = useState(() => {
     try { return createHistoryDraftCache(window.sessionStorage); } catch { return createHistoryDraftCache(); }
   });
@@ -58,8 +63,12 @@ export default function JourneyPanel({ active = true, initialTab = 'history', pa
     draftCache.flush(); setSelectedId(next);
   };
   const today = localToday();
-  const matches = useMemo(() => paired && state.birth ? storyMatches(records, state.birth)
-    : selectHistory(records, { query, filter, period, birth: state.birth, favorites: state.favorites, today, similarMoonPhase }),
+  const matches = useMemo(() => {
+    if (paired && state.birth) return storyMatches(records, state.birth);
+    const ranked = selectHistory(records, { query, filter, period, birth: state.birth, favorites: state.favorites,
+      today, similarMoonPhase, moonLimit: records.length });
+    return similarMoonPhase && state.birth ? withinPhaseRange(ranked, momentMoon(state.birth)) : ranked;
+  },
     [paired, query, filter, period, state.birth, state.favorites, today, similarMoonPhase]);
   // Search the complete set, but only project and mount the visible batch of Moons.
   const pageKey = JSON.stringify([paired, query, filter, period, similarMoonPhase, today, state.birth?.utc]);
@@ -96,6 +105,7 @@ export default function JourneyPanel({ active = true, initialTab = 'history', pa
   const clearFilters = () => {
     setSimilarMoonPhase(false);
     selectDirectory('all', 'all');
+    scrollHost()?.scrollTo({ top: 0 });
     search.current?.focus({ preventScroll: true });
   };
   const browsePeriod = (next: string) => {
@@ -161,7 +171,9 @@ export default function JourneyPanel({ active = true, initialTab = 'history', pa
   return <Root ref={panel} className={embedded ? 'journey-content' : 'journey-panel'} role={embedded ? undefined : 'dialog'} aria-modal={embedded ? undefined : true} aria-labelledby={embedded ? undefined : 'journey-title'} tabIndex={-1}
     onKeyDown={event => {
       if (event.key !== 'Escape' || event.defaultPrevented || event.nativeEvent.isComposing) return;
-      if (tab === 'history' && !selected && filtersOpen) {
+      if (tab === 'history' && selected) {
+        event.preventDefault(); event.stopPropagation(); navigate(null);
+      } else if (tab === 'history' && filtersOpen) {
         event.preventDefault(); event.stopPropagation(); closeFilters();
       } else if (!embedded) {
         event.preventDefault(); event.stopPropagation(); onClose();
@@ -187,10 +199,14 @@ export default function JourneyPanel({ active = true, initialTab = 'history', pa
         <div className="journey-source-note"><h3>唐代敦煌星图</h3><p>可阅读原图与历史说明。它尚未建立独立逐星映射，陈卓体系也不能冒充它的完整数字复刻。</p>
           <a href="https://idp.bl.uk/discover/learning/chinese-astronomy/articles/the-chinese-sky/the-dunhuang-star-atlas/" target="_blank" rel="noreferrer">国际敦煌项目 · 查看史料 ↗</a></div></>}
       {tab === 'history' && (selected ? <>
-        <div className="journey-detail-toolbar"><button onClick={() => navigate(null)}>← 返回目录</button>
+        <div className="journey-detail-toolbar"><button onClick={() => navigate(null)}>← {birthMoon ? '返回相近月相' : '返回目录'}</button>
           <button aria-pressed={state.favorites.includes(selected.id)} onClick={() => journeyStore.toggleFavorite(selected.id)}>{state.favorites.includes(selected.id) ? '已收藏 ✓' : '收藏'}</button></div>
         <p className="journey-eyebrow">{selected.kind === 'birth' ? '人物出生' : '历史事件'} · {selected.period}</p><h3 className="journey-record-title">{selected.name}</h3>
         {relationLabel(selected, state.birth) && <p className="journey-relation">{relationLabel(selected, state.birth)}</p>}
+        {readingPassage && <blockquote className="journey-passage">
+          <p>{readingPassage.quote}</p>
+          <cite><a href={selected.sources[0].url} target="_blank" rel="noreferrer">{readingPassage.author}《{readingPassage.work}》 ↗</a></cite>
+        </blockquote>}
         <HistoricalObservation key={selected.id+selected.provenance.recordHash} record={selected}
           initialDraft={draftCache.get(selected, state.current)} onDraftChange={draft => draftCache.set(selected, draft)}
           onObserve={onObserve} onCulture={() => setTab('cultures')} />
@@ -204,13 +220,13 @@ export default function JourneyPanel({ active = true, initialTab = 'history', pa
           <h3 className="journey-record-title">相近月相</h3>
           <div className="moon-pairing-birth"><MoonGlyph phase={birthMoon} size={54} />
             <div><strong>你出生时的{birthMoon.name}</strong>
-              <p>{formatCivilDate(state.birth.civilDate)}</p>
+              <p>{formatCivilDate(state.birth.civilDate)} · 受光 {phasePercent(birthMoon.illumination)}</p>
             </div>
           </div>
-
+          <p className="journey-hint">同是{birthMoon.cycleAngleDeg < 180 ? '盈月' : '亏月'}，月相角差在 {CLOSE_PHASE}° 以内。{birthMoon.horizon.moonUpAtNight && '优先看日落后月亮仍在天上的时刻。'}</p>
         </div> : <>
         <label className="journey-sr-only" htmlFor="history-search">搜索人物、事件、地点、年代或出处</label>
-        <input ref={search} id="history-search" type="search" placeholder="搜人物、事件、年代或出处" value={query} onChange={e => setQuery(e.target.value)} />
+        <input ref={search} id="history-search" type="search" placeholder="搜人名、原文、地点或日期" value={query} onChange={e => setQuery(e.target.value)} />
         <div className="journey-filter-bar" role="group" aria-label="筛选古今资料">
           {QUICK_FILTERS.map(([key, name]) => <button key={key} type="button" aria-pressed={filter === key} onClick={() => setFilter(key)}>{name}</button>)}
           <button ref={filterTrigger} type="button" className="journey-filter-trigger"
@@ -236,7 +252,7 @@ export default function JourneyPanel({ active = true, initialTab = 'history', pa
           <p className="journey-coverage">{historyCatalog.count} 条资料，覆盖 {historyCatalog.monthDays} 个公历月日</p>
         </div>
         {similarMoonPhase && <p className="journey-hint">{state.birth
-          ? '盈亏方向相同，按月相由近到远选出至多三条。'
+          ? `盈亏方向相同，月相角差在 ${CLOSE_PHASE}° 以内，按角差从小到大排列。`
           : <>先填写出生时刻。<button className="journey-text-action" onClick={() => setTab('birth')}>填写出生信息 ↗</button></>}</p>}
         {filter === 'birthday' || filter === 'season' ? <p className="journey-hint">{state.birth ? filter === 'birthday' ? '按公历月日匹配。' : '公历生日前后 14 天。' : '先填写出生时刻。'}{!state.birth && !similarMoonPhase && <button className="journey-text-action" onClick={() => setTab('birth')}>填写出生信息 ↗</button>}</p>
           : filter === 'today' ? <p className="journey-hint">今天 · {today}</p> : null}
@@ -251,7 +267,7 @@ export default function JourneyPanel({ active = true, initialTab = 'history', pa
         <div className={'journey-records' + (birthMoon ? ' moon-pairing-rows' : '')}>{shown.map(record => {
           const needs = historyViewingNeeds(record);
           const preparation = needs.place && needs.clock ? '选地点和钟点' : needs.place ? '选地点' : needs.clock ? '选钟点' : '可直接看';
-          const source = query.trim() ? matchedHistorySource(record, query) : undefined;
+          const matchLabel = query.trim() ? historyMatchLabel(record, query) : undefined;
           const relation = relationLabel(record, state.birth);
           const phase = historyMoonPhase(record);
           return <button key={record.id} id={'history-record-'+record.id} onClick={() => navigate(record.id)}>
@@ -263,9 +279,13 @@ export default function JourneyPanel({ active = true, initialTab = 'history', pa
                 <span className="journey-sr-only">{phase.label}</span>
               </span>
             </span>
-            {birthMoon ? <span className="journey-pair-light">{phase.name}{phase.horizon?.visibility === 'below' && ' · 地平线下'}{phase.estimated && ' · 估算'}</span>
-              : <span className="journey-record-meta">{record.place.original}</span>}
-            {source && <span className="journey-record-source">出处 · {source.title}</span>}
+            {referenceMoon && <span className="journey-pair-light">{phase.name} · 受光 {phasePercent(phase.illumination)} · {phaseDifference(referenceMoon, phase)}</span>}
+            {referenceMoon && phase.horizon && <span className="journey-record-meta">
+              {phase.clock} {phase.estimated ? '演示' : '史载'} · {phase.horizon.moonUpAtNight ? '日落后，月在天上'
+                : phase.horizon.visibility === 'below' ? '月在地平线下' : phase.horizon.visibility === 'partial' ? '月面部分露出' : '太阳未落，月在天上'}
+            </span>}
+            {!birthMoon && <span className="journey-record-meta">{record.place.original}</span>}
+            {matchLabel && <span className="journey-record-source">{matchLabel}</span>}
             {relation && <span className="journey-relation">{relation}</span>}
           </button>;
         })}</div>
@@ -273,9 +293,9 @@ export default function JourneyPanel({ active = true, initialTab = 'history', pa
           birth={state.birth} onObserve={onObserve} />}
         {shown.length < matches.length && <button className="journey-text-action journey-more" ref={more}
           onClick={() => setPage({ key: pageKey, limit: limit + PAGE_SIZE })}>查看更多 · 还剩 {matches.length - shown.length} 条</button>}
-        {!matches.length && (!similarMoonPhase || state.birth) && <p className="journey-empty">{similarMoonPhase ? '当前筛选下暂无月相相近的事件。' : filter === 'today' ? '这一天暂未收录资料。可以浏览全部人物与事件。' : filter === 'saved' ? '收藏感兴趣的人物或事件，稍后从这里继续。' : '没有符合条件的记录，试试其他关键词或年代。'}</p>}
+        {!matches.length && (!similarMoonPhase || state.birth) && <p className="journey-empty">{similarMoonPhase || birthMoon ? '当前筛选下暂无月相相近的事件。' : filter === 'today' ? '这一天暂未收录资料。可以浏览全部人物与事件。' : filter === 'saved' ? '收藏感兴趣的人物或事件，稍后从这里继续。' : '没有符合条件的记录，试试其他关键词或年代。'}</p>}
         {birthMoon && <button className="journey-text-action journey-more"
-          onClick={() => { clearFilters(); setSimilarMoonPhase(true); }}>在全部事件中查找相近月相</button>}
+          onClick={() => { clearFilters(); setSimilarMoonPhase(true); }}>查看全部相近月相 →</button>}
 
       </>)}
     </div>

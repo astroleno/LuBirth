@@ -156,3 +156,13 @@
 .future-moon strong { display:block; font-size:15px; font-weight:500; }
 .future-moon strong + span { display:block; margin-top:5px; font-size:12px; color:#c4cfdb; }
 .future-moon:hover strong { color:white; }
+
+.journey-passage { margin: 0 0 18px; padding-left: 14px; border-left: 1px solid #e4cfaa80; }
+.journey-passage p { margin: 0 0 4px; color: #f4e2c2; font: 17px/1.8 var(--song,serif); text-wrap: pretty; }
+.journey-passage cite { line-height: 1.6; font-style: normal; font-size: 12px; }
+.journey-passage a { text-decoration: none; }
+.journey-passage a:hover { text-decoration: underline; }
+.journey-comparison { margin-top: 14px; padding-top: 12px; border-top: 1px solid #cbdcf124; font-size: 12px; color: #cad6e4; line-height: 1.7; }
+.journey-comparison strong { color: #ecd4aa; font-weight: 500; font-variant-numeric: tabular-nums; }
+.journey-comparison p { margin: 4px 0 0; }
+.moon-pairing-rows .journey-pair-light { text-wrap: pretty; font-variant-numeric: tabular-nums; }

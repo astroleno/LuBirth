@@ -2,6 +2,7 @@ import React, { useId, useState, useSyncExternalStore } from 'react';
 import type { HistoryRecord } from './historyModel';
 import { CALENDAR_LABELS, CALENDAR_NOTES, historicalCalendarText, historyEvidenceSources, observerPlaceLabel, ORIGINAL_CALENDAR_LABELS } from './historyModel';
 import { historyObservation, type Observation, type TimeBasis } from './observation';
+import { compareMoons, momentMoon } from './moonComparison';
 import { journeyStore } from './journeyStore';
 import { CULTURE_INFO, contemporaryCulture } from './cultureVersions';
 import { ObserverPicker, OffsetField, IanaTimeFields, useIanaTimeChoices } from './ObservationForm';
@@ -44,6 +45,14 @@ export default function HistoricalObservation({ record, initialDraft, onDraftCha
     else if (zoneCheck.result?.kind === 'overlap' && fold) timeBasis = zoneCheck.result[fold];
   }
   const ready = !!observer && !!clock && !!timeBasis;
+  const comparison = React.useMemo(() => {
+    if (!state.birth || !observer || !clock || !timeBasis || draft.placeOpen) return;
+    try {
+      const preview = historyObservation(record, { observer, clock, timeBasis, timeSelection: draft.clockChoice.timeSelection,
+        dateAcknowledged: true, placeConfirmed: true });
+      return compareMoons(momentMoon(state.birth), momentMoon(preview));
+    } catch { return; } // Incomplete edits are validated by the form.
+  }, [state.birth, record, observer, clock, draft.clockChoice, draft.placeOpen, draft.basis, draft.offset, zoneCheck.result, fold, savedBasis]);
   const update = (patch: Partial<HistoricalDraft>, changesObservation = true) => {
     const next = { ...draft, ...(changesObservation ? { savedIanaBasis: undefined } : {}), ...patch,
       watched: changesObservation ? false : (patch.watched ?? draft.watched) };
@@ -127,6 +136,10 @@ export default function HistoricalObservation({ record, initialDraft, onDraftCha
         {clock && draft.basis === 'recorded' && '按有史料依据的时制换算。'}
         {record.date.status === 'conditional_gregorian_interpretation' && '日期按前推公历作条件性解释。'}
       </p>
+      {comparison && <div className="journey-comparison" role="status">
+        <strong>{comparison.light}</strong>
+        <p>{comparison.comparison}</p>
+      </div>}
       {error && <p className="journey-error" role="alert">{error}</p>}
       <button ref={confirm} className="journey-primary" type="submit" aria-describedby={id+'-assumptions'} disabled={!ready}>
         {draft.watched ? '再看这刻合照' : '观看地月合照'}

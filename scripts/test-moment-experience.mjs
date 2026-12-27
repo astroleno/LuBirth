@@ -40,6 +40,15 @@ try {
     const observer = createObserverState(createCelestialState(o.utc), o.observer);
     return apparentHorizonDisk(observer.sun).visibility === 'below' && apparentHorizonDisk(observer.moon).visibility === 'above';
   };
+  const { historyReadings } = await load('history/historyReadings');
+  const { momentMoon, compareMoons, phaseDifference } = await load('history/moonComparison');
+  const { selectHistory } = await load('history/historyRelations');
+  const snapshot = JSON.parse(await readFile('reference/history/snapshot/output/history-dsh-parallel-20261022/export-stage/export/records.json', 'utf8'));
+  for (const [id, passage] of Object.entries(historyReadings)) {
+    const record = snapshot.find(r => r.id === id.split(':')[1]);
+    assert.ok(record.sources[0].quote.join('').includes(passage.quote), id);
+    assert.equal(record.sources[0].url, historyCatalog.records.find(r => r.id === id).sources[0].url);
+  }
   const invitation = storyMatches(historyCatalog.records, birth);
   assert.equal(invitation[0].originalId, 'H033');
   assert.equal(historyMoonPhase(invitation[0]).horizon.moonUpAtNight, true);
@@ -53,15 +62,30 @@ try {
     assert.equal(new Set(records.map(record => record.id)).size, 3);
     const distanceTo = r => moonCycleDistance(phase, historyMoonPhase(r).cycleAngleDeg);
     const ordered = [...records].sort((a,b) => distanceTo(a) - distanceTo(b));
-    const night = isMoonUpAtNight(sample) && ordered.find(r => distanceTo(r) <= 30 && isMoonUpAtNight(defaultPhaseObservation(r)));
-    assert.deepEqual(records, night ? [night, ...ordered.filter(r => r !== night)] : ordered);
+    const all = selectHistory(historyCatalog.records, { birth: sample, similarMoonPhase: true, moonLimit: 153 });
+    assert.ok(records.includes(all[0]), 'nearest match missing');
+    const shared = isMoonUpAtNight(sample) && all.some(r => distanceTo(r) <= 30 && isMoonUpAtNight(defaultPhaseObservation(r)));
+    if (shared) {
+      assert.ok(isMoonUpAtNight(defaultPhaseObservation(records[0])));
+      assert.deepEqual(records.slice(1), ordered.filter(record => record !== records[0]));
+    } else assert.deepEqual(records, ordered);
+    assert.ok(records.every(item => distanceTo(item) <= 30));
     for (const record of records) {
       const { cycleAngleDeg: historical } = historyMoonPhase(record);
       assert.equal(phase < 180, historical < 180);
       assert.ok(record.place.observer);
     }
   }
-  console.log('PASS lunar pairs, shared nights and daytime fallback');
+  const missed = resolveObservation('1998-09-11', '22:00', place, birth.timeBasis, birth.source);
+  const recovered = storyMatches(historyCatalog.records, missed);
+  assert.equal(recovered[0].originalId, 'S15-10');
+  assert.equal(recovered[1].originalId, 'H053');
+  const nightMoon = momentMoon(defaultPhaseObservation(invitation[0]));
+  assert.match(compareMoons(momentMoon(birth), nightMoon).comparison, /日落后/);
+  assert.doesNotMatch(compareMoons(momentMoon(noon), nightMoon).comparison, /日落后/);
+  assert.equal(phaseDifference({cycleAngleDeg: 359.7}, {cycleAngleDeg: .2}), '月相角差不足 1°');
+  assert.ok(storyMatches([recovered[0]], noon).length === 0, 'a distant phase must not fill a vacant slot');
+  console.log('PASS cited passages, closest phase, shared nights, angular wrap, clock changes and daytime fallback');
 
   const { findLunarForecast, forecastObservation } = await load('astro/lunarForecast');
   const { angleDegrees, wrapDegrees } = await load('astro/referenceFrames');

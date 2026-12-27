@@ -4,12 +4,13 @@ import type { CelestialState, ObserverState } from '../../astro/celestialState';
 import { observationStory } from '../../astro/observationStory';
 import type { Observation } from '../../history/observation';
 import { formatCivilDate } from '../../utils/formatCivilDate';
+import { compareMoons, momentMoon } from '../../history/moonComparison';
 import { MoonGlyph } from './MoonGlyph';
 
 export type CaptionMode = 'open' | 'quiet';
 
-export default function MomentCaption({ observation, celestial, observer, portrait, mode, onChange, onSky, onCompare, onReturn, lastComparison, onRevisit }: {
-  observation: Observation; celestial: CelestialState; observer: ObserverState;
+export default function MomentCaption({ observation, birth, celestial, observer, portrait, mode, onChange, onSky, onCompare, onReturn, lastComparison, onRevisit }: {
+  observation: Observation; birth?: Observation | null; celestial: CelestialState; observer: ObserverState;
   portrait: boolean; mode: CaptionMode; onChange: (mode: CaptionMode) => void;
   lastComparison?: Observation; onRevisit: (moment: Observation) => void;
   onSky: () => void; onCompare: () => void; onReturn: () => void;
@@ -19,6 +20,8 @@ export default function MomentCaption({ observation, celestial, observer, portra
   const history = observation.source.kind === 'history';
   const forecast = observation.source.kind === 'forecast';
   const open = mode !== 'quiet';
+  const connection = React.useMemo(() => open && history && birth
+    ? compareMoons(momentMoon(birth), momentMoon(observation)) : undefined, [open, history, birth, observation]);
   const [traditional, setTraditional] = React.useState(false);
   const lunar = !history && gregorianToLunar(observation.civilDate);
   const civil = formatCivilDate(observation.civilDate);
@@ -44,21 +47,24 @@ export default function MomentCaption({ observation, celestial, observer, portra
         {!history && <span> · {name}{forecast && ' · 推算'}</span>}
         {belowHorizon && <span>（当地地平线下）</span>}
       </button>
+      {connection && <p className="moment-connection">{connection.light}</p>}
       {more && <div className="moment-facts">
+        {connection && <p>{connection.comparison}</p>}
         {lunar && <button type="button" className="moment-calendar" onClick={() => setTraditional(value => !value)}>
           {traditional ? civil : lunarDateLabel(lunar)} ⇄
         </button>}
         <p>{history && name + ' · '}{day}，{position}。{belowHorizon && portrait && '合影展示这一刻的月相。'}</p>
         {name !== light && <p>{light}</p>}
         {history && <p>{place} · {observation.timeSelection.label}</p>}
-        {!history && !forecast && lastComparison && <button onClick={onCompare}>相近月相</button>}
+
       </div>}
       <div className="moment-actions">
         <button onClick={onSky}>{forecast ? '按月位观天' : '从此地观天'}</button>
-        {history || forecast ? <button onClick={onReturn}>回到我的天空</button>
-          : lastComparison ? <button onClick={() => onRevisit(lastComparison)} title={lastComparison.source.label}>
-            再看 {Number(lastComparison.civilDate.slice(0, 4))} 年
-          </button> : <button onClick={onCompare}>相近月相</button>}
+        {(history || forecast) && <button onClick={onReturn}>回到我的天空</button>}
+        {birth && <button onClick={onCompare}>相近月相</button>}
+        {!history && !forecast && lastComparison && <button onClick={() => onRevisit(lastComparison)} title={lastComparison.source.label}>
+          再看 {Number(lastComparison.civilDate.slice(0, 4))} 年
+        </button>}
       </div>
     </div>}
   </section>;

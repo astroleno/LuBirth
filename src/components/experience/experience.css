@@ -166,7 +166,8 @@
 .moment-toggle span:first-of-type { white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
 .moment-body { animation: experience-panel-in 320ms ease-out; }
 .moment-body p { margin: 0; font-size: 13px; line-height: 1.7; }
-.moment-actions { display: flex; gap: 26px; margin-top: 2px; }
+.moment-body .moment-connection { color: #f1dcb5; font-variant-numeric: tabular-nums; }
+.moment-actions { display: flex; flex-wrap: wrap; gap: 0 22px; margin-top: 2px; }
 .moment-actions button { font: 15px var(--song); letter-spacing: .06em; }
 .moment-caption button:is(:hover,:focus-visible) { color: #fff; opacity: 1; }
 @media(max-width:600px) {
@@ -196,7 +197,7 @@
 .moment-body .moment-facts p { color: #c4cedb; font-size: 12px; }
 @media(max-width:360px) {
   .experience-app[data-view=earth] .experience-brand { display: none; }
-  .moment-actions { gap: 16px; }
+  .moment-actions { gap: 0 14px; }
   .moment-actions button { font-size: 13px; }
 }
 @media(prefers-reduced-motion:no-preference) {
