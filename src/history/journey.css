@@ -166,3 +166,5 @@
 .journey-comparison strong { color: #ecd4aa; font-weight: 500; font-variant-numeric: tabular-nums; }
 .journey-comparison p { margin: 4px 0 0; }
 .moon-pairing-rows .journey-pair-light { text-wrap: pretty; font-variant-numeric: tabular-nums; }
+.journey-scene-line { font: 15px/1.6 var(--song); color: #e8dfd2; text-wrap: pretty; }
+.journey-comparison p.journey-span { font: 16px/1.7 var(--song); color: #f0debe; margin: 0 0 4px; }

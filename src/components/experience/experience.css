@@ -346,3 +346,67 @@
   .experience-app:not([data-immersed]) .current-moon { animation: moment-reveal .35s ease-out; }
   .experience-app[data-view=earth]:not([data-opening]) .current-moment { animation: moment-reveal .75s ease-out; }
 }
+
+/* Keep the two epochs on the photograph. Only the text needs a scrim. */
+.moment-caption button.moon-invitation {
+  display: flex; align-items: center; gap: 10px; max-width: 100%;
+  font: 16px/1.6 var(--song); color: #ffebc8; letter-spacing: .055em;
+}
+.moon-invitation span:first-child { font-size: 12px; color: #c3cedf; white-space: nowrap; }
+.moment-intro .moon-invitation { margin-top: 6px; }
+.moment-intro p { margin: 9px 0; text-wrap: pretty; font-size: clamp(18px,2.2vh,22px); }
+.moment-caption button.intro-sky { margin-top: 5px; font: 16px var(--song); }
+.moment-body .moment-span { font: 16px/1.75 var(--song); color: #fff2d9; }
+.moment-caption:has(.birth-story) { max-width: min(420px, calc(100vw - 40px)); }
+.moment-caption:has(.birth-story)::before {
+  background: radial-gradient(ellipse at bottom left,#020813 12%,#020812ce 55%,transparent 76%);
+}
+.birth-story { max-width: 100%; font: 16px/1.75 var(--song); text-wrap: pretty; }
+.birth-story .story-back { color: #c7d1de; font: 13px var(--song); letter-spacing: .08em; }
+.story-reading h2 { font: 400 clamp(20px,2.6vh,26px)/1.5 var(--song); letter-spacing: .08em; color: #fff0d6; margin: 0 0 6px; }
+.story-reading p { margin: 0; }
+.story-reading .story-quote { color: #f1deb9; margin-top: 4px; }
+.story-quote cite { font-size: 13px; font-style: normal; white-space: nowrap; }
+.story-moons { display:grid; grid-template-columns: 1fr 1fr; column-gap: 13px; margin: 16px 0 10px; }
+.story-moons > div { display:flex; gap: 7px; align-items:center; font-size: 15px; line-height: 1.6; color: #ffedcf; }
+.story-moons svg { flex-shrink: 0; }
+.story-moons small { display:block; font: 12px/1.6 system-ui,sans-serif; color: #d2dbe9; }
+.story-span { letter-spacing: .05em; color: #ffe8c1; }
+.story-reading .story-details { color:#b9c8d9; font:12px/1.75 system-ui,sans-serif; margin:10px 0 5px; }
+.birth-story .moment-actions { align-items: center; gap: 0 18px; }
+.birth-story .moment-actions button { font-size: 14px; }
+.birth-story button.story-enter { font-size: 16px; color:#ffebc8; }
+@media (max-width:400px) {
+  .story-moons { column-gap: 6px; }
+  .story-moons svg { width: 29px; }
+  .story-moons > div { gap: 4px; }
+  .birth-story .moment-actions { gap:0 14px; }
+}
+@media (max-width:355px) {
+  .story-moons small { font-size: 11px; }
+  .story-moons svg { width: 23px; }
+  .birth-story .moment-actions { gap:0 12px; }
+  .birth-story .moment-actions button { font-size: 13px; }
+}
+@media (max-height:650px) {
+  .moment-caption:has(.birth-story) { overflow-y:auto; pointer-events:auto; padding-right:8px; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .moment-intro .moon-invitation { animation: moment-reveal 1.1s .55s both; }
+  .story-reading,.moment-intro p { animation: moment-reveal .55s ease-out; }
+}
+.sky-almanac .sky-direction { margin: 0; font-size: 13px; }
+.sky-pair { display: grid; grid-template-columns: auto auto; gap: 3px 23px; }
+.sky-pair button { display:flex; gap:8px; align-items:center; justify-content:center; color: #d3dce7; }
+.sky-pair button[aria-pressed=true] { color: #ffe5ba; box-shadow: 0 1px currentColor; }
+.sky-pair p { grid-column:1/-1; font-size:13px; margin:4px 0 0; text-align:center; }
+@media(max-width:720px) and (min-height:511px) {
+  .sky-almanac[data-pair] { gap: 0; }
+  .sky-almanac[data-pair] .sky-epoch p:first-child { font-size:19px; }
+}
+@media(max-height:510px) {
+  .sky-pair { flex:none; gap: 0 12px; }
+  .sky-pair p { display:none; }
+}
+.moment-intro cite { display:block; font-size:14px; font-style:normal; color:#e7d3b2; margin:-3px 0 12px; }
+.moment-intro p { text-wrap:balance; }

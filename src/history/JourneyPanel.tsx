@@ -4,6 +4,7 @@ import { historyMoonPhase } from './historyMoonPhase';
 import { storyMatches, withinPhaseRange } from './moonPairing';
 import { CLOSE_PHASE, momentMoon, phaseDifference } from './moonComparison';
 import { phasePercent } from '../astro/moonAppearance';
+import { historyScenes } from './historyScenes';
 import { historyReadings } from './historyReadings';
 import { FutureMoon } from './FutureMoon';
 import { MoonGlyph } from '../components/experience/MoonGlyph';
@@ -28,21 +29,22 @@ const DISCOVER: { filter: HistoryFilter; period: string; label: string; count: n
   { filter: 'all', period: WORLD_PERIOD, label: '世界资料', count: periodCounts[WORLD_PERIOD] ?? 0 },
 ];
 
-export default function JourneyPanel({ active = true, initialTab = 'history', pairedEntry = false, onClose, onObserve, onCulture, embedded = false, activeTab, onTabChange }: {
-  active?: boolean; pairedEntry?: boolean; initialTab?: JourneyTab; onClose: () => void; onObserve: (value: Observation) => void; onCulture: () => void;
+export default function JourneyPanel({ active = true, initialTab = 'history', pairedEntry = false, initialRecordId, onClose, onObserve, onCulture, embedded = false, activeTab, onTabChange }: {
+  active?: boolean; pairedEntry?: boolean; initialRecordId?: string; initialTab?: JourneyTab; onClose: () => void; onObserve: (value: Observation) => void; onCulture: () => void;
   embedded?: boolean; activeTab?: JourneyTab; onTabChange?: (tab: JourneyTab) => void;
 }) {
   const state = useSyncExternalStore(journeyStore.subscribe, journeyStore.getSnapshot);
   const [localTab, setLocalTab] = useState<JourneyTab>(initialTab), [query, setQuery] = useState(''), [filter, setFilter] = useState<HistoryFilter>('all');
   const tab = activeTab ?? localTab;
   const setTab = (next: JourneyTab) => { if (activeTab === undefined) setLocalTab(next); onTabChange?.(next); };
-  const [period, setPeriod] = useState('all'), [selectedId, setSelectedId] = useState<string | null>(null);
+  const [period, setPeriod] = useState('all'), [selectedId, setSelectedId] = useState<string | null>(initialRecordId ?? null);
   const [paired, setPaired] = useState(pairedEntry);
   const [similarMoonPhase, setSimilarMoonPhase] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const panel = useRef<HTMLElement>(null), scroll = useRef<HTMLDivElement>(null);
   const filterTrigger = useRef<HTMLButtonElement>(null), search = useRef<HTMLInputElement>(null);
   const selected = records.find(record => record.id === selectedId);
+  const scene = selected && historyScenes[selected.id];
   const readingPassage = selected && historyReadings[selected.id];
   const referenceMoon = state.birth && (paired || similarMoonPhase) ? momentMoon(state.birth) : null;
   const birthMoon = paired ? referenceMoon : null;
@@ -203,6 +205,10 @@ export default function JourneyPanel({ active = true, initialTab = 'history', pa
           <button aria-pressed={state.favorites.includes(selected.id)} onClick={() => journeyStore.toggleFavorite(selected.id)}>{state.favorites.includes(selected.id) ? '已收藏 ✓' : '收藏'}</button></div>
         <p className="journey-eyebrow">{selected.kind === 'birth' ? '人物出生' : '历史事件'} · {selected.period}</p><h3 className="journey-record-title">{selected.name}</h3>
         {relationLabel(selected, state.birth) && <p className="journey-relation">{relationLabel(selected, state.birth)}</p>}
+        {scene && !readingPassage && <blockquote className="journey-passage">
+          <p>{scene.line}</p>
+          <cite><a href={selected.sources[scene.source ?? 0].url} target="_blank" rel="noreferrer">据史料转述 · 查看出处 ↗</a></cite>
+        </blockquote>}
         {readingPassage && <blockquote className="journey-passage">
           <p>{readingPassage.quote}</p>
           <cite><a href={selected.sources[0].url} target="_blank" rel="noreferrer">{readingPassage.author}《{readingPassage.work}》 ↗</a></cite>
@@ -279,6 +285,7 @@ export default function JourneyPanel({ active = true, initialTab = 'history', pa
                 <span className="journey-sr-only">{phase.label}</span>
               </span>
             </span>
+            {birthMoon && historyScenes[record.id] && <span className="journey-scene-line">{historyScenes[record.id].line}</span>}
             {referenceMoon && <span className="journey-pair-light">{phase.name} · 受光 {phasePercent(phase.illumination)} · {phaseDifference(referenceMoon, phase)}</span>}
             {referenceMoon && phase.horizon && <span className="journey-record-meta">
               {phase.clock} {phase.estimated ? '演示' : '史载'} · {phase.horizon.moonUpAtNight ? '太阳在地平线下，月在天上'

@@ -2,6 +2,7 @@ import React, { useId, useState, useSyncExternalStore } from 'react';
 import type { HistoryRecord } from './historyModel';
 import { CALENDAR_LABELS, CALENDAR_NOTES, historicalCalendarText, historyEvidenceSources, observerPlaceLabel, ORIGINAL_CALENDAR_LABELS } from './historyModel';
 import { historyObservation, type Observation, type TimeBasis } from './observation';
+import { moonInterval } from './moonInterval';
 import { compareMoons, momentMoon } from './moonComparison';
 import { journeyStore } from './journeyStore';
 import { CULTURE_INFO, contemporaryCulture } from './cultureVersions';
@@ -50,7 +51,7 @@ export default function HistoricalObservation({ record, initialDraft, onDraftCha
     try {
       const preview = historyObservation(record, { observer, clock, timeBasis, timeSelection: draft.clockChoice.timeSelection,
         dateAcknowledged: true, placeConfirmed: true });
-      return compareMoons(momentMoon(state.birth), momentMoon(preview));
+      return { ...compareMoons(momentMoon(state.birth), momentMoon(preview)), span: moonInterval(state.birth, preview) };
     } catch { return; } // Incomplete edits are validated by the form.
   }, [state.birth, record, observer, clock, draft.clockChoice, draft.placeOpen, draft.basis, draft.offset, zoneCheck.result, fold, savedBasis]);
   const update = (patch: Partial<HistoricalDraft>, changesObservation = true) => {
@@ -137,6 +138,7 @@ export default function HistoricalObservation({ record, initialDraft, onDraftCha
         {record.date.status === 'conditional_gregorian_interpretation' && '日期按前推公历作条件性解释。'}
       </p>
       {comparison && <div className="journey-comparison" role="status">
+        <p className="journey-span">{comparison.span}</p>
         <strong>{comparison.light}</strong>
         <p>{comparison.comparison}</p>
       </div>}

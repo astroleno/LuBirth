@@ -8,6 +8,11 @@ type Reveal = 'intro' | 'controls' | 'moment';
 // The renderer can wake for a drag without uncovering any controls.
 export function useImmersiveFade(root: RefObject<HTMLDivElement>, active: boolean,
   view: 'earth' | 'sky', onReveal: (moment: boolean) => void) {
+  const openReading = useRef<() => void>();
+  const revealMoment = useCallback(() => {
+    openReading.current?.();
+    onReveal(true);
+  }, [onReveal]);
   const seenIntro = useRef(false);
   const hitMoon = useRef(false);
   const markMoon = useCallback(() => { hitMoon.current = true; }, []);
@@ -34,8 +39,9 @@ export function useImmersiveFade(root: RefObject<HTMLDivElement>, active: boolea
       awake();
       el.dataset.reveal = mode;
       delete el.dataset.quiet;
-      idle(mode === 'intro' ? 3300 : 6000);
+      idle(mode === 'intro' ? (el.dataset.story ? 7200 : 3300) : 6000);
     };
+    openReading.current = () => { show('moment'); idle(18000); };
     const hide = () => {
       el.dataset.quiet = 'true';
       idle(1400);
@@ -45,7 +51,7 @@ export function useImmersiveFade(root: RefObject<HTMLDivElement>, active: boolea
     const down = (event: PointerEvent) => {
       if (previewIsOpen()) return;
       if (!insideWorld(event)) {
-        if (event.target instanceof Element && event.target.closest('.experience-chrome')) idle(6000);
+        if (event.target instanceof Element && event.target.closest('.experience-chrome')) idle(event.target.closest('.birth-story') ? 18000 : 6000);
         return;
       }
       awake();
@@ -99,6 +105,7 @@ export function useImmersiveFade(root: RefObject<HTMLDivElement>, active: boolea
       if (!seenIntro.current) el.dataset.firstIntro = 'true';
       show('intro');
     }
+    else if (el.dataset.history && el.dataset.hasBirth) show('controls');
     else hide();
     const events = new AbortController();
     const options = { signal: events.signal, passive: true };
@@ -115,6 +122,7 @@ export function useImmersiveFade(root: RefObject<HTMLDivElement>, active: boolea
     window.addEventListener('blur', reset, options);
     const unsubscribe = subscribePreview(reset);
     return () => {
+      openReading.current = undefined;
       events.abort();
       unsubscribe();
       awake();
@@ -126,5 +134,5 @@ export function useImmersiveFade(root: RefObject<HTMLDivElement>, active: boolea
       delete el.dataset.reveal;
     };
   }, [active, root, view, onReveal]);
-  return markMoon;
+  return { markMoon, revealMoment };
 }

@@ -9,6 +9,7 @@ function computeMoment(moment: Observation) {
   return {
     ...moonAppearance(sky.cycleAngleDeg, observer, observer.phaseFraction),
     horizon: moonHorizon(observer),
+    altitude: observer.moon.altitudeDeg, azimuth: observer.moon.azimuthDeg,
   };
 }
 

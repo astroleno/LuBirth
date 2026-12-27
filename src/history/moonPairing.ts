@@ -39,6 +39,6 @@ export function storyMatches(records: HistoryRecord[], birth: Observation) {
 }
 
 export function personalPhase(birth: Observation) {
-  const { horizon, ...appearance } = momentMoon(birth);
+  const { horizon, altitude, azimuth, ...appearance } = momentMoon(birth);
   return appearance;
 }

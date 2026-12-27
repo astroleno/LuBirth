@@ -16,6 +16,7 @@ import { moonBearingText, observationStory } from './astro/observationStory';
 import { CurrentMoment } from './components/experience/CurrentMoment';
 import { useMomentDissolve } from './components/experience/useMomentDissolve';
 import { useImmersiveFade } from './components/experience/useImmersiveFade';
+import type { BirthStory } from './history/birthStories';
 import type { CaptionMode } from './components/experience/MomentCaption';
 import { createViewTransfer, observationKey } from './history/viewBridge';
 import type { ViewTransfer } from './history/viewBridge';
@@ -57,7 +58,9 @@ export default function App() {
   const [birthOpened, setBirthOpened] = React.useState(false);
   const [caption, setCaption] = React.useState<CaptionMode>('quiet');
   const [lastComparison, setLastComparison] = React.useState<Observation>();
-  const [pairingRequest, setPairingRequest] = React.useState(0);
+  const [pairingRequest, setPairingRequest] = React.useState<{ key: number; recordId?: string }>({ key: 0 });
+  const [invitations, setInvitations] = React.useState<{ birth: Observation; stories: BirthStory[] }>();
+  const stories = invitations && invitations.birth === state.birth ? invitations.stories : undefined;
   const [historyOpened, setHistoryOpened] = React.useState(panel === 'history');
   const [controlsHost, setControlsHost] = React.useState<HTMLDivElement | null>(null);
   const [skyImmersed, setSkyImmersed] = React.useState(false);
@@ -73,6 +76,16 @@ export default function App() {
   const [earthPresented, setEarthPresented] = React.useState<{ observation: Observation; quality: EarthPresentationQuality } | null>(null);
   const [showAligning, setShowAligning] = React.useState(false);
   const finishEarthOpening = React.useCallback(() => setEarthOpeningComplete(true), []);
+  React.useEffect(() => {
+    const birth = state.birth;
+    if (!birth || state.current.source.kind !== 'birth' || stories || (initialEarthOpening && !earthOpeningComplete)) return;
+    let live = true;
+    // Keep the catalog out of the landing bundle. It can arrive during the portrait flight.
+    import('./history/birthStories').then(({ birthStories }) => {
+      if (live) setInvitations({ birth, stories: birthStories(birth) });
+    }).catch(() => { /* Keep the birthday and manual archive available offline. */ });
+    return () => { live = false; };
+  }, [state.birth, state.current.source.kind, stories, initialEarthOpening, earthOpeningComplete]);
   const opening = initialEarthOpening && view === 'earth' && !earthOpeningComplete;
   const [transfer, setTransfer] = React.useState<ViewTransfer | undefined>();
   const [earthTransfer, setEarthTransfer] = React.useState<ViewTransfer | undefined>();
@@ -126,8 +139,8 @@ export default function App() {
     if (reading || panel === 'sky') prepare(loadSky);
     if ((panel === 'birth' || (reading && scope === 'personal')) && state.birth && !historyOpened) prepare(loadHistory);
   }, [panel, state.birth, historyOpened, caption, scope, view, opening, earthPending]);
-  const showPairing = React.useCallback(() => {
-    setPairingRequest(previous => previous + 1);
+  const showPairing = React.useCallback((recordId?: string) => {
+    setPairingRequest(previous => ({ key: previous.key + 1, recordId }));
     openPanel('history');
   }, [openPanel]);
   const toggleMoment = React.useCallback(() => {
@@ -148,7 +161,7 @@ export default function App() {
   const immersed = view === 'earth' ? earthHidden : skyImmersed;
   const nowExpanded = view === 'earth' && !immersed && state.current.source.kind === 'example' && caption === 'open';
   const revealCaption = React.useCallback((moment: boolean) => setCaption(moment ? 'open' : 'quiet'), []);
-  const markMoon = useImmersiveFade(appRoot, immersed && !panel && !opening && !earthPending, view, revealCaption);
+  const { markMoon, revealMoment } = useImmersiveFade(appRoot, immersed && !panel && !opening && !earthPending, view, revealCaption);
   const promptBirth = !panel && lastPanel.current === 'birth' && !state.birth && state.current.source.kind === 'example';
   React.useEffect(() => {
     if ((!immersed && !nowExpanded) || panel) return;
@@ -211,10 +224,14 @@ export default function App() {
   const showEarth = React.useCallback(() => {
     if (view === 'earth') return;
     if (earthViews.current[scope]?.quality !== 'battery') hold();
-    journeyStore.setMoonPlacement('portrait');
+    if (almanac && scope === 'history' && comparison === state.birth) {
+      const personal = earthViews.current.personal;
+      if (personal) earthViews.current.personal = { ...personal, uiHidden: true };
+      journeyStore.returnToPersonal();
+    } else journeyStore.setMoonPlacement('portrait');
     setEarthPresented(null);
     setPanel(null); setView('earth');
-  }, [view, hold, scope]);
+  }, [view, hold, scope, almanac, comparison, state.birth]);
   const returnToPersonal = React.useCallback(() => {
     if (view === 'earth') {
       hold();
@@ -284,6 +301,7 @@ export default function App() {
   return (
     <div ref={appRoot} className="journey-app experience-app" data-experience-root data-view={view} data-composing={earthPending || undefined}
       style={view === 'sky' ? { '--sky-daylight': daylight } as React.CSSProperties : undefined}
+      data-has-birth={!!state.birth || undefined} data-story={state.current.source.kind === 'birth' || state.current.source.kind === 'history' || undefined}
       data-opening={opening || undefined} data-panel={panel || undefined} data-immersed={immersed || undefined} data-history={state.current.source.kind === 'history' || undefined}>
       {import.meta.env.DEV && new URLSearchParams(location.search).get('spatialtest') === '1' && <SpatialValidationProbe />}
       {/* The opening belongs to landing directly on Earth. */}
@@ -344,11 +362,15 @@ export default function App() {
       </header>
       {hasMoment && <React.Suspense fallback={null}>
         <MomentCaption key={observer.key} birth={state.birth} observation={state.current} celestial={celestial} observer={observer}
-          portrait={state.moonPlacement === 'portrait'} mode={caption} lastComparison={lastComparison} onRevisit={enterComparison} onChange={setCaption} onSky={enterSky} onCompare={showPairing} onReturn={returnToPersonal} />
+          stories={stories} onRead={revealMoment} portrait={state.moonPlacement === 'portrait'} mode={caption} lastComparison={lastComparison} onRevisit={enterComparison} onChange={setCaption} onSky={enterSky} onCompare={showPairing} onReturn={returnToPersonal} />
       </React.Suspense>}
       {almanac && <React.Suspense fallback={null}>
         <SkyAlmanac origin={state.current} birth={state.birth} anchor={birthSky} current={observation} observer={observer}
-          trace={trace} onTrace={setTrace} onYear={setComparison}
+          trace={trace} onTrace={setTrace} onYear={(moment, moonAbove) => {
+            setComparison(moment);
+            if (scope === 'history' && moonAbove)
+              setTransfer(createViewTransfer(moment, 'locate-target', 'body:moon'));
+          }}
           onLocate={() => setTransfer(createViewTransfer(observation, 'locate-target', 'body:moon'))} />
       </React.Suspense>}
       {showMoment && nowStory && <CurrentMoment observation={state.current} story={nowStory} immersed={immersed}
@@ -377,7 +399,7 @@ export default function App() {
           </React.Suspense>
         </section>}
         {historyOpened && <section hidden={panel !== 'history'}><React.Suspense fallback={<p role="status">正在打开古今资料…</p>}>
-          <JourneyPanel key={pairingRequest} active={panel === 'history'} pairedEntry={pairingRequest > 0} embedded activeTab="history" onTabChange={next => openPanel(next === 'cultures' ? 'sky' : next)}
+          <JourneyPanel key={pairingRequest.key} initialRecordId={pairingRequest.recordId} active={panel === 'history'} pairedEntry={pairingRequest.key > 0 && !!state.birth} embedded activeTab="history" onTabChange={next => openPanel(next === 'cultures' ? 'sky' : next)}
             onClose={closePanel} onObserve={enterComparison} onCulture={closePanel} />
         </React.Suspense></section>}
         {panel === 'sky' && <><CulturePicker value={state.culture} onChange={journeyStore.setCulture} />
