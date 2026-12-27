@@ -174,8 +174,8 @@ async function test(browser, width) {
         }
       }
       assert.equal(stops[1].id, 'curated:mitchell-comet');
-      assert.ok(stops.length === 17);
-      assert.ok(['shizhong-boat','tycho-star','walden','mitchell-comet','caroline-comet','mizhou-moon','shen-qixi','zhang-feast','brassey-hilo','luxun-moon','hubble-plate']
+      assert.ok(stops.length === 20);
+      assert.ok(['shizhong-boat','tycho-star','walden','mitchell-comet','caroline-comet','mizhou-moon','shen-qixi','zhang-feast','brassey-hilo','luxun-moon','hubble-plate','luyou-lamp','bingxin-letter','moon-goodnight']
         .every(id => stops.some(s => s.id === 'curated:' + id)));
       await finish('七夕的两方印');
       await click('‹ 重读所留');
@@ -236,7 +236,7 @@ async function test(browser, width) {
       const id = await check();
       if (id === 'curated:luxun-roof') await shot('roof');
     }
-    assert.equal(stops.length, 8);
+    assert.equal(stops.length, 9);
     await finish('庭中如水的月光');
     await hop();
     assert.equal(await check(false), stops[0].id);

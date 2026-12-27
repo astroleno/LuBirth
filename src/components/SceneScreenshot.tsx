@@ -1,3 +1,4 @@
+import type { NightLetter } from '../history/nightLetter';
 import React from 'react';
 import { createPortal } from 'react-dom';
 import { journeyStore } from '../history/journeyStore';
@@ -7,7 +8,7 @@ import './SceneScreenshot.css';
 
 const KeepsakeEditor = React.lazy(() => import('./keepsake/KeepsakeEditor'));
 
-export function SceneScreenshot({ label = '截图', iconOnly = false, unified = false, blocked = false }: { label?: string; iconOnly?: boolean; unified?: boolean; blocked?: boolean }) {
+export function SceneScreenshot({ letter, label = '截图', iconOnly = false, unified = false, blocked = false }: { letter?: NightLetter; label?: string; iconOnly?: boolean; unified?: boolean; blocked?: boolean }) {
   const [image, setImage] = React.useState<string | null>(null);
   const [capturePending, setCapturePending] = React.useState(false);
   const [captureError, setCaptureError] = React.useState('');
@@ -88,7 +89,7 @@ export function SceneScreenshot({ label = '截图', iconOnly = false, unified = 
         if (!captured.original) throw new Error('画面尚未准备好，请稍后重试。');
         try {
           const renderedObservation = (window as any).getLuBirthSpatialState?.() ?? null;
-          setDraft(captureKeepsakeDraft({ image: captured.original, cleanImage: captured.clean, observation: state.current, moonPlacement: state.moonPlacement,
+          setDraft(captureKeepsakeDraft({ letter, image: captured.original, cleanImage: captured.clean, observation: state.current, moonPlacement: state.moonPlacement,
             renderedFrameKey: renderedObservation?.renderedEarthFrameKey ?? null, renderedObservation }));
           setDraftError('');
         } catch (reason) { setDraft(null); setDraftError((reason as Error).message); }
@@ -100,7 +101,7 @@ export function SceneScreenshot({ label = '截图', iconOnly = false, unified = 
       finally { capturing.current = false; if (mounted.current) setCapturePending(false); }
   };
   return <>
-    <button ref={triggerRef} className="btn" title={iconOnly ? label : undefined} aria-label={iconOnly ? (capturePending ? '准备截图…' : label) : undefined} style={{ flex: 1 }} disabled={capturePending || !ready} onClick={() => void capture()}>
+    <button ref={triggerRef} className="btn" data-night-card={!!letter || undefined} title={iconOnly ? label : undefined} aria-label={iconOnly ? (capturePending ? '准备截图…' : label) : undefined} style={{ flex: 1 }} disabled={capturePending || !ready} onClick={() => void capture()}>
       {iconOnly ? <svg viewBox="0 0 24 24" aria-hidden="true">
         <path d="M4 7h4l1.5-2.5h5L16 7h4a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z" />
         <circle cx="12" cy="13" r="4" />

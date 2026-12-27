@@ -26,6 +26,9 @@ const images: Record<string, string> = {
   'matariki-dawn': '地炉升起的热气',
   'hubble-plate': '玻璃上那颗会变的星',
   'walden': '湖边那间小屋',
+  'luyou-lamp': '江上金山的塔灯',
+  'bingxin-letter': '冰心案头的水仙',
+  'moon-goodnight': '从月球传来的晚安',
   'shen-qixi': '七夕的两方印',
   'zhang-feast': '闰中秋的一锅饭',
   'brassey-hilo': '希洛湾的花环',
@@ -128,6 +131,7 @@ export function birthHorizon(birth: Observation, guide: Guide, night: Night) {
   const altitude = star.altitudeDeg;
   const line = personalLine(birth, night, guide, star, place, sun, there.moon.altitudeDeg, observer.moon.altitudeDeg);
   return { place, altitude, sun, light: skyLightAt(sun), line, image: keepsake(night),
-    sameSite: sameSite(birth, night.observation) };
+    sameSite: sameSite(birth, night.observation),
+    sharedMoon: sun < -10 && observer.moon.altitudeDeg > 1 && there.moon.altitudeDeg > 1 };
 }
 export type BirthHorizon = ReturnType<typeof birthHorizon>;

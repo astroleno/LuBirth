@@ -10,6 +10,7 @@ import { SKY_SYSTEMS } from '../../spikes/sky/skyCultures';
 import type { Observation } from '../../history/observation';
 import { historyScenes } from '../../history/historyScenes';
 import { moonInterval, localMoonLine } from '../../history/moonInterval';
+import { sameMoment, type NightMemory } from '../../history/nightMemory';
 import type { Night, StarTrail } from '../../history/starTrail';
 import { BirthSkyReading, StarPassage, StarSteps } from './StarPassage';
 import { sharedGuide, nightStars } from '../../history/skyConnections';
@@ -19,8 +20,8 @@ import { formatCivilDate } from '../../utils/formatCivilDate';
 
 export type SkyTrace = 'modern' | 'mansions' | 'clear';
 
-export default function SkyAlmanac({ targetId, origin, birth, anchor, current, observer, trace, onTrace, onYear, onLocate, onTravel, onHome, onNoteTarget, onReadingReady }: {
-  onReadingReady: () => void;
+export default function SkyAlmanac({ memory, onPortrait, targetId, origin, birth, anchor, current, observer, trace, onTrace, onYear, onLocate, onTravel, onHome, onNoteTarget, onReadingReady }: {
+  memory: NightMemory; onPortrait: () => void; onReadingReady: () => void;
   onNoteTarget: (node: HTMLDivElement | null) => void;
   onHome: (hip: number) => void;
   onTravel: (moment: Observation, hip: number) => void;
@@ -38,16 +39,19 @@ export default function SkyAlmanac({ targetId, origin, birth, anchor, current, o
   const guide = useMemo(() => comparison ? sharedGuide(comparison, origin) : undefined, [comparison, origin]);
   // The first view fixes the route. Comparing to birth or changing time
   // within the route must never silently choose another guide.
-  const [entry] = useState(() => ({ origin, hip: targetId?.startsWith('hip:') ? Number(targetId.slice(4)) : undefined }));
+  const [entry] = useState(() => {
+    const hip = targetId?.startsWith('hip:') ? Number(targetId.slice(4)) : undefined;
+    const pin = memory.active;
+    const firstId = pin && hip === pin.hip && sameMoment(pin.moment, origin) ? pin.firstId : undefined;
+    return { origin, hip, firstId };
+  });
   const [route, setTrail] = useState<StarTrail>();
-  // One detail may accompany the reader back. It lasts for this reading only.
-  const [saved, setSaved] = useState<Night>();
   const [returned, setReturned] = useState(false);
   useEffect(() => {
     if (!birth || !nightStars(birth).length || entry.origin.source.kind === 'forecast') return;
     let live = true;
     import('../../history/starTrail').then(({ starTrail }) => {
-      if (live) setTrail(starTrail(birth, entry.origin, entry.hip));
+      if (live) setTrail(starTrail(birth, entry.origin, entry.hip, entry.firstId));
     }).catch(() => { /* The two original skies remain available offline. */ });
     return () => { live = false; };
   }, [entry, birth]);
@@ -55,6 +59,9 @@ export default function SkyAlmanac({ targetId, origin, birth, anchor, current, o
   const index = trail && historical ? trail.nights.findIndex(n => n.record.id === origin.source.recordId) : -1;
   const night = trail?.nights[index];
   const home = returned && !historical && current.source.kind === 'birth';
+  const mark = memory.active;
+  const saved = mark && trail?.star.hip === mark.hip
+    ? trail.nights.find(n => sameMoment(n.observation, mark.moment)) : undefined;
   const carried = saved ?? trail?.nights[0];
   const hip = trail?.star.hip ?? (current.source.kind === 'birth' ? entry.hip : undefined);
   const pinned = hip === undefined ? undefined : nightStars(current).find(s => s.hip === hip);
@@ -118,8 +125,10 @@ export default function SkyAlmanac({ targetId, origin, birth, anchor, current, o
     </div>
     {trail && birth && !historicalView && tracking && <BirthSkyReading
       trail={trail} birth={birth} returned={home} night={(home ? carried : night) ?? trail.nights[0]} />}
-    {night && echo && historicalView && <StarPassage echo={echo} saved={saved === night}
-      onSave={() => setSaved(saved === night ? undefined : night)} onNoteTarget={onNoteTarget} key={night.record.id} night={night} moment={origin} />}
+    {night && echo && historicalView && <StarPassage echo={echo} saved={saved === night} stored={saved === night && memory.saved}
+      onPortrait={onPortrait} onSave={() => {
+        if (birth && trail) memory.choose(saved === night ? undefined : { birth, moment: origin, hip: trail.star.hip, firstId: trail.nights[0].record.id });
+      }} onNoteTarget={onNoteTarget} key={night.record.id} night={night} moment={origin} />}
     <section className="sky-almanac" data-trail={!!trail || undefined} data-pair={comparison ? true : undefined} data-sky-obstruction aria-label="此地观天">
       <div className="sky-epoch" data-tracking={tracking || undefined} aria-live="polite">
         <p>{lunar ? lunarDateLabel(lunar) : historicalView

@@ -596,3 +596,43 @@
   .star-homecoming .home-angles { display:none; }
   .star-homecoming br { display:none; }
 }
+.experience-observation.current-moment button.night-resume {
+  font: 15px var(--song); color:#f3dbad; letter-spacing:.07em; text-shadow:0 1px 9px #000;
+}
+.star-passage button.passage-portrait { color:#ffe2ab; margin-left:14px; white-space:nowrap; }
+.portrait-night {
+  color:#eee7df; width:fit-content; max-width:min(100%,24em); font: 15px/1.6 var(--song);
+  text-align:left; letter-spacing:.035em; margin-top:9px; text-shadow:0 1px 5px #000,0 0 20px #020810;
+}
+.moment-caption .portrait-thread { display:grid; gap:3px; font:inherit; letter-spacing:inherit; }
+.portrait-guide { font-size:13px; color:#ffdda3; letter-spacing:.09em; }
+.portrait-guide span { font-size:17px; text-shadow:0 0 9px #ffcf77a1; }
+.portrait-verse { color:#fff2dc; font-size:17px; text-wrap:balance; }
+.portrait-byline { font-size:13px; color:#d6dfeb; }
+.portrait-byline span { color:#ffdfac; white-space:nowrap; }
+.portrait-actions { display:flex; align-items:center; gap:18px; min-height:42px; }
+.portrait-actions,.moment-caption .portrait-actions button,.portrait-alert { font:13px var(--song); color:#d8e1ef; }
+.portrait-actions button:last-child { color:#bbcadb; }
+.moment-caption[data-expanded=false]:has(.portrait-night) .moment-toggle { opacity:1; font-size:18px; }
+.moment-caption[data-expanded=true]:has(.portrait-night) { overflow-y:auto; pointer-events:auto; }
+@media(max-width:360px),(max-height:550px) {
+ .star-passage button.passage-portrait { margin-left:8px; }
+ .portrait-night { margin-top:3px; }
+ .portrait-verse { font-size:15px; }
+ .portrait-actions { gap:12px; }
+ .moment-caption .portrait-actions button { font-size:12px; }
+}
+@media(max-height:480px) {
+ .moment-caption:has(.portrait-night) { max-width:48vw; overflow:auto; pointer-events:auto; }
+ .portrait-byline { font-size:12px; }
+}
+.experience-app[data-immersed]:not([data-quiet]) .experience-toolbar button[data-night-card] {
+  visibility: visible; display:inline-flex; align-items:center; gap:7px;
+  color:#f4dfb7; font:15px var(--song); width:auto; padding-inline:10px;
+}
+.experience-toolbar.is-immersed button[data-night-card]::after { content:'留念'; }
+.portrait-verse { text-wrap:pretty; }
+@media(max-width:380px) {
+ .portrait-night { max-width:calc(100vw - 40px); }
+ .portrait-verse { letter-spacing:.005em; }
+}

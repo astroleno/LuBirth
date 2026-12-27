@@ -11,9 +11,9 @@ function height(altitude: number) {
   return (altitude < 0 ? '地平线下 ' : '') + Math.round(Math.abs(altitude)) + '°';
 }
 
-export function StarPassage({ night, moment, onNoteTarget, echo, saved, onSave }: {
+export function StarPassage({ night, moment, onNoteTarget, echo, saved, stored, onSave, onPortrait }: {
   night: Night; moment: Observation; onNoteTarget: (node: HTMLDivElement | null) => void;
-  echo: Echo; saved: boolean; onSave: () => void;
+  onPortrait: () => void; echo: Echo; saved: boolean; stored: boolean; onSave: () => void;
 }) {
   const { record, scene } = night;
   const [expanded, setExpanded] = useState(false);
@@ -33,9 +33,10 @@ export function StarPassage({ night, moment, onNoteTarget, echo, saved, onSave }
       {quote ? quote.author + '《' + quote.work + '》' : '据史料转述'}　{expanded ? '收起 －' : <>{continuation && <span className="passage-more">续读与</span>}出处<span className="with-moon">与月位</span> ＋</>}
     </button>
     <span className="passage-save"><button type="button" aria-pressed={saved} onClick={onSave}
-      aria-label={saved ? '取消留住这一夜' : '留住这一夜，陪我回到出生时'}>
-      <span aria-hidden="true">{saved ? '✦' : '✧'}</span> {saved ? '已留此夜' : '留住此夜'}
+      aria-label={stored ? '从本机移除这一夜' : saved ? '取消留住这一夜' : '留住这一夜，陪我回到出生时'}>
+      <span aria-hidden="true">{saved ? '✦' : '✧'}</span> {stored ? '从本机移除' : saved ? '已留此夜' : '留住此夜'}
     </button></span>
+    {saved && <button type="button" className="passage-portrait" onClick={onPortrait}>带回合照 <span aria-hidden="true">↗</span></button>}
     <div ref={onNoteTarget} className="passage-moon" hidden={!expanded} />
     {expanded && <div className="passage-sources">
       <p>{record.name}</p>
@@ -46,7 +47,7 @@ export function StarPassage({ night, moment, onNoteTarget, echo, saved, onSave }
       {scene.retellingUrl && scene.retellingUrl !== source.url &&
         <a href={source.url} target="_blank" rel="noreferrer">日期依据 ↗</a>}
       <p className="passage-calc">换到你出生的同一刻，{echo.home.place} · {echo.home.light}，太阳仰角 {Math.round(echo.home.sun)}°，引路星{echo.home.altitude < -.5 ? '在' : echo.home.altitude >= .5 ? '仰角 ' : ''}{height(echo.home.altitude)}。星位是推算值，白昼也会标出。</p>
-      <p>本次观天可以带回一夜，另选一夜会替换它。</p>
+      <p>留住一夜，带回出生合照。可在合照上选择存到本机。</p>
     </div>}
   </aside>;
 }

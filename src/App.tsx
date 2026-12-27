@@ -4,6 +4,7 @@ import { EarthScene } from './EarthScene';
 import LocalAudioPlayer from './components/LocalAudioPlayer';
 import LoadingOverlay from './components/LoadingOverlay';
 import { useMobileLayout } from './performance/renderProfile';
+import { useNightMemory, sameMoment } from './history/nightMemory';
 import { journeyStore, type MoonPlacement } from './history/journeyStore';
 import { observerPlaceLabel } from './history/historyModel';
 import type { Observation } from './history/observation';
@@ -56,6 +57,8 @@ const MomentCaption = React.lazy(() => import('./components/experience/MomentCap
 export default function App() {
   const mobile = useMobileLayout();
   const state = React.useSyncExternalStore(journeyStore.subscribe, journeyStore.getSnapshot);
+  const memory = useNightMemory(state.birth);
+  const forPortrait = state.current.source.kind === 'birth' && !!memory.active && sameMoment(memory.active.birth, state.current);
   const [view, setView] = React.useState<'earth' | 'sky'>(() => new URLSearchParams(location.search).get('scene') === 'sky' ? 'sky' : 'earth');
   const [panel, setPanel] = React.useState<ExperiencePanelKind | null>(() => new URLSearchParams(location.search).get('history') === '1' ? 'history' : null);
   const [birthOpened, setBirthOpened] = React.useState(false);
@@ -215,6 +218,27 @@ export default function App() {
       : createViewTransfer(state.current, 'birth-point'));
     setPanel(null); setView('sky');
   }, [view, earthHidden, state.current, forecast, observer, hold, scope, transfer]);
+  const revisitNight = () => {
+    if (!memory.active || !memory.letter) return;
+    const { moment, hip } = memory.active;
+    hold();
+    setComparison(undefined);
+    setLastComparison(moment);
+    setSkyMoon('physical');
+    setTransfer(createViewTransfer(moment, 'locate-target', 'hip:' + hip));
+    journeyStore.enterHistory(moment);
+    setEarthHidden(true); setSkyImmersed(true); setPanel(null); setView('sky');
+  };
+  const birthPortrait = () => {
+    if (!state.birth) return;
+    if (earthViews.current[scope]?.quality !== 'battery') hold();
+    setComparison(undefined);
+    journeyStore.returnToPersonal();
+    setEarthTransfer(createViewTransfer(state.birth, 'birth-point'));
+    setEarthPresented(null);
+    setCaption('quiet');
+    setEarthHidden(true); setPanel(null); setView('earth');
+  };
   const locateMoon = React.useCallback(() => {
     hold();
     setSkyImmersed(earthHidden);
@@ -357,7 +381,9 @@ export default function App() {
           {immersed && view === 'sky' && <button onClick={showEarth} aria-label="← 地月" title="返回地月">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7" /></svg>
           </button>}
-          {view === 'earth' && <SceneScreenshot label="留念" iconOnly={immersed} unified blocked={earthPending} />}
+          {view === 'earth' && <SceneScreenshot label="留念" iconOnly={immersed} unified
+            letter={forPortrait ? memory.letter : undefined}
+            blocked={earthPending || (forPortrait && !memory.letter && !memory.unavailable)} />}
           <button ref={immersionButton} aria-keyshortcuts={immersed ? 'Escape' : undefined}
             data-sound-entry={!immersed || undefined} aria-label={immersed ? '退出沉浸' : '沉浸'}
             title={immersed ? '退出沉浸 (Esc)' : undefined} onClick={() => setImmersed(!immersed)}>
@@ -366,11 +392,11 @@ export default function App() {
         </div>
       </header>
       {hasMoment && <React.Suspense fallback={null}>
-        <MomentCaption key={observer.key} birth={state.birth} observation={state.current} celestial={celestial} observer={observer}
+        <MomentCaption memory={memory} onReadNight={revisitNight} key={observer.key} birth={state.birth} observation={state.current} celestial={celestial} observer={observer}
           stories={stories} onRead={revealMoment} onIntroReady={onIntroReady} portrait={state.moonPlacement === 'portrait'} mode={caption} lastComparison={lastComparison} onRevisit={enterComparison} onChange={setCaption} onSky={enterSky} onCompare={showPairing} onReturn={returnToPersonal} />
       </React.Suspense>}
       {almanac && <React.Suspense fallback={null}>
-        <SkyAlmanac onReadingReady={onIntroReady} onNoteTarget={setPassageNotes} targetId={transfer?.targetId} origin={state.current} birth={state.birth} anchor={birthSky} current={observation} observer={observer}
+        <SkyAlmanac memory={memory} onPortrait={birthPortrait} onReadingReady={onIntroReady} onNoteTarget={setPassageNotes} targetId={transfer?.targetId} origin={state.current} birth={state.birth} anchor={birthSky} current={observation} observer={observer}
           onHome={hip => {
             if (!state.birth) return;
             setComparison(undefined);
@@ -392,7 +418,10 @@ export default function App() {
           }}
           onLocate={guide => setTransfer(createViewTransfer(observation, 'locate-target', guide ? 'hip:' + guide : 'body:moon'))} />
       </React.Suspense>}
-      {showMoment && nowStory && <CurrentMoment observation={state.current} story={nowStory} immersed={immersed}
+      {showMoment && nowStory && <CurrentMoment onResume={memory.local ? () => {
+          if (!memory.local) return;
+          memory.resume(); hold(); saveBirth(memory.local.birth);
+        } : undefined} observation={state.current} story={nowStory} immersed={immersed}
         portrait={state.moonPlacement === 'portrait'} onLocateMoon={locateMoon}
         expanded={nowExpanded} onToggle={toggleMoment} hold={hold} />}
       {!panel && !immersed && view === 'sky' && <div className="experience-observation" data-sky-obstruction>

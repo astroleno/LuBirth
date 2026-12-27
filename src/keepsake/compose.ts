@@ -40,6 +40,19 @@ export function loadCardImage(url: string, signal?: AbortSignal, description = '
     signal?.addEventListener('abort', abort, { once: true }); image.src = url;
   });
 }
+// The frozen portrait does not change while editing or exporting the set.
+// Keep only the decoded scene for the lifetime of this draft. A cancelled
+// load is never shared with the next edit.
+const portraits = new WeakMap<KeepsakeDraft, HTMLImageElement>();
+async function portrait(draft: KeepsakeDraft, signal?: AbortSignal) {
+  const cached = portraits.get(draft);
+  if (cached) return cached;
+  const image = await loadCardImage(cardSceneImage(draft), signal, '纪念卡取景');
+  signal?.throwIfAborted();
+  portraits.set(draft, image);
+  return image;
+}
+
 export function wrapCardText(context: Pick<CanvasRenderingContext2D, 'measureText'>, text: string, width: number) {
   const lines: string[] = [];
   let line = '';
@@ -51,12 +64,29 @@ export function wrapCardText(context: Pick<CanvasRenderingContext2D, 'measureTex
   if (line) lines.push(line);
   return lines;
 }
+// Short Chinese inscriptions read better if the two halves meet at a
+// pause. Keep degree values, names and the year intact in the narrow column.
+export function verseLines(context: Pick<CanvasRenderingContext2D, 'measureText'>, text: string, width: number) {
+  const size = (s: string) => context.measureText(s).width;
+  if (size(text) <= width) return [text];
+  let best = Infinity, lines: string[] | undefined;
+  const chars = Array.from(text);
+  for (let i = 1; i < chars.length; i++) {
+    const a = chars.slice(0,i).join('').trim(), b = chars.slice(i).join('').trim();
+    if (!a || !b || /^[，。、？！°]/.test(b) || /[0-9]$/.test(a)) continue;
+    const left = size(a), right = size(b);
+    if (left > width || right > width) continue;
+    const score = Math.abs(left - right) + (/[，。？！·]$/.test(a) ? 0 : width);
+    if (score < best) { best = score; lines = [a, b]; }
+  }
+  return lines ?? wrapCardText(context, text, width);
+}
 export async function composeBirthCard(draft: KeepsakeDraft, options: CardOptions, signal?: AbortSignal): Promise<Blob> {
   const asset = handwritingAsset(options.templateId);
   if (!asset) throw new Error('手写模板尚未准备好，原始截图仍可保存。');
   signal?.throwIfAborted();
   const [scene, handwriting, label, historySummary, lunar] = await Promise.all([
-    loadCardImage(cardSceneImage(draft), signal, '纪念卡取景'), loadCardImage(templateUrl(asset.card), signal, '手写寄语'),
+    portrait(draft, signal), loadCardImage(templateUrl(asset.card), signal, '手写寄语'),
     loadCardImage(templateUrl(asset.label.path), signal, '卡片标识'),
     matchingHistorySummary(draft.observation, draft.historySummary) ?? loadKeepsakeHistorySummary(draft.observation).catch(() => undefined),
     options.showLunar && draft.observation.source.kind === 'birth' ? lunarDescription(draft.observation.civilDate) : '',
@@ -82,11 +112,11 @@ export async function composeBirthCard(draft: KeepsakeDraft, options: CardOption
     // Measure with the exact output fonts before sizing and painting the canvas.
     const lines: { text: string; style: string; color: string; y: number }[] = [];
     let y = 0;
-    function paragraph(text: string, style: string, color: string, leading: number, gap: number) {
+    function paragraph(text: string, style: string, color: string, leading: number, gap: number, wrap = wrapCardText) {
       if (!text) return;
       context!.font = style;
       y += gap * unit;
-      for (const line of wrapCardText(context!, text, contentWidth)) {
+      for (const line of wrap(context!, text, contentWidth)) {
         lines.push({ text: line, style, color, y });
         y += leading * unit;
       }
@@ -97,6 +127,17 @@ export async function composeBirthCard(draft: KeepsakeDraft, options: CardOption
     paragraph(information.details[0], `600 ${41 * unit}px ${serif}`, '#203840', 56, 28);
     for (const detail of [lunar, ...information.details.slice(1), options.showPhase ? phaseDescription(draft) : '']) {
       paragraph(detail, `${30 * unit}px ${font}`, '#445b5e', 43, 2);
+    }
+    const letter = options.showNight && draft.letter;
+    const threadY = y + 29 * unit;
+    if (letter) {
+      // Separate the birth sky from the person's story. In particular,
+      // an altitude printed here always belongs to the birth observer.
+      const heading = print?.side ? letter.star + '　' + letter.direction + ' · ' + letter.altitude + '°' : letter.sky;
+      paragraph(heading, `500 ${32 * unit}px ${serif}`, '#805328', 44, 55, verseLines);
+      paragraph(letter.echo, `${29 * unit}px ${serif}`, '#735331', 42, 3, verseLines);
+      paragraph(letter.detail, `500 ${34 * unit}px ${serif}`, '#233d46', 49, 18, verseLines);
+      paragraph(letter.byline, `${27 * unit}px ${serif}`, '#76624d', 41, 10, verseLines);
     }
     paragraph(options.dedication?.trim(), `500 ${35 * unit}px ${serif}`, '#2f4647', 51, 24);
     paragraph(information.signature && '— ' + information.signature, `${28 * unit}px ${serif}`, '#4d5752', 42, 10);
@@ -111,6 +152,21 @@ export async function composeBirthCard(draft: KeepsakeDraft, options: CardOption
     context.fillStyle = '#f4efe5'; context.fillRect(0, 0, canvas.width, canvas.height);
     context.imageSmoothingQuality = 'high';
     context.drawImage(scene, photo.x, photo.y, photo.w, photo.h);
+    if (letter) {
+      context.save();
+      context.translate(center, photo.textY + threadY);
+      context.scale(unit, unit);
+      const span = Math.min(200, contentWidth / unit / 3);
+      const ink = context.createLinearGradient(-span, 0, span, 0);
+      ink.addColorStop(0, '#a5783800'); ink.addColorStop(.5, '#aa7d42'); ink.addColorStop(1, '#a5783800');
+      context.fillStyle = ink;
+      context.fillRect(-span, -1, span - 19, 2); context.fillRect(19, -1, span - 19, 2);
+      context.beginPath();
+      context.moveTo(0, -17); context.quadraticCurveTo(1, -2, 14, 0);
+      context.quadraticCurveTo(1, 2, 0, 17); context.quadraticCurveTo(-1, 2, -14, 0);
+      context.quadraticCurveTo(-1, -2, 0, -17); context.fill();
+      context.restore();
+    }
     context.textAlign = 'center';
     context.textBaseline = 'top';
     for (const line of lines) {

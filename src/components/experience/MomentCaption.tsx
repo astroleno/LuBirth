@@ -6,6 +6,8 @@ import type { Observation } from '../../history/observation';
 import { formatCivilDate } from '../../utils/formatCivilDate';
 import { historyReadings } from '../../history/historyReadings';
 import { compareMoons, momentMoon } from '../../history/moonComparison';
+import type { NightMemory } from '../../history/nightMemory';
+import { PortraitNight } from './PortraitNight';
 import type { BirthStory as Story } from '../../history/birthStories';
 import { historyScenes } from '../../history/historyScenes';
 import { skyLinks } from '../../history/skyConnections';
@@ -15,8 +17,8 @@ import { MoonGlyph } from './MoonGlyph';
 
 export type CaptionMode = 'open' | 'quiet';
 
-export default function MomentCaption({ observation, birth, stories, onRead, onIntroReady, celestial, observer, portrait, mode, onChange, onSky, onCompare, onReturn, lastComparison, onRevisit }: {
-  observation: Observation; birth?: Observation | null; celestial: CelestialState; observer: ObserverState;
+export default function MomentCaption({ memory, onReadNight, observation, birth, stories, onRead, onIntroReady, celestial, observer, portrait, mode, onChange, onSky, onCompare, onReturn, lastComparison, onRevisit }: {
+  memory: NightMemory; onReadNight: () => void; observation: Observation; birth?: Observation | null; celestial: CelestialState; observer: ObserverState;
   portrait: boolean; mode: CaptionMode; onChange: (mode: CaptionMode) => void;
   lastComparison?: Observation; onRevisit: (moment: Observation) => void;
   stories?: Story[]; onRead: () => void; onIntroReady: () => void;
@@ -29,10 +31,12 @@ export default function MomentCaption({ observation, birth, stories, onRead, onI
   const open = mode !== 'quiet';
   const [reading, setReading] = React.useState(false);
   React.useEffect(() => { if (!open) setReading(false); }, [open]);
+  const kept = observation.source.kind === 'birth' && memory.active;
+  const inscription = kept && <PortraitNight memory={memory} onRead={onReadNight} />;
   const invitation = observation.source.kind === 'birth' && stories?.[0];
   React.useEffect(() => {
-    if (invitation || history) onIntroReady();
-  }, [invitation, history, onIntroReady]);
+    if (invitation || history || memory.letter) onIntroReady();
+  }, [invitation, history, memory.letter, onIntroReady]);
   const read = () => { setReading(true); setMore(false); onRead(); };
   const historicalId = history && observation.source.recordId;
   const scene = historicalId && historyScenes[historicalId];
@@ -58,8 +62,8 @@ export default function MomentCaption({ observation, birth, stories, onRead, onI
         {span && <small>{echo?.line ?? span}</small>}
         <button className="intro-sky" onClick={() => onSky(echo?.hip)}>从此地观天 <span aria-hidden="true">→</span></button>
       </> : <>{title}<small>{place}　{observation.clock.slice(0,5)}{forecast ? ' · 推算' : history ? ' · 演示' : ''}</small>
-        {lead}
-        {invitation && invitation.link?.hip && <button className="intro-sky" onClick={() => onSky(invitation.link?.hip)}>
+        {inscription || lead}
+        {!kept && invitation && invitation.link?.hip && <button className="intro-sky" onClick={() => onSky(invitation.link?.hip)}>
           先看我出生时的{invitation.link.starName} <span aria-hidden="true">↗</span>
         </button>}</>}
     </div>
@@ -73,7 +77,9 @@ export default function MomentCaption({ observation, birth, stories, onRead, onI
       <span>{title}</span>
       <span className="moment-chevron" aria-hidden="true" />
     </button>
+    {!open && inscription}
     {open && <div className="moment-body">
+      {inscription}
       {scene && !passage && <p className="moment-passage">{scene.line}</p>}
       {passage && <p className="moment-passage">{passage.quote}　<span>— {passage.author}</span></p>}
       <button className="moment-date" aria-expanded={more} onClick={() => { onChange('open'); setMore(!more); }}>

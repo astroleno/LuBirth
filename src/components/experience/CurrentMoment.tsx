@@ -6,8 +6,8 @@ import { journeyStore } from '../../history/journeyStore';
 import { MoonGlyph } from './MoonGlyph';
 import { formatCivilDate } from '../../utils/formatCivilDate';
 
-export function CurrentMoment({ observation, story, immersed, expanded, portrait, onLocateMoon, onToggle, hold }: {
-  portrait: boolean; onLocateMoon: () => void;
+export function CurrentMoment({ onResume, observation, story, immersed, expanded, portrait, onLocateMoon, onToggle, hold }: {
+  onResume?: () => void; portrait: boolean; onLocateMoon: () => void;
   expanded: boolean; onToggle: () => void;
   observation: Observation; story: ReturnType<typeof observationStory>; immersed: boolean; hold: () => void;
 }) {
@@ -63,6 +63,9 @@ export function CurrentMoment({ observation, story, immersed, expanded, portrait
       </div>
     </div>}
     {immersed && <small className="immersion-hint">轻点月亮看月况，轻点空白唤回操作</small>}
+    {!immersed && onResume && <button className="night-resume" onClick={onResume}>
+      <span aria-hidden="true">✦　</span>重温留住的那一夜 <span aria-hidden="true">↗</span>
+    </button>}
     {!immersed && status !== 'idle' && <p role="status">{status === 'locating'
       ? '正在获取当前位置…' : '暂时无法定位，仍显示' + observation.observer.name + '。'}</p>}
   </div>;

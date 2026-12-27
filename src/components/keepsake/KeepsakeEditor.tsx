@@ -11,7 +11,7 @@ const aborted = (error: unknown) => error instanceof DOMException && error.name 
 export default function KeepsakeEditor({ draft, onBack, onClose, unified = false }: {
   draft: KeepsakeDraft; onBack: () => void; onClose: () => void; unified?: boolean;
 }) {
-  const [format, setFormat] = React.useState<'original' | 'card'>(unified ? 'original' : 'card');
+  const [format, setFormat] = React.useState<'original' | 'card'>(unified && !draft.letter ? 'original' : 'card');
   const [options, setOptions] = React.useState(() => initialCardOptions(draft));
   const [image, setImage] = React.useState<ImageResult | null>(null);
   const current = image?.options === options && image.draftId === draft.id ? image : null;
@@ -93,6 +93,10 @@ export default function KeepsakeEditor({ draft, onBack, onClose, unified = false
       </section>
       <div className="keepsake-side"><section className="keepsake-controls" aria-label="纪念卡设置">
         {format === 'card' ? <><fieldset disabled={batchProgress > 0}><legend>选择寄语</legend>
+          {draft.letter && <label className="keepsake-night">
+            <input type="checkbox" checked={options.showNight} onChange={e => update('showNight', e.target.checked)} />
+            <span>印上{draft.letter.star}与{draft.letter.person}的那一夜</span>
+          </label>}
           <div className="keepsake-templates">{KEEPSAKE_TEMPLATES.map(template => <label key={template.id}>
             <input type="radio" name="keepsake-template" value={template.id} checked={options.templateId === template.id}
               onChange={() => update('templateId', template.id)} /><span>{template.text}<small>{template.description}</small></span>

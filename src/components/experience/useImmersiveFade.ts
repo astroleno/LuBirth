@@ -44,7 +44,7 @@ export function useImmersiveFade(root: RefObject<HTMLDivElement>, active: boolea
       el.dataset.reveal = mode;
       delete el.dataset.quiet;
       const pairedSky = view === 'sky' && el.dataset.story && el.dataset.hasBirth;
-      idle(mode === 'intro' ? (el.dataset.story ? 7200 : 3300) : pairedSky ? 15000 : 6000);
+      idle(mode === 'intro' ? (el.querySelector('.portrait-night') ? 16000 : el.dataset.story ? 7200 : 3300) : pairedSky ? 15000 : 6000);
     };
     // Caption and story modules can finish after the WebGL scene on a slow
     // connection. Give a late invitation its full reading time exactly once.
@@ -66,7 +66,7 @@ export function useImmersiveFade(root: RefObject<HTMLDivElement>, active: boolea
       interacted = true;
       if (previewIsOpen()) return;
       if (!insideWorld(event)) {
-        if (event.target instanceof Element && event.target.closest('.experience-chrome')) idle(event.target.closest('.birth-story, .star-passage, .sky-almanac[data-trail]') ? 18000 : 6000);
+        if (event.target instanceof Element && event.target.closest('.experience-chrome')) idle(event.target.closest('.birth-story, .star-passage, .portrait-night, .sky-almanac[data-trail]') ? 18000 : 6000);
         return;
       }
       awake();

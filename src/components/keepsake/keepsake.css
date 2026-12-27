@@ -61,3 +61,8 @@
   .keepsake-controls legend { margin-bottom: 2px; }
   .keepsake-editor.is-unified .keepsake-workspace { grid-template-rows: minmax(72px,1fr) minmax(0,56%); }
 }
+.keepsake-editor .keepsake-night {
+  display:flex; gap:8px; align-items:center; min-height:44px; color:#f6dca8;
+  cursor:pointer; font:14px/1.5 'Songti SC', 'STSong', serif; text-wrap:balance;
+}
+.keepsake-night input { flex:none; accent-color:#f2cf92; }

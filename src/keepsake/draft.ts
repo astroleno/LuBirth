@@ -1,3 +1,4 @@
+import type { NightLetter } from '../history/nightLetter';
 import { offsetSecondsLabel, readObservation, timeBasisLabel, type Observation } from '../history/observation';
 import { observerPlaceLabel } from '../history/historyModel';
 import type { MoonPlacement } from '../history/journeyStore';
@@ -6,6 +7,7 @@ import type { KeepsakeHistorySummary } from './historySummary';
 import { defaultTemplate, type TemplateId } from './templates';
 
 export type KeepsakeDraft = Readonly<{
+  letter?: NightLetter;
   id: string;
   observation: Observation;
   sceneImage: string;
@@ -20,6 +22,7 @@ export type KeepsakeDraft = Readonly<{
 export type CardOptions = {
   templateId: TemplateId;
   layout: 'scroll' | 'print';
+  showNight: boolean;
   showPhase: boolean;
   showLunar: boolean;
   dedication: string;
@@ -52,7 +55,7 @@ export function pngDimensions(image: string) {
   return { width, height };
 }
 export function captureKeepsakeDraft(input: {
-  image: string; cleanImage?: string; historySummary?: KeepsakeHistorySummary;
+  letter?: NightLetter; image: string; cleanImage?: string; historySummary?: KeepsakeHistorySummary;
   observation: Observation; moonPlacement: MoonPlacement; renderedFrameKey: string | null;
   renderedObservation: { utc: string; observer: { latitude: number; longitude: number }; placement: MoonPlacement; earthReady: boolean } | null;
 }): KeepsakeDraft {
@@ -70,6 +73,7 @@ export function captureKeepsakeDraft(input: {
   }
   const historySummary = matchingHistorySummary(observation, input.historySummary);
   return freeze({ id: typeof crypto?.randomUUID === 'function' ? crypto.randomUUID() : `card-${Date.now()}-${Math.random().toString(36).slice(2)}`, observation, sceneImage: input.image,
+    ...(observation.source.kind === 'birth' && input.letter ? { letter: { ...input.letter } } : {}),
     ...(input.cleanImage === undefined ? {} : { cleanSceneImage: input.cleanImage }),
     ...(historySummary ? { historySummary: { ...historySummary, time: historySummary.time && { ...historySummary.time } } } : {}),
     sourceWidth: size.width, sourceHeight: size.height, moonPlacement: input.moonPlacement,
@@ -100,7 +104,7 @@ function historyClockNote(origin: Observation['timeSelection']['origin'], time: 
   return HISTORY_CLOCK_NOTES[origin];
 }
 export function initialCardOptions(draft: KeepsakeDraft): CardOptions {
-  return { templateId: draft.templateId, layout: 'scroll', showPhase: true, showLunar: false, dedication: '',
+  return { templateId: draft.templateId, layout: 'scroll', showNight: !!draft.letter, showPhase: true, showLunar: false, dedication: '',
     showClock: false, showPlace: false, signature: '', textScale: 1, textPosition: .5 };
 }
 export function cardContext(draft: KeepsakeDraft, options: CardOptions, historySummary = draft.historySummary) {

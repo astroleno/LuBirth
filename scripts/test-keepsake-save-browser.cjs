@@ -6,6 +6,7 @@ const { chromium } = require('playwright-core');
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
   try {
     const page = await browser.newPage({ viewport: {width: 390, height: 844}, isMobile: true, hasTouch: true });
+    await page.route('**/*.mp3*', route => route.abort());
     await page.goto(process.argv[2] || 'http://localhost:5173/LuBirth/', { waitUntil: 'domcontentloaded' });
     await page.locator('[data-experience-root]:not([data-opening]):not([data-composing])').waitFor({timeout: 90000});
     for (const name of ['留念', '纪念卡']) await page.getByRole('button', { name, exact: true }).first().tap();

@@ -1,3 +1,4 @@
+import { sameMoment } from './nightMemory';
 import { dot } from '../astro/referenceFrames';
 import { birthStories, storyMoments } from './birthStories';
 import { nightStars, sharedGuide } from './skyConnections';
@@ -25,7 +26,16 @@ for (const night of storyMoments.filter(n => n.record.time.precision !== 'date-o
   }
 }
 
-export function starTrail(birth: Observation, start: Observation, hip?: number): StarTrail | undefined {
+export function starTrail(birth: Observation, start: Observation, hip?: number, firstId?: string): StarTrail | undefined {
+  // Re-enter at the saved scene, preserving neighbours in both directions.
+  // Never substitute a catalogue observation for a custom site or clock.
+  if (firstId && hip && start.source.kind === 'history' && start.source.recordId !== firstId) {
+    const first = byStar.get(hip)?.find(n => n.night.record.id === firstId);
+    if (first) {
+      const route = starTrail(birth, first.night.observation, hip);
+      if (route?.nights.some(n => sameMoment(n.observation, start))) return route;
+    }
+  }
   const atBirth = nightStars(birth);
   if (!atBirth.length || !['birth', 'history'].includes(start.source.kind)) return;
   const historical = start.source.kind === 'history';

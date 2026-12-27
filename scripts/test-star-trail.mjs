@@ -55,7 +55,7 @@ try {
   const rigel = birth('1998-01-01', '19:30');
   const route = starTrail(rigel, rigel);
   assert.equal(route.star.hip, 24436);
-  assert.deepEqual(route.nights.map(n => n.record.originalId), ['H033','H054','dorothy-lake','luxun-roof','brassey-hilo','H023','H024','H001']);
+  assert.deepEqual(route.nights.map(n => n.record.originalId), ['H033','H054','dorothy-lake','luxun-roof','brassey-hilo','H023','H024','H001','moon-goodnight']);
   assert.equal(starTrail(rigel, rigel, 0), undefined);
   const edited = { ...route.nights[0].observation, clock: '21:01', utc: new Date(Date.parse(route.nights[0].observation.utc) + 60000).toISOString() };
   assert.equal(starTrail(rigel, edited, 24436).nights[0].observation, edited);
@@ -70,9 +70,10 @@ try {
   assert.equal(swan.nights[0].record.id, invitation.record.id);
   const recent = swan.nights.filter(n => n.record.id.startsWith('curated:')).map(n => n.record.originalId);
   assert.deepEqual(recent, ['shizhong-boat','mitchell-comet','caroline-comet','mizhou-moon',
-    'shen-qixi','zhang-feast','luxun-moon','walden','brassey-hilo','hubble-plate','tycho-star']);
+    'shen-qixi','zhang-feast','luxun-moon','luyou-lamp','walden','brassey-hilo','hubble-plate','tycho-star',
+    'bingxin-letter','moon-goodnight']);
   const dawn = dated.find(n => n.record.originalId === 'matariki-dawn').observation;
-  const kiwi = { ...dawn, source: { kind: 'birth', label: '模拟' } };
+  const kiwi = resolveObservation(dawn.civilDate, dawn.clock, dawn.observer, dawn.timeBasis, { kind: 'birth', label: '模拟' });
   const canopus = nightStars(kiwi).find(s => s.name === '老人星');
   assert.equal(count(canopus.hip), 2);
   const south = starTrail(kiwi, kiwi, canopus.hip);
@@ -121,7 +122,36 @@ try {
     shareObservationSky(fixed, copy);
     assert.equal(observationSky(copy) === sky, change === 'none', change);
   }
-  assert.equal(swan.nights.length, 17);
+  assert.equal(swan.nights.length, 20);
+  const { readMark, sameMoment } = await load('nightMemory');
+  const { nightLetter } = await load('nightLetter');
+  const { verseLines } = await server.ssrLoadModule('/src/keepsake/compose.ts');
+  const measure = { measureText: s => ({ width: [...s].length }) };
+  for (const [trail, start] of [[swan, summer], [route, rigel], [south, kiwi]]) {
+    const ids = trail.nights.map(n => n.record.id);
+    for (const night of trail.nights) {
+      const value = {birth:start, moment:night.observation, hip:trail.star.hip, firstId:ids[0]};
+      const mark = readMark(JSON.stringify(value));
+      assert.ok(mark && sameMoment(mark.birth, start), trail.star.name + night.record.id);
+      const restored = starTrail(start, mark.moment, mark.hip, mark.firstId);
+      assert.deepEqual(restored.nights.map(n => n.record.id), ids);
+      assert.deepEqual(restored.bridges, trail.bridges);
+      const letter = nightLetter(mark);
+      assert.ok(letter && letter.person && letter.detail && letter.star === trail.star.name);
+      assert.ok(!JSON.stringify(letter).includes(start.clock.slice(0,5)));
+      assert.match(verseLines(measure, letter.sky, 17).at(-1), /[0-9]+°。$/);
+      const invalid = {...mark.moment,source:{...mark.moment.source,recordHash:'changed'}};
+      assert.equal(nightLetter({...mark,moment:invalid}), undefined);
+      assert.equal(nightLetter({...mark,hip:999999}), undefined);
+    }
+  }
+  const reset = {birth:summer, moment:swan.nights[0].observation, hip:swan.star.hip};
+  for (const value of [null, '', '{', 'null', '0', JSON.stringify({...reset,hip:-1}),
+    JSON.stringify({...reset,birth:reset.moment}), JSON.stringify({...reset,moment:summer}),
+    JSON.stringify({...reset,birth:{...summer,utc:rigel.utc}})]) assert.equal(readMark(value), undefined);
+  assert.ok(!sameMoment(rigel,summer));
+  assert.ok(!sameMoment(summer,{...summer,observer:{...summer.observer,latitude:0}}));
+  assert.equal(starTrail(rigel, away, route.star.hip, 'dsh:H054').nights[0].observation, away);
   const boat = swan.nights[0], first = swan.echo(boat);
   assert.equal(first, swan.echo(boat));
   assert.equal(first.meeting.minutes, 37);
