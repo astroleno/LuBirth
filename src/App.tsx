@@ -162,6 +162,10 @@ export default function App() {
   const nowExpanded = view === 'earth' && !immersed && state.current.source.kind === 'example' && caption === 'open';
   const revealCaption = React.useCallback((moment: boolean) => setCaption(moment ? 'open' : 'quiet'), []);
   const { markMoon, revealMoment, onIntroReady } = useImmersiveFade(appRoot, immersed && !panel && !opening && !earthPending, view, revealCaption);
+  const presentSky = React.useCallback<typeof revealSky>(capture => {
+    revealSky(capture);
+    onIntroReady();
+  }, [revealSky, onIntroReady]);
   const promptBirth = !panel && lastPanel.current === 'birth' && !state.birth && state.current.source.kind === 'example';
   React.useEffect(() => {
     if ((!immersed && !nowExpanded) || panel) return;
@@ -327,7 +331,7 @@ export default function App() {
                 celestial={celestial} observerState={observer} cultureVersion={state.culture}
                 moonPlacement={state.moonPlacement} onMoonPlacementChange={journeyStore.setMoonPlacement} onEnterSky={enterSky} onLocateMoon={locateMoon}
                 chrome={sceneUI} onUIReady={registerEarthUI} onPresented={onEarthPresented} />
-                : <SkyView key={scope} onPresented={revealSky} immersed={skyImmersed} trace={almanac ? trace : undefined} observation={observation}
+                : <SkyView key={scope} onPresented={presentSky} immersed={skyImmersed} trace={almanac ? trace : undefined} observation={observation}
                   birthSky={birthSky} cultureVersion={state.culture} onCultureChange={journeyStore.setCulture}
                   celestial={celestial} moonPlacement={skyPlacement} onMoonPlacementChange={setSkyMoon} entryTransfer={transfer}
                   onEditObservation={() => openPanel('birth')} initialState={skyViews.current[scope]} onStateChange={saveSkyView} chrome={sceneUI} />}

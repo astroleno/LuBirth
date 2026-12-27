@@ -95,6 +95,7 @@ async function test(browser, width) {
     await verifySky(old);
     await wake();
     await shot('then');
+    await wake();
     await click('我出生时');
     await verifySky(birth);
     assert.match(await page.locator('.sky-epoch').innerText(), /你出生时的天空/);

@@ -42,12 +42,17 @@ export function useImmersiveFade(root: RefObject<HTMLDivElement>, active: boolea
       awake();
       el.dataset.reveal = mode;
       delete el.dataset.quiet;
-      idle(mode === 'intro' ? (el.dataset.story ? 7200 : 3300) : 6000);
+      const pairedSky = view === 'sky' && el.dataset.history && el.dataset.hasBirth;
+      idle(mode === 'intro' ? (el.dataset.story ? 7200 : 3300) : pairedSky ? 9000 : 6000);
     };
     // Caption and story modules can finish after the WebGL scene on a slow
     // connection. Give a late invitation its full reading time exactly once.
     introReady.current = () => {
-      if (!interacted && el.dataset.reveal === 'intro' && !document.hidden && !previewIsOpen()) show('intro');
+      if (interacted || document.hidden || previewIsOpen()) return;
+      if (el.dataset.reveal === 'intro') show('intro');
+      // Loading stars can take longer than the control timeout. Let visitors
+      // see the two epochs together when the first actual sky frame arrives.
+      else if (view === 'sky' && el.dataset.history && el.dataset.hasBirth) show('controls');
     };
     openReading.current = () => { show('moment'); idle(18000); };
     const hide = () => {
