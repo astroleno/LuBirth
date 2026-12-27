@@ -7,23 +7,30 @@ function computeMoment(moment: Observation) {
   const sky = createCelestialState(moment.utc);
   const observer = createObserverState(sky, moment.observer);
   return {
-    ...moonAppearance(sky.cycleAngleDeg, observer, observer.phaseFraction),
-    horizon: moonHorizon(observer),
-    altitude: observer.moon.altitudeDeg, azimuth: observer.moon.azimuthDeg,
+    observer, years: sky.years, solarLongitude: sky.solarLongitude,
+    moon: {
+      ...moonAppearance(sky.cycleAngleDeg, observer, observer.phaseFraction),
+      horizon: moonHorizon(observer),
+      altitude: observer.moon.altitudeDeg, azimuth: observer.moon.azimuthDeg,
+    },
   };
 }
 
 // Observations are immutable. A change of place, basis or clock gets a new key.
 const moments = new WeakMap<Observation, ReturnType<typeof computeMoment>>();
-export function momentMoon(moment: Observation) {
+export function momentSky(moment: Observation) {
   const saved = moments.get(moment);
   if (saved) return saved;
-  const moon = computeMoment(moment);
-  moments.set(moment, moon);
-  return moon;
+  const sky = computeMoment(moment);
+  moments.set(moment, sky);
+  return sky;
 }
 
-type Moon = ReturnType<typeof computeMoment>;
+export function momentMoon(moment: Observation) {
+  return momentSky(moment).moon;
+}
+
+type Moon = ReturnType<typeof momentMoon>;
 export const CLOSE_PHASE = 30;
 export function phaseDifference(a: Moon, b: Pick<Moon, 'cycleAngleDeg'>) {
   const degrees = moonCycleDistance(a.cycleAngleDeg, b.cycleAngleDeg);

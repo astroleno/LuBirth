@@ -11,7 +11,7 @@ function MoonPlace({ moment, name }: { moment: Observation; name: string }) {
   const moon = momentMoon(moment);
   return <div>
     <MoonGlyph phase={moon} size={37} />
-    <span>{name}<small>{moon.name} · {localMoonLine(moment)}</small></span>
+    <span>{name}<small>{moon.name} · {localMoonLine(moment).replace(/^月在(?=[东西南北])/, '')}</small></span>
   </div>;
 }
 
@@ -20,7 +20,7 @@ export default function BirthStory({ birth, stories, onBack, onEnter, onDetails 
   onEnter: (value: Observation) => void; onDetails: (id: string) => void;
 }) {
   const [index, setIndex] = React.useState(0);
-  const { record, scene, observation } = stories[index];
+  const { record, scene, observation, link } = stories[index];
   const passage = historyReadings[record.id];
   const time = record.time;
   const home = birth.observer.name.replace(/代表点$/, '');
@@ -39,6 +39,7 @@ export default function BirthStory({ birth, stories, onBack, onEnter, onDetails 
         <MoonPlace moment={observation} name={scene.place} />
         <MoonPlace moment={birth} name={home.length <= 4 ? home + ' · 出生时' : '你出生时'} />
       </div>
+      {link && <p className="story-link" data-connection={link.kind}>{link.line}</p>}
       <p className="story-span">{moonInterval(birth, observation)}</p>
       <p className="story-details">
         {record.date.status === 'conditional_gregorian_interpretation' ? '暂按公历 ' : '公历 '}
@@ -49,7 +50,10 @@ export default function BirthStory({ birth, stories, onBack, onEnter, onDetails 
     <div className="moment-actions">
       <button className="story-enter" onClick={() => onEnter(observation)}>去{scene.place}看天空 →</button>
       <button onClick={() => onDetails(record.id)}>史料与钟点</button>
-      {stories.length > 1 && <button onClick={() => setIndex((index + 1) % stories.length)}>换一篇</button>}
+      {stories.length > 1 && <button onClick={event => {
+        event.currentTarget.closest('.birth-story')?.scrollTo(0, 0);
+        setIndex((index + 1) % stories.length);
+      }}>换一篇</button>}
     </div>
   </div>;
 }

@@ -8,6 +8,7 @@ import { historyReadings } from '../../history/historyReadings';
 import { compareMoons, momentMoon } from '../../history/moonComparison';
 import type { BirthStory as Story } from '../../history/birthStories';
 import { historyScenes } from '../../history/historyScenes';
+import { skyLinks } from '../../history/skyConnections';
 import { moonInterval } from '../../history/moonInterval';
 import BirthStory from './BirthStory';
 import { MoonGlyph } from './MoonGlyph';
@@ -19,7 +20,7 @@ export default function MomentCaption({ observation, birth, stories, onRead, onI
   portrait: boolean; mode: CaptionMode; onChange: (mode: CaptionMode) => void;
   lastComparison?: Observation; onRevisit: (moment: Observation) => void;
   stories?: Story[]; onRead: () => void; onIntroReady: () => void;
-  onSky: () => void; onCompare: (recordId?: string) => void; onReturn: () => void;
+  onSky: (guide?: number) => void; onCompare: (recordId?: string) => void; onReturn: () => void;
 }) {
   const { phase, light, name, day, position, belowHorizon } = React.useMemo(() => observationStory(celestial, observer), [celestial, observer]);
   const [more, setMore] = React.useState(false);
@@ -45,17 +46,17 @@ export default function MomentCaption({ observation, birth, stories, onRead, onI
   const passage = history && observation.source.recordId ? historyReadings[observation.source.recordId] : undefined;
   const date = observation.civilDate.replace(/-/g, '.').replace(/^0+/, '');
   const span = history && birth ? moonInterval(birth, observation) : undefined;
+  const echo = React.useMemo(() => history && birth ? skyLinks(birth, observation)[0] : undefined, [history, birth, observation]);
   const lead = invitation && <button className="moon-invitation" onClick={read}>
-    <span>{birth && momentMoon(birth).horizon.moonUpAtNight && momentMoon(invitation.observation).horizon.moonUpAtNight
-      ? '相近的月色' : '相近的月相'}</span>{invitation.scene.title} <span aria-hidden="true">→</span>
+    <span>{invitation.invitation}</span>{invitation.scene.title} <span aria-hidden="true">→</span>
   </button>;
   return <section className="moment-caption" data-expanded={open} aria-label={forecast ? '未来的月相' : history ? title : '你出生时的天空'}>
     <div className="moment-intro">
       {history && scene && historicalId ? <><small>{date} · {place} · {observation.clock.slice(0,5)}{history && ' 演示'}</small>
-        <p>{passage ? scene.arrival ?? passage.quote : scene.line}</p>
+        <p>{scene.arrival ?? passage?.quote ?? scene.line}</p>
         {passage && <cite>{passage.author}《{passage.work}》</cite>}
-        {span && <small>{span}</small>}
-        <button className="intro-sky" onClick={onSky}>从此地观天 <span aria-hidden="true">→</span></button>
+        {span && <small>{echo?.line ?? span}</small>}
+        <button className="intro-sky" onClick={() => onSky(echo?.hip)}>从此地观天 <span aria-hidden="true">→</span></button>
       </> : <>{title}<small>{place}　{observation.clock.slice(0,5)}{forecast ? ' · 推算' : history ? ' · 演示' : ''}</small>
         {lead}</>}
     </div>
@@ -81,9 +82,9 @@ export default function MomentCaption({ observation, birth, stories, onRead, onI
       </button>
       {lead}
       {span && <p className="moment-span">{span}</p>}
-      {connection && <p className="moment-connection">{connection.light}</p>}
+      {connection && <p className="moment-connection">{echo?.line ?? connection.light}</p>}
       {more && <div className="moment-facts">
-        {connection && <p>{connection.comparison}</p>}
+        {connection && <p>{echo && connection.light + '。'}{connection.comparison}</p>}
         {span && <p>按两地所选时刻之间，月相经过望的次数推算。</p>}
         {historicalId && <button onClick={() => onCompare(historicalId)}>查看史料与钟点 ↗</button>}
         {lunar && <button type="button" className="moment-calendar" onClick={() => setTraditional(value => !value)}>
@@ -94,7 +95,7 @@ export default function MomentCaption({ observation, birth, stories, onRead, onI
         {history && <p>{place} · {observation.timeSelection.label}</p>}
       </div>}
       <div className="moment-actions">
-        <button onClick={onSky}>{forecast ? '按月位观天' : '从此地观天'}</button>
+        <button onClick={() => onSky(echo?.hip)}>{forecast ? '按月位观天' : '从此地观天'}</button>
         {(history || forecast) && <button onClick={onReturn}>回到我的天空</button>}
         {birth && <button onClick={() => onCompare()}>相近月相</button>}
         {!history && !forecast && lastComparison && <button onClick={() => onRevisit(lastComparison)} title={lastComparison.source.label}>

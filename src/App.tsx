@@ -202,7 +202,7 @@ export default function App() {
     setCaption('quiet');
     setEarthHidden(true); setPanel(null); setView('earth');
   }, []);
-  const enterSky = React.useCallback(() => {
+  const enterSky = React.useCallback((guide?: number) => {
     if (view === 'sky') return;
     hold();
     setSkyImmersed(earthHidden);
@@ -210,6 +210,7 @@ export default function App() {
     const followMoon = apparentHorizonDisk(observer.moon).visibility !== 'below';
     const resume = !earthHidden && skyViews.current[scope] && transfer?.observationKey === observationKey(state.current);
     setTransfer(resume ? createViewTransfer(state.current, 'navigation')
+      : guide ? createViewTransfer(state.current, 'locate-target', 'hip:' + guide)
       : forecast || followMoon ? createViewTransfer(state.current, 'locate-target', 'body:moon')
       : createViewTransfer(state.current, 'birth-point'));
     setPanel(null); setView('sky');
@@ -329,7 +330,7 @@ export default function App() {
                 openingCover={opening} onMomentTap={showMoment ? (immersed ? markMoon : toggleMoment) : undefined}
                 entryTransfer={activeEarthTransfer} onEntryTransferConsumed={consumeEarthTransfer}
                 celestial={celestial} observerState={observer} cultureVersion={state.culture}
-                moonPlacement={state.moonPlacement} onMoonPlacementChange={journeyStore.setMoonPlacement} onEnterSky={enterSky} onLocateMoon={locateMoon}
+                moonPlacement={state.moonPlacement} onMoonPlacementChange={journeyStore.setMoonPlacement} onEnterSky={() => enterSky()} onLocateMoon={locateMoon}
                 chrome={sceneUI} onUIReady={registerEarthUI} onPresented={onEarthPresented} />
                 : <SkyView key={scope} onPresented={presentSky} immersed={skyImmersed} trace={almanac ? trace : undefined} observation={observation}
                   birthSky={birthSky} cultureVersion={state.culture} onCultureChange={journeyStore.setCulture}
@@ -346,7 +347,7 @@ export default function App() {
         {!immersed && <><span className="experience-brand">LuBirth</span>
           <nav aria-label="观看方式" className="experience-views">
             <button aria-current={view === 'earth' ? 'page' : undefined} onClick={showEarth}>地月</button>
-            <button aria-current={view === 'sky' ? 'page' : undefined} onPointerEnter={() => prepare(loadSky)} onFocus={() => prepare(loadSky)} onClick={enterSky}>观天</button>
+            <button aria-current={view === 'sky' ? 'page' : undefined} onPointerEnter={() => prepare(loadSky)} onFocus={() => prepare(loadSky)} onClick={() => enterSky()}>观天</button>
           </nav></>}
         <div className="experience-toolbar-actions">
           {!immersed && <button ref={exploreButton} className={promptBirth ? 'experience-enter-time' : undefined}
@@ -369,13 +370,13 @@ export default function App() {
           stories={stories} onRead={revealMoment} onIntroReady={onIntroReady} portrait={state.moonPlacement === 'portrait'} mode={caption} lastComparison={lastComparison} onRevisit={enterComparison} onChange={setCaption} onSky={enterSky} onCompare={showPairing} onReturn={returnToPersonal} />
       </React.Suspense>}
       {almanac && <React.Suspense fallback={null}>
-        <SkyAlmanac origin={state.current} birth={state.birth} anchor={birthSky} current={observation} observer={observer}
-          trace={trace} onTrace={setTrace} onYear={(moment, moonAbove) => {
+        <SkyAlmanac targetId={transfer?.targetId} origin={state.current} birth={state.birth} anchor={birthSky} current={observation} observer={observer}
+          trace={trace} onTrace={setTrace} onYear={(moment, moonAbove, guide) => {
             setComparison(moment);
-            if (scope === 'history' && moonAbove)
-              setTransfer(createViewTransfer(moment, 'locate-target', 'body:moon'));
+            if (scope === 'history' && (guide || moonAbove))
+              setTransfer(createViewTransfer(moment, 'locate-target', guide ? 'hip:' + guide : 'body:moon'));
           }}
-          onLocate={() => setTransfer(createViewTransfer(observation, 'locate-target', 'body:moon'))} />
+          onLocate={guide => setTransfer(createViewTransfer(observation, 'locate-target', guide ? 'hip:' + guide : 'body:moon'))} />
       </React.Suspense>}
       {showMoment && nowStory && <CurrentMoment observation={state.current} story={nowStory} immersed={immersed}
         portrait={state.moonPlacement === 'portrait'} onLocateMoon={locateMoon}

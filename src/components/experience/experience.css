@@ -426,3 +426,13 @@
 }
 .moment-intro cite { display:block; font-size:14px; font-style:normal; color:#e7d3b2; margin:-3px 0 12px; }
 .moment-intro p { text-wrap:balance; }
+.story-reading .story-link { color: #d6e4f4; font-size: 15px; text-wrap: pretty; }
+.sky-epoch button.sky-guide { margin-left: 15px; color: #c0d8f8; }
+.sky-epoch button.sky-guide[aria-pressed=true] { color: #ffedc8; }
+@media (max-width: 355px), (max-height: 660px) {
+  .story-reading .story-link { font-size: 13px; }
+  .birth-story .story-moons { margin:5px 0; }
+  .birth-story .story-details { line-height:1.45; }
+  .sky-epoch button.sky-guide { margin-left: 9px; }
+  .sky-epoch[data-tracking] .sky-direction { display: none; }
+}

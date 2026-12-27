@@ -5,6 +5,7 @@ const { join } = require('node:path');
 const url = process.argv[2] || 'http://127.0.0.1:5327/LuBirth/';
 
 async function test(browser, width) {
+  const star = process.env.BIRTH_GUIDE === '1';
   const mobile = width < 600;
   const page = await browser.newPage({
     viewport: { width, height: mobile ? (width < 360 ? 568 : 844) : 740 },
@@ -36,7 +37,7 @@ async function test(browser, width) {
   const shot = async name => {
     if (!process.env.SHOTS) return;
     if (name !== 'error') await page.waitForTimeout(mobile ? 120 : 1450);
-    await page.screenshot({ path: join(process.env.SHOTS, 'story-' + name + '-' + width + '.png') });
+    await page.screenshot({ path: join(process.env.SHOTS, (star ? 'guide-' : 'story-') + name + '-' + width + '.png') });
   };
   const wake = async () => {
     if (!await page.locator('[data-reveal]:not([data-quiet]) .sky-pair').count())
@@ -54,7 +55,7 @@ async function test(browser, width) {
     await page.goto(url, { waitUntil: 'commit' });
     await page.locator('[data-experience-root]:not([data-opening]):not([data-composing])').waitFor({ timeout: 120000 });
     await click('填写时刻');
-    await page.getByLabel('出生日期', { exact: true }).fill('1998-10-05');
+    await page.getByLabel('出生日期', { exact: true }).fill(star ? '1998-01-01' : '1998-10-05');
     await page.getByLabel('出生钟点', { exact: true }).fill('19:30');
     await click('查看出生合照');
     const lead = page.locator('.moment-intro .moon-invitation');
@@ -70,6 +71,7 @@ async function test(browser, width) {
     assert.match(await story.innerText(), /黄州（地区代表点）/);
     assert.match(await story.innerText(), /21:00 演示/);
     assert.match(await story.innerText(), /月圆了 [\d,]+ 回/);
+    if (star) assert.match(await story.innerText(), /参宿七都在东南方/);
     assert.equal(await story.locator('svg').count(), 2);
     assert.ok(await story.evaluate(e => e.scrollWidth <= innerWidth && e.getBoundingClientRect().right <= innerWidth + 1));
     if (width < 360) {
@@ -92,19 +94,36 @@ async function test(browser, width) {
     assert.match(await page.locator('.moment-intro').innerText(), /相與步於中庭/);
     await shot('arrival');
     await page.locator('.intro-sky').click();
+    const verifyGuide = async (azimuth, altitude) => {
+      await page.waitForFunction(([az, alt]) => {
+        const sky = window.__skySpike;
+        return window.__luBirthJourney.transfer?.targetId === 'hip:24436' && sky?.orientation
+          && Math.abs(sky.orientation.azimuth - az) < 0.1 && Math.abs(sky.orientation.altitude - alt) < 0.1;
+      }, [azimuth, altitude], { timeout: 10000 });
+      assert.equal(await page.locator('.sky-guide').getAttribute('aria-pressed'), 'true');
+    };
     await verifySky(old);
     await wake();
+    if (star) await verifyGuide(126.51, 31.85);
     await shot('then');
     await wake();
     await click('我出生时');
     await verifySky(birth);
     assert.match(await page.locator('.sky-epoch').innerText(), /你出生时的天空/);
     assert.doesNotMatch(await page.locator('.sky-epoch').innerText(), /演示/);
+    if (star) await verifyGuide(125.78, 32.52);
     await shot('birth');
     await wake();
     await click('1083 年');
     await verifySky(old);
     assert.match(await page.locator('.sky-epoch').innerText(), /黄州/);
+    if (star) {
+      await verifyGuide(126.51, 31.85);
+      await click('定位月亮');
+      assert.equal(await page.locator('.sky-guide').getAttribute('aria-pressed'), 'false');
+      await click('定位参宿七');
+      await verifyGuide(126.51, 31.85);
+    }
     await wake();
     await click('我出生时');
     await verifySky(birth);

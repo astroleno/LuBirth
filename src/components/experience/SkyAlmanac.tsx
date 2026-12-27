@@ -10,21 +10,25 @@ import { SKY_SYSTEMS } from '../../spikes/sky/skyCultures';
 import type { Observation } from '../../history/observation';
 import { historyScenes } from '../../history/historyScenes';
 import { moonInterval, localMoonLine } from '../../history/moonInterval';
+import { sharedGuide } from '../../history/skyConnections';
 import { momentMoon } from '../../history/moonComparison';
 import { MoonGlyph } from './MoonGlyph';
 import { formatCivilDate } from '../../utils/formatCivilDate';
 
 export type SkyTrace = 'modern' | 'mansions' | 'clear';
 
-export default function SkyAlmanac({ origin, birth, anchor, current, observer, trace, onTrace, onYear, onLocate }: {
-  origin: Observation; birth: Observation | null; anchor?: ObserverState; current: Observation; observer: ObserverState;
+export default function SkyAlmanac({ targetId, origin, birth, anchor, current, observer, trace, onTrace, onYear, onLocate }: {
+  targetId?: string; origin: Observation; birth: Observation | null; anchor?: ObserverState; current: Observation; observer: ObserverState;
   trace: SkyTrace; onTrace: (mode: SkyTrace) => void;
-  onYear: (observation: Observation, moonAbove: boolean) => void; onLocate: () => void;
+  onYear: (observation: Observation, moonAbove: boolean, guide?: number) => void; onLocate: (guide?: number) => void;
 }) {
   const [years, setYears] = useState<Observation[]>([]);
   const historical = origin.source.kind === 'history';
   const historicalView = current.source.kind === 'history';
   const comparison = historical && birth;
+  const guide = useMemo(() => comparison ? sharedGuide(comparison, origin) : undefined, [comparison, origin]);
+  const star = historicalView ? guide?.other : guide?.birth;
+  const tracking = !!star && targetId === 'hip:' + star.hip;
   const lunar = !historical && gregorianToLunar(current.civilDate);
   useEffect(() => {
     if (!birth || historical) return;
@@ -40,7 +44,7 @@ export default function SkyAlmanac({ origin, birth, anchor, current, observer, t
   }, [birth, historical, origin]);
   const compare = (moment: Observation) => {
     if (historical ? moment === current : moment.utc === current.utc) return;
-    const change = () => onYear(moment, momentMoon(moment).horizon.visibility !== 'below');
+    const change = () => onYear(moment, momentMoon(moment).horizon.visibility !== 'below', tracking ? star.hip : undefined);
     if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) {
       change();
       return;
@@ -64,16 +68,20 @@ export default function SkyAlmanac({ origin, birth, anchor, current, observer, t
         <button key={value} onClick={() => onTrace(value)} aria-pressed={trace === value}>{name}</button>)}
     </div>
     <section className="sky-almanac" data-pair={comparison ? true : undefined} data-sky-obstruction aria-label="此地观天">
-      <div className="sky-epoch" aria-live="polite">
+      <div className="sky-epoch" data-tracking={tracking || undefined} aria-live="polite">
         <p>{lunar ? lunarDateLabel(lunar) : historicalView
           ? historyScenes[origin.source.recordId ?? '']?.title ?? origin.source.label
           : comparison ? '你出生时的天空' : formatCivilDate(current.civilDate)}</p>
         <p>{current.observer.name}　{(lunar || historical) && current.civilDate.replace(/-/g, '.') + '　'}{time}{label && ' · ' + label}</p>
         {comparison && visible && <span className="sky-direction">{localMoonLine(current)} · </span>}
-        <button disabled={!visible} onClick={onLocate} aria-label={visible ? '定位月亮' : '月亮在地平线下'}>
+        <button disabled={!visible} onClick={() => onLocate()} aria-label={visible ? '定位月亮' : '月亮在地平线下'}>
           {visible ? (trace === 'modern' ? '月在' + constellation : '仰角 ' + moon.altitudeDeg.toFixed(1) + '°') : '月亮在地平线下'}
           {visible && ' ↗'}
         </button>
+        {star && <button className="sky-guide" aria-pressed={tracking} aria-label={'定位' + star.name}
+          onClick={() => onLocate(star.hip)}>
+          {star.name}{tracking ? ' · 仰角 ' + Math.round(star.altitudeDeg) + '°' : ' ↗'}
+        </button>}
         {separation !== null && <span>距出生月位 {separation.toFixed(2)}°</span>}
       </div>
       {comparison && <div className="sky-pair" role="group" aria-label="对照两地天空">
@@ -82,7 +90,8 @@ export default function SkyAlmanac({ origin, birth, anchor, current, observer, t
           <MoonGlyph phase={momentMoon(moment)} size={26} />
           {moment === comparison ? '我出生时' : Number(origin.civilDate.slice(0, 4)) + ' 年'}
         </button>)}
-        <p>{moonInterval(comparison, origin)}</p>
+        <p>{tracking && guide ? guide.birth.name + '在两地的仰角相差 ' +
+          Math.abs(guide.birth.altitudeDeg - guide.other.altitudeDeg).toFixed(1) + '°' : moonInterval(comparison, origin)}</p>
       </div>}
       {!historical && years.length > 1 && <div className="sky-years" role="group" aria-label="同地月位对照">
         {years.map(moment => {

@@ -259,6 +259,14 @@ export default function SkySpike({ observation, cultureVersion, onCultureChange,
         : immersed || observation.source.kind === 'forecast' ? Math.min(view.current.fov, mobile ? 74 : 60) : view.current.fov;
       const next = directionToSkyView(frame.apparentMoon.direction, fov);
       view.current = next; setOrientation(next);
+    } else if (entryTransfer.reason === 'locate-target' && entryTransfer.targetId?.startsWith('hip:')) {
+      // Aim at the exact catalog entry rendered for the current place and date.
+      const index = frame.hipIndex.get(Number(entryTransfer.targetId.slice(4)));
+      if (index === undefined) return;
+      const i = 3 * index, p = frame.positions;
+      if (p[i + 1] <= 0) return;
+      const next = directionToSkyView([p[i], p[i + 1], p[i + 2]], 35);
+      view.current = next; setOrientation(next);
     } else if (entryTransfer.reason === 'birth-point' && !initialState) {
       view.current = { ...NORTH_VIEW }; setOrientation({ ...NORTH_VIEW });
     }
