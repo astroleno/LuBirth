@@ -11,27 +11,36 @@ const { request } = await json('horizons-observer-2026-11-25.json');
 // Oldest and newest dates in the original archive, high northern latitude,
 // western longitude crossing midnight, and a southern UTC-era observation.
 const anchors = ['0353-04-23', '1572-11-21', '1923-10-05', '1969-07-21', '2022-06-24'];
-const days = [...anchors, ...batches.echo, ...batches.home].sort();
+// Keep all routed dates covered, including nights already in the archive
+// before direct topocentric checks were introduced.
+const trailDates = ['0809-11-13', '1007-08-12', '1083-11-30', '1084-07-20', '1236-06-13',
+  '1781-03-13', '1801-01-01', '1811-11-26', '1812-11-10', '1845-07-04', '1846-09-23',
+  '1847-10-01', '1912-09-25'];
+const days = [...anchors, ...trailDates, ...batches.echo, ...batches.home, ...batches.ink].sort();
 const urls = process.argv.includes('--urls');
 const server = await createServer({ configFile: false, optimizeDeps: { noDiscovery: true },
   server: { middlewareMode: true, hmr: false, ws: false }, appType: 'custom', logLevel: 'error' });
 
 try {
   const load = path => server.ssrLoadModule('/src/' + path + '.ts');
-  const { historyCatalog: { records } } = await load('history/historyCatalog');
-  const { historyScenes } = await load('history/historyScenes');
-  const { defaultPhaseObservation } = await load('history/historyMoonPhase');
   const { createCelestialState, createObserverState } = await load('astro/celestialState');
   const R = await load('astro/referenceFrames');
   const { DEG, angleDegrees, wrapDegrees } = R;
   const { historicalVectors } = await load('astro/storyEphemeris');
-  const cases = [];
+  const { exampleObservation } = await load('history/observation');
+  const { storyMoments } = await load('history/birthStories');
+  const { nightStars } = await load('history/skyConnections');
+  const { birthHorizon } = await load('history/birthHorizon');
+  const cases = [], births = [];
   const directionLimitDeg = .01;
-  for (const day of days) {
-    const record = records.find(r => r.date.iso === day && Object.hasOwn(historyScenes, r.id));
-    const moment = defaultPhaseObservation(record);
+  assert.equal(new Set(days).size, days.length);
+  const routed = storyMoments.filter(n => n.record.time.precision !== 'date-only' && nightStars(n.observation).length);
+  for (const { record, observation } of routed) {
+    assert.ok(days.includes(observation.civilDate), 'Missing site reference for ' + record.id);
+  }
+  const sites = days.map(day => {
+    const { record, observation: moment } = storyMoments.find(n => n.record.date.iso === day);
     assert.equal(moment.civilDate, day);
-    const { longitude, latitude } = moment.observer;
     // Preserve echo's original single-epoch responses. One request per body
     // suffices for a full sweep plus the exact demo, with no duplicate epochs.
     const sweep = !batches.echo.includes(day);
@@ -39,9 +48,29 @@ try {
     const times = new Set([demo]);
     if (sweep) for (let h = -14; h <= 38; h++) times.add(Date.parse(day) + h * 3600000);
     const epochs = [...times].sort((a, b) => a - b);
+    return { key: record.originalId, id: record.id, site: moment.observer, demo, epochs, sweep };
+  });
+
+  // Compare the synthetic Shanghai birthdays at each end of a saved
+  // journey, independently of the historical DE441 grid.
+  const winter = Date.parse('1998-01-01T11:30:00Z'), summer = Date.parse('1998-07-01T14:00:00Z');
+  const shanghai = exampleObservation(new Date(winter)).observer;
+  sites.push({ key: 'birth-shanghai', id: 'birth:shanghai', site: shanghai, epochs: [winter, summer] });
+  for (const [epoch, key, hip] of [[winter, 'H033', 24436], [summer, 'shen-qixi', 102098]]) {
+    const night = storyMoments.find(n => n.record.originalId === key);
+    const birth = exampleObservation(new Date(epoch));
+    const guide = nightStars(birth).find(star => star.hip === hip);
+    assert.ok(guide && nightStars(night.observation).some(star => star.hip === hip), key);
+    const home = birthHorizon(birth, guide, night);
+    sites.push({ key: 'birth-' + key, id: night.record.id, site: night.observation.observer,
+      epochs: [epoch], sunAtBirth: home.sun });
+  }
+  for (const { key, site, id: recordId, epochs, demo, sweep, sunAtBirth } of sites) {
+    const { longitude, latitude } = site;
+    const birth = demo === undefined;
     const jd = epochs.map(ms => ms / 86400000 + 2440587.5);
     for (const [body, id] of [['sun', 10], ['moon', 301]]) {
-      const file = 'story-observers/' + record.originalId + '-' + body + '.json';
+      const file = 'story-observers/' + key + '-' + body + '.json';
       if (urls) {
         const quantities = sweep ? (body === 'moon' ? '4,10,13,20,23' : '4,10,13,20') : request.QUANTITIES;
         const opts = { format: 'json', ...request, QUANTITIES: quantities, COMMAND: id, OBJ_DATA: 'NO', TLIST: jd.join('\n'),
@@ -66,8 +95,9 @@ try {
         assert.ok(Math.abs(tag - jd[i]) * 86400 < .001, file + ' row ' + i);
         const rangeKm = values[columns.indexOf('delta')];
         const state = createCelestialState(new Date(epochs[i]));
-        assert.equal(historicalVectors(state.date)?.weight, 1, file);
-        const observer = createObserverState(state, moment.observer);
+        assert.equal(historicalVectors(state.date)?.weight, birth ? undefined : 1, file);
+        const observer = createObserverState(state, site);
+        if (sunAtBirth !== undefined) assert.equal(observer.sun.altitudeDeg, sunAtBirth, file);
         // Horizons azimuth is clockwise from north. Our sky points north along -Z.
         const az = azimuth * DEG, alt = altitude * DEG;
         const expected = [Math.sin(az) * Math.cos(alt), Math.sin(alt), -Math.cos(az) * Math.cos(alt)];
@@ -85,35 +115,44 @@ try {
         // Compare the numeric altitude as well as the sky vector. Only check
         // the centre's horizon side outside the angular uncertainty band.
         const altitudeErrorDeg = Math.abs(observer[body].altitudeDeg - altitude);
-        if (Math.abs(altitude) > directionLimitDeg) assert.equal(observer[body].aboveHorizon, altitude > 0, file);
+        const sameSide = observer[body].aboveHorizon === (altitude > 0);
+        if (Math.abs(altitude) > directionLimitDeg) assert.ok(sameSide, file);
         const phasePP = body === 'moon' ? Math.abs(100 * observer.phaseFraction - percent) : null;
         const rangeErrorKm = Math.abs(observer[body].distanceKm - rangeKm);
         const diameterArcsec = sweep ? Math.abs(7200 * observer[body].angularRadiusDeg - values[columns.indexOf('Ang-diam')]) : null;
         // Topocentric sky separation, distinct from the geocentric phase cycle.
         const separationDeg = sweep && body === 'moon'
           ? Math.abs(angleDegrees(observer.sun.direction, observer.moon.direction) - values[columns.indexOf('S-O-T')]) : null;
-        const sample = { id: record.id, utc: state.utc, demo: epochs[i] === demo, body, azimuth, altitude, percent,
+        const sample = { id: recordId, utc: state.utc, demo: epochs[i] === demo, body, azimuth, altitude, percent, sameSide,
           angleDeg, globeDeg, altitudeErrorDeg, phasePP, rangeErrorKm, diameterArcsec, separationDeg };
+        // Birthdays exercise the ordinary Astronomy Engine path. Use the
+        // same independent range limits as compare-local-horizons.mjs.
+        // Keep the tighter DE441 limits for every historic sample.
+        const relativeRange = birth && body === 'moon' ? .001 : .00005;
         assert.ok(Math.max(angleDeg, globeDeg, altitudeErrorDeg) < directionLimitDeg && (phasePP === null || phasePP < .01)
-          && rangeKm > 0 && rangeErrorKm / rangeKm < .00005 && (diameterArcsec === null || diameterArcsec < .01)
+          && rangeKm > 0 && rangeErrorKm / rangeKm < relativeRange && (diameterArcsec === null || diameterArcsec < .01)
           && (separationDeg === null || separationDeg < .02), JSON.stringify(sample));
-        cases.push(sample);
+        (birth ? births : cases).push(sample);
       });
     }
   }
   if (!urls) {
     assert.equal(cases.filter(s => s.demo).length, days.length * 2);
+    assert.equal(births.length, 8);
     const summary = ['sun', 'moon'].map(body => {
       const sample = cases.filter(s => s.body === body);
       const widths = sample.filter(s => s.diameterArcsec !== null);
       return { body, count: sample.length, demos: days.length, diskCount: widths.length,
         nearHorizonCount: sample.filter(s => Math.abs(s.altitude) < 1).length,
+        horizonSideDifferences: sample.filter(s => !s.sameSide).length,
         maxAltitudeDeg: Math.max(...sample.map(s => s.altitudeErrorDeg)),
         maxDeg: Math.max(...sample.map(s => s.angleDeg)), maxGlobeDeg: Math.max(...sample.map(s => s.globeDeg)),
         maxDiameterArcsec: Math.max(...widths.map(s => s.diameterArcsec)),
         maxSeparationDeg: body === 'moon' ? Math.max(...widths.map(s => s.separationDeg)) : null,
         maxPhasePP: body === 'moon' ? Math.max(...sample.map(s => s.phasePP)) : null };
     });
-    console.log(JSON.stringify({ summary, cases }, null, 2));
+    const coverage = { routed: routed.length, dates: days.length,
+      locations: new Set(sites.filter(s => s.demo !== undefined).map(s => s.site.longitude + ',' + s.site.latitude)).size };
+    console.log(JSON.stringify({ summary, coverage, births, cases }, null, 2));
   }
 } finally { await server.close(); }
