@@ -21,8 +21,19 @@ export function historicalVectors(date: Date) {
   const h = t * t * (3 - 2 * t);
   const left = t * (1 - t) * (1 - t) * STEP / 1e6;
   const right = t * t * (t - 1) * STEP / 1e6;
-  const component = (k: number) =>
-    ((1 - h) * a[k] + h * b[k]) / 1000 + left * a[k+3] + right * b[k+3];
+  // The interior also has a sample on either side. The cubic's error
+  // vanishes twice at each endpoint. Fit the two remaining coefficients
+  // to those adjacent positions, retaining continuous endpoint velocities.
+  const prev = day.rows[i - 1], next = day.rows[i + 2];
+  const factor = (t * (1 - t)) ** 2 / 12;
+  const component = (k: number) => {
+    const value = ((1 - h) * a[k] + h * b[k]) / 1000 + left * a[k+3] + right * b[k+3];
+    if (!prev || !next) return value;
+    const v0 = a[k+3] * STEP / 1000, v1 = b[k+3] * STEP / 1000;
+    const before = prev[k] + 4 * a[k] - 5 * b[k] + 4 * v0 + 2 * v1;
+    const after = next[k] - 5 * a[k] + 4 * b[k] - 2 * v0 - 4 * v1;
+    return value + factor * ((2 - t) * before + (1 + t) * after) / 1000;
+  };
   const vector = (k: number): Vec3 => [component(k), component(k+1), component(k+2)];
   // All civil clocks on the story date (UTC−14 to UTC+14) fall inside the
   // untapered range. Blend only in the outer 8 hours to avoid boundary jumps.

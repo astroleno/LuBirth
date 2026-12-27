@@ -60,12 +60,13 @@ export function createCelestialState(value: Date | string) {
   const sunEqjKm = vectorKm(sun), moonEqjKm = vectorKm(moon);
   // Same longitude definition as Astronomy.MoonPhase, using the very same
   // vectors as the phase, local altitudes and scene instead of solving twice.
-  const elongation = Astronomy.Ecliptic(moon).elon - Astronomy.Ecliptic(sun).elon;
+  const solarLongitude = Astronomy.Ecliptic(sun).elon;
+  const elongation = Astronomy.Ecliptic(moon).elon - solarLongitude;
   const cycleAngleDeg = elongation < 0 ? elongation + 360 : elongation;
   const moonToSunEqj = unit(subtract(sunEqjKm, moonEqjKm));
   const phaseCosine = dot(moonToSunEqj, unit(scale(moonEqjKm, -1)));
   return { key: `${date.toISOString()}/${model}`, utc: date.toISOString(), date, time,
-    model, years: time.tt / 365.25, eqjToEqd, ecefToEqj,
+    model, solarLongitude, years: time.tt / 365.25, eqjToEqd, ecefToEqj,
     sunEqjKm, moonEqjKm, moonToSunEqj, moonBodyToEqj: lunarBodyToEqj(time),
     sunDistanceKm: Math.hypot(...sunEqjKm), moonDistanceKm: Math.hypot(...moonEqjKm),
     phaseFraction: Math.max(0, Math.min(1, (1 + phaseCosine) / 2)), cycleAngleDeg };

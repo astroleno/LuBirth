@@ -11,9 +11,11 @@ const server = await createServer({ configFile: false, optimizeDeps: { noDiscove
   server: { middlewareMode: true, hmr: false, ws: false }, appType: 'custom', logLevel: 'error' });
 try {
   const { historyScenes } = await server.ssrLoadModule('/src/history/historyScenes.ts');
-  const records = await json('src/history/data/records.json');
+  const { historyCatalog: { records } } = await server.ssrLoadModule('/src/history/historyCatalog.ts');
   const ref = await json('reference/sky/celestial-validation.json');
   const dates = Object.keys(historyScenes).map(id => records.find(r => r.id === id).date.iso).sort();
+  assert.equal(dates.length, 38);
+  assert.equal(new Set(dates).size, dates.length);
   const table = Object.fromEntries(dates.map(day => [day, Array.from({ length: 7 }, () => [])]));
   const jd = day => Date.parse(day + 'T00:00:00Z') / 86400000 + 2440587.5;
   for (const [body, code] of [['sun', 10], ['moon', 301]]) {

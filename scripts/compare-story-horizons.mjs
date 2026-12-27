@@ -18,26 +18,29 @@ try {
   const { angleDegrees, subtract, applyFrame } = await load('astro/referenceFrames');
   const moments = records.filter(r => Object.hasOwn(historyScenes, r.id)).map(defaultPhaseObservation)
     .sort((a,b) => a.utc.localeCompare(b.utc));
-  assert.equal(moments.length, 19);
+  assert.equal(moments.length, 38);
+  const urls = process.argv.includes('--urls');
   const { historicalVectors } = await load('astro/storyEphemeris');
-  for (const moment of moments) {
-    const midnight = Date.parse(moment.civilDate + 'T00:00:00Z');
-    const at = hours => new Date(midnight + hours * 3600000);
-    for (const hour of [-14, 0, 12, 24, 38]) {
-      assert.equal(historicalVectors(at(hour))?.weight, 1, moment.source.recordId);
+  if (!urls) {
+    for (const moment of moments) {
+      const midnight = Date.parse(moment.civilDate + 'T00:00:00Z');
+      const at = hours => new Date(midnight + hours * 3600000);
+      for (const hour of [-14, 0, 12, 24, 38]) {
+        assert.equal(historicalVectors(at(hour))?.weight, 1, moment.source.recordId);
+      }
+      // No step at either boundary or a knot in the middle.
+      for (const h of [-24, -12, 0, 12, 24, 36, 48]) {
+        const ms = +at(h);
+        const a = createCelestialState(new Date(ms - 10)), b = createCelestialState(new Date(ms + 10));
+        assert.ok(angleDegrees(a.moonEqjKm, b.moonEqjKm) < .00001);
+        assert.ok(angleDegrees(a.sunEqjKm, b.sunEqjKm) < .00001);
+      }
     }
-    // No step at either boundary or a knot in the middle.
-    for (const h of [-24, -12, 0, 12, 24, 36, 48]) {
-      const ms = +at(h);
-      const a = createCelestialState(new Date(ms - 10)), b = createCelestialState(new Date(ms + 10));
-      assert.ok(angleDegrees(a.moonEqjKm, b.moonEqjKm) < .00001);
-      assert.ok(angleDegrees(a.sunEqjKm, b.sunEqjKm) < .00001);
+    for (const utc of ['0050-01-01', '1037-01-14', '1998-10-05', '2026-01-01', '2999-12-31']) {
+      const when = new Date(utc + 'T12:00:00Z');
+      assert.equal(historicalVectors(when), undefined);
+      assert.equal(createCelestialState(when).cycleAngleDeg, MoonPhase(when));
     }
-  }
-  for (const utc of ['0050-01-01', '1037-01-14', '1998-10-05', '2026-01-01', '2999-12-31']) {
-    const when = new Date(utc + 'T12:00:00Z');
-    assert.equal(historicalVectors(when), undefined);
-    assert.equal(createCelestialState(when).cycleAngleDeg, MoonPhase(when));
   }
   const ref = JSON.parse(await readFile('reference/sky/celestial-validation.json'));
   const cases = [];
@@ -45,9 +48,10 @@ try {
     // Reproduce the independent request with --urls (no network used in tests).
     const jd = moment => Date.parse(moment.utc) / 86400000 + 2440587.5;
     const options = { ...ref.options, COMMAND: id, OBJ_DATA: 'NO', TLIST: moments.map(jd).join('\n') };
-    if (process.argv.includes('--urls')) {
+    if (urls) {
       const params = new URLSearchParams(Object.entries(options).map(([k,v]) => [k, k === 'format' ? v : "'" + v + "'"]));
-      console.log(ref.endpoint + '?' + params);
+      console.log(body, 'check', ref.endpoint + '?' + params);
+      continue;
     }
     const file = JSON.parse(await readFile('reference/sky/story-horizons-' + body + '-20261227.json'));
     assert.equal(file.signature.source, 'NASA/JPL Horizons API');
@@ -73,7 +77,7 @@ try {
       const sample = { id: moment.source.recordId, utc: moment.utc, body, geoDeg, localDeg, relativeRange };
       cases.push(sample);
       assert.equal(historicalVectors(state.date)?.weight, 1);
-      const limit = body === 'sun' ? .000001 : .00002;
+      const limit = body === 'sun' ? .000001 : .000005;
       assert.ok(Math.max(geoDeg, localDeg) < limit && relativeRange < (body === 'moon' ? .001 : .00005), JSON.stringify(sample));
     }
   }
@@ -82,5 +86,5 @@ try {
     return { body, count: sample.length, maxDeg: Math.max(...sample.map(r => r.geoDeg)),
       maxProjectedDeg: Math.max(...sample.map(r => r.localDeg)) };
   });
-  console.log(JSON.stringify({ summary, cases }, null, 2));
+  if (!urls) console.log(JSON.stringify({ summary, cases }, null, 2));
 } finally { await server.close(); }
