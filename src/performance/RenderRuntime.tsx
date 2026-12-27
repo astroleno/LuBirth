@@ -39,6 +39,7 @@ export function RenderRuntime({ profile, restingFps, presentation, expectedBackg
   const glass = useRef<LiquidGlassRenderer | null>(null);
   const sceneStats = useRef({ triangles: 0, calls: 0 });
   const frames = useRef(0);
+  const starDeadline = useRef<number>();
   const resting = useRef(false);
   const captureRef = useRef<SceneCapture | null>(null);
   const publishedPresentation = useRef<{ observation: Observation; quality: EarthPresentationQuality } | null>(null);
@@ -188,14 +189,23 @@ export function RenderRuntime({ profile, restingFps, presentation, expectedBackg
     const backgroundMatches = expectedBackgroundKey === undefined || (renderedBackgroundKey === expectedBackgroundKey
       && (expectedBackgroundKey === null || background?.getObjectByName('skyStars')?.userData.frameKey === expectedBackgroundKey));
     const earthFrame = scene.userData.earthCompositionFrame as EarthCompositionFrame | undefined;
+    // A lazy sky chunk can take much longer than the portrait. Allow a
+    // textured Earth and Moon against empty space after a short grace
+    // period. Never accept a background from another time or location.
+    const waitingForStars = !!presentation && !!expectedBackgroundKey && !background;
+    if (waitingForStars) starDeadline.current ??= renderStart + 1500;
+    else starDeadline.current = undefined;
+    const emptySky = starDeadline.current !== undefined && renderStart >= starDeadline.current
+      && earthFrame?.baseMapsReady === true;
     const geometryReady = presentation !== null && !!earthFrame && earthFrame.observation === presentation
-      && backgroundMatches && earthDrawn && earthFrame.previewReady
+      && (backgroundMatches || emptySky) && earthDrawn && earthFrame.previewReady
       && (!earthFrame.expectsMoon || (moon?.userData.frameKey === earthFrame.observerKey
         && moon?.userData.placement === earthFrame.moonPlacement))
       && (!earthFrame.expectsMarker || !!glass.current?.stats.markerDraws);
     const textureReady = geometryReady && earthFrame.baseMapsReady;
     scene.userData.presentedEarthFrameKey = geometryReady ? earthFrame.frameKey : null;
-    const captureReady = presentation === undefined || textureReady;
+    // Keepsakes and transition stills always require the requested sky.
+    const captureReady = presentation === undefined || (textureReady && backgroundMatches);
     if (captureRef.current && getSceneCapture() === captureRef.current && captureReady !== captureIsReady()) {
       publishCaptureReady(captureReady);
     }

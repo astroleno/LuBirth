@@ -30,6 +30,18 @@ async function test(browser, mode) {
     delayed = true;
     await route.continue();
   });
+  // Hold only the optional portrait sky. Earth and Moon must still open
+  // at the chosen location. Saving must wait for the matching star frame.
+  const slowStars = mode === 'granted' && process.env.SLOW_BACKGROUND === '1';
+  let resumeStars, heldStars = false;
+  if (slowStars) {
+    const pause = new Promise(resolve => { resumeStars = resolve; });
+    await page.route(/\/skyModel-[^/]+\.js$/, async route => {
+      heldStars = true;
+      await pause;
+      await route.continue();
+    });
+  }
   let resumeClock;
   const overlapped = new Set();
   if (mode === 'timeout') {
@@ -144,6 +156,21 @@ async function test(browser, mode) {
     await ready.waitFor({ timeout: 90000 });
     if (process.env.RELEASE) assert.ok(await page.locator('script[src*="' + process.env.RELEASE + '/assets/"]').count());
     const initial = await verify(mode === 'granted');
+    if (slowStars) {
+      assert.ok(heldStars, 'the star module is still waiting');
+      assert.equal(initial.backgroundKey, null);
+      assert.equal(initial.starCount, 0);
+      assert.equal(await page.evaluate(() => window.__luBirthCaptureReady), false);
+      await shot('waiting-for-stars');
+      resumeStars();
+      await page.waitForFunction(() => {
+        const state = getLuBirthSpatialState();
+        return window.__luBirthCaptureReady && state.starCount > 0
+          && state.backgroundKey === state.frame.key && state.starFrameKey === state.frame.key;
+      });
+      assert.equal((await verify(true)).observerKey, initial.observerKey);
+      console.log('Correct portrait before star response, matching sky before capture');
+    }
     if (mode === 'timeout') {
       assert.deepEqual((await page.evaluate(() => window.loadingWhileLocating))?.sort(),
         ['AstronomicalSky', 'SimpleTest'], 'Earth and stars should start before location times out');
@@ -321,7 +348,8 @@ async function test(browser, mode) {
     throw error;
   } finally {
     resumeClock?.();
-    if (slowSky) await page.unrouteAll({ behavior: 'wait' });
+    resumeStars?.();
+    if (slowSky || slowStars) await page.unrouteAll({ behavior: 'wait' });
     await page.close();
   }
 }
