@@ -14,6 +14,8 @@ type TextureOptions = {
   exclusive?: boolean;
   retryOnOnline?: boolean;
   optional?: boolean;
+  reuseOnly?: boolean;
+  pauseUpgrade?: boolean;
   onUnavailable?: (unavailable: boolean) => void;
 };
 
@@ -122,6 +124,14 @@ async function loadScalarMap(path: typeof COMPACT_NIGHT | typeof NIGHT_LUMA | ty
 function useManagedTexture(paths: string[], enabled = true, options: TextureOptions = {}) {
   const [texture, setTexture] = React.useState<THREE.Texture | null>(null);
   const currentTexture = React.useRef<THREE.Texture | null>(null);
+  // A pre-1900 scene never needs to fetch modern city lights. Keep an
+  // already resident atlas for a direct return within the same GL context,
+  // but cancel unfinished jobs and leave a newly mounted canvas empty.
+  const requested = enabled && (!options.reuseOnly || !!texture);
+  const pauseUpgrade = !!(options.pauseUpgrade || options.reuseOnly);
+  const paused = React.useRef(pauseUpgrade);
+  const deferredUpgrade = React.useRef<(() => void) | undefined>();
+
   const {
     maxSize = 8192,
     anisotropy = 16,
@@ -137,7 +147,9 @@ function useManagedTexture(paths: string[], enabled = true, options: TextureOpti
   React.useEffect(() => {
     setTexture(null);
     onUnavailable?.(false);
-    if (!enabled) return;
+    // A quality change can replace the paths while a hidden atlas is
+    // resident. Release the old tier without fetching the new one yet.
+    if (!requested || options.reuseOnly) return;
     let canceled = false;
     let exhausted = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -232,8 +244,13 @@ function useManagedTexture(paths: string[], enabled = true, options: TextureOpti
     const start = () => {
       exhausted = false;
       if (staged && starter.length && starterTier < targetTier) {
-        load(starter, 0, () => { timer = setTimeout(() => load(upgrades, 0, undefined, upgradePriority, true), delayMs); },
-          priority, exclusive, () => load(upgrades, 0, undefined, priority, exclusive));
+        load(starter, 0, () => {
+          timer = setTimeout(() => {
+            const upgrade = () => load(upgrades, 0, undefined, upgradePriority, true);
+            if (paused.current) deferredUpgrade.current = upgrade;
+            else upgrade();
+          }, delayMs);
+        }, priority, exclusive, () => load(upgrades, 0, undefined, priority, exclusive));
       } else load(candidates, 0, undefined, priority, exclusive);
     };
     const retry = () => {
@@ -246,6 +263,7 @@ function useManagedTexture(paths: string[], enabled = true, options: TextureOpti
       scalarRequest?.abort();
       if (retryOnOnline) window.removeEventListener('online', retry);
       clearTimeout(timer);
+      deferredUpgrade.current = undefined;
       // Three's image requests can complete after unmount. Free logical queue
       // slots now and dispose any textures delivered to the retired hook later.
       pending.forEach(cancel => cancel());
@@ -254,7 +272,18 @@ function useManagedTexture(paths: string[], enabled = true, options: TextureOpti
       retired.forEach(t => t.dispose());
       currentTexture.current = null;
     };
-  }, [paths, enabled, maxSize, staged, delayMs, priority, upgradePriority, exclusive, retryOnOnline, optional, onUnavailable]);
+  }, [paths, requested, maxSize, staged, delayMs, priority, upgradePriority, exclusive, retryOnOnline, optional, onUnavailable]);
+  // The GLB owns its own lunar albedo. Avoid downloading the larger sphere
+  // map once terrain is ready, but resume it if the sphere is needed later.
+  // The initial 1K request and its failure fallback are never deferred.
+  React.useEffect(() => {
+    paused.current = pauseUpgrade;
+    if (!pauseUpgrade && deferredUpgrade.current) {
+      const upgrade = deferredUpgrade.current;
+      deferredUpgrade.current = undefined;
+      upgrade();
+    }
+  }, [pauseUpgrade]);
   React.useEffect(() => {
     if (!texture || texture.anisotropy === anisotropy) return;
     texture.anisotropy = anisotropy;
@@ -399,16 +428,18 @@ const CLOSEUP_CLOUD_PATHS = ['/textures/4k_earth_clouds.webp'];
 
 export function useTextureLoader(config: {
   useTextures: boolean; useClouds?: boolean; useMilkyWay?: boolean; useMoon?: boolean;
-  loadMoonFallbackDetails?: boolean; stagedLowFirst?: boolean; maxSize?: number; anisotropy?: number;
+  loadMoonFallbackDetails?: boolean; moonTerrainReady?: boolean; stagedLowFirst?: boolean; maxSize?: number; anisotropy?: number;
   closeupNightMaxSize?: number; scalarMaps?: boolean; closeupDay?: boolean; cloudAnisotropy?: number;
-  stripLongitude?: number; compactNight?: boolean;
+  stripLongitude?: number; compactNight?: boolean; useNightLights?: boolean;
 }) {
   const enabled = !!config.useTextures;
   const options = { maxSize: config.maxSize, anisotropy: config.anisotropy, staged: config.stagedLowFirst };
   const baseOptions = { ...options, delayMs: 5000, retryOnOnline: true };
   const earthMap = useManagedTexture(TEXTURE_PATHS.earthDay, enabled, { ...baseOptions, priority: 0 });
   const moonEnabled = enabled && config.useMoon !== false;
-  const moonMap = useManagedTexture(TEXTURE_PATHS.moon, moonEnabled, { ...baseOptions, priority: 0 });
+  const moonMap = useManagedTexture(TEXTURE_PATHS.moon, moonEnabled, {
+    ...baseOptions, priority: 0, pauseUpgrade: config.moonTerrainReady,
+  });
   // 128×64 from 1k_earth_daymap.webp and 64×32 from 1k_moon.webp.
   const earthPreview = usePreviewMap(earthPreviewUrl, enabled);
   const moonPreview = usePreviewMap(moonPreviewUrl, moonEnabled);
@@ -420,15 +451,18 @@ export function useTextureLoader(config: {
   // The compact base already covers daytime close-ups. Skip the duplicate
   // color download and keep it visible until any 8K upgrade is ready.
   const needsUpgrade = closeupNightEnabled && !(config.compactNight && config.closeupNightMaxSize === 4096);
+  const omitLights = config.useNightLights === false;
   const closeupNight = useManagedTexture(config.compactNight ? NIGHT_UPGRADE : CLOSEUP_NIGHT_PATHS, needsUpgrade, {
-    maxSize: config.closeupNightMaxSize, anisotropy: config.anisotropy, priority: 12, exclusive: true, optional: true,
+    maxSize: config.closeupNightMaxSize, anisotropy: config.anisotropy, priority: 12,
+    exclusive: true, optional: true, reuseOnly: omitLights,
   });
   const nightPaths = config.compactNight ? BASE_NIGHT_PATHS
     : config.scalarMaps && config.maxSize === 8192 ? DETAIL_NIGHT_PATHS : TEXTURE_PATHS.earthNight;
-  const baseNight = useManagedTexture(nightPaths, enabled && !closeupNight, config.compactNight
-      ? { maxSize: 4096, anisotropy: config.anisotropy, priority: 1 }
-      : { ...options, priority: 1 });
-  const earthNight = closeupNight ?? baseNight;
+  const baseNight = useManagedTexture(nightPaths, enabled && !closeupNight, {
+    ...(config.compactNight ? { maxSize: 4096, anisotropy: config.anisotropy } : options),
+    priority: 1, reuseOnly: omitLights,
+  });
+  const earthNight = omitLights ? null : closeupNight ?? baseNight;
   // Earth derives its surface normals from DEM; the normal-map shader branch is disabled.
   const earthNormal = null;
   const earthDisplacement = useManagedTexture(TEXTURE_PATHS.earthDisplacement, enabled && baseReady, { ...options, priority: 1 });

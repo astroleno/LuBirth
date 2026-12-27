@@ -579,6 +579,7 @@ function SceneContent({
     && !connection?.saveData && !connection?.effectiveType?.includes('2g');
   const nightDetail = scalarMaps && observerState.sun.altitudeDeg < 5 && gl.capabilities.maxTextureSize >= 8192;
   const textureConfig = {
+    useNightLights: nightIntensity !== 0,
     scalarMaps,
     compactNight: unified && scalarMaps && profile.quality === 'balanced' && gl.capabilities.maxTextureSize >= 4096,
     // Longitudes converge near a pole. Use a global atlas for those views.
@@ -591,6 +592,7 @@ function SceneContent({
     useMoon: composition.showMoon ?? true,
     // The NASA terrain is the preferred close-up path. Heavy normal and
     // displacement maps are loaded only if that model fails.
+    moonTerrainReady: isAlignedAndZoomed && moonTerrainStatus === 'ready',
     loadMoonFallbackDetails: isAlignedAndZoomed && moonTerrainStatus === 'error',
     // Defer close-up textures until lunar terrain settles. Skip daylight downloads
     // on the night side; this only controls texture resolution, never lighting.

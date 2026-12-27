@@ -228,13 +228,13 @@ export function Earth({
 
   // Earth Day/Night 混合着色器 - 完整移植自原Scene.tsx
   const surfaceCacheNeedsHeight = displacementScaleRel !== 0 && !!receiveShadows;
-  const surfaceCacheInputsReady = !!earthNight && (!surfaceCacheNeedsHeight || !!earthDisplacement);
+  const surfaceCacheInputsReady = (nightIntensity === 0 || !!earthNight) && (!surfaceCacheNeedsHeight || !!earthDisplacement);
   const surfaceCache = useEarthSurfaceCache({
     heightMap: earthDisplacement ?? SOLID.zeroLinear,
     nightMap: earthNight ?? SOLID.black,
     enabled: !!useTextures && surfaceCacheInputsReady,
     aoEnabled: surfaceCacheNeedsHeight && !!earthDisplacement,
-    blur: nightGlowBlur,
+    blur: earthNight ? nightGlowBlur : 0,
     heightThreshold: aoHeightThreshold, distanceAttenuation: aoDistanceAttenuation,
     maxOcclusion: aoMaxOcclusion, smoothFactor: aoSmoothFactor,
   });
