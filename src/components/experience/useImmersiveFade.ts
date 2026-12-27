@@ -34,6 +34,7 @@ export function useImmersiveFade(root: RefObject<HTMLDivElement>, active: boolea
       clearTimeout(timer);
       timer = window.setTimeout(() => {
         if (canvasTouches.size || previewIsOpen() || focused()) return;
+        if (!el.dataset.quiet && el.querySelector('.star-passage[data-expanded]')) return;
         el.dataset.quiet = 'true';
         el.dataset.resting = 'true';
       }, delay);
@@ -42,8 +43,8 @@ export function useImmersiveFade(root: RefObject<HTMLDivElement>, active: boolea
       awake();
       el.dataset.reveal = mode;
       delete el.dataset.quiet;
-      const pairedSky = view === 'sky' && el.dataset.history && el.dataset.hasBirth;
-      idle(mode === 'intro' ? (el.dataset.story ? 7200 : 3300) : pairedSky ? 9000 : 6000);
+      const pairedSky = view === 'sky' && el.dataset.story && el.dataset.hasBirth;
+      idle(mode === 'intro' ? (el.dataset.story ? 7200 : 3300) : pairedSky ? 15000 : 6000);
     };
     // Caption and story modules can finish after the WebGL scene on a slow
     // connection. Give a late invitation its full reading time exactly once.
@@ -52,7 +53,7 @@ export function useImmersiveFade(root: RefObject<HTMLDivElement>, active: boolea
       if (el.dataset.reveal === 'intro') show('intro');
       // Loading stars can take longer than the control timeout. Let visitors
       // see the two epochs together when the first actual sky frame arrives.
-      else if (view === 'sky' && el.dataset.history && el.dataset.hasBirth) show('controls');
+      else if (view === 'sky' && el.dataset.story && el.dataset.hasBirth) show('controls');
     };
     openReading.current = () => { show('moment'); idle(18000); };
     const hide = () => {
@@ -65,7 +66,7 @@ export function useImmersiveFade(root: RefObject<HTMLDivElement>, active: boolea
       interacted = true;
       if (previewIsOpen()) return;
       if (!insideWorld(event)) {
-        if (event.target instanceof Element && event.target.closest('.experience-chrome')) idle(event.target.closest('.birth-story') ? 18000 : 6000);
+        if (event.target instanceof Element && event.target.closest('.experience-chrome')) idle(event.target.closest('.birth-story, .star-passage, .sky-almanac[data-trail]') ? 18000 : 6000);
         return;
       }
       awake();
@@ -109,7 +110,9 @@ export function useImmersiveFade(root: RefObject<HTMLDivElement>, active: boolea
       }
     };
     const focus = () => { if (!previewIsOpen() && focused()) show('controls'); };
-    const blur = () => { if (!el.dataset.quiet) idle(6000); };
+    const blur = () => {
+      if (!el.dataset.quiet) idle(el.querySelector('.sky-almanac[data-trail]') ? 18000 : 6000);
+    };
     const reset = () => {
       interacted = true;
       tap = undefined;
@@ -122,7 +125,7 @@ export function useImmersiveFade(root: RefObject<HTMLDivElement>, active: boolea
       if (!seenIntro.current) el.dataset.firstIntro = 'true';
       show('intro');
     }
-    else if (el.dataset.history && el.dataset.hasBirth) show('controls');
+    else if (el.dataset.story && el.dataset.hasBirth) show('controls');
     else hide();
     const events = new AbortController();
     const options = { signal: events.signal, passive: true };

@@ -48,6 +48,8 @@
 
 首页和地月合影默认让地球与月亮沿画面中线排列。进入观天时自动使用真实月位，拖动视角时月亮随星空移动，返回地月时恢复居中合影。手动切换只在当前场景生效。「画面设置／画面 → 月球位置」可切换为「真实位置」。真实模式保持物理位置、月距和尺寸比例，可能不在当前画面中；点「定位月球」主动转向当地天空，地平线下会提示。两种模式共用月相与天文状态；月面姿态和纹理仍有近似，真实位置不代表完整模拟天平动。
 
+如果题记写着「同一颗星」，可以先看自己出生时的星空。轻触右下角的「循…」，镜头会跟着同一颗恒星去往另一年、另一处地方。左上角可以读出处，左下角可回到上一夜。轻触「我出生时」对照两地，轻点星空可隐去文字。一条路走完，点「回到首夜」重新开始。只有日期、缺少时段的史料不会用默认钟点生成同星邀请。[新增题记与出处](reference/history/night-sources.md)
+
 古今同源中，只有缺少时刻的具体事件默认按所选地点晚上 20:00 演示，并明确标记「默认演示」；人物出生及个人出生输入不自动补时刻。默认沿用地方平太阳时解释，也可指定 UTC 偏移。默认演示不会改写史料记录，地点与日期确认仍然必需。
 
 选择历史记录后，沿用出生合照的构图呈现所选地理位置与对应月相，直接进入沉浸地月近景；可再从「从此地观天」进入当地天空。沉浸合照暂时隐去星官连线和图绘，退出后恢复原设置。
@@ -131,7 +133,7 @@ npm run build
 
 首页并行请求地月场景、星空背景和已获授权的定位结果。初始化镜头仍等待定位或超时，以免地点跳动。展开月况或题记后再预取观天，节省流量与 2G 环境跳过预取。地月与观天切换时保留一张不超过约 150 万像素的静帧，等下一幅画面就绪后淡出。省电和减少动态效果时直接切换。
 
-运行 `node scripts/test-birth-stories.mjs` 校验 38 篇题记、2,555 个模拟生日和逐次满月计数。运行 `node scripts/prepare-story-ephemeris.mjs` 离线验证冻结星历，`node scripts/compare-story-horizons.mjs` 用独立取样的时刻核对插值。两者的 `--urls` 可列出 Horizons 原请求。配置 Chromium 后，`node scripts/test-birth-stories.cjs <URL>` 验证从题记直接进入往事及两地观天，`WIDTHS=320,390,1200` 可额外验证生产包的延迟加载。加上 `BIRTH_GUIDE=1` 验证两地的参宿七方位、仰角、跟随与月亮切换。`node scripts/test-history-textures.cjs <URL>` 验证历史场景的夜光和月球备用贴图。
+运行 `node scripts/test-birth-stories.mjs` 校验 44 篇题记、2,555 个模拟生日和逐次满月计数。运行 `node scripts/prepare-story-ephemeris.mjs` 离线验证冻结星历，`node scripts/compare-story-horizons.mjs` 用独立取样的时刻核对插值。`node scripts/check-story-windows.mjs` 另测 528 组非格点及时间窗口边缘样本。三个脚本的 `--urls` 可列出 Horizons 原请求。`node scripts/test-star-trail.mjs` 检查连读筛选和星表编号。`node scripts/test-star-trail.cjs <URL>` 在浏览器实走参宿七与天津四。配置 Chromium 后，`node scripts/test-birth-stories.cjs <URL>` 验证从题记直接进入往事及两地观天，`WIDTHS=320,390,1200` 可额外验证生产包的延迟加载。加上 `BIRTH_GUIDE=1` 验证两地的参宿七方位、仰角、跟随与月亮切换。`node scripts/test-history-textures.cjs <URL>` 验证历史场景的夜光和月球备用贴图。
 
 运行 `node scripts/test-history-search.mjs` 验证检索、排序和命中说明，追加 `--previous` 对照旧实现。运行 `node scripts/test-history-pairing.mjs` 可对 1,095 个模拟出生时刻逐一检查月相最近的记录和日月相对地平线的位置。配置浏览器后，`node scripts/test-history-journey.cjs <URL>` 覆盖出生、古今、改时、原文检索、地月合影、观天和返回，同时校验白昼转场的地面颜色和手动视角恢复。
 
@@ -165,7 +167,7 @@ npm run build
 - 应用与场景切换在 `src/App.tsx`。地月场景在 `src/SimpleTest.tsx` 与 `src/scenes/simple/`，观天在 `src/spikes/sky/`。
 - 出生和古今共享 `src/history/` 中的观测状态。天文换算在 `src/astro/`，纪念卡在 `src/components/keepsake/`。
 - 运行 `node scripts/test-history-data.mjs` 可从仓库快照验证 150 条底表的原始文件、日序、地点与完整清单。运行 `node scripts/prepare-history-catalog.mjs --snapshot --check` 可只读查看重建差异。更新上游资料时仍使用明确提供的本地采集目录。
-- 运行 `node scripts/prepare-history-evidence.mjs` 和 `node scripts/test-history-evidence.mjs` 校验补证版本、史料出处和 156 条应用记录的合并结果。
+- 运行 `node scripts/prepare-history-evidence.mjs` 和 `node scripts/test-history-evidence.mjs` 校验补证版本、史料出处和 162 条应用记录的合并结果。
 - 项目使用 React 18、Three.js、React Three Fiber、TypeScript 和 Vite。检查类型可运行 `npx --no-install tsc --noEmit`。
 
 早期白板方案、诊断和 TODO 见 [2025 年档案](docs/archive/2025/)。旧的场景接口与迁移示例保留在 [历史说明](docs/archive/2025/scene-api-notes.md)。当前网页和微信小程序分别验收，进度见[收尾复核](docs/reviews/2026-12-14-verification.md)。

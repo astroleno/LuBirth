@@ -8,7 +8,7 @@ import type { Observation } from './observation';
 
 // Cache the fixed sites and clocks only. Personal coordinates, the birth
 // instant and their comparisons stay outside this module's long-lived table.
-const scenes = historyCatalog.records.flatMap(record => {
+export const storyMoments = historyCatalog.records.flatMap(record => {
   const scene = historyScenes[record.id];
   const observation = scene && defaultPhaseObservation(record);
   return observation ? [{ record, observation, scene }] : [];
@@ -16,7 +16,7 @@ const scenes = historyCatalog.records.flatMap(record => {
 
 export function birthStories(birth: Observation) {
   const moon = momentMoon(birth);
-  const matches = scenes.flatMap(({ record, observation, scene }) => {
+  const matches = storyMoments.flatMap(({ record, observation, scene }) => {
     const phase = momentMoon(observation);
     const distance = moonCycleDistance(phase.cycleAngleDeg, moon.cycleAngleDeg);
     const close = distance <= CLOSE_PHASE && (phase.cycleAngleDeg < 180) === (moon.cycleAngleDeg < 180);

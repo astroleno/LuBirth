@@ -320,7 +320,7 @@ export default function App() {
         onComplete={finishEarthOpening}
       /></div>}
       <div className="journey-scene" {...(opening ? { inert: '' } : {})} aria-hidden={opening || undefined}>
-        <ViewBoundary key={view === 'earth' ? view : view + scope} earth={view === 'earth'} onBack={() => {
+        <ViewBoundary key={view} earth={view === 'earth'} onBack={() => {
           if (view === 'earth') window.location.reload();
           else { showEarth(); setPanel(null); }
         }}>
@@ -332,7 +332,7 @@ export default function App() {
                 celestial={celestial} observerState={observer} cultureVersion={state.culture}
                 moonPlacement={state.moonPlacement} onMoonPlacementChange={journeyStore.setMoonPlacement} onEnterSky={() => enterSky()} onLocateMoon={locateMoon}
                 chrome={sceneUI} onUIReady={registerEarthUI} onPresented={onEarthPresented} />
-                : <SkyView key={scope} onPresented={presentSky} immersed={skyImmersed} trace={almanac ? trace : undefined} observation={observation}
+                : <SkyView onPresented={presentSky} immersed={skyImmersed} trace={almanac ? trace : undefined} observation={observation}
                   birthSky={birthSky} cultureVersion={state.culture} onCultureChange={journeyStore.setCulture}
                   celestial={celestial} moonPlacement={skyPlacement} onMoonPlacementChange={setSkyMoon} entryTransfer={transfer}
                   onEditObservation={() => openPanel('birth')} initialState={skyViews.current[scope]} onStateChange={saveSkyView} chrome={sceneUI} />}
@@ -371,9 +371,16 @@ export default function App() {
       </React.Suspense>}
       {almanac && <React.Suspense fallback={null}>
         <SkyAlmanac targetId={transfer?.targetId} origin={state.current} birth={state.birth} anchor={birthSky} current={observation} observer={observer}
+          onTravel={(moment, hip) => {
+            setComparison(undefined);
+            setLastComparison(moment);
+            setSkyMoon('physical');
+            setTransfer(createViewTransfer(moment, 'locate-target', 'hip:' + hip));
+            journeyStore.enterHistory(moment);
+          }}
           trace={trace} onTrace={setTrace} onYear={(moment, moonAbove, guide) => {
             setComparison(moment);
-            if (scope === 'history' && (guide || moonAbove))
+            if (guide || (scope === 'history' && moonAbove))
               setTransfer(createViewTransfer(moment, 'locate-target', guide ? 'hip:' + guide : 'body:moon'));
           }}
           onLocate={guide => setTransfer(createViewTransfer(observation, 'locate-target', guide ? 'hip:' + guide : 'body:moon'))} />

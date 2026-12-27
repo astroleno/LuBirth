@@ -6,7 +6,7 @@ import type { Observation } from './observation';
 import guides from './guideStars.json';
 
 const bearings = ['北','东北','东','东南','南','西南','西','西北'];
-const bearing = (az: number) => bearings[Math.round(az / 45) % 8];
+export const bearing = (az: number) => bearings[Math.round(az / 45) % 8];
 const terms = '春分 清明 谷雨 立夏 小满 芒种 夏至 小暑 大暑 立秋 处暑 白露 秋分 寒露 霜降 立冬 小雪 大雪 冬至 小寒 大寒 立春 雨水 惊蛰'.split(' ');
 
 // A tiny checked subset of the rendering catalog. Never import the full star
@@ -22,7 +22,7 @@ function guidesAbove(moment: Observation) {
 }
 type Guide = ReturnType<typeof guidesAbove>[number];
 const stars = new WeakMap<Observation, Guide[]>();
-function nightStars(moment: Observation) {
+export function nightStars(moment: Observation) {
   let result = stars.get(moment);
   if (!result) { result = guidesAbove(moment); stars.set(moment, result); }
   return result;
@@ -41,7 +41,7 @@ export function sharedGuide(birth: Observation, other: Observation) {
 
 export type SkyLink = {
   kind: 'hour' | 'date' | 'season' | 'twilight' | 'sun' | 'latitude' | 'star' | 'moon';
-  hip?: number; title: string; line: string; weight: number };
+  hip?: number; starName?: string; title: string; line: string; weight: number };
 const link = (kind: SkyLink['kind'], title: string, line: string, weight: number): SkyLink => ({ kind, title, line, weight });
 
 // Compare solar time on both sides, not a modern zone clock against a local
@@ -89,13 +89,15 @@ export function skyLinks(birth: Observation, other: Observation) {
   if (Math.abs(latitude - otherLat) < .5 && Math.abs(wrapDegrees(birth.observer.longitude - other.observer.longitude)) > 1) {
     links.push(link('latitude', '相近的纬度', '两地纬度相差不到半度。', 26));
   }
-  const guide = sharedGuide(birth, other);
+  // An arbitrary 20:00 placeholder cannot support an invitation to
+  // share a star with a person whose time of day is unknown.
+  const guide = other.timeSelection.origin !== 'event-default-20' && sharedGuide(birth, other);
   if (guide && guide.separation <= 10) {
     const s = guide.birth, t = guide.other;
     const region = s.altitudeDeg > 65 && t.altitudeDeg > 65 ? '高悬在头顶附近'
       : s.azimuthDeg !== null && t.azimuthDeg !== null && bearing(s.azimuthDeg) === bearing(t.azimuthDeg)
         ? '在' + bearing(s.azimuthDeg) + '方' : '在天上相近的位置';
-    links.push({ ...link('star', '同一颗' + s.name, '两片夜空里，' + s.name + '都' + region + '。', 83 - guide.separation), hip: s.hip });
+    links.push({ ...link('star', '同一颗' + s.name, '两片夜空里，' + s.name + '都' + region + '。', 83 - guide.separation), hip: s.hip, starName: s.name });
   }
   if (a.moon.horizon.moonUpAtNight && b.moon.horizon.moonUpAtNight && a.moon.azimuth !== null && b.moon.azimuth !== null
     && Math.max(a.moon.altitude, b.moon.altitude) < 80 && bearing(a.moon.azimuth) === bearing(b.moon.azimuth)

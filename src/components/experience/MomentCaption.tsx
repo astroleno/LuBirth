@@ -58,7 +58,10 @@ export default function MomentCaption({ observation, birth, stories, onRead, onI
         {span && <small>{echo?.line ?? span}</small>}
         <button className="intro-sky" onClick={() => onSky(echo?.hip)}>从此地观天 <span aria-hidden="true">→</span></button>
       </> : <>{title}<small>{place}　{observation.clock.slice(0,5)}{forecast ? ' · 推算' : history ? ' · 演示' : ''}</small>
-        {lead}</>}
+        {lead}
+        {invitation && invitation.link?.hip && <button className="intro-sky" onClick={() => onSky(invitation.link?.hip)}>
+          先看我出生时的{invitation.link.starName} <span aria-hidden="true">↗</span>
+        </button>}</>}
     </div>
     {reading && open && invitation && birth && stories ?
       <BirthStory stories={stories} birth={birth} onBack={() => { setReading(false); onChange('open'); }}

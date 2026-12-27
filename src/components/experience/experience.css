@@ -436,3 +436,76 @@
   .sky-epoch button.sky-guide { margin-left: 9px; }
   .sky-epoch[data-tracking] .sky-direction { display: none; }
 }
+
+/* Keep the reading against the sky, clear of the star at the optical centre. */
+.star-passage {
+  position: fixed; z-index: 23; left:max(28px, env(safe-area-inset-left));
+  top: max(12svh, calc(78px + env(safe-area-inset-top)));
+  max-width: min(23em, calc(100vw - 48px)); box-sizing: border-box;
+  color: #ffefd4; text-shadow: 0 1px 8px #000,0 0 22px #01081d;
+  font: clamp(17px, 2.2vh, 22px)/1.95 var(--song); letter-spacing: .065em;
+  pointer-events: none;
+}
+.star-passage p { margin:0; text-wrap:pretty; }
+.star-passage button,.star-passage a {
+  padding:0; border:0; background:none; font: 14px/1.7 var(--song); color:#cfddf2;
+  cursor:pointer; text-shadow:inherit; min-height:44px; pointer-events:auto;
+}
+.star-passage[data-expanded] {
+  max-height: min(53svh, calc(100svh - 310px)); overflow:auto; overscroll-behavior: contain;
+  background: linear-gradient(95deg, #040b19f5 30%, #050b17c9); pointer-events: auto;
+  padding:12px 16px; margin:-12px -16px;
+}
+.star-passage .passage-tail { font-size: .87em; color:#e7eaf1; }
+.passage-sources { font:13px/1.75 system-ui,sans-serif; letter-spacing: .01em; color:#c9d6e4; }
+.passage-sources p:first-child { color:#ffeac2; margin-bottom:4px; }
+.passage-sources a { display:inline-flex; align-items:center; margin-right:18px; color:#ffe4b3; }
+.star-steps { display:flex; align-items:center; gap: 20px; }
+.star-steps .step-on {
+  color:#ffe3b0; display:flex; align-items:center; gap:14px;
+  font-size:16px; letter-spacing:.045em; text-align:right;
+}
+.step-on span:first-child { color:#c5d9f5; font-size:14px; }
+.star-steps .step-back { color:#cedaee; font-size:14px; }
+@media (min-width:921px) {
+  .sky-almanac[data-trail] { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); }
+  .sky-almanac[data-trail] .star-steps { justify-self:end; grid-column:3; grid-row:1; flex-wrap:wrap; justify-content:end; gap:0 16px; }
+  .sky-almanac[data-trail] .sky-pair { grid-column:2; grid-row:1; }
+  .sky-almanac[data-trail] .sky-years { grid-column:2; grid-row:1; }
+}
+@media(max-width:920px) {
+  .star-passage { left:20px; top:max(12svh,calc(66px + env(safe-area-inset-top))); max-width:min(22em,calc(100vw - 40px)); }
+  .star-passage[data-expanded] { margin:-8px -10px; padding:8px 10px; max-width:calc(100vw - 20px); }
+  .sky-almanac[data-trail] { flex-direction:column; align-items:stretch; gap:0; }
+  .sky-almanac[data-trail] .sky-years { justify-content:space-around; }
+  .star-steps { order:3; justify-content:space-between; gap:4px; margin-top:6px; }
+  .star-steps .step-on { margin-left:auto; gap:10px; }
+}
+@media(max-width:355px), (max-height:650px) {
+  .star-passage { font-size:15px; line-height:1.75; }
+  .star-steps .step-on { font-size:14px; gap:6px; }
+  .step-on span:first-child,.star-steps .step-back { font-size:13px; }
+  .sky-almanac[data-trail] { bottom:max(6px,env(safe-area-inset-bottom)); }
+  .sky-almanac[data-trail] .sky-epoch p:first-child { font-size:17px; }
+  .sky-almanac[data-trail] .sky-epoch p { font-size:12px; }
+  .sky-almanac[data-trail] .sky-pair p { font-size:12px; line-height:1.5; }
+  .star-steps { margin:0; }
+}
+@media(max-height:510px) and (orientation:landscape) {
+  .sky-almanac[data-trail] { display:grid; grid-template-columns: 1fr 1fr; column-gap:32px; }
+  .sky-almanac[data-trail] .sky-epoch { grid-row: 1/3; }
+  .sky-almanac[data-trail] .sky-pair { gap:8px; }
+  .star-passage { max-width:42vw; top:60px; }
+  .star-passage[data-expanded] { max-width:46vw; max-height:calc(100svh - 175px); }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .star-passage .passage-lines { animation: moment-reveal .7s ease-out; }
+  .experience-app[data-view=sky][data-immersed] .star-passage { view-transition-name: epoch-passage; }
+  ::view-transition-group(epoch-passage) { animation-duration: .35s; z-index:1; pointer-events:none; }
+}
+
+.moment-intro .moon-invitation + .intro-sky { display:block; margin:0 auto; color:#cbdcf0; font-size:14px; min-height:44px; }
+.star-passage .passage-tail { margin-top:4px; }
+@media(max-height:690px), (max-height:780px) and (max-width:359px) {
+  .star-passage:not([data-expanded]) .passage-tail { display:none; }
+}
