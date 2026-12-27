@@ -1,3 +1,4 @@
+import { historicalVectors } from './storyEphemeris';
 import * as Astronomy from 'astronomy-engine';
 import { applyFrame, composeFrames, cross, DEG, dot, HORIZON_TO_SKY, horizonCoordinates,
   inverseFrame, scale, subtract, unit } from './referenceFrames';
@@ -46,15 +47,28 @@ export function createCelestialState(value: Date | string) {
   const c = Math.cos(sidereal), s = Math.sin(sidereal);
   const ecefToEqd: Frame3 = [[c, s, 0], [-s, c, 0], [0, 0, 1]];
   const ecefToEqj = composeFrames(inverseFrame(eqjToEqd), ecefToEqd);
-  const sunEqjKm = vectorKm(Astronomy.GeoVector(Astronomy.Body.Sun, time, false));
-  const moonEqjKm = vectorKm(Astronomy.GeoVector(Astronomy.Body.Moon, time, false));
+  const grid = historicalVectors(date);
+  const model = grid ? CELESTIAL_MODEL + '/horizons-de441-v1' : CELESTIAL_MODEL;
+  const geocentric = (body: Astronomy.Body, sampled?: Vec3) => {
+    if (!grid || !sampled) return Astronomy.GeoVector(body, time, false);
+    const baseline = grid.weight < 1 ? vectorKm(Astronomy.GeoVector(body, time, false)) : sampled;
+    const au = (i: number) => (baseline[i] + grid.weight * (sampled[i] - baseline[i])) / Astronomy.KM_PER_AU;
+    return new Astronomy.Vector(au(0), au(1), au(2), time);
+  };
+  const sun = geocentric(Astronomy.Body.Sun, grid?.sun);
+  const moon = geocentric(Astronomy.Body.Moon, grid?.moon);
+  const sunEqjKm = vectorKm(sun), moonEqjKm = vectorKm(moon);
+  // Same longitude definition as Astronomy.MoonPhase, using the very same
+  // vectors as the phase, local altitudes and scene instead of solving twice.
+  const elongation = Astronomy.Ecliptic(moon).elon - Astronomy.Ecliptic(sun).elon;
+  const cycleAngleDeg = elongation < 0 ? elongation + 360 : elongation;
   const moonToSunEqj = unit(subtract(sunEqjKm, moonEqjKm));
   const phaseCosine = dot(moonToSunEqj, unit(scale(moonEqjKm, -1)));
-  return { key: `${date.toISOString()}/${CELESTIAL_MODEL}`, utc: date.toISOString(), date, time,
-    model: CELESTIAL_MODEL, years: time.tt / 365.25, eqjToEqd, ecefToEqj,
+  return { key: `${date.toISOString()}/${model}`, utc: date.toISOString(), date, time,
+    model, years: time.tt / 365.25, eqjToEqd, ecefToEqj,
     sunEqjKm, moonEqjKm, moonToSunEqj, moonBodyToEqj: lunarBodyToEqj(time),
     sunDistanceKm: Math.hypot(...sunEqjKm), moonDistanceKm: Math.hypot(...moonEqjKm),
-    phaseFraction: Math.max(0, Math.min(1, (1 + phaseCosine) / 2)), cycleAngleDeg: Astronomy.MoonPhase(time) };
+    phaseFraction: Math.max(0, Math.min(1, (1 + phaseCosine) / 2)), cycleAngleDeg };
 }
 export type ObservedBody = {
   directionEqj: Vec3; direction: Vec3; distanceKm: number; angularRadiusDeg: number;
