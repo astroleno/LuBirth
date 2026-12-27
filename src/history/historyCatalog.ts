@@ -1,4 +1,5 @@
 import importedRecords from './data/records.json';
+import nightEvents from './data/night-events.json';
 import curatedEvents from './data/supplemental-events.json';
 import { isHistoryRecordId, type HistoryRecord } from './historyModel';
 import { applyHistoryEvidence } from './historyRecordEvidence';
@@ -21,5 +22,5 @@ export function mergeHistoryCatalog(imported: readonly HistoryRecord[], curated:
 }
 
 export const historyCatalog = mergeHistoryCatalog(
-  (importedRecords as HistoryRecord[]).map(applyHistoryEvidence), (curatedEvents as HistoryRecord[]).map(applyHistoryEvidence),
+  (importedRecords as HistoryRecord[]).map(applyHistoryEvidence), ([...curatedEvents, ...nightEvents] as HistoryRecord[]).map(applyHistoryEvidence),
 );

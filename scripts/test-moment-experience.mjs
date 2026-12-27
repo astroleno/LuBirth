@@ -54,7 +54,7 @@ try {
   assert.equal(historyMoonPhase(invitation[0]).horizon.moonUpAtNight, true);
   assert.equal(historyMoonPhase(invitation[1]).horizon.visibility, 'below');
   const noon = resolveObservation(birth.civilDate, '12:00', place, birth.timeBasis, birth.source);
-  assert.equal(storyMatches(historyCatalog.records, noon)[0].originalId, 'N50-048');
+  assert.equal(storyMatches(historyCatalog.records, noon)[0].originalId, 'luxun-moon');
   for (const date of ['1998-10-05', '1998-10-06', '1998-10-18', '1998-10-22']) {
     const sample = resolveObservation(date, birth.clock, place, birth.timeBasis, birth.source);
     const phase = personalPhase(sample).cycleAngleDeg;

@@ -18,7 +18,7 @@ try {
   const { angleDegrees, subtract, applyFrame } = await load('astro/referenceFrames');
   const moments = records.filter(r => Object.hasOwn(historyScenes, r.id)).map(defaultPhaseObservation)
     .sort((a,b) => a.utc.localeCompare(b.utc));
-  assert.equal(moments.length, 38);
+  assert.equal(moments.length, 44);
   const urls = process.argv.includes('--urls');
   const { historicalVectors } = await load('astro/storyEphemeris');
   if (!urls) {
@@ -77,7 +77,7 @@ try {
       const sample = { id: moment.source.recordId, utc: moment.utc, body, geoDeg, localDeg, relativeRange };
       cases.push(sample);
       assert.equal(historicalVectors(state.date)?.weight, 1);
-      const limit = body === 'sun' ? .000001 : .000005;
+      const limit = body === 'sun' ? 1e-9 : 1e-6;
       assert.ok(Math.max(geoDeg, localDeg) < limit && relativeRange < (body === 'moon' ? .001 : .00005), JSON.stringify(sample));
     }
   }

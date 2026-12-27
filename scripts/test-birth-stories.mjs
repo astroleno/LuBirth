@@ -21,7 +21,7 @@ try {
   const passages = new Map();
   const originalText = text => text.replace(/\s/g, '');
   const stories = Object.entries(historyScenes);
-  assert.equal(stories.length, 38);
+  assert.equal(stories.length, 44);
   for (const [id, scene] of stories) {
     const record = records.find(r => r.id === id);
     assert.ok(record.kind === 'event' || record.kind === 'birth' && record.time.precision === 'window');
@@ -80,6 +80,7 @@ try {
         const kind = item.link.kind;
         kinds.add(kind);
         if (kind === 'star') {
+          assert.notEqual(item.record.time.precision, 'date-only');
           const guide = sharedGuide(sample, item.observation);
           assert.ok(guide.birth.hip === guide.other.hip && guide.separation <= 10);
           for (const g of [guide.birth, guide.other]) assert.ok(g.altitudeDeg >= 18);
@@ -109,7 +110,8 @@ try {
   console.log('PASS invitations', { samples, beyondPhase, firstBeyond, reached: seen.size, featured: first.size, kinds: [...kinds] });
 
   const personal = birth('1998-10-05', '19:30');
-  const [firstStory] = birthStories(personal);
+  assert.equal(birthStories(personal)[0].record.id, 'curated:hubble-plate');
+  const [firstStory] = birthStories(birth('1998-10-04', '19:30'));
   assert.equal(firstStory.record.id, 'dsh:H033');
   const historic = firstStory.observation;
   let cursor = new Date(historic.utc), fulls = 0;

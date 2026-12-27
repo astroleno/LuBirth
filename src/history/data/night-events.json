@@ -1,0 +1,434 @@
+[
+  {
+    "id": "curated:shizhong-boat",
+    "originalId": "shizhong-boat",
+    "kind": "event",
+    "name": "苏轼和苏迈夜探石钟山",
+    "period": "宋代",
+    "region": "china",
+    "date": {
+      "original": "元丰七年六月丁丑",
+      "originalCalendar": "chinese-historical",
+      "iso": "1084-07-20",
+      "jdn": 2117184,
+      "status": "calculated_agreement",
+      "note": "《石钟山记》记父子同游之日为六月丁丑。元丰七年六月己巳朔，丁丑为初九。依元丰七年年表与日干支换算为前推格里高利历 1084-07-20。"
+    },
+    "time": {
+      "precision": "window",
+      "example": "21:00",
+      "original": "至莫夜月明",
+      "note": "原文记暮夜月明，未记更次。取晚间九时示意。",
+      "scope": "event",
+      "source": {
+        "title": "苏轼《石钟山记》",
+        "url": "https://www.chinaqw.com/hwjy/2016/11-22/114161.shtml"
+      },
+      "clockBasis": {
+        "kind": "unverified",
+        "note": "原时制未核定，画面以参考地点的地方平太阳时近似。"
+      }
+    },
+    "place": {
+      "original": "湖口石钟山下水面",
+      "role": "event-site",
+      "precision": "area",
+      "note": "取拐点坐标表第 1 点湖口石钟山水文站，代表山下水域附近，船在行进中。",
+      "observer": {
+        "name": "湖口石钟山附近代表点",
+        "latitude": 29.746419,
+        "longitude": 116.21645,
+        "precision": "representative",
+        "note": "取拐点坐标表第 1 点湖口石钟山水文站，代表山下水域附近，船在行进中。",
+        "source": "https://img9.qianzhan.com/policy/202307/14/20230714-f9c2e31e73f7ae45.pdf#page=1"
+      }
+    },
+    "sources": [
+      {
+        "title": "苏轼《石钟山记》",
+        "url": "https://www.chinaqw.com/hwjy/2016/11-22/114161.shtml"
+      },
+      {
+        "title": "中国哲学书电子化计划《元丰七年》历表",
+        "url": "https://ctext.org/date.pl?entityid=562206&if=gb&year=7"
+      },
+      {
+        "title": "《鄱阳湖禁捕范围主要拐点信息表》附件 1",
+        "url": "https://img9.qianzhan.com/policy/202307/14/20230714-f9c2e31e73f7ae45.pdf#page=1"
+      }
+    ],
+    "notes": "",
+    "remainingChecks": [
+      "原文记暮夜月明，未记更次。取晚间九时示意。"
+    ],
+    "provenance": {
+      "dataset": "curated-events-v1",
+      "file": "src/history/data/night-events.json",
+      "recordHash": "04c9c53ed6704e44c497d00d2ac757dd3e6e5c8849a66793fa5ce7668d551d6f",
+      "productionReady": false
+    }
+  },
+  {
+    "id": "curated:tycho-star",
+    "originalId": "tycho-star",
+    "kind": "event",
+    "name": "第谷在仙后座看见一颗新星",
+    "period": "世界其他地区",
+    "region": "world",
+    "date": {
+      "original": "11 November 1572",
+      "originalCalendar": "julian",
+      "iso": "1572-11-21",
+      "jdn": 2295546,
+      "status": "historical_julian_conversion",
+      "note": "当时斯科讷属丹麦，沿用儒略历。儒略历 1572-11-11 对应前推格里高利历 1572-11-21。"
+    },
+    "time": {
+      "precision": "window",
+      "example": "19:00",
+      "original": "从实验室回去吃晚饭的路上",
+      "note": "传记记载当晚回去吃饭的路上抬头见星。取晚七时示意。",
+      "scope": "event",
+      "source": {
+        "title": "J. L. E. Dreyer《第谷传》第三章",
+        "url": "https://en.wikisource.org/wiki/Tycho_Brahe%3A_a_picture_of_scientific_life_and_work_in_the_sixteenth_century/Chapter_3"
+      },
+      "clockBasis": {
+        "kind": "unverified",
+        "note": "原时制未核定，画面以参考地点的地方平太阳时近似。"
+      }
+    },
+    "place": {
+      "original": "斯科讷的赫勒瓦德修道院附近（今瑞典）",
+      "role": "event-site",
+      "precision": "area",
+      "note": "据 Sydsverige 的 Herrevadskloster 地点坐标，代表修道院一带，无法确定归途中停步的位置。",
+      "observer": {
+        "name": "赫勒瓦德附近代表点",
+        "latitude": 56.088,
+        "longitude": 13.2377,
+        "precision": "representative",
+        "note": "据 Sydsverige 的 Herrevadskloster 地点坐标，代表修道院一带，无法确定归途中停步的位置。",
+        "source": "https://www.sydsverige.dk/?pageID=73"
+      }
+    },
+    "sources": [
+      {
+        "title": "J. L. E. Dreyer《第谷传》第三章",
+        "url": "https://en.wikisource.org/wiki/Tycho_Brahe%3A_a_picture_of_scientific_life_and_work_in_the_sixteenth_century/Chapter_3"
+      },
+      {
+        "title": "NASA 对 1572 年超新星的介绍",
+        "url": "https://science.nasa.gov/missions/hubble/stellar-survivor-from-1572-ad-explosion-supports-supernova-theory/"
+      },
+      {
+        "title": "丹麦 1700 年改历表",
+        "url": "https://www.timeanddate.com/calendar/?country=2&year=1700"
+      },
+      {
+        "title": "Sydsverige 赫勒瓦德修道院",
+        "url": "https://www.sydsverige.dk/?pageID=73"
+      }
+    ],
+    "notes": "仙后座的这次超新星爆发只见于故事叙述，星图未重建这颗客星。",
+    "remainingChecks": [
+      "传记记载当晚回去吃饭的路上抬头见星。取晚七时示意。"
+    ],
+    "provenance": {
+      "dataset": "curated-events-v1",
+      "file": "src/history/data/night-events.json",
+      "recordHash": "22a22b8942d37134903fd068b675dc8e571e799251eaba0d96bc898ef6fd4fc5",
+      "productionReady": false
+    }
+  },
+  {
+    "id": "curated:mitchell-comet",
+    "originalId": "mitchell-comet",
+    "kind": "event",
+    "name": "玛丽亚·米切尔在南塔克特岛发现彗星",
+    "period": "世界其他地区",
+    "region": "world",
+    "date": {
+      "original": "October 1, 1847",
+      "originalCalendar": "gregorian",
+      "iso": "1847-10-01",
+      "jdn": 2395936,
+      "status": "gregorian_documented",
+      "note": "米切尔传记及书信收录当时关于发现彗星的报告，取当地公历日期。"
+    },
+    "time": {
+      "precision": "window",
+      "example": "22:30",
+      "original": "约晚十时半",
+      "note": "发现报告用约数，取当晚十时半示意，钟表所据时制未明。",
+      "scope": "event",
+      "source": {
+        "title": "《Maria Mitchell: Life, Letters, and Journals》第二章",
+        "url": "https://www.gutenberg.org/cache/epub/10202/pg10202.html"
+      },
+      "clockBasis": {
+        "kind": "unverified",
+        "note": "原时制未核定，画面以参考地点的地方平太阳时近似。"
+      }
+    },
+    "place": {
+      "original": "美国马萨诸塞州南塔克特岛太平洋银行楼顶",
+      "role": "event-site",
+      "precision": "area",
+      "note": "据太平洋银行历史建筑照片的地点标注，取南塔克特岛镇中心一带。楼顶观测位置未细分。",
+      "observer": {
+        "name": "南塔克特岛银行附近代表点",
+        "latitude": 41.28294,
+        "longitude": -70.10211,
+        "precision": "representative",
+        "note": "据太平洋银行历史建筑照片的地点标注，取南塔克特岛镇中心一带。楼顶观测位置未细分。",
+        "source": "https://loc.getarchive.net/media/pacific-national-bank-maincentre-and-liberty-streets-nantucket-nantucket-county-2"
+      }
+    },
+    "sources": [
+      {
+        "title": "《Maria Mitchell: Life, Letters, and Journals》第二章",
+        "url": "https://www.gutenberg.org/cache/epub/10202/pg10202.html"
+      },
+      {
+        "title": "玛丽亚·米切尔协会人物传记",
+        "url": "https://www.mariamitchell.org/about-maria-mitchell"
+      },
+      {
+        "title": "美国国会图书馆建筑照片地理标注（GetArchive 转录）",
+        "url": "https://loc.getarchive.net/media/pacific-national-bank-maincentre-and-liberty-streets-nantucket-nantucket-county-2"
+      }
+    ],
+    "notes": "发现彗星的经过见书信与传记，星图未重建彗星。",
+    "remainingChecks": [
+      "发现报告用约数，取当晚十时半示意，钟表所据时制未明。"
+    ],
+    "provenance": {
+      "dataset": "curated-events-v1",
+      "file": "src/history/data/night-events.json",
+      "recordHash": "5f582000f56061537b491fcd127358b228837d6326eae12fbbf8dad1dd00a452",
+      "productionReady": false
+    }
+  },
+  {
+    "id": "curated:luxun-moon",
+    "originalId": "luxun-moon",
+    "kind": "event",
+    "name": "鲁迅在北京过中秋，望月想起故乡",
+    "period": "民国",
+    "region": "china",
+    "date": {
+      "original": "民国元年九月二十五日，阴历中秋",
+      "originalCalendar": "gregorian",
+      "iso": "1912-09-25",
+      "jdn": 2419671,
+      "status": "gregorian_documented",
+      "note": "《壬子日记》九月二十五日条明记阴历中秋。香港天文台公农历对照表同日为农历八月十五。"
+    },
+    "time": {
+      "precision": "window",
+      "example": "22:00",
+      "original": "晚间谈至十时返室，见圆月",
+      "note": "日记的十时记谈话结束，望月紧接其后。用这一时段示意，钟表时制待考。",
+      "scope": "related",
+      "source": {
+        "title": "鲁迅《壬子日记》九月二十五日",
+        "url": "https://zh.wikisource.org/zh-hans/%E9%AD%AF%E8%BF%85%E6%97%A5%E8%A8%98/%E5%A3%AC%E5%AD%90%E6%97%A5%E8%A8%98"
+      },
+      "clockBasis": {
+        "kind": "unverified",
+        "note": "原时制未核定，画面以参考地点的地方平太阳时近似。"
+      }
+    },
+    "place": {
+      "original": "北京，鲁迅寓居绍兴会馆期间",
+      "role": "event-site",
+      "precision": "area",
+      "note": "日记只说返室，未记望月的具体位置。采用项目行政区坐标表中北京市、北京一行的市区代表点。",
+      "observer": {
+        "name": "北京市区代表点",
+        "latitude": 39.904989,
+        "longitude": 116.405285,
+        "precision": "representative",
+        "note": "日记只说返室，未记望月的具体位置。采用项目行政区坐标表中北京市、北京一行的市区代表点。",
+        "source": "public/data/全国各地方省市经纬度及地方行政区号simple.csv"
+      }
+    },
+    "sources": [
+      {
+        "title": "鲁迅《壬子日记》九月二十五日",
+        "url": "https://zh.wikisource.org/zh-hans/%E9%AD%AF%E8%BF%85%E6%97%A5%E8%A8%98/%E5%A3%AC%E5%AD%90%E6%97%A5%E8%A8%98"
+      },
+      {
+        "title": "北京市政府关于鲁迅寓居绍兴会馆的记述",
+        "url": "https://www.beijing.gov.cn/renwen/zt/ydbj/lbt/202110/t20211021_2517255.html"
+      },
+      {
+        "title": "香港天文台 1912 年公历与农历对照表",
+        "url": "https://www.hko.gov.hk/tc/gts/time/calendar/pdf/files/1912.pdf#page=1"
+      }
+    ],
+    "notes": "",
+    "remainingChecks": [
+      "日记的十时记谈话结束，望月紧接其后。用这一时段示意，钟表时制待考。"
+    ],
+    "provenance": {
+      "dataset": "curated-events-v1",
+      "file": "src/history/data/night-events.json",
+      "recordHash": "d229f0a5dda671bbee4fd4993d014110e877b2f311c006ef7ccdea7a23e92d0c",
+      "productionReady": false
+    }
+  },
+  {
+    "id": "curated:hubble-plate",
+    "originalId": "hubble-plate",
+    "kind": "event",
+    "name": "哈勃拍下仙女座星系的玻璃底片",
+    "period": "世界其他地区",
+    "region": "world",
+    "date": {
+      "original": "Night of October 5–6, 1923",
+      "originalCalendar": "gregorian",
+      "iso": "1923-10-05",
+      "jdn": 2423698,
+      "status": "gregorian_documented",
+      "note": "卡内基科学研究所将 H335H 编为当地 10 月 5 日至 6 日夜。取入夜当天的公历日期，示意时刻在世界时已是 6 日。"
+    },
+    "time": {
+      "precision": "window",
+      "example": "21:00",
+      "original": "当地 10 月 5 日至 6 日夜",
+      "note": "取 5 日晚九时代表该夜。底片注明的东时角指曝光结束时天体的位置，不能直接读作当地钟点。",
+      "scope": "event",
+      "source": {
+        "title": "卡内基科学研究所 H335H 玻璃底片档案",
+        "url": "https://carnegiescience.edu/about/history/archives/plate-archives/m31var?field_divisions_departments_target_id_1=263"
+      },
+      "clockBasis": {
+        "kind": "fixed-offset",
+        "offsetMinutes": -480,
+        "note": "洛杉矶地区 1923 年全年使用太平洋标准时，UTC−08:00。",
+        "sources": [
+          {
+            "title": "洛杉矶 1923 年时制记录",
+            "url": "https://www.timeanddate.com/time/change/usa/los-angeles?year=1923"
+          }
+        ]
+      }
+    },
+    "place": {
+      "original": "美国加利福尼亚州威尔逊山天文台",
+      "role": "event-site",
+      "precision": "area",
+      "note": "据威尔逊山天文台公布的园区经纬度，未细分到望远镜基座。",
+      "observer": {
+        "name": "威尔逊山天文台代表点",
+        "latitude": 34.22,
+        "longitude": -118.06,
+        "precision": "representative",
+        "note": "据威尔逊山天文台公布的园区经纬度，未细分到望远镜基座。",
+        "source": "https://www.mtwilson.edu/hpwren-tower-cams/"
+      }
+    },
+    "sources": [
+      {
+        "title": "卡内基科学研究所 H335H 玻璃底片档案",
+        "url": "https://carnegiescience.edu/about/history/archives/plate-archives/m31var?field_divisions_departments_target_id_1=263"
+      },
+      {
+        "title": "威尔逊山天文台园区坐标",
+        "url": "https://www.mtwilson.edu/hpwren-tower-cams/"
+      }
+    ],
+    "notes": "涂改底片是后来辨认变星的经过。没有把标记时间定在观测当晚。",
+    "remainingChecks": [
+      "取 5 日晚九时代表该夜。底片注明的东时角指曝光结束时天体的位置，不能直接读作当地钟点。"
+    ],
+    "provenance": {
+      "dataset": "curated-events-v1",
+      "file": "src/history/data/night-events.json",
+      "recordHash": "9a36ec00aa9ad49fea8863456d550d904e25a08c17e3b2ca2baa83951a146b50",
+      "productionReady": false
+    }
+  },
+  {
+    "id": "curated:matariki-dawn",
+    "originalId": "matariki-dawn",
+    "kind": "event",
+    "name": "惠灵顿在天亮前迎接毛利新年",
+    "period": "世界其他地区",
+    "region": "world",
+    "date": {
+      "original": "24 June 2022",
+      "originalCalendar": "gregorian",
+      "iso": "2022-06-24",
+      "jdn": 2459755,
+      "status": "gregorian_documented",
+      "note": "据当日新闻及新西兰政府公告，首次将毛利新年列为全国公共假日的仪式在当地公历 6 月 24 日拂晓举行。"
+    },
+    "time": {
+      "precision": "window",
+      "example": "06:20",
+      "original": "6 月 24 日天亮前",
+      "note": "晨间转播六时开始，取六时二十分示意拂晓前的天色。未逐分钟核定献祭时刻。",
+      "scope": "event",
+      "source": {
+        "title": "1News 毛利新年仪式现场报道",
+        "url": "https://www.1news.co.nz/2022/06/24/matariki-2022-hautapu-ceremony-marks-dawning-of-a-new-day/"
+      },
+      "clockBasis": {
+        "kind": "fixed-offset",
+        "offsetMinutes": 720,
+        "note": "新西兰 6 月为标准时间，UTC+12:00。",
+        "sources": [
+          {
+            "title": "新西兰政府标准时间和夏令时规定",
+            "url": "https://www.govt.nz/browse/recreation-and-the-environment/daylight-saving/governing-legislation/"
+          }
+        ]
+      }
+    },
+    "place": {
+      "original": "新西兰惠灵顿蒂帕帕国家博物馆",
+      "role": "event-site",
+      "precision": "area",
+      "note": "据 Rankers 的博物馆地点坐标，代表场馆附近，未定位具体仪式或参与者所在处。",
+      "observer": {
+        "name": "蒂帕帕博物馆附近代表点",
+        "latitude": -41.290363,
+        "longitude": 174.782079,
+        "precision": "representative",
+        "note": "据 Rankers 的博物馆地点坐标，代表场馆附近，未定位具体仪式或参与者所在处。",
+        "source": "https://www.rankers.co.nz/experiences/1053-Museum_of_New_Zealand_Te_Papa_Tongarewa"
+      }
+    },
+    "sources": [
+      {
+        "title": "1News 毛利新年仪式现场报道",
+        "url": "https://www.1news.co.nz/2022/06/24/matariki-2022-hautapu-ceremony-marks-dawning-of-a-new-day/"
+      },
+      {
+        "title": "新西兰政府毛利新年公告",
+        "url": "https://www.beehive.govt.nz/release/first-matariki-public-holiday-celebrated-unique-broadcasting-collaboration"
+      },
+      {
+        "title": "蒂帕帕博物馆关于 hautapu 仪式的说明",
+        "url": "https://www.tepapa.govt.nz/digital-museum/explore-digital-museum/matariki-maori-new-year/what-is-a-hautapu"
+      },
+      {
+        "title": "Rankers 蒂帕帕博物馆地点",
+        "url": "https://www.rankers.co.nz/experiences/1053-Museum_of_New_Zealand_Te_Papa_Tongarewa"
+      }
+    ],
+    "notes": "纪念逝者的习俗据博物馆介绍。未据仪式推断现场天气或参与者实际看见的星。",
+    "remainingChecks": [
+      "晨间转播六时开始，取六时二十分示意拂晓前的天色。未逐分钟核定献祭时刻。"
+    ],
+    "provenance": {
+      "dataset": "curated-events-v1",
+      "file": "src/history/data/night-events.json",
+      "recordHash": "c57daf9197559fc3cf1c0a4365ab9bb41026c31c9a3301c7b8335730c284cc6d",
+      "productionReady": false
+    }
+  }
+]

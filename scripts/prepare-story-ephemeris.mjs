@@ -14,7 +14,7 @@ try {
   const { historyCatalog: { records } } = await server.ssrLoadModule('/src/history/historyCatalog.ts');
   const ref = await json('reference/sky/celestial-validation.json');
   const dates = Object.keys(historyScenes).map(id => records.find(r => r.id === id).date.iso).sort();
-  assert.equal(dates.length, 38);
+  assert.equal(dates.length, 44);
   assert.equal(new Set(dates).size, dates.length);
   const table = Object.fromEntries(dates.map(day => [day, Array.from({ length: 7 }, () => [])]));
   const jd = day => Date.parse(day + 'T00:00:00Z') / 86400000 + 2440587.5;
@@ -40,8 +40,8 @@ try {
       rows.forEach((row, i) => {
         const fields = row.split(',');
         assert.equal(Number(fields[0]), grid[i]);
-        // Store integer metres and millimetres per second.
-        const values = fields.slice(2, 8).map((n,j) => Math.round(Number(n) * (j < 3 ? 1e3 : 1e6)));
+        // Store integer decimetres.
+        const values = fields.slice(2, 5).map(n => Math.round(Number(n) * 1e4));
         assert.ok(values.every(Number.isSafeInteger));
         table[batch[Math.floor(i / 7)]][i % 7].push(...values);
       });

@@ -55,7 +55,7 @@ async function test(browser, width) {
     await page.goto(url, { waitUntil: 'commit' });
     await page.locator('[data-experience-root]:not([data-opening]):not([data-composing])').waitFor({ timeout: 120000 });
     await click('填写时刻');
-    await page.getByLabel('出生日期', { exact: true }).fill(star ? '1998-01-01' : '1998-10-05');
+    await page.getByLabel('出生日期', { exact: true }).fill(star ? '1998-01-01' : '1998-10-04');
     await page.getByLabel('出生钟点', { exact: true }).fill('19:30');
     await click('查看出生合照');
     const lead = page.locator('.moment-intro .moon-invitation');

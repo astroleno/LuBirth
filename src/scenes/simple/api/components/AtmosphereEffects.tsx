@@ -10,7 +10,8 @@ function syncCloudLimb(material: THREE.ShaderMaterial, shell?: CloudShell, map?:
   weather.value.set(...shell.weather);
   limbMap.value = map ?? null;
   limbField.value.set(Math.max(.0001, shell.height), map ? shell.strength : 0, shell.drift.current, shell.yawTurns);
-  moonHaze.value.set(...shell.moon);
+  moonHaze.value.fromArray(shell.moon);
+  material.uniforms.moonParallax.value = shell.moon[4];
 }
 
 // 大气辉光增强组件 - A1任务：更自然与近地渐变
@@ -423,6 +424,7 @@ export function AtmosphereEffects({
       uniforms: {
         limbMap: { value: null },
         weather: { value: new THREE.Vector4() }, limbField: { value: new THREE.Vector4() },
+        moonParallax: { value: 0 },
         moonHaze: { value: new THREE.Vector4() },
         lightDir: { value: lightDirection },
         intensity: { value: intensity },

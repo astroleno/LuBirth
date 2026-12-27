@@ -32,7 +32,8 @@ function syncCloudSurface(material: THREE.ShaderMaterial, shell?: CloudShell, ma
   const { cloudShadowMap, weather, moonHaze, cloudField } = material.uniforms;
   cloudShadowMap.value = map ?? SOLID.white;
   weather.value.set(...shell.weather);
-  moonHaze.value.set(...shell.moon);
+  moonHaze.value.fromArray(shell.moon);
+  material.uniforms.moonParallax.value = shell.moon[4];
   cloudField.value.set(Math.max(.0001, shell.height), map ? shell.strength * 8 : 0, shell.drift.current);
 }
 
@@ -326,6 +327,7 @@ export function Earth({
         enableCloudShadow: { value: enableCloudShadow && !!cloudShadowMap ? 1 : 0 },
         weather: { value: new THREE.Vector4() },
         cloudField: { value: new THREE.Vector3() },
+        moonParallax: { value: 0 },
         moonHaze: { value: new THREE.Vector4(0, 0, 0, 0) },
         // DEM地形参数 - 只要有高度贴图就启用DEM法线计算
         enableDEMNormal: { value: earthDisplacement ? 1 : 0 },

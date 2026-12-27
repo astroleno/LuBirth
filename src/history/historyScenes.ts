@@ -1,3 +1,4 @@
+import { nightScenes } from './nightScenes';
 import { worldScenes } from './worldScenes';
 
 // Retellings cite the record or an additional source. Quotations keep the source script.
@@ -179,4 +180,5 @@ export const historyScenes: Record<string, HistoryScene> = {
     retellingUrl: 'https://www.cntac.org.cn/zixun/zhuanjia/202012/t20201223_4095700.html',
   },
   ...worldScenes,
+  ...nightScenes,
 };

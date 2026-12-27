@@ -20,7 +20,8 @@ export const oceanReflectionGLSL = /* glsl */ `
     float wind = 0.;
     float textureGain = 1.;
     #ifdef CLOUD_SAMPLES
-      float moon = moonPath * moonlightAt(n) * (1. - smoothstep(-.18, 0., nl));
+      vec3 localMoon = localMoonRay(n);
+      float moon = moonPath * moonlightAt(n, localMoon) * (1. - smoothstep(-.18, 0., nl));
       bool unlit = water < .001 || (nl <= -.09 && moon <= .0001);
       // Capture the footprint before diverging at the shore. On WebGL 2
       // neither land nor unlit water needs the wave atlas at all.
@@ -84,7 +85,7 @@ export const oceanReflectionGLSL = /* glsl */ `
     }
     #ifdef CLOUD_SAMPLES
       if (moon > .0001) {
-        float lunar = seaGlitter(n, view, moonHaze.xyz, facet, sharpness);
+        float lunar = seaGlitter(n, view, localMoon, facet, sharpness);
         lunar *= textureGain * (1.19 + fresnel);
         float light = lunar / (1. + 1.15 * lunar);
         vec3 silver = mix(vec3(.61, .78, 1.), vec3(.98, .98, 1.), smoothstep(.05, .82, light));

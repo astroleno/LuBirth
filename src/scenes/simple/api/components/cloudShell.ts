@@ -1,11 +1,12 @@
-import type { CelestialState } from '../../../../astro/celestialState';
+import { EARTH_RADIUS_KM, type CelestialState } from '../../../../astro/celestialState';
 import { lunarShadow } from '../../../../astro/lunarShadow';
 import { applyFrame, unit, type EarthSceneFrame } from '../../../../astro/referenceFrames';
 import { lunarExposure } from '../../../../spikes/sky/skyLight';
 
 export function cloudMoon(state: CelestialState, frame: EarthSceneFrame) {
   const direction = unit(applyFrame(frame.eqjToScene, state.moonEqjKm));
-  return [...direction, lunarExposure(state.phaseFraction, lunarShadow(state))] as const;
+  const exposure = lunarExposure(state.phaseFraction, lunarShadow(state));
+  return [...direction, exposure, EARTH_RADIUS_KM / state.moonDistanceKm] as const;
 }
 
 // UTC is shared by every observer. Only the texture coordinates change;
@@ -65,10 +66,20 @@ export const cloudShellFragment = /* glsl */ `
   uniform vec4 moonHaze;
   uniform vec3 cloudField; // height, optical depth scale, longitude drift
 
-  // The same geographic point sees the same Moon at the surface and
-  // in the low cloud layer. The display portrait never drives this vector.
+  float moonlightAt(vec3 n, vec3 localMoon) {
+    return moonHaze.w * smoothstep(0., .457, dot(n, localMoon));
+  }
+
+  // Sine of horizontal parallax. Subtract the surface position in lunar
+  // distance units before reflecting the ray. Never use the portrait disc.
+  uniform float moonParallax;
+  vec3 localMoonRay(vec3 n) {
+    vec3 ray = moonHaze.xyz - moonParallax * n;
+    return ray * inversesqrt(max(dot(ray, ray), 1.e-6));
+  }
+
   float moonlightAt(vec3 n) {
-    return moonHaze.w * smoothstep(.017, .47, dot(n, moonHaze.xyz));
+    return moonlightAt(n, localMoonRay(n));
   }
 
   float shellDistance(float cosine, float height) {
@@ -101,9 +112,10 @@ export const cloudShellFragment = /* glsl */ `
     float lodBias = mix(-.28, .80, grazing);
     // Once the Sun is below the cloud deck, reuse its shadow lookup
     // for the path from the surface to the Moon. The view ray is separate.
-    float moonCosine = dot(n, moonHaze.xyz);
-    float lunarWeight = (1. - smoothstep(-.12, -.04, nl)) * smoothstep(.017, .16, moonCosine);
-    vec2 tangentMoon = vec2(dot(moonHaze.xyz, east), dot(moonHaze.xyz, north));
+    vec3 localMoon = localMoonRay(n);
+    float moonCosine = dot(n, localMoon);
+    float lunarWeight = (1. - smoothstep(-.12, -.04, nl)) * smoothstep(0., .145, moonCosine);
+    vec2 tangentMoon = vec2(dot(localMoon, east), dot(localMoon, north));
     vec2 lightOffset = toSun * shellDistance(sunCosine, top * .60);
     if (lunarWeight > 0.) {
       vec2 moonOffset = tangentMoon * scale * shellDistance(moonCosine, top * .60);
@@ -167,12 +179,15 @@ export const cloudShellFragment = /* glsl */ `
       + relief * max(nl, 0.), .25, 1.2);
     float opticalPath = min(3.2, reach / top);
     float forwardScatter = pow(max(0.0, -dot(view, sun)), 3.0);
-    float moon = moonlightAt(n) * (1.0 - smoothstep(-0.22, 0.0, nl));
+    float moon = moonlightAt(n, localMoon) * (1.0 - smoothstep(-0.22, 0.0, nl));
     float moonSlope = dot(slope, tangentMoon);
     float moonFace = clamp(.63 + .94 * moonSlope + .21 * cell.x, .18, .98);
     float sunlitCloud = smoothstep(.04, .25, nl);
     vec3 ambientCloud = mix(vec3(.024, .033, .049), vec3(.086, .113, .154), sunlitCloud);
-    vec3 moonScatter = vec3(.213, .262, .323) * (moon * moonFace);
+    // Thin, moon-facing fringes take on a silver edge. Keep the blue
+    // interior of dense banks and their shadow on the water unchanged.
+    float fringe = (1. - bank) * moonFace;
+    vec3 moonScatter = (vec3(.213, .262, .323) + vec3(.19, .18, .15) * fringe) * (moon * moonFace);
     // Long paths through dense air warm direct sunlight. The diffuse
     // skylight in the shadow of a cloud stays cool even near sunset.
     float lowSun = 1. - smoothstep(-.055, .33, nl);
@@ -180,12 +195,15 @@ export const cloudShellFragment = /* glsl */ `
     vec3 day = lightColor * (0.52 + 0.48 * sqrt(max(nl, 0.0)));
     day *= .76 + .24 * smoothstep(0., .23, nl);
     vec3 fill = mix(vec3(.25, .34, .47) * tint, vec3(.16, .24, .39), lowSun);
+    // Bound the horizon lift of every layer by the top of the shell.
+    // On the night side daylight is exactly zero, even at the crown.
+    float dip = max(0., -.032 - nl);
+    bool solarPath = dip * dip < top * (2. + top);
     float opacity = 0.0;
     vec3 radiance = vec3(0.0);
     float deck = mix(.40, .97, smoothstep(.13, .83, bank + .23 * detail)) + .19 * cell.x;
     for (int i = 0; i < CLOUD_SAMPLES; ++i) {
       float layer = .16 + layerWidth * (float(i) + 0.5);
-      float h = top * layer;
       float amount = layers[i].x;
       float core = smoothstep(.24, .76, amount);
       float topFalloff = 1.0 - smoothstep(deck - layerWidth * .65, deck + layerWidth * .65, layer);
@@ -198,30 +216,37 @@ export const cloudShellFragment = /* glsl */ `
       // bank. Bound their accumulated opacity when viewed along the layer.
       density *= mix(1.0, mix(.31, .92, core), grazing);
       float alpha = 1.0 - exp(-density * layers[i].y * cloudField.y);
-      float sunwardMass = mix(amount, sunwardCover, .70);
       float level = min(layer / deck, 1.0);
       float overhead = max(0.0, deck - layer) * (1.0 - level);
-      float lit = exp(-8.1 * sunwardMass * overhead * opticalPath);
       float upper = level * level;
-      // Direct light picks out the sunward face and crown. Scattered sky
-      // light holds a cooler floor on the lower and leeward layers.
-      float direct = lit * mix(.87, sunFace, .22 + .78 * core);
-      float thin = (1.0 - core) * lit * (.02 + .19 * forwardScatter);
-      vec3 litCloud = vec3(.98, 1.01, 1.04) + core * upper * vec3(.45, .42, .37);
-      vec3 body = mix(fill, litCloud * tint, direct);
-      body += thin * tint * vec3(1.0, .96, .85);
-      // At grazing incidence a higher cloud can still see the Sun after sunset.
-      float horizon = sqrt(h * (2.0 + h)) / (1.0 + h);
-      float daylight = smoothstep(-0.032, 0.066, nl + horizon);
+      vec3 sunlight = vec3(0.);
+      if (solarPath) {
+        float sunwardMass = mix(amount, sunwardCover, .70);
+        float h = top * layer;
+        float lit = exp(-8.1 * sunwardMass * overhead * opticalPath);
+        // Direct light picks out the sunward face and crown. Scattered sky
+        // light holds a cooler floor on the lower and leeward layers.
+        float direct = lit * mix(.87, sunFace, .22 + .78 * core);
+        float thin = (1.0 - core) * lit * (.02 + .19 * forwardScatter);
+        vec3 litCloud = vec3(.98, 1.01, 1.04) + core * upper * vec3(.45, .42, .37);
+        vec3 body = mix(fill, litCloud * tint, direct);
+        body += thin * tint * vec3(1.0, .96, .85);
+        // At grazing incidence a higher cloud can still see the Sun after sunset.
+        float horizon = sqrt(h * (2.0 + h)) / (1.0 + h);
+        float daylight = smoothstep(-0.032, 0.066, nl + horizon);
+        sunlight = day * daylight * body;
+      }
       // Moonlit crowns retain a silver edge. Lower cloud receives weaker,
       // cooler fill, leaving depth within even a fully opaque bank.
       float moonThrough = 1.0 - smoothstep(0.0, .43, amount * overhead);
       vec3 light = ambientCloud * (.60 + .63 * level) + moonScatter * moonThrough
-        * (.35 + .91 * upper) + day * daylight * body;
-      float peak = max(light.r, max(light.g, light.b));
-      // A soft shoulder keeps gradients in thick, sunlit crowns.
-      float excess = max(0., peak - .68);
-      light *= 1.0 - sunlitCloud * (excess * excess / ((.46 + excess) * max(.68, peak)));
+        * (.35 + .91 * upper) + sunlight;
+      if (sunlitCloud > 0.) {
+        float peak = max(light.r, max(light.g, light.b));
+        // A soft shoulder keeps gradients in thick, sunlit crowns.
+        float excess = max(0., peak - .68);
+        light *= 1.0 - sunlitCloud * (excess * excess / ((.46 + excess) * max(.68, peak)));
+      }
       // Integrate from the ground toward the eye, with premultiplied color.
       radiance = mix(radiance, light, alpha);
       opacity = mix(opacity, 1.0, alpha);
@@ -243,6 +268,7 @@ export const cloudLimbFragment = /* glsl */ `
   ${weatherGLSL}
   uniform vec4 limbField; // top, strength, drift, Earth rotation (turns)
   uniform sampler2D limbMap;
+  uniform float moonParallax;
   uniform vec4 moonHaze;
 
   vec3 cloudLimb(vec3 ray, float impact, vec3 glow) {
@@ -263,7 +289,8 @@ export const cloudLimbFragment = /* glsl */ `
       float altitude = dot(n, sun);
       float daylight = smoothstep(-0.032, 0.066, altitude + sqrt(h * (2.0 + h)) / (1.0 + h));
       vec3 tint = mix(vec3(1.0, 0.72, 0.54), vec3(0.85, 0.93, 1.0), smoothstep(-0.055, 0.32, altitude));
-      float moon = moonHaze.w * smoothstep(0.017, 0.47, dot(n, moonHaze.xyz));
+      vec3 localMoon = normalize(moonHaze.xyz - moonParallax * point);
+      float moon = moonHaze.w * smoothstep(0., .457, dot(n, localMoon));
       light += density * (tint * daylight + vec3(0.13, 0.18, 0.28) * moon);
       weight += density;
     }
