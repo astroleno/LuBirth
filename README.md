@@ -19,7 +19,7 @@
 
 腾讯源站的现有维护入口是腾讯云控制台「轻量云 → 服务器 → 上海 Ubuntu-W5AD（122.51.59.89）→ 登录」，在 OrcaTerm 选择「免密连接（TAT）」、用户 `ubuntu`。发布可通过该已登录会话完成源站暂存、哈希校验和版本链接切换；本机 SSH 不可用时继续使用此入口。`deploy/apply-origin-release.mjs` 的 SSH 目标也固定为腾讯源站，沿用现有可用身份，维护时保留其他项目及回滚版本。
 
-最新核验见[带一夜星光回家](docs/deployment/lubirth-home-20261227.md)。上版见[循星入夜](docs/deployment/lubirth-echo-20261227.md)。[循星读往事](docs/deployment/lubirth-stars-20261227.md)。[两地的一颗星](docs/deployment/lubirth-tides-20261227.md)。更早版本见[两地同望与海上月径](docs/deployment/lubirth-moonpath-20261227.md)。[古今月色与地月过渡](docs/deployment/lubirth-history-20261227.md)。[海面反光与真实月位](docs/deployment/lubirth-sea-20261226.md)。[从此刻的地月进入星空](docs/deployment/lubirth-opening-20261226.md)。[云海、暮光与星宿聚焦](docs/deployment/lubirth-trio-20261225.md)。[云顶、海岸与暮色](docs/deployment/lubirth-depth-20261225.md)。[近地云海与昼夜曝光](docs/deployment/lubirth-clouds-20261225.md)。[近地弧光与月海层次](docs/deployment/lubirth-orbit-20261225.md)。[月面与连续大气渐变](docs/deployment/lubirth-moon-gradient-20261225.md)。[二十八宿演示与观测视野恢复](docs/deployment/lubirth-sky-preview-20261224.md)。[二十八宿同看与地月暮光](docs/deployment/lubirth-mansions-20261224.md)。[地月视觉调整](docs/deployment/lubirth-visual-20261224.md)。[地表光照和大气边缘](docs/deployment/lubirth-lighting-20261224.md)。[地月合影动效](docs/deployment/lubirth-motion-20261224.md)。[地月居中和真实月位](docs/deployment/lubirth-center-20261224.md)。[史料校正与公网验收](docs/deployment/lubirth-history-20261214.md)。[沉浸与音乐发布记录](docs/deployment/lubirth-immersion-20261212.md)、[上一版同日观天](docs/deployment/lubirth-epoch-20261212.md)和[早期迁移记录](docs/deployment/tencent-origin-migration-20261026.md)供追溯，勿用旧 Nginx 模板覆盖现网。
+最新核验见[把这一夜写进合照](docs/deployment/lubirth-ink-20261227.md)。上版见[带一夜星光回家](docs/deployment/lubirth-home-20261227.md)。[循星入夜](docs/deployment/lubirth-echo-20261227.md)。[循星读往事](docs/deployment/lubirth-stars-20261227.md)。[两地的一颗星](docs/deployment/lubirth-tides-20261227.md)。更早版本见[两地同望与海上月径](docs/deployment/lubirth-moonpath-20261227.md)。[古今月色与地月过渡](docs/deployment/lubirth-history-20261227.md)。[海面反光与真实月位](docs/deployment/lubirth-sea-20261226.md)。[从此刻的地月进入星空](docs/deployment/lubirth-opening-20261226.md)。[云海、暮光与星宿聚焦](docs/deployment/lubirth-trio-20261225.md)。[云顶、海岸与暮色](docs/deployment/lubirth-depth-20261225.md)。[近地云海与昼夜曝光](docs/deployment/lubirth-clouds-20261225.md)。[近地弧光与月海层次](docs/deployment/lubirth-orbit-20261225.md)。[月面与连续大气渐变](docs/deployment/lubirth-moon-gradient-20261225.md)。[二十八宿演示与观测视野恢复](docs/deployment/lubirth-sky-preview-20261224.md)。[二十八宿同看与地月暮光](docs/deployment/lubirth-mansions-20261224.md)。[地月视觉调整](docs/deployment/lubirth-visual-20261224.md)。[地表光照和大气边缘](docs/deployment/lubirth-lighting-20261224.md)。[地月合影动效](docs/deployment/lubirth-motion-20261224.md)。[地月居中和真实月位](docs/deployment/lubirth-center-20261224.md)。[史料校正与公网验收](docs/deployment/lubirth-history-20261214.md)。[沉浸与音乐发布记录](docs/deployment/lubirth-immersion-20261212.md)、[上一版同日观天](docs/deployment/lubirth-epoch-20261212.md)和[早期迁移记录](docs/deployment/tencent-origin-migration-20261026.md)供追溯，勿用旧 Nginx 模板覆盖现网。
 
 
 ## 🚀 快速开始
@@ -48,9 +48,13 @@
 
 首页和地月合影默认让地球与月亮沿画面中线排列。进入观天时自动使用真实月位，拖动视角时月亮随星空移动，返回地月时恢复居中合影。手动切换只在当前场景生效。「画面设置／画面 → 月球位置」可切换为「真实位置」。真实模式保持物理位置、月距和尺寸比例，可能不在当前画面中；点「定位月球」主动转向当地天空，地平线下会提示。两种模式共用月相与天文状态；月面姿态和纹理仍有近似，真实位置不代表完整模拟天平动。
 
-可以试试上海 1998 年 7 月 1 日 22:00。等合照下方出现题记，轻触「先看我出生时的天津四」，再点「循天津四」。你出生时，这颗星在东北方，仰角约 42°。再过约 37 分钟，它就和苏轼父子夜航湖口的演示时刻一样高。沿天津四从小舟上的父子到海岛上的父女，再从米切尔的星图读到卡罗琳的手绘。这一路有十七站。到第五夜，读陈芸与沈复七夕同拜织女的故事，点「留住此夜」。读到最后，点「回到我出生时」，两方印章会陪你回到上海。此刻在苏州，天津四的仰角也是约 42°。星位按各地的演示时刻推算，不能证明当事人曾望向这颗星。
+可以试试上海 1998 年 7 月 1 日 22:00。等合照下方出现题记，轻触「先看我出生时的天津四」，再点「循天津四」。你出生时，这颗星在东北方，仰角约 42°。再过约 37 分钟，它就和苏轼父子夜航湖口的演示时刻一样高。沿天津四从小舟上的父子到海岛上的父女，再从米切尔的星图读到卡罗琳的手绘。这一路有二十站。到第五夜，读陈芸与沈复七夕同拜织女的故事，点「留住此夜」。读到最后，点「回到我出生时」，两方印章会陪你回到上海。此刻在苏州，天津四的仰角也是约 42°。星位按各地的演示时刻推算，不能证明当事人曾望向这颗星。
 
-如果题记写着「同一颗星」，可以先看自己出生时的星空。轻触右下角的「循…」，镜头会跟着同一颗恒星去往另一年、另一处地方。左上角可以读出处，左下角可回到上一夜。轻触「我出生时」对照两地，轻点星空可隐去文字。每一站有一行小字，写它与你的联系。展开「出处」，还可以看你出生那一刻，故事所在的地方是白昼还是夜晚，引路星在地平线上还是下。一次只留住一夜，点「已留此夜」可取消，退出这次阅读后清除。走完后可「重读所留」或「再读首夜」。没有选择时，带着第一夜回来。只有日期、缺少时段的史料不会用默认钟点生成同星邀请。[小舟与海岛](reference/history/night-sources.md) · [兄弟、湖光与屋顶上的花炮](reference/history/echo-sources.md) · [闰中秋、寻彗星、七夕与希洛湾](reference/history/home-sources.md)
+如果题记写着「同一颗星」，可以先看自己出生时的星空。轻触右下角的「循…」，镜头会跟着同一颗恒星去往另一年、另一处地方。左上角可以读出处，左下角可回到上一夜。轻触「我出生时」对照两地，轻点星空可隐去文字。每一站有一行小字，写它与你的联系。展开「出处」，还可以看你出生那一刻，故事所在的地方是白昼还是夜晚，引路星在地平线上还是下。一次只带回一夜。点「已留此夜」可取消，已另存的会显示「从本机移除」。走完后可「重读所留」或「再读首夜」。没有选择时，带着第一夜回来。只有日期、缺少时段的史料不会用默认钟点生成同星邀请。[小舟与海岛](reference/history/night-sources.md) · [兄弟、湖光与屋顶上的花炮](reference/history/echo-sources.md) · [闰中秋、寻彗星、七夕与希洛湾](reference/history/home-sources.md) · [陆游的塔灯、冰心的水仙与绕月的晚安](reference/history/ink-sources.md)
+
+点「留住此夜」以后，无须读完全程。点「带回合照」，人物、故事和出生时的星位就写在合照旁。点「重读」回到同一颗星、同一篇、同一个演示时刻。七夕之后，仍是绍兴的闰中秋。
+
+所留的一夜默认只在当前标签页保留。点「将出生资料与此夜存到本机」才会在浏览器中长期保存这一份出生观测、历史观测、恒星编号和路线起点。以后用同一浏览器、同一网站，在首页点「重温留住的那一夜」。换一份出生资料不会自动套用前一人的故事。另存新的一夜会替换本机旧记录。点「从本机移除」清除这份留夜记录，当前浏览中的出生表单和已下载图片不受影响。换设备、清除网站数据或退出隐私浏览后可能无法恢复，请用留念保存图片。
 
 古今同源中，只有缺少时刻的具体事件默认按所选地点晚上 20:00 演示，并明确标记「默认演示」；人物出生及个人出生输入不自动补时刻。默认沿用地方平太阳时解释，也可指定 UTC 偏移。默认演示不会改写史料记录，地点与日期确认仍然必需。
 
@@ -92,7 +96,7 @@
 
 ### 地月留念
 
-地月画面的「留念」会冻结截图、观测信息和月球模式。选「原图」直接保存，或选「纪念卡」用长笺、4∶5 明信片排版。出生卡可按需显示月相、农历（支持范围内）、钟点、地点，添加寄语和署名。钟点和地点默认不勾选。历史卡保留演示时刻说明。三套离线笔迹「天地初见」「天地与你」「与古人同望」可单独保存 PNG 或一起导出 ZIP。合成在浏览器内完成。
+地月画面的「留念」会冻结截图、观测信息和月球模式。选「原图」直接保存，或选「纪念卡」用长笺、4∶5 明信片排版。出生卡可按需显示月相、农历（支持范围内）、钟点、地点，添加寄语和署名。钟点和地点默认不勾选。历史卡保留演示时刻说明。合照带有留夜时优先打开纪念卡，勾选项可以去掉故事。原图不叠加文字。卡上默认不印出生地点与钟点，仍会显示出生日期、历史年份和故事所在地。三套离线笔迹「天地初见」「天地与你」「与古人同望」可单独保存 PNG 或一起导出 ZIP。合成在浏览器内完成。
 
 设计及验收见 `docs/plans/2026-10-23-002-feat-earth-sky-spatial-link-plan.md` 和 `docs/handoff/2026-10-24-earth-sky-spatial-integration.md`。核心回归：`node scripts/test-celestial-frames.mjs`、`node scripts/test-view-bridge.mjs`、`node scripts/test-moon-placement.mjs`、`node scripts/compare-celestial-reference.mjs`。日月独立参考冻结于 NASA/JPL Horizons；离线比较不会发起网络请求。
 
@@ -135,7 +139,7 @@ npm run build
 
 首页并行请求地月场景、星空背景和已获授权的定位结果。初始化镜头仍等待定位或超时，以免地点跳动。展开月况或题记后再预取观天，节省流量与 2G 环境跳过预取。地月与观天切换时保留一张不超过约 150 万像素的静帧，等下一幅画面就绪后淡出。省电和减少动态效果时直接切换。
 
-运行 `node scripts/test-birth-stories.mjs` 校验 54 篇题记、2,555 个模拟生日和逐次满月计数。运行 `node scripts/prepare-story-ephemeris.mjs` 离线验证冻结星历，`node scripts/compare-story-horizons.mjs` 用独立取样的时刻核对插值。`node scripts/check-story-windows.mjs` 另测 648 组非格点及时间窗口边缘样本。用 `node scripts/compare-story-observers.mjs` 核对 15 篇题记、14 处代表点的 982 组日月地平坐标，详见[星历抽查](reference/sky/story-ephemeris.md)。四个脚本的 `--urls` 可列出 Horizons 原请求。`node scripts/test-star-trail.mjs` 检查连读筛选、星表编号、两地同一时刻的星高、白昼与地平线下的提示及观测缓存隔离。`node scripts/test-star-trail.cjs <URL>` 在浏览器实走参宿七与天津四。配置 Chromium 后，`node scripts/test-birth-stories.cjs <URL>` 验证从题记直接进入往事及两地观天，`WIDTHS=320,390,1200` 可额外验证生产包的延迟加载。加上 `BIRTH_GUIDE=1` 验证两地的参宿七方位、仰角、跟随与月亮切换。`node scripts/test-history-textures.cjs <URL>` 验证历史场景的夜光和月球备用贴图。
+运行 `node scripts/test-birth-stories.mjs` 校验 57 篇题记、2,555 个模拟生日和逐次满月计数。运行 `node scripts/prepare-story-ephemeris.mjs` 离线验证冻结星历，`node scripts/compare-story-horizons.mjs` 用独立取样的时刻核对插值。`node scripts/check-story-windows.mjs` 另测 684 组非格点及时间窗口边缘样本。用 `node scripts/compare-story-observers.mjs` 核对 31 篇题记、30 处代表点的 2,708 组历史日月地平坐标，另测两份模拟生日在两地的 8 组样本，详见[星历抽查](reference/sky/story-ephemeris.md)。四个脚本的 `--urls` 可列出 Horizons 原请求。`node scripts/test-star-trail.mjs` 检查连读筛选、星表编号、两地同一时刻的星高、白昼与地平线下的提示及观测缓存隔离。`node scripts/test-star-trail.cjs <URL>` 在浏览器实走参宿七与天津四。`node scripts/test-night-letter.cjs <URL>` 检查合照题记、两种构图、本机保存、跨标签页重温、前后站一致和移除。配置 Chromium 后，`node scripts/test-birth-stories.cjs <URL>` 验证从题记直接进入往事及两地观天，`WIDTHS=320,390,1200` 可额外验证生产包的延迟加载。加上 `BIRTH_GUIDE=1` 验证两地的参宿七方位、仰角、跟随与月亮切换。`node scripts/test-history-textures.cjs <URL>` 验证历史场景的夜光和月球备用贴图。
 
 运行 `node scripts/test-history-search.mjs` 验证检索、排序和命中说明，追加 `--previous` 对照旧实现。运行 `node scripts/test-history-pairing.mjs` 可对 1,095 个模拟出生时刻逐一检查月相最近的记录和日月相对地平线的位置。配置浏览器后，`node scripts/test-history-journey.cjs <URL>` 覆盖出生、古今、改时、原文检索、地月合影、观天和返回，同时校验白昼转场的地面颜色和手动视角恢复。
 
@@ -164,14 +168,14 @@ npm run build
 
 普通访问不加载天文测试模块；需要时在控制台 `await runSolarFullTests()` 或 `await runMoonPhaseAutoTests()`，首次调用会按需加载。`?autotest=1`、`?fulltest=1` 仍可触发测试。`cloudLayersDebug.getPerformance()` 的 `reactRenders` 可检查体感运动是否触发云层重复更新；`getLuBirthPerformance()` 可观察纹理、几何与绘制次数。
 
-云层仅在相机跨越近远景阈值时更新 React 状态；月球逐帧计算复用向量与四元数。地球使用现有 DEM 法线，不再下载未启用的传统法线图。关闭云层时先解除阴影贴图引用再释放资源，避免反复开关后显存占用增长。
+云层仅在相机跨越近远景阈值时更新 React 状态；月球逐帧计算复用向量与四元数。地球使用现有 DEM 法线，不再下载未启用的传统法线图。关闭云层时先解除阴影贴图引用再释放资源，避免反复开关后显存占用增长。WebGL 2 对完全落在水面的片元跳过地形法线取样，向阳面在夜光贡献归零后跳过城市灯光贴图。
 
 ## 开发入口
 
 - 应用与场景切换在 `src/App.tsx`。地月场景在 `src/SimpleTest.tsx` 与 `src/scenes/simple/`，观天在 `src/spikes/sky/`。
 - 出生和古今共享 `src/history/` 中的观测状态。天文换算在 `src/astro/`，纪念卡在 `src/components/keepsake/`。
 - 运行 `node scripts/test-history-data.mjs` 可从仓库快照验证 150 条底表的原始文件、日序、地点与完整清单。运行 `node scripts/prepare-history-catalog.mjs --snapshot --check` 可只读查看重建差异。更新上游资料时仍使用明确提供的本地采集目录。
-- 运行 `node scripts/prepare-history-evidence.mjs` 和 `node scripts/test-history-evidence.mjs` 校验补证版本、史料出处和 172 条应用记录的合并结果。
+- 运行 `node scripts/prepare-history-evidence.mjs` 和 `node scripts/test-history-evidence.mjs` 校验补证版本、史料出处和 175 条应用记录的合并结果。
 - 项目使用 React 18、Three.js、React Three Fiber、TypeScript 和 Vite。检查类型可运行 `npx --no-install tsc --noEmit`。
 
 早期白板方案、诊断和 TODO 见 [2025 年档案](docs/archive/2025/)。旧的场景接口与迁移示例保留在 [历史说明](docs/archive/2025/scene-api-notes.md)。当前网页和微信小程序分别验收，进度见[收尾复核](docs/reviews/2026-12-14-verification.md)。
