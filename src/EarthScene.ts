@@ -1,4 +1,5 @@
 import { lazy } from 'react';
 
-// The standalone diagnostics entry and the experience share the same import.
-export const EarthScene = lazy(() => import('./SimpleTest'));
+// Startup and React share the same module and the same browser module cache.
+export const loadEarthScene = () => import('./SimpleTest');
+export const EarthScene = lazy(loadEarthScene);

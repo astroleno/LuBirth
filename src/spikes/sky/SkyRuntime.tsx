@@ -10,10 +10,10 @@ export type SkyLabel = { id: string; name: string; subtitle?: string; position: 
   figure?: [number, number, number][]; cardinal?: boolean; priority?: number };
 export const NORTH_VIEW: SkyView = { azimuth: 0, altitude: 30, fov: 85 };
 
-export function SkyRuntime({ view, revision, labels, overlay, obstructionKey, minFov, measuring, ground, onView }: {
+export function SkyRuntime({ view, revision, labels, overlay, obstructionKey, minFov, measuring, ground, onView, onPresented }: {
   view: React.MutableRefObject<SkyView>; labels: SkyLabel[]; overlay: React.RefObject<HTMLDivElement>;
   revision: SkyView; obstructionKey: string; minFov: number;
-  measuring: boolean; ground: boolean; onView: (view: SkyView) => void;
+  measuring: boolean; ground: boolean; onPresented?: () => void; onView: (view: SkyView) => void;
 }) {
   const { gl, invalidate, setFrameloop, size } = useThree();
   const clock = useMemo(() => new FrameCadence(), []);
@@ -24,6 +24,7 @@ export function SkyRuntime({ view, revision, labels, overlay, obstructionKey, mi
   const dimensions = useRef(new Map<string, { w: number; h: number }>());
   const placements = useRef(new Map<string, PlacedLabel>());
   const lastProjection = useRef('');
+  const presented = useRef(false);
   const lastCamera = useRef('');
   // Orient before screen-anchored objects update, including while dragging.
   useFrame(({ camera }) => {
@@ -230,6 +231,10 @@ export function SkyRuntime({ view, revision, labels, overlay, obstructionKey, mi
     gl.render(scene, camera);
     scene.userData.renderedFrameKey = scene.getObjectByName('skyStars')?.userData.frameKey;
     if (measuring) timer.end();
+    if (!presented.current && scene.userData.renderedFrameKey) {
+      presented.current = true;
+      onPresented?.();
+    }
     if (measuring && s.lastRender) s.frames.push(now - s.lastRender);
     s.lastRender = now; s.renders++; s.cpu.push(performance.now() - start);
     if (measuring) {

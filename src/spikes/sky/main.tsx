@@ -128,11 +128,11 @@ function BirthMoonMark({ anchor, frame }: { anchor: ObserverState; frame: SkyFra
   </mesh>;
 }
 
-const Scene = memo(function Scene({ highlighted, diagramVisibility, frame, settings, items, light, dpr, view, orientation, labels, overlay, obstructionKey, onView, moonPlacement, IauLayer, immersed, symbol, birthSky }: {
+const Scene = memo(function Scene({ highlighted, diagramVisibility, frame, settings, items, light, dpr, view, orientation, labels, overlay, obstructionKey, onView, onPresented, moonPlacement, IauLayer, immersed, symbol, birthSky }: {
   highlighted?: ReadonlySet<string>; diagramVisibility: number;
   frame: SkyFrame; settings: Settings; items: SkyCulture[]; light: SkyLight; dpr: number; view: React.MutableRefObject<SkyView>;
   orientation: SkyView; labels: SkyLabel[]; overlay: React.RefObject<HTMLDivElement>; obstructionKey: string; onView: (view: SkyView) => void;
-  moonPlacement: MoonPlacement; immersed: boolean;
+  moonPlacement: MoonPlacement; immersed: boolean; onPresented?: () => void;
   IauLayer?: IauLayer; symbol?: string; birthSky?: ObserverState;
 }) {
   return <Canvas frameloop={settings.measuring ? 'always' : 'demand'} dpr={dpr} camera={CAMERA} gl={GL_OPTIONS}
@@ -150,7 +150,7 @@ const Scene = memo(function Scene({ highlighted, diagramVisibility, frame, setti
     {!immersed && <HorizonGuide twilight={light.twilight} subdued={!!highlighted && !settings.ground} />}
     <SolarSystemObjects frame={frame} placement={moonPlacement} ground={settings.ground}
       portraitSize={settings.moonSize ?? 1} light={light} />
-    <SkyRuntime view={view} revision={orientation} labels={labels} overlay={overlay} obstructionKey={obstructionKey} minFov={highlighted?.size === 1 ? MIN_MANSION_FOV : 25} measuring={settings.measuring} ground={settings.ground} onView={onView} />
+    <SkyRuntime view={view} revision={orientation} labels={labels} overlay={overlay} obstructionKey={obstructionKey} minFov={highlighted?.size === 1 ? MIN_MANSION_FOV : 25} measuring={settings.measuring} ground={settings.ground} onView={onView} onPresented={onPresented} />
   </Canvas>;
 });
 class SkyBoundary extends Component<{ children: React.ReactNode }, { failed: boolean }> {
@@ -160,11 +160,11 @@ class SkyBoundary extends Component<{ children: React.ReactNode }, { failed: boo
 }
 export type SkyViewState = { settings: Settings; orientation: SkyView; pane: Pane };
 type DemoOrigin = Pick<SkyViewState, 'settings' | 'orientation'> & { showPair: boolean };
-export default function SkySpike({ observation, cultureVersion, onCultureChange, onEditObservation, initialState, onStateChange,
+export default function SkySpike({ observation, cultureVersion, onCultureChange, onEditObservation, initialState, onStateChange, onPresented,
   celestial, moonPlacement: controlledPlacement, onMoonPlacementChange, entryTransfer, chrome, trace: comparisonTrace, birthSky, immersed = false,
 }: {
   observation?: Observation; cultureVersion?: CultureVersion; onCultureChange?: (version: CultureVersion) => void;
-  onEditObservation?: () => void; initialState?: SkyViewState; onStateChange?: (value: SkyViewState) => void;
+  onEditObservation?: () => void; onPresented?: () => void; initialState?: SkyViewState; onStateChange?: (value: SkyViewState) => void;
   celestial?: CelestialState; moonPlacement?: MoonPlacement; onMoonPlacementChange?: (value: MoonPlacement) => void; entryTransfer?: ViewTransfer;
   chrome?: SceneUIHost; immersed?: boolean; trace?: SkyTrace; birthSky?: ObserverState;
 } = {}) {
@@ -544,7 +544,7 @@ export default function SkySpike({ observation, cultureVersion, onCultureChange,
   return <main className="sky-spike" data-portrait={artworkOpen || undefined}
     style={settings.ground ? { backgroundColor: skyGroundCss(light.daylight) } : undefined}>
     <SkyBoundary><div ref={canvasHost} className="sky-canvas"><Scene highlighted={highlighted} diagramVisibility={diagramVisibility} frame={frame} immersed={immersed} settings={visibleSettings} items={skyItems} light={light} dpr={dpr}
-      view={view} orientation={orientation} labels={labels} overlay={overlay} obstructionKey={String(pane) + ':' + chrome?.section + ':' + !!demoOrigin} onView={setOrientation} moonPlacement={moonPlacement}
+      view={view} orientation={orientation} labels={labels} overlay={overlay} obstructionKey={String(pane) + ':' + chrome?.section + ':' + !!demoOrigin} onView={setOrientation} onPresented={onPresented} moonPlacement={moonPlacement}
       birthSky={trace && trace !== 'clear' ? birthSky : undefined} symbol={symbol} IauLayer={showIauBoundaries ? iauLayer : undefined} /></div></SkyBoundary>
     {markMoon && <span className="sky-moon-guide" aria-hidden="true">月亮</span>}
     <div ref={overlay} className="sky-labels">{labels.map(label => label.cardinal

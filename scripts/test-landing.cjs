@@ -22,6 +22,14 @@ async function test(browser, mode) {
   await page.route('**/*.mp3*', route => route.abort());
   page.on('request', r => requests.push(r.url()));
   let resumeClock;
+  const overlapped = new Set();
+  if (mode === 'timeout') {
+    await page.exposeFunction('checkOverlap', () => [...overlapped]);
+    page.on('request', request => {
+      const chunk = /\/(SimpleTest|AstronomicalSky)(?:-|\.)/.exec(new URL(request.url()).pathname);
+      if (chunk) overlapped.add(chunk[1]);
+    });
+  }
   if (mode === 'slowClock') {
     // Hold the on-demand Temporal module while the user revises the date.
     const pending = new Promise(resolve => { resumeClock = resolve; });
@@ -41,6 +49,9 @@ async function test(browser, mode) {
         ? { get() { throw new DOMException('Blocked', 'SecurityError'); } } : { value: {
         getCurrentPosition(success, error) {
           window.locateCalls++;
+          if (mode === 'timeout') setTimeout(async () => {
+            window.loadingWhileLocating = await window.checkOverlap();
+          }, 1200);
           if (mode === 'unavailable') return error({ code: 2 });
           if (mode === 'hangzhou') return success({ coords: { latitude: 30.2815, longitude: 120.1522 } });
           if (mode === 'cancel') {
@@ -104,6 +115,11 @@ async function test(browser, mode) {
     await ready.waitFor({ timeout: 90000 });
     if (process.env.RELEASE) assert.ok(await page.locator('script[src*="' + process.env.RELEASE + '/assets/"]').count());
     const initial = await verify(mode === 'granted');
+    if (mode === 'timeout') {
+      assert.deepEqual((await page.evaluate(() => window.loadingWhileLocating))?.sort(),
+        ['AstronomicalSky', 'SimpleTest'], 'Earth and stars should start before location times out');
+      assert.ok(!requests.some(s => /\/(?:main-|JourneyPanel-).*\.js/.test(s)), 'secondary views loaded before interaction');
+    }
     if (mode === 'hangzhou') assert.ok(!requests.some(s => s.includes('simple.csv')), 'location name waited on the CSV');
     const first = await page.evaluate(() => window.firstObserver);
     assert.deepEqual(first, initial.observer);

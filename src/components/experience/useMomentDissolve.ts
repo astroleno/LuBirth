@@ -23,14 +23,19 @@ export function useMomentDissolve(earth: boolean, pending: boolean) {
       };
     } catch { /* A missing frame should never prevent navigation. */ }
   }, []);
-  useLayoutEffect(() => {
-    if (!earth) release.current?.();
-    else if (!pending && cover.current && release.current) {
+  // The sky layer reports its first drawn frame per mount. Never reveal a
+  // blank WebGL canvas on the strength of a previous visit's frame counter.
+  const reveal = useCallback((duration: number) => {
+    if (cover.current && release.current) {
       const fade = cover.current.animate([{ opacity: 1 }, { opacity: 0 }],
-        { duration: 1250, easing: 'ease-in-out', fill: 'forwards' });
+        { duration, easing: 'ease-in-out', fill: 'forwards' });
       fade.onfinish = release.current;
     }
-  }, [earth, pending]);
+  }, []);
+  const revealSky = useCallback(() => reveal(480), [reveal]);
+  useLayoutEffect(() => {
+    if (earth && !pending) reveal(1250);
+  }, [earth, pending, reveal]);
   useLayoutEffect(() => () => release.current?.(), []);
-  return { cover, hold };
+  return { cover, hold, revealSky };
 }

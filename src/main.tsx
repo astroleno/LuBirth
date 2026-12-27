@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client';
 import App from './App';
 import { journeyStore } from './history/journeyStore';
 import { locateCurrent } from './history/currentLocation';
-import { EarthScene } from './EarthScene';
+import { EarthScene, loadEarthScene } from './EarthScene';
 import { ViewBoundary } from './components/experience/ViewBoundary';
 import { initializeBrowserLogger } from './utils/logger';
 import './glass.css';
@@ -27,6 +27,12 @@ if (opening) {
   const locationReady = initial.source.kind === 'example' && !document.hidden
     ? locateCurrent(false).then(place => { if (place) journeyStore.setCurrentPlace(initial, place); })
     : Promise.resolve();
+  // Position gates the camera, not the renderer or its aligned star layer.
+  // Keep the standalone sky route free of the Earth bundle.
+  if (standaloneEarth || params.get('scene') !== 'sky') {
+    void loadEarthScene().catch(() => {});
+    void import('./scenes/simple/api/components/AstronomicalSky').catch(() => {});
+  }
   const firstPaint = new Promise<void>(resolve => {
     if (document.hidden) return resolve();
     const deadline = window.setTimeout(resolve, 250);

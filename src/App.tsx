@@ -35,14 +35,15 @@ import { lunarShadow } from './astro/lunarShadow';
 import './history/journey.css';
 import './components/experience/experience.css';
 
-const SkyView = React.lazy(() => import('./spikes/sky/main'));
+const loadSky = () => import('./spikes/sky/main');
+const SkyView = React.lazy(loadSky);
 const ObservationForm = React.lazy(() => import('./history/ObservationForm'));
 const loadHistory = () => import('./history/JourneyPanel');
 const JourneyPanel = React.lazy(loadHistory);
-function prepareHistory() {
+function prepare(load: () => Promise<unknown>) {
   // Only after the visitor starts exploring. Never compete with the first scene.
   const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
-  if (!connection?.saveData && !connection?.effectiveType?.includes('2g')) void loadHistory().catch(() => {});
+  if (!document.hidden && !connection?.saveData && !connection?.effectiveType?.includes('2g')) void load().catch(() => {});
 }
 
 const SkyAlmanac = React.lazy(() => import('./components/experience/SkyAlmanac'));
@@ -77,7 +78,7 @@ export default function App() {
   const [earthTransfer, setEarthTransfer] = React.useState<ViewTransfer | undefined>();
   const activeEarthTransfer = earthTransfer?.observationKey === observationKey(state.current) ? earthTransfer : undefined;
   const earthPending = view === 'earth' && (earthPresented?.observation !== state.current || !!activeEarthTransfer);
-  const { cover, hold } = useMomentDissolve(view === 'earth', earthPending);
+  const { cover, hold, revealSky } = useMomentDissolve(view === 'earth', earthPending);
   React.useEffect(() => {
     if (!earthPending || opening) { setShowAligning(false); return; }
     const timer = setTimeout(() => setShowAligning(true), 350);
@@ -120,8 +121,11 @@ export default function App() {
     lastPanel.current = next; setPanel(next);
   }, [view]);
   React.useEffect(() => {
-    if (panel === 'birth' && state.birth && !historyOpened) prepareHistory();
-  }, [panel, state.birth, historyOpened]);
+    if (view !== 'earth' || opening || earthPending) return;
+    const reading = !panel && caption === 'open';
+    if (reading || panel === 'sky') prepare(loadSky);
+    if ((panel === 'birth' || (reading && scope === 'personal')) && state.birth && !historyOpened) prepare(loadHistory);
+  }, [panel, state.birth, historyOpened, caption, scope, view, opening, earthPending]);
   const showPairing = React.useCallback(() => {
     setPairingRequest(previous => previous + 1);
     openPanel('history');
@@ -164,7 +168,7 @@ export default function App() {
     setEarthTransfer(pending => pending === applied ? undefined : pending);
   }, []);
   const enterComparison = React.useCallback((observation: Observation) => {
-    if (view === 'earth' && state.current.source.kind !== 'example') hold();
+    if (view === 'earth') hold();
     if (observation.source.kind === 'forecast') {
       journeyStore.showForecast(observation);
     } else journeyStore.enterHistory(observation);
@@ -173,7 +177,7 @@ export default function App() {
     setEarthTransfer(createViewTransfer(observation, 'birth-point'));
     setCaption('quiet');
     setEarthHidden(true); setPanel(null); setView('earth');
-  }, [view, state.current.source.kind, hold]);
+  }, [view, hold]);
   const saveBirth = React.useCallback((observation: Observation) => {
     setLastComparison(undefined);
     journeyStore.setBirth(observation); setEarthTransfer(createViewTransfer(observation, 'birth-point'));
@@ -183,14 +187,18 @@ export default function App() {
   }, []);
   const enterSky = React.useCallback(() => {
     if (view === 'sky') return;
+    hold();
     setSkyImmersed(earthHidden);
     setSkyMoon('physical');
     const followMoon = apparentHorizonDisk(observer.moon).visibility !== 'below';
-    setTransfer(forecast || followMoon ? createViewTransfer(state.current, 'locate-target', 'body:moon')
+    const resume = !earthHidden && skyViews.current[scope] && transfer?.observationKey === observationKey(state.current);
+    setTransfer(resume ? createViewTransfer(state.current, 'navigation')
+      : forecast || followMoon ? createViewTransfer(state.current, 'locate-target', 'body:moon')
       : createViewTransfer(state.current, 'birth-point'));
     setPanel(null); setView('sky');
-  }, [view, earthHidden, state.current, forecast, observer]);
+  }, [view, earthHidden, state.current, forecast, observer, hold, scope, transfer]);
   const locateMoon = React.useCallback(() => {
+    hold();
     setSkyImmersed(earthHidden);
     setSkyMoon('physical');
     const target = createViewTransfer(state.current, 'locate-target', 'body:moon');
@@ -199,7 +207,7 @@ export default function App() {
     }
     setTransfer(target);
     setPanel(null); setView('sky');
-  }, [earthHidden, state.current, observer]);
+  }, [earthHidden, state.current, observer, hold]);
   const showEarth = React.useCallback(() => {
     if (view === 'earth') return;
     journeyStore.setMoonPlacement('portrait');
@@ -207,7 +215,7 @@ export default function App() {
     setPanel(null); setView('earth');
   }, [view]);
   const returnToPersonal = React.useCallback(() => {
-    if (view === 'earth' && state.birth) {
+    if (view === 'earth') {
       hold();
       const personal = earthViews.current.personal;
       if (personal) earthViews.current.personal = { ...personal, uiHidden: earthHidden };
@@ -216,7 +224,7 @@ export default function App() {
     setEarthTransfer(undefined);
     setCaption('open');
     journeyStore.returnToPersonal();
-  }, [view, state.birth, earthHidden, hold]);
+  }, [view, earthHidden, hold]);
   const showMoment = view === 'earth' && !panel && !opening && !earthPending;
   const hasMoment = showMoment && state.current.source.kind !== 'example';
   const nowStory = React.useMemo(() => state.current.source.kind === 'example'
@@ -300,7 +308,7 @@ export default function App() {
                 celestial={celestial} observerState={observer} cultureVersion={state.culture}
                 moonPlacement={state.moonPlacement} onMoonPlacementChange={journeyStore.setMoonPlacement} onEnterSky={enterSky} onLocateMoon={locateMoon}
                 chrome={sceneUI} onUIReady={registerEarthUI} onPresented={onEarthPresented} />
-                : <SkyView key={scope} immersed={skyImmersed} trace={almanac ? trace : undefined} observation={observation}
+                : <SkyView key={scope} onPresented={revealSky} immersed={skyImmersed} trace={almanac ? trace : undefined} observation={observation}
                   birthSky={birthSky} cultureVersion={state.culture} onCultureChange={journeyStore.setCulture}
                   celestial={celestial} moonPlacement={skyPlacement} onMoonPlacementChange={setSkyMoon} entryTransfer={transfer}
                   onEditObservation={() => openPanel('birth')} initialState={skyViews.current[scope]} onStateChange={saveSkyView} chrome={sceneUI} />}
@@ -315,7 +323,7 @@ export default function App() {
         {!immersed && <><span className="experience-brand">LuBirth</span>
           <nav aria-label="观看方式" className="experience-views">
             <button aria-current={view === 'earth' ? 'page' : undefined} onClick={showEarth}>地月</button>
-            <button aria-current={view === 'sky' ? 'page' : undefined} onClick={enterSky}>观天</button>
+            <button aria-current={view === 'sky' ? 'page' : undefined} onPointerEnter={() => prepare(loadSky)} onFocus={() => prepare(loadSky)} onClick={enterSky}>观天</button>
           </nav></>}
         <div className="experience-toolbar-actions">
           {!immersed && <button ref={exploreButton} className={promptBirth ? 'experience-enter-time' : undefined}
