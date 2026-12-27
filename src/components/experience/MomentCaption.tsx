@@ -14,11 +14,11 @@ import { MoonGlyph } from './MoonGlyph';
 
 export type CaptionMode = 'open' | 'quiet';
 
-export default function MomentCaption({ observation, birth, stories, onRead, celestial, observer, portrait, mode, onChange, onSky, onCompare, onReturn, lastComparison, onRevisit }: {
+export default function MomentCaption({ observation, birth, stories, onRead, onIntroReady, celestial, observer, portrait, mode, onChange, onSky, onCompare, onReturn, lastComparison, onRevisit }: {
   observation: Observation; birth?: Observation | null; celestial: CelestialState; observer: ObserverState;
   portrait: boolean; mode: CaptionMode; onChange: (mode: CaptionMode) => void;
   lastComparison?: Observation; onRevisit: (moment: Observation) => void;
-  stories?: Story[]; onRead: () => void;
+  stories?: Story[]; onRead: () => void; onIntroReady: () => void;
   onSky: () => void; onCompare: (recordId?: string) => void; onReturn: () => void;
 }) {
   const { phase, light, name, day, position, belowHorizon } = React.useMemo(() => observationStory(celestial, observer), [celestial, observer]);
@@ -29,6 +29,9 @@ export default function MomentCaption({ observation, birth, stories, onRead, cel
   const [reading, setReading] = React.useState(false);
   React.useEffect(() => { if (!open) setReading(false); }, [open]);
   const invitation = observation.source.kind === 'birth' && stories?.[0];
+  React.useEffect(() => {
+    if (invitation || history) onIntroReady();
+  }, [invitation, history, onIntroReady]);
   const read = () => { setReading(true); setMore(false); onRead(); };
   const historicalId = history && observation.source.recordId;
   const scene = historicalId && historyScenes[historicalId];
@@ -41,7 +44,6 @@ export default function MomentCaption({ observation, birth, stories, onRead, cel
   const place = observation.observer.name;
   const passage = history && observation.source.recordId ? historyReadings[observation.source.recordId] : undefined;
   const date = observation.civilDate.replace(/-/g, '.').replace(/^0+/, '');
-  const estimated = history;
   const span = history && birth ? moonInterval(birth, observation) : undefined;
   const lead = invitation && <button className="moon-invitation" onClick={read}>
     <span>{birth && momentMoon(birth).horizon.moonUpAtNight && momentMoon(invitation.observation).horizon.moonUpAtNight
@@ -49,12 +51,12 @@ export default function MomentCaption({ observation, birth, stories, onRead, cel
   </button>;
   return <section className="moment-caption" data-expanded={open} aria-label={forecast ? '未来的月相' : history ? title : '你出生时的天空'}>
     <div className="moment-intro">
-      {history && scene && historicalId ? <><small>{date} · {place} · {observation.clock.slice(0,5)}{estimated && ' 演示'}</small>
+      {history && scene && historicalId ? <><small>{date} · {place} · {observation.clock.slice(0,5)}{history && ' 演示'}</small>
         <p>{passage ? scene.arrival ?? passage.quote : scene.line}</p>
         {passage && <cite>{passage.author}《{passage.work}》</cite>}
         {span && <small>{span}</small>}
         <button className="intro-sky" onClick={onSky}>从此地观天 <span aria-hidden="true">→</span></button>
-      </> : <>{title}<small>{place}　{observation.clock.slice(0,5)}{forecast ? ' · 推算' : estimated ? ' · 演示' : ''}</small>
+      </> : <>{title}<small>{place}　{observation.clock.slice(0,5)}{forecast ? ' · 推算' : history ? ' · 演示' : ''}</small>
         {lead}</>}
     </div>
     {reading && open && invitation && birth && stories ?
@@ -73,7 +75,7 @@ export default function MomentCaption({ observation, birth, stories, onRead, cel
       <button className="moment-date" aria-expanded={more} onClick={() => { onChange('open'); setMore(!more); }}>
         {history && <span>{date} · </span>}
         {history && observation.observer.precision === 'representative' ? place.replace(/代表点$/, '') : place}
-        <span> · {observation.clock}{estimated && ' 演示'}</span>
+        <span> · {observation.clock}{history && ' 演示'}</span>
         {!history && <span> · {name}{forecast && ' · 推算'}</span>}
         {belowHorizon && <span>（当地地平线下）</span>}
       </button>

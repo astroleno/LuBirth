@@ -161,7 +161,7 @@ export default function App() {
   const immersed = view === 'earth' ? earthHidden : skyImmersed;
   const nowExpanded = view === 'earth' && !immersed && state.current.source.kind === 'example' && caption === 'open';
   const revealCaption = React.useCallback((moment: boolean) => setCaption(moment ? 'open' : 'quiet'), []);
-  const { markMoon, revealMoment } = useImmersiveFade(appRoot, immersed && !panel && !opening && !earthPending, view, revealCaption);
+  const { markMoon, revealMoment, onIntroReady } = useImmersiveFade(appRoot, immersed && !panel && !opening && !earthPending, view, revealCaption);
   const promptBirth = !panel && lastPanel.current === 'birth' && !state.birth && state.current.source.kind === 'example';
   React.useEffect(() => {
     if ((!immersed && !nowExpanded) || panel) return;
@@ -362,7 +362,7 @@ export default function App() {
       </header>
       {hasMoment && <React.Suspense fallback={null}>
         <MomentCaption key={observer.key} birth={state.birth} observation={state.current} celestial={celestial} observer={observer}
-          stories={stories} onRead={revealMoment} portrait={state.moonPlacement === 'portrait'} mode={caption} lastComparison={lastComparison} onRevisit={enterComparison} onChange={setCaption} onSky={enterSky} onCompare={showPairing} onReturn={returnToPersonal} />
+          stories={stories} onRead={revealMoment} onIntroReady={onIntroReady} portrait={state.moonPlacement === 'portrait'} mode={caption} lastComparison={lastComparison} onRevisit={enterComparison} onChange={setCaption} onSky={enterSky} onCompare={showPairing} onReturn={returnToPersonal} />
       </React.Suspense>}
       {almanac && <React.Suspense fallback={null}>
         <SkyAlmanac origin={state.current} birth={state.birth} anchor={birthSky} current={observation} observer={observer}

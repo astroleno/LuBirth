@@ -12,6 +12,14 @@ async function test(browser, width) {
     locale: 'zh-CN', timezoneId: 'Asia/Shanghai',
   });
   const errors = [];
+  // Deliberately deliver the invitation after the original idle interval.
+  if (width < 360) {
+    await page.route(/\/birthStories[-.].*js$/, async route => {
+      await page.locator('[data-reveal=intro] .moment-caption').waitFor();
+      await page.waitForTimeout(8100);
+      await route.continue();
+    });
+  }
   await page.route('**/*.mp3*', r => r.fulfill({
     path: join(__dirname, '..', 'public', 'bgm', 'Epic Mountain - The Egg.mp3'),
     headers: { 'Access-Control-Allow-Origin': '*' }, contentType: 'audio/mpeg',
@@ -49,6 +57,7 @@ async function test(browser, width) {
     await click('查看出生合照');
     const lead = page.locator('.moment-intro .moon-invitation');
     await lead.waitFor();
+    await page.locator('[data-reveal=intro]:not([data-quiet]) .moon-invitation').first().waitFor();
     assert.match(await lead.innerText(), /苏轼的黄州之夜/);
     const birth = await page.evaluate(() => window.__luBirthJourney.state.birth.utc);
     await shot('invite');

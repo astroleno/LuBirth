@@ -8,6 +8,8 @@ type Reveal = 'intro' | 'controls' | 'moment';
 // The renderer can wake for a drag without uncovering any controls.
 export function useImmersiveFade(root: RefObject<HTMLDivElement>, active: boolean,
   view: 'earth' | 'sky', onReveal: (moment: boolean) => void) {
+  const introReady = useRef<() => void>();
+  const onIntroReady = useCallback(() => introReady.current?.(), []);
   const openReading = useRef<() => void>();
   const revealMoment = useCallback(() => {
     openReading.current?.();
@@ -20,6 +22,7 @@ export function useImmersiveFade(root: RefObject<HTMLDivElement>, active: boolea
     const el = root.current;
     if (!el || !active) return;
     let timer = 0;
+    let interacted = false;
     let tap: TapStart | undefined;
     const canvasTouches = new Set<number>();
     const focused = () => el.querySelector('.experience-chrome :focus-visible, .sky-labels :focus-visible');
@@ -41,6 +44,11 @@ export function useImmersiveFade(root: RefObject<HTMLDivElement>, active: boolea
       delete el.dataset.quiet;
       idle(mode === 'intro' ? (el.dataset.story ? 7200 : 3300) : 6000);
     };
+    // Caption and story modules can finish after the WebGL scene on a slow
+    // connection. Give a late invitation its full reading time exactly once.
+    introReady.current = () => {
+      if (!interacted && el.dataset.reveal === 'intro' && !document.hidden && !previewIsOpen()) show('intro');
+    };
     openReading.current = () => { show('moment'); idle(18000); };
     const hide = () => {
       el.dataset.quiet = 'true';
@@ -49,6 +57,7 @@ export function useImmersiveFade(root: RefObject<HTMLDivElement>, active: boolea
     const insideWorld = (event: Event) => event.target instanceof HTMLCanvasElement
       && !!event.target.closest('.experience-world');
     const down = (event: PointerEvent) => {
+      interacted = true;
       if (previewIsOpen()) return;
       if (!insideWorld(event)) {
         if (event.target instanceof Element && event.target.closest('.experience-chrome')) idle(event.target.closest('.birth-story') ? 18000 : 6000);
@@ -79,12 +88,14 @@ export function useImmersiveFade(root: RefObject<HTMLDivElement>, active: boolea
       onReveal(moon);
     };
     const wheel = (event: WheelEvent) => {
+      interacted = true;
       if (previewIsOpen() || !insideWorld(event)) return;
       tap = undefined;
       awake();
       hide();
     };
     const key = (event: KeyboardEvent) => {
+      interacted = true;
       if (previewIsOpen()) return;
       if (event.key === 'Tab') show('controls');
       else if (insideWorld(event) && /^(Arrow\w+|Home|\+|=|-)$/.test(event.key)) {
@@ -95,6 +106,7 @@ export function useImmersiveFade(root: RefObject<HTMLDivElement>, active: boolea
     const focus = () => { if (!previewIsOpen() && focused()) show('controls'); };
     const blur = () => { if (!el.dataset.quiet) idle(6000); };
     const reset = () => {
+      interacted = true;
       tap = undefined;
       canvasTouches.clear();
       awake();
@@ -122,6 +134,7 @@ export function useImmersiveFade(root: RefObject<HTMLDivElement>, active: boolea
     window.addEventListener('blur', reset, options);
     const unsubscribe = subscribePreview(reset);
     return () => {
+      introReady.current = undefined;
       openReading.current = undefined;
       events.abort();
       unsubscribe();
@@ -134,5 +147,5 @@ export function useImmersiveFade(root: RefObject<HTMLDivElement>, active: boolea
       delete el.dataset.reveal;
     };
   }, [active, root, view, onReveal]);
-  return { markMoon, revealMoment };
+  return { markMoon, revealMoment, onIntroReady };
 }
