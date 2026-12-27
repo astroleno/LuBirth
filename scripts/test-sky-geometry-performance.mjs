@@ -39,6 +39,7 @@ function mount(Component) {
         slots[slot] = { deps, cleanup: effect() };
       });
     },
+    useLayoutEffect(effect, deps) { hooks.useEffect(effect, deps); },
     useThree: () => ({ gl, invalidate }),
     useFrame: callback => callback(),
   };
@@ -78,7 +79,7 @@ async function run(reference) {
       name: 'sky-geometry-test', enforce: 'pre',
       resolveId(id) { if (id === hookModule) return '\0' + id; },
       load(id) {
-        if (id === '\0' + hookModule) return ['useMemo', 'useEffect', 'useThree', 'useFrame']
+        if (id === '\0' + hookModule) return ['useMemo', 'useEffect', 'useLayoutEffect', 'useThree', 'useFrame']
           .map(name => `export const ${name} = (...args) => globalThis[Symbol.for('${hookModule}')].${name}(...args)`).join('\n');
       },
       transform(code, id) {
@@ -178,6 +179,36 @@ async function run(reference) {
       const shown = app.render({ ...settings, culture: 'all' });
       assert.deepEqual([...shown.keys()], objectNames.slice(0, 3));
       assert.notEqual(shown.get('skyConstellationLines'), initial.get('skyConstellationLines'));
+      const stars = shown.get('skyStars');
+      const attrs = stars.attributes;
+      const original = { ...attrs };
+      const v = attrs.position.version;
+      const switched = app.render({ ...settings, frame: b, culture: 'all' });
+      assert.equal(switched.get('skyStars'), stars);
+      for (const key of ['position', 'tint', 'magnitude', 'emphasis']) assert.equal(attrs[key], original[key]);
+      assert.equal(attrs.position.array, b.positions);
+      assert.deepEqual(stars.boundingSphere.center.toArray(), [0, 0, 0]);
+      for (const frame of [a, b]) for (let i = 0; i < frame.positions.length; i += 3) {
+        const { positions: pos } = frame;
+        assert.ok(Math.hypot(pos[i], pos[i + 1], pos[i + 2]) <= stars.boundingSphere.radius);
+      }
+      assert.equal(attrs.position.version, v + 1);
+      for (const key of ['tint', 'magnitude', 'emphasis']) assert.equal(attrs[key].version, 0);
+      const highlight = new Set([items[0].id]);
+      const feature = { ...settings, frame: b, highlighted: highlight };
+      app.render(feature);
+      const referenceStars = createStarGeometry(b, [items[0]]);
+      assert.deepEqual(attrs.emphasis.array, referenceStars.getAttribute('emphasis').array);
+      assert.ok(attrs.emphasis.array.some(value => value === 255));
+      referenceStars.dispose();
+      assert.equal(attrs.emphasis.version, 1);
+      app.render({ ...feature, frame: a });
+      assert.equal(attrs.emphasis.version, 1);
+      assert.equal(attrs.position.array, a.positions);
+      app.render({ ...settings, lines: false });
+      assert.equal(attrs.emphasis.version, 2);
+      assert.equal(attrs.emphasis.array.some(Boolean), false);
+      assert.equal(disposals.get('skyStars').value, 0);
       app.unmount();
       assert.equal(disposals.get('skyStars').value, 1);
       const remounted = app.render(settings);

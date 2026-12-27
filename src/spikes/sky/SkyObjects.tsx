@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useLayoutEffect, useMemo } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { cultureGeometry, starDirection } from './skyModel';
@@ -63,18 +63,26 @@ function catalogStarAttributes() {
 
 const noHighlightedStars = new Uint8Array(catalog.stars.length);
 
+function starEmphasis(hipIndex: SkyFrame['hipIndex'], featured: SkyCulture[] = []) {
+  const emphasis = featured.length ? new Uint8Array(catalog.stars.length) : noHighlightedStars;
+  for (const item of featured) for (const hip of item.lines.flat()) {
+    const index = typeof hip === 'number' ? hipIndex.get(hip) : undefined;
+    if (index !== undefined) emphasis[index] = 255;
+  }
+  return emphasis;
+}
+
 export function createStarGeometry(frame: SkyFrame, featured: SkyCulture[] = []) {
   if (frame.positions.length !== catalog.stars.length * 3) throw new Error('Sky frame and star attributes must use the same catalog');
   const geometry = new THREE.BufferGeometry();
   const { magnitude, tint } = catalogStarAttributes();
-  geometry.setAttribute('position', new THREE.BufferAttribute(frame.positions, 3));
+  // Both projection frames rotate unit vectors. Allow Float32 rounding
+  // and avoid rescanning every star for the renderer's transparent sort.
+  geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1.000001);
+  geometry.setAttribute('position', new THREE.BufferAttribute(frame.positions, 3).setUsage(THREE.DynamicDrawUsage));
   geometry.setAttribute('magnitude', new THREE.BufferAttribute(magnitude, 1));
   geometry.setAttribute('tint', new THREE.BufferAttribute(tint, 3));
-  const emphasis = featured.length ? new Uint8Array(catalog.stars.length) : noHighlightedStars;
-  for (const item of featured) for (const hip of item.lines.flat()) {
-    const index = typeof hip === 'number' ? frame.hipIndex.get(hip) : undefined;
-    if (index !== undefined) emphasis[index] = 255;
-  }
+  const emphasis = starEmphasis(frame.hipIndex, featured);
   geometry.setAttribute('emphasis', new THREE.BufferAttribute(emphasis, 1, true));
   return geometry;
 }
@@ -101,7 +109,24 @@ export function SkyObjects({ frame, magnitude, culture, items, lines, daylight, 
     brightness, colorStrength, glow, highlighted, diagramVisibility, lineOpacityScale, lineColor, invalidate]);
   const featured = useMemo(() => lines && highlighted ? items.filter(item => highlighted.has(item.id)) : undefined,
     [items, lines, highlighted]);
-  const stars = useMemo(() => createStarGeometry(frame, featured), [frame, featured]);
+  // One set of GPU buffers per mounted sky. Epoch changes must not upload
+  // magnitudes, tints or highlights. Rebind only after React commits the frame,
+  // before the next draw, so an abandoned render cannot change the visible sky.
+  const stars = useMemo(() => createStarGeometry(frame), []);
+  useLayoutEffect(() => {
+    const position = stars.getAttribute('position') as THREE.BufferAttribute;
+    if (position.array === frame.positions) return;
+    if (position.array.length !== frame.positions.length) throw new Error('Sky frame and star attributes must use the same catalog');
+    position.array = frame.positions;
+    position.needsUpdate = true;
+  }, [stars, frame.positions]);
+  useLayoutEffect(() => {
+    const emphasis = stars.getAttribute('emphasis') as THREE.BufferAttribute;
+    const values = starEmphasis(frame.hipIndex, featured);
+    if (emphasis.array === values) return;
+    emphasis.array = values;
+    emphasis.needsUpdate = true;
+  }, [stars, frame.hipIndex, featured]);
   const baseGeometries = useMemo(() => lines ? [
     lineGeometry(items.filter(item => !highlighted?.has(item.id) && isMajorCulture(item)), frame),
     lineGeometry(items.filter(item => !highlighted?.has(item.id) && !isMajorCulture(item)), frame),
