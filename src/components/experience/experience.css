@@ -560,3 +560,39 @@
 @media(prefers-reduced-motion:no-preference) {
   .birth-sky-reading,.star-thread { animation:moment-reveal .55s ease-out; }
 }
+
+/* Keep the personal observation distinct from the historical reading. */
+.star-passage .passage-echo {
+  margin-top:14px; padding-left:12px; border-left:1px solid #e6c48380;
+  color:#efdbb6; font-size:.82em; letter-spacing:.045em; line-height:1.7; text-wrap:pretty;
+}
+.passage-save button { margin-left:14px; white-space:nowrap; }
+.passage-save button[aria-pressed=true] { color:#ffe2ab; }
+.passage-save button span { color:#ecd198; font-size:1.15em; }
+.passage-sources .passage-calc { margin:6px 0; }
+.star-homecoming small { display:block; color:#dcc398; font-size:.74em; margin-bottom:12px; }
+.star-homecoming .home-line { font-size:.83em; color:#dce3ef; margin-top:8px; }
+.star-homecoming .star-hours { flex-wrap:wrap; }
+@media(max-width:359px),(max-height:690px) {
+  .star-passage .passage-echo { margin-top:7px; font-size:13px; line-height:1.45; padding-left:8px; }
+  .star-passage button { font-size:12px; }
+  .passage-save button { margin-left:8px; }
+}
+@media(max-height:510px) {
+  .star-passage:not([data-expanded]) .passage-echo { display:none; }
+  .star-passage:not([data-expanded]) { line-height:1.4; font-size:14px; }
+  .star-passage:not([data-expanded]) button { font-size:12px; }
+  .star-homecoming small { margin-bottom:4px; }
+  .star-homecoming .home-line { margin-top:3px; }
+}
+
+.star-homecoming .home-angles { margin-top:18px; font:13px/1.5 var(--song); color:#cad6e4; }
+.star-homecoming .star-hours { margin-top:4px; color:#f5e2be; }
+@media(max-height:690px) {
+  .star-homecoming .home-angles { margin-top:10px; }
+  .star-homecoming small { margin-bottom:6px; }
+}
+@media(max-height:510px) {
+  .star-homecoming .home-angles { display:none; }
+  .star-homecoming br { display:none; }
+}

@@ -3,6 +3,7 @@ import { birthStories, storyMoments } from './birthStories';
 import { nightStars, sharedGuide } from './skyConnections';
 import { atRecordSite } from './historyModel';
 import { stitchNights } from './nightThreads';
+import { birthHorizon, type BirthHorizon } from './birthHorizon';
 import { starEcho, type StarEcho } from './starEcho';
 import type { Observation } from './observation';
 
@@ -10,7 +11,7 @@ export type Night = typeof storyMoments[number];
 type Guide = ReturnType<typeof nightStars>[number];
 export type StarTrail = {
   star: Guide; nights: Night[]; bridges: string[];
-  echo: (night: Night) => StarEcho;
+  echo: (night: Night) => StarEcho & { home: BirthHorizon };
 };
 
 // Index only the fixed historical skies, once, when the reader first
@@ -58,13 +59,13 @@ export function starTrail(birth: Observation, start: Observation, hip?: number):
   const order = later.length >= earlier.length ? [...later, ...earlier] : [...earlier, ...later];
   // Resolve only a visited night's personal comparison. It remains valid
   // across rereading, and is collected with this visit to the sky.
-  const echoes = new Map<Night, StarEcho>();
+  const echoes = new Map<Night, ReturnType<StarTrail['echo']>>();
   function echo(night: Night) {
     let value = echoes.get(night);
     if (!value) {
       const target = nightStars(night.observation).find(s => s.hip === chosen.hip)!;
       const place = atRecordSite(night.record, night.observation.observer) ? night.scene.place : '自选地点的';
-      value = starEcho(birth, chosen, target, place);
+      value = { ...starEcho(birth, chosen, target, place), home: birthHorizon(birth, chosen, night) };
       echoes.set(night, value);
     }
     return value;

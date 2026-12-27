@@ -19,9 +19,10 @@ import { formatCivilDate } from '../../utils/formatCivilDate';
 
 export type SkyTrace = 'modern' | 'mansions' | 'clear';
 
-export default function SkyAlmanac({ targetId, origin, birth, anchor, current, observer, trace, onTrace, onYear, onLocate, onTravel, onNoteTarget, onReadingReady }: {
+export default function SkyAlmanac({ targetId, origin, birth, anchor, current, observer, trace, onTrace, onYear, onLocate, onTravel, onHome, onNoteTarget, onReadingReady }: {
   onReadingReady: () => void;
   onNoteTarget: (node: HTMLDivElement | null) => void;
+  onHome: (hip: number) => void;
   onTravel: (moment: Observation, hip: number) => void;
   targetId?: string; origin: Observation; birth: Observation | null; anchor?: ObserverState; current: Observation; observer: ObserverState;
   trace: SkyTrace; onTrace: (mode: SkyTrace) => void;
@@ -39,6 +40,9 @@ export default function SkyAlmanac({ targetId, origin, birth, anchor, current, o
   // within the route must never silently choose another guide.
   const [entry] = useState(() => ({ origin, hip: targetId?.startsWith('hip:') ? Number(targetId.slice(4)) : undefined }));
   const [route, setTrail] = useState<StarTrail>();
+  // One detail may accompany the reader back. It lasts for this reading only.
+  const [saved, setSaved] = useState<Night>();
+  const [returned, setReturned] = useState(false);
   useEffect(() => {
     if (!birth || !nightStars(birth).length || entry.origin.source.kind === 'forecast') return;
     let live = true;
@@ -50,6 +54,8 @@ export default function SkyAlmanac({ targetId, origin, birth, anchor, current, o
   const trail = historical || current.source.kind === 'birth' ? route : undefined;
   const index = trail && historical ? trail.nights.findIndex(n => n.record.id === origin.source.recordId) : -1;
   const night = trail?.nights[index];
+  const home = returned && !historical && current.source.kind === 'birth';
+  const carried = saved ?? trail?.nights[0];
   const hip = trail?.star.hip ?? (current.source.kind === 'birth' ? entry.hip : undefined);
   const pinned = hip === undefined ? undefined : nightStars(current).find(s => s.hip === hip);
   const star = pinned ?? (historicalView ? guide?.other : guide?.birth);
@@ -80,7 +86,16 @@ export default function SkyAlmanac({ targetId, origin, birth, anchor, current, o
     transition(() => onYear(moment, momentMoon(moment).horizon.visibility !== 'below', tracking ? star.hip : undefined));
   };
   const visit = (next: Night) => {
-    if (trail) transition(() => onTravel(next.observation, trail.star.hip));
+    if (trail) transition(() => {
+      setReturned(false);
+      onTravel(next.observation, trail.star.hip);
+    });
+  };
+  const returnHome = () => {
+    if (trail) transition(() => {
+      setReturned(true);
+      onHome(trail.star.hip);
+    });
   };
   const otherStar = historical && trail && nightStars(origin).find(s => s.hip === trail.star.hip);
   const difference = otherStar && trail ? Math.abs(trail.star.altitudeDeg - otherStar.altitudeDeg)
@@ -102,8 +117,9 @@ export default function SkyAlmanac({ targetId, origin, birth, anchor, current, o
         <button key={value} onClick={() => onTrace(value)} aria-pressed={trace === value}>{name}</button>)}
     </div>
     {trail && birth && !historicalView && tracking && <BirthSkyReading
-      trail={trail} birth={birth} night={night ?? trail.nights[0]} />}
-    {night && historicalView && <StarPassage onNoteTarget={onNoteTarget} key={night.record.id} night={night} moment={origin} />}
+      trail={trail} birth={birth} returned={home} night={(home ? carried : night) ?? trail.nights[0]} />}
+    {night && echo && historicalView && <StarPassage echo={echo} saved={saved === night}
+      onSave={() => setSaved(saved === night ? undefined : night)} onNoteTarget={onNoteTarget} key={night.record.id} night={night} moment={origin} />}
     <section className="sky-almanac" data-trail={!!trail || undefined} data-pair={comparison ? true : undefined} data-sky-obstruction aria-label="此地观天">
       <div className="sky-epoch" data-tracking={tracking || undefined} aria-live="polite">
         <p>{lunar ? lunarDateLabel(lunar) : historicalView
@@ -131,8 +147,9 @@ export default function SkyAlmanac({ targetId, origin, birth, anchor, current, o
           ? historicalView && echo ? echo.line : star.name + '在两地的仰角相差 ' + difference.toFixed(1) + '°'
           : moonInterval(comparison, origin)}</p>
       </div>}
-      {trail && <StarSteps inStory={historicalView} trail={trail} index={index} visit={visit} />}
-      {!historical && years.length > 1 && <div className="sky-years" role="group" aria-label="同地月位对照">
+      {trail && birth && carried && <StarSteps inStory={historicalView} trail={trail} index={index} visit={visit}
+        home={home} carried={carried} birth={birth} onHome={returnHome} />}
+      {!historical && !home && years.length > 1 && <div className="sky-years" role="group" aria-label="同地月位对照">
         {years.map(moment => {
           const year = Number(moment.civilDate.slice(0, 4));
           const role = moment.source.kind === 'birth' ? '出生' : moment.source.kind === 'forecast' ? '相近月相' : moment.source.label;

@@ -9,7 +9,7 @@ import { observerPlaceLabel } from './history/historyModel';
 import type { Observation } from './history/observation';
 import type { SkyViewState } from './spikes/sky/main';
 import { personalObservationInitial } from './history/observationDraft';
-import { createCelestialState, createObserverState } from './astro/celestialState';
+import { observationSky } from './astro/observationSky';
 import type { SkyTrace } from './components/experience/SkyAlmanac';
 import { apparentHorizonDisk } from './astro/apparentHorizon';
 import { moonBearingText, observationStory } from './astro/observationStory';
@@ -111,13 +111,9 @@ export default function App() {
     if (!almanac) { setComparison(undefined); setTrace('clear'); }
   }, [almanac]);
   const observation = almanac && comparison ? comparison : state.current;
-  const celestial = React.useMemo(() => createCelestialState(observation.utc), [observation.utc]);
-  const observer = React.useMemo(() => createObserverState(celestial, observation.observer),
-    [celestial, observation.observer.latitude, observation.observer.longitude]);
-  const birthSky = React.useMemo(() => {
-    if (!almanac || !state.birth || state.current.source.kind === 'history') return undefined;
-    return createObserverState(createCelestialState(state.birth.utc), state.birth.observer);
-  }, [almanac, state.birth, state.current.source.kind]);
+  const { celestial, observer } = observationSky(observation);
+  const birthSky = almanac && state.birth && state.current.source.kind !== 'history'
+    ? observationSky(state.birth).observer : undefined;
   const daylight = skyLight(observer.sun.altitudeDeg).daylight;
   const moonlight = React.useMemo(() => moonlitHaze(observer.moon.altitudeDeg, observer.phaseFraction, lunarShadow(celestial)),
     [observer, celestial]);
@@ -375,6 +371,13 @@ export default function App() {
       </React.Suspense>}
       {almanac && <React.Suspense fallback={null}>
         <SkyAlmanac onReadingReady={onIntroReady} onNoteTarget={setPassageNotes} targetId={transfer?.targetId} origin={state.current} birth={state.birth} anchor={birthSky} current={observation} observer={observer}
+          onHome={hip => {
+            if (!state.birth) return;
+            setComparison(undefined);
+            setSkyMoon('physical');
+            setTransfer(createViewTransfer(state.birth, 'locate-target', 'hip:' + hip));
+            journeyStore.returnToPersonal();
+          }}
           onTravel={(moment, hip) => {
             setComparison(undefined);
             setLastComparison(moment);

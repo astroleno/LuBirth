@@ -4,8 +4,16 @@ import { historyReadings } from '../../history/historyReadings';
 import type { Observation } from '../../history/observation';
 import { atRecordSite, observerPlaceLabel } from '../../history/historyModel';
 
-export function StarPassage({ night, moment, onNoteTarget }: {
+type Echo = ReturnType<StarTrail['echo']>;
+const year = (night: Night) => Number(night.observation.civilDate.slice(0, 4));
+function height(altitude: number) {
+  if (Math.abs(altitude) < .5) return '近地平线';
+  return (altitude < 0 ? '地平线下 ' : '') + Math.round(Math.abs(altitude)) + '°';
+}
+
+export function StarPassage({ night, moment, onNoteTarget, echo, saved, onSave }: {
   night: Night; moment: Observation; onNoteTarget: (node: HTMLDivElement | null) => void;
+  echo: Echo; saved: boolean; onSave: () => void;
 }) {
   const { record, scene } = night;
   const [expanded, setExpanded] = useState(false);
@@ -19,10 +27,15 @@ export function StarPassage({ night, moment, onNoteTarget }: {
     <div className="passage-lines" aria-live="polite">
       <p>{line}</p>
       {continuation && <p className="passage-tail">{continuation}</p>}
+      <p className="passage-echo" aria-label="与你的联系">{echo.home.line}</p>
     </div>
     <button type="button" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
       {quote ? quote.author + '《' + quote.work + '》' : '据史料转述'}　{expanded ? '收起 －' : <>{continuation && <span className="passage-more">续读与</span>}出处<span className="with-moon">与月位</span> ＋</>}
     </button>
+    <span className="passage-save"><button type="button" aria-pressed={saved} onClick={onSave}
+      aria-label={saved ? '取消留住这一夜' : '留住这一夜，陪我回到出生时'}>
+      <span aria-hidden="true">{saved ? '✦' : '✧'}</span> {saved ? '已留此夜' : '留住此夜'}
+    </button></span>
     <div ref={onNoteTarget} className="passage-moon" hidden={!expanded} />
     {expanded && <div className="passage-sources">
       <p>{record.name}</p>
@@ -32,16 +45,33 @@ export function StarPassage({ night, moment, onNoteTarget }: {
       <a href={scene.retellingUrl ?? source.url} target="_blank" rel="noreferrer">阅读出处 ↗</a>
       {scene.retellingUrl && scene.retellingUrl !== source.url &&
         <a href={source.url} target="_blank" rel="noreferrer">日期依据 ↗</a>}
+      <p className="passage-calc">换到你出生的同一刻，{echo.home.place} · {echo.home.light}，太阳仰角 {Math.round(echo.home.sun)}°，引路星{echo.home.altitude < -.5 ? '在' : echo.home.altitude >= .5 ? '仰角 ' : ''}{height(echo.home.altitude)}。星位是推算值，白昼也会标出。</p>
+      <p>本次观天可以带回一夜，另选一夜会替换它。</p>
     </div>}
   </aside>;
 }
 
 // The observer stays at the exact birth instant. The second clock is
 // only a local, derived reading and never changes the rendered scene.
-export function BirthSkyReading({ trail, birth, night }: {
-  trail: StarTrail; birth: Observation; night: Night;
+export function BirthSkyReading({ trail, birth, night, returned }: {
+  trail: StarTrail; birth: Observation; night: Night; returned: boolean;
 }) {
-  const { memory, meeting } = trail.echo(night);
+  const { memory, meeting, home } = trail.echo(night);
+  const location = birth.observer.name.length <= 7 ? birth.observer.name : '出生地';
+  if (returned) return <aside className="birth-sky-reading star-homecoming" data-sky-obstruction aria-label="回到出生时">
+    <div aria-live="polite">
+      <small>{year(night)} · {home.place}　{home.image}</small>
+      <p>回到{location}，{birth.clock.slice(0, 5)}。<br />这一刻，你来到人间。</p>
+      <p className="home-line">{home.line.replace(/^你出生(?:的那一刻|时)，/, '')}</p>
+    </div>
+    {!home.sameSite && <div className="home-angles">
+      <div>{trail.star.name} · 此刻两地的仰角</div>
+      <div className="star-hours">
+        <span>{home.place}　{height(home.altitude)}</span><i aria-hidden="true" />
+        <span>出生地　{height(trail.star.altitudeDeg)}</span>
+      </div>
+    </div>}
+  </aside>;
   return <aside className="birth-sky-reading" aria-label="出生时的星光" data-sky-obstruction>
     <p aria-live="polite">{memory}</p>
     {meeting && <div className="star-hours" aria-label="出生地的星高推算">
@@ -52,23 +82,28 @@ export function BirthSkyReading({ trail, birth, night }: {
   </aside>;
 }
 
-export function StarSteps({ trail, index, visit, inStory }: {
-  inStory: boolean;
+export function StarSteps({ trail, index, visit, inStory, birth, carried, home, onHome }: {
+  inStory: boolean; home: boolean; birth: Observation; carried: Night; onHome: () => void;
   trail: StarTrail; index: number; visit: (night: Night) => void;
 }) {
   const previous = trail.nights[index - 1], next = trail.nights[index + 1];
-  const year = (night: Night) => Number(night.observation.civilDate.slice(0, 4));
+  const last = !next && !home;
   const destination = next ?? trail.nights[0];
-  const thread = inStory && next ? trail.bridges[index] : undefined;
   const place = atRecordSite(destination.record, destination.observation.observer) ? destination.scene.place : '自选地点';
-  const preview = thread ?? destination.scene.title;
+  const clock = birth.clock.slice(0, 5);
+  const preview = last ? '带着' + trail.echo(carried).home.image + '回去'
+    : inStory ? trail.bridges[index] : destination.scene.title;
   return <nav className="star-steps" aria-label={'沿' + trail.star.name + '读往事'}>
-    {previous && <button type="button" className="step-back" onClick={() => visit(previous)}
-      aria-label={'上一夜，' + previous.scene.title}>‹ 上一夜</button>}
-    <button type="button" className="step-on" onClick={() => visit(destination)}
-      aria-label={(next ? '沿' + trail.star.name + '去' : '回到首夜，') + destination.scene.title + (thread ? '，' + thread : '')}>
-      <span>{next ? '循' + trail.star.name : '回到首夜'}</span>
-      <span className="star-destination">{year(destination)} · {place} {next ? '→' : '↶'}</span>
+    {home && carried !== destination
+      ? <button type="button" className="step-back" onClick={() => visit(carried)}>‹ 重读所留</button>
+      : previous && <button type="button" className="step-back" onClick={() => visit(previous)}
+        aria-label={'上一夜，' + previous.scene.title}>‹ 上一夜</button>}
+    <button type="button" className="step-on" data-return={last || undefined}
+      onClick={last ? onHome : () => visit(destination)}
+      aria-label={last ? '沿' + trail.star.name + '回到我出生时，' + clock
+        : (home ? '再读首夜，' : '沿' + trail.star.name + '去') + destination.scene.title + (inStory ? '，' + preview : '')}>
+      <span>{last ? '回到我出生时' : home ? '再读首夜' : '循' + trail.star.name}</span>
+      <span className="star-destination">{last ? clock : year(destination) + ' · ' + place} {home ? '↶' : '→'}</span>
       <small className="star-thread">{preview}</small>
     </button>
   </nav>;

@@ -55,7 +55,7 @@ try {
   const rigel = birth('1998-01-01', '19:30');
   const route = starTrail(rigel, rigel);
   assert.equal(route.star.hip, 24436);
-  assert.deepEqual(route.nights.map(n => n.record.originalId), ['H033','H054','dorothy-lake','luxun-roof','H024','H001','H023']);
+  assert.deepEqual(route.nights.map(n => n.record.originalId), ['H033','H054','dorothy-lake','luxun-roof','brassey-hilo','H023','H024','H001']);
   assert.equal(starTrail(rigel, rigel, 0), undefined);
   const edited = { ...route.nights[0].observation, clock: '21:01', utc: new Date(Date.parse(route.nights[0].observation.utc) + 60000).toISOString() };
   assert.equal(starTrail(rigel, edited, 24436).nights[0].observation, edited);
@@ -70,7 +70,7 @@ try {
   assert.equal(swan.nights[0].record.id, invitation.record.id);
   const recent = swan.nights.filter(n => n.record.id.startsWith('curated:')).map(n => n.record.originalId);
   assert.deepEqual(recent, ['shizhong-boat','mitchell-comet','caroline-comet','mizhou-moon',
-    'luxun-moon','walden','tycho-star','hubble-plate']);
+    'shen-qixi','zhang-feast','luxun-moon','walden','brassey-hilo','hubble-plate','tycho-star']);
   const dawn = dated.find(n => n.record.originalId === 'matariki-dawn').observation;
   const kiwi = { ...dawn, source: { kind: 'birth', label: '模拟' } };
   const canopus = nightStars(kiwi).find(s => s.name === '老人星');
@@ -83,7 +83,45 @@ try {
       assert.equal(trail.bridges[i - 1], sharedReading(trail.nights[i], trail.nights[i - 1]));
     }
   }
-  assert.equal(swan.nights.length, 14);
+  // Check the second horizon against direct catalogue positions at the
+  // original UTC, even where daylight hides the star or it lies below ground.
+  const { createCelestialState, createObserverState } = await server.ssrLoadModule('/src/astro/celestialState.ts');
+  const { applyFrame, horizonCoordinates } = await server.ssrLoadModule('/src/astro/referenceFrames.ts');
+  const { starDirection } = await server.ssrLoadModule('/src/spikes/sky/skyModel.ts');
+  const guides = (await server.ssrLoadModule('/src/history/guideStars.json')).default;
+  const { observationSky, shareObservationSky } = await server.ssrLoadModule('/src/astro/observationSky.ts');
+  for (const [trail, start] of [[swan, summer], [route, rigel], [south, kiwi], [custom, rigel]]) {
+    const state = createCelestialState(start.utc);
+    const [, row] = guides.find(([, item]) => item[1] === trail.star.hip);
+    const direction = starDirection(row, state.years, true);
+    for (const n of trail.nights) {
+      const observer = createObserverState(state, n.observation.observer);
+      const expected = horizonCoordinates(applyFrame(observer.eqjToSky, direction));
+      const { home } = trail.echo(n);
+      assert.ok(Math.abs(expected.altitudeDeg - home.altitude) < 1e-8, n.record.id);
+      assert.equal(home.sun, observer.sun.altitudeDeg);
+      assert.ok(home.image && home.line);
+    }
+  }
+  const noon = route.echo(route.nights[1]).home;
+  assert.ok(noon.altitude < 0 && noon.sun > 1);
+  assert.match(noon.line, /白昼.*地平线下/);
+  assert.equal(custom.echo(custom.nights[0]).home.place, '所选地点');
+  assert.equal(Math.round(swan.echo(swan.nights[4]).home.altitude), 42);
+  assert.equal(Math.round(swan.star.altitudeDeg), 42);
+  const same = south.echo(south.nights[0]).home;
+  assert.ok(same.sameSite);
+  assert.match(same.line, /还是这片天空/);
+  const fixed = swan.nights[0].observation;
+  const sky = observationSky(fixed);
+  for (const change of ['none', 'utc', 'latitude', 'longitude']) {
+    const copy = structuredClone(fixed);
+    if (change === 'utc') copy.utc = summer.utc;
+    else if (change !== 'none') copy.observer[change] += 0.01;
+    shareObservationSky(fixed, copy);
+    assert.equal(observationSky(copy) === sky, change === 'none', change);
+  }
+  assert.equal(swan.nights.length, 17);
   const boat = swan.nights[0], first = swan.echo(boat);
   assert.equal(first, swan.echo(boat));
   assert.equal(first.meeting.minutes, 37);

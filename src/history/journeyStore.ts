@@ -1,4 +1,5 @@
 import { exampleObservation, readObservation, type Observation } from './observation';
+import { shareObservationSky } from '../astro/observationSky';
 import { isHistoryRecordId } from './historyModel';
 
 export type CultureVersion = 'chenzhuo' | 'song' | 'yuan' | 'modern';
@@ -76,6 +77,7 @@ export function createJourneyStore(ports: { session?: StoragePort; preferences?:
     enterHistory(observation: Observation) {
       const parsed = readObservation(observation);
       if (!parsed || parsed.source.kind !== 'history' || !parsed.source.recordId) throw new Error('Expected a resolved historical demonstration');
+      shareObservationSky(observation, parsed);
       publish({ ...state, current: parsed, moonPlacement: 'portrait', beforeHistory: state.current.source.kind === 'history' ? state.beforeHistory : state.current });
     },
     returnToPersonal() {

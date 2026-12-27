@@ -1,11 +1,10 @@
-import { createCelestialState, createObserverState } from '../astro/celestialState';
+import { observationSky } from '../astro/observationSky';
 import { moonAppearance, phasePercent } from '../astro/moonAppearance';
 import { moonCycleDistance, moonHorizon } from './historyMoonPhase';
 import type { Observation } from './observation';
 
 function computeMoment(moment: Observation) {
-  const sky = createCelestialState(moment.utc);
-  const observer = createObserverState(sky, moment.observer);
+  const { celestial: sky, observer } = observationSky(moment);
   return {
     observer, years: sky.years, solarLongitude: sky.solarLongitude,
     moon: {
