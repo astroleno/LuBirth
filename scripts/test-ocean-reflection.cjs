@@ -1,5 +1,6 @@
 // Exercise the production ocean shader on either side of a shoreline.
-// WebGL 2 alpha counts executed relief-atlas calls, not GPU transactions.
+// WebGL 2 alpha and green count executed relief and coverage lookups,
+// respectively (green only for clouds). These are not GPU transactions.
 const { readFileSync } = require('node:fs');
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright-core');
@@ -34,10 +35,12 @@ const cloud = shell.split('export const cloudShellFragment')[1].split('`')[1];
         // reverting to an unconditional relief lookup fails this test.
         const cloudShader = cloud.replace('varying vec3 vEast;', 'const vec3 vEast = vec3(1., 0., 0.);')
           .replace('varying vec2 vWeather;', 'const vec2 vWeather = vec2(.5);')
+          .replaceAll('texture2D(cloudShadowMap,', 'countCover(cloudShadowMap,')
+          .replaceAll('textureGrad(cloudShadowMap,', 'countCoverGrad(cloudShadowMap,')
           .replaceAll('texture2D(cloudRelief,', 'countImplicit(cloudRelief,');
         compile(gl.FRAGMENT_SHADER, `
           #define CLOUD_SAMPLES ${tier}
-          float reads = 0.;
+          float reads = 0., coverageReads = 0.;
           vec2 vUv;
           uniform sampler2D cloudShadowMap;
           uniform vec3 source;
@@ -56,10 +59,19 @@ const cloud = shell.split('export const cloudShellFragment')[1].split('`')[1];
               reads += .25;
               return texture(map, uv);
             }
+            vec4 countCover(sampler2D map, vec2 uv, float bias) {
+              coverageReads += .0625;
+              return texture(map, uv, bias);
+            }
+            vec4 countCoverGrad(sampler2D map, vec2 uv, vec2 dx, vec2 dy) {
+              coverageReads += .0625;
+              return textureGrad(map, uv, dx, dy);
+            }
             #define textureGrad countRead
             #define texture2D texture
           #else
             #define outPixel gl_FragColor
+            #define countCover texture2D
             #define countImplicit texture2D
           #endif
           ${cloudShader}
@@ -69,7 +81,7 @@ const cloud = shell.split('export const cloudShellFragment')[1].split('`')[1];
             if (measureCloud) {
               float shadow, viewPath, moonPath;
               vec4 column = cloudColumn(vec3(0.,0.,1.), vec3(-.8,0.,.6), source, shadow, viewPath, moonPath);
-              outPixel = vec4(column.rgb, reads);
+              outPixel = vec4(column.r, coverageReads, column.b, reads);
               return;
             }
             float water = step(1., gl_FragCoord.x);
@@ -103,20 +115,31 @@ const cloud = shell.split('export const cloudShellFragment')[1].split('`')[1];
           calmSide: draw(48, shoulder), roughSide: draw(208, shoulder),
           dark: draw(128,below), sun: draw(128,below,mirror),
           offPath: draw(128,[-.8,0,.6]),
+          duskBank: draw(255,below,[.9982,0,-.06],true),
+          darkBank: draw(255,below,below,true), dayBank: draw(255,below,mirror,true),
           clearAir: draw(0,mirror,below,true), cloudBank: draw(255,mirror,below,true) };
       }
       return [sample(1,2), sample(1,4), ...[2,3,4,5].map(tier => sample(2, tier))];
     }, { ocean, cloud });
     console.log(checks);
-    for (const { version, tier, calm, rough, calmSide, roughSide, dark, sun, offPath, clearAir, cloudBank } of checks) {
+    for (const { version, tier, calm, rough, calmSide, roughSide, dark, sun, offPath,
+      darkBank, duskBank, dayBank, clearAir, cloudBank } of checks) {
       assert.deepEqual(dark, [0,0,0,0]);
       assert.deepEqual(offPath, [0,0,0,0], 'Moon above the horizon but outside the glint envelope');
-      assert.deepEqual(clearAir, [0,0,0,0], 'no cloud relief read in clear air');
+      assert.deepEqual([clearAir[0], clearAir[2], clearAir[3]], [0,0,0], 'no scattering or relief read in clear air');
+      assert.ok(duskBank[2] > darkBank[2] && darkBank[2] > 0, 'cloud crowns still catch the setting Sun');
       assert.ok(cloudBank[2] > 0);
-      if (version === 2) assert.equal(Math.round(cloudBank[3] / 64), 1);
       assert.ok(calm[2] > rough[2] && roughSide[2] > calmSide[2], 'calmer sea concentrates the glint');
       assert.ok(calm[0] / calm[2] > calmSide[0] / calmSide[2], 'silver core and blue shoulder');
       if (version === 2) {
+        // The view path always reads the centre and each layer. The phone
+        // tier shares the ground sample for lighting the sunward face.
+        const coverage = pixel => Math.round(pixel[1] / 16);
+        assert.equal(coverage(darkBank), tier + 1);
+        assert.equal(coverage(cloudBank), tier + 2);
+        assert.equal(coverage(dayBank), tier + (tier === 2 ? 2 : 3));
+        assert.equal(coverage(duskBank), coverage(dayBank));
+        assert.equal(Math.round(cloudBank[3] / 64), 1);
         for (const pixel of [calm, rough, calmSide, roughSide, sun]) {
           assert.equal(Math.round(pixel[3] / 64), tier === 2 ? 1 : 2);
         }

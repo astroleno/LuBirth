@@ -90,6 +90,19 @@ export const cloudShellFragment = /* glsl */ `
     return sqrt(texture2D(cloudShadowMap, uv, lodBias).r);
   }
 
+  // On the dark side, skip shadow paths without touching the density
+  // samples along the view. Derivatives must precede the terminator branch.
+  float shadowCoverage(vec2 uv, float lodBias, bool needed) {
+    #if __VERSION__ >= 300
+      vec2 dx = dFdx(uv), dy = dFdy(uv);
+      if (!needed) return 0.;
+      float footprint = exp2(lodBias);
+      return sqrt(textureGrad(cloudShadowMap, uv, dx * footprint, dy * footprint).r);
+    #else
+      return coverage(uv, lodBias);
+    #endif
+  }
+
   vec4 cloudColumn(vec3 n, vec3 view, vec3 sun, out float shadow, out float viewTransmission, out float moonTransmission) {
     shadow = 1.0;
     viewTransmission = 1.0;
@@ -121,7 +134,11 @@ export const cloudShellFragment = /* glsl */ `
       vec2 moonOffset = tangentMoon * scale * shellDistance(moonCosine, top * .60);
       lightOffset = mix(lightOffset, moonOffset, lunarWeight);
     }
-    float groundCover = coverage(base + lightOffset, .12);
+    // A high crown can still see the setting Sun. The two-sample tier
+    // shares the ground lookup with that crown, even after surface sunset.
+    float dip = max(0., -.032 - nl);
+    bool solarPath = dip * dip < top * (2. + top);
+    float groundCover = shadowCoverage(base + lightOffset, .12, solarPath || lunarWeight > 0.);
     if (enableCloudShadow == 1) {
       float shadowMass = smoothstep(.14, .81, groundCover);
       float opticalDepth = min(cloudField.y, 1.75) * shadowMass * (0.79 + .45 * (1.0 - sunCosine));
@@ -141,7 +158,7 @@ export const cloudShellFragment = /* glsl */ `
     #if CLOUD_SAMPLES <= 2 && !defined(DAY_DETAIL)
       float sunwardCover = groundCover;
     #else
-      float sunwardCover = coverage(center + toSun * reach, lodBias);
+      float sunwardCover = shadowCoverage(center + toSun * reach, lodBias, solarPath);
     #endif
     float bank = centerCover;
     #ifdef DAY_DETAIL
@@ -206,10 +223,6 @@ export const cloudShellFragment = /* glsl */ `
     vec3 day = lightColor * (0.52 + 0.48 * sqrt(max(nl, 0.0)));
     day *= .76 + .24 * smoothstep(0., .23, nl);
     vec3 fill = mix(vec3(.25, .34, .47) * tint, vec3(.16, .24, .39), lowSun);
-    // Bound the horizon lift of every layer by the top of the shell.
-    // On the night side daylight is exactly zero, even at the crown.
-    float dip = max(0., -.032 - nl);
-    bool solarPath = dip * dip < top * (2. + top);
     float opacity = 0.0;
     vec3 radiance = vec3(0.0);
     float deck = mix(.40, .97, smoothstep(.13, .83, bank + .23 * detail)) + .19 * cell.x;

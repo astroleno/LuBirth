@@ -229,6 +229,13 @@ export function AtmosphereEffects({
           vec3 duskBlue = mix(color * vec3(.26, .58, 1.0), vec3(.68, .93, 1.18), blueLayer);
           vec3 limbColor = mix(limbTint(color, paleBlue), duskBlue, dusk);
           limbColor *= 1.0 - .72 * dusk * exp(-height / .046);
+          // Oxygen airglow peaks near 97 km (NASA, Airglow Over the Indian
+          // Ocean). Rays below the tangent still cross the emitting layer,
+          // so let the inner shoulder taper more slowly towards the sea.
+          float night = 1.0 - smoothstep(-.32, -.19, ndl);
+          float aboveBand = altitude - .0152;
+          float airglow = 1.0 - smoothstep(0., .0031, max(aboveBand, -.33 * aboveBand));
+          limbColor += vec3(.62, 1.73, .94) * (night * airglow);
           vec3 finalColor = limbColor * finalIntensity * (1.0 + 1.70 * duskGain * blueLayer);
 
           // 极小屏幕噪声抖动，减少条带（在暗弱渐变区尤为明显）

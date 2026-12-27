@@ -106,7 +106,10 @@ export const oceanReflectionGLSL = /* glsl */ `
         float lunar = seaGlitter(seaMismatch(n, view, lunarHalf, facet), sharpness);
         // Calm facets near the mirror point hold narrow pearls of neutral
         // light. Let the rough, dim shoulders keep the blue of the night.
-        lunar *= textureGain * (1.19 + fresnel) * (.82 + .24 * sharpness);
+        // Resolve narrow breaks between crests using the existing filtered
+        // slope sample. Subpixel ripples average back to unit gain.
+        float crest = max(.18, 1.65 * textureGain - .65);
+        lunar *= crest * (1.19 + fresnel) * (.82 + .24 * sharpness);
         float light = lunar / (1. + 1.02 * lunar);
         vec3 silver = mix(vec3(.56, .73, .96), vec3(1., .99, .97), smoothstep(.05, .65, light));
         color += silver * moon * light;
