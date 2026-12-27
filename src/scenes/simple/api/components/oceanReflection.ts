@@ -43,7 +43,10 @@ export const oceanReflectionGLSL = /* glsl */ `
       bool unlit = water < .001 || (nl <= -.09 && moon <= .0001);
       // Capture the footprint before diverging at the shore. On WebGL 2
       // neither land nor unlit water needs the wave atlas at all.
-      const mat2 ripples = mat2(26., -5., 14., 72.);
+      // Short, slightly oblique crests break up the glint across its
+      // width. Keep the longer pitch along the line of sight and let
+      // the texture footprint merge ripples at the horizon.
+      const mat2 ripples = mat2(64., -13., 14., 72.);
       const vec2 longWave = vec2(8., 4.);
       #if __VERSION__ >= 300
         vec2 dx = dFdx(vUv);

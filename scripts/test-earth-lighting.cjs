@@ -5,6 +5,7 @@ const { chromium } = require('playwright-core');
 const component = name => readFileSync('src/scenes/simple/api/components/' + name + '.tsx', 'utf8');
 const earth = component('Earth');
 const helpers = earth.slice(earth.indexOf('mat3 terrainFrame'), earth.indexOf('uniform sampler2D dayMap;', earth.indexOf('vec3 calculateDEMNormal')));
+const cities = earth.slice(earth.indexOf('vec3 nightCol ='), earth.indexOf('#undef CITY_SAMPLE'));
 const edges = [...component('AtmosphereEffects').matchAll(/vFresnel = (.*?);/g)].map(m => m[1]);
 assert.equal(edges.length, 2);
 const shell = readFileSync('src/scenes/simple/api/components/cloudShell.ts', 'utf8');
@@ -21,7 +22,7 @@ const night = kernels.split('export const nightRadianceGLSL')[1].split('`')[1];
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH, args: process.env.LUBIRTH_METAL ? ['--use-angle=metal', '--enable-gpu'] : ['--enable-unsafe-swiftshader'] });
   try {
     const page = await browser.newPage();
-    const result = await page.evaluate(({ helpers, edges, weather, moonlight, night, ocean, cloudColumn, terrainAO }) => {
+    const result = await page.evaluate(({ helpers, cities, edges, weather, moonlight, night, ocean, cloudColumn, terrainAO }) => {
       const canvas = document.createElement('canvas');
       canvas.width = 360; canvas.height = 180;
       const gl = canvas.getContext('webgl2');
@@ -40,17 +41,24 @@ const night = kernels.split('export const nightRadianceGLSL')[1].split('`')[1];
         const vec2 demTexel = 1.0 / vec2(2048.,1024.);
         uniform vec3 up, sun;
         out vec4 color;
-        ${helpers}
+        uniform float water;
+        float reads = 0.;
+        vec4 traceElevation(sampler2D field, vec2 uv, vec2 gx, vec2 gy) {
+          reads += .0625;
+          return textureGrad(field, uv, gx, gy);
+        }
+        ${helpers.replaceAll('textureGrad(heightMap,', 'traceElevation(heightMap,')}
         ${terrainAO}
         void main(){
           vec2 uv = vec2(1024.5/2048.,512.5/1024.);
-          vec3 z = calculateDEMNormal(uv,dem,3.);
+          vec3 z = calculateDEMNormal(uv,dem,3.,max(0.,water));
           vec3 blended = normalize(mix(vec3(0,0,1),z,0.05));
           vec3 viewNormal = up, vViewDirection = -sun;
           float shade = calculateDirectionalShadow(uv,sun,up,dem,16,0.0035,1.1,5.,1.5);
           float ao = calculateAO(uv, dem, demTexel * 2., .011, 5., .1, 1.);
           color = vec4(length(blended.xy)*10.,shade,${edges.join(',')});
           if (sun.z < 0.) color = vec4(ao);
+          if (water >= 0.) color = vec4(length(z.xy), reads, z.z, 1.);
         }`);
       gl.linkProgram(program);
       if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program));
@@ -59,7 +67,8 @@ const night = kernels.split('export const nightRadianceGLSL')[1].split('`')[1];
       gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
       gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);
       gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
-      function draw(dx, dy, up, sun) {
+      function draw(dx, dy, up, sun, water = -1) {
+        gl.uniform1f(gl.getUniformLocation(program,'water'), water);
         const heights = new Uint8Array(2048*1024);
         if (dx || dy) heights[(512+dy)*2048 + 1024+dx] = 255;
         gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,2048,1024,0,gl.RED,gl.UNSIGNED_BYTE,heights);
@@ -71,7 +80,8 @@ const night = kernels.split('export const nightRadianceGLSL')[1].split('`')[1];
         return [...out];
       }
       const front = [0,0,1], east = [1,0,0];
-      const terrain = {
+      const shore = [0, .5, 1].map(w => draw(1,0,front,east,w));
+      const terrain = { shore,
         flat:draw(0,0,front,[.8,0,.6]), grazing:draw(0,0,front,east),
         far:draw(205,0,front,east), near:draw(2,0,front,east),
         opposite:draw(-2,0,[0,0,-1],east), away:draw(2,0,[0,0,-1],east),
@@ -136,6 +146,44 @@ const night = kernels.split('export const nightRadianceGLSL')[1].split('`')[1];
       gl.viewport(0,0,1,1);
       const lighting = [1, 0].map(exposure => {
         gl.uniform4f(gl.getUniformLocation(program,'moonHaze'), 0, 0, 1, exposure);
+        gl.drawArrays(gl.TRIANGLES,0,3);
+        const pixel = new Uint8Array(4);
+        gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,pixel);
+        return [...pixel];
+      });
+      // Count both night atlas levels and the glow cache. Their common
+      // daylight mask reaches zero at solar cosine .025.
+      program = gl.createProgram();
+      compile(gl.VERTEX_SHADER, 'void main(){gl_Position=vec4(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.,0.,1.);}');
+      compile(gl.FRAGMENT_SHADER, `
+        #define NIGHT_LUMA 1
+        #define NIGHT_DETAIL 1
+        uniform sampler2D nightMap, surfaceCache;
+        uniform float sunHeight;
+        uniform int hasNight;
+        const bool surfaceCacheReady = true;
+        const float nightFalloff=1.6, nightGamma=1.1, nightGlowOpacity=.35, nightGlowBlur=.01;
+        const float viewTransmission=1., nightHemisphereBrightness=1., nightBoost=2., nightW=1.;
+        const float viewCosine=.6, water=0., f=0.;
+        float reads=0.;
+        vec4 traceCity(sampler2D atlas, vec2 uv, vec2 dx, vec2 dy) {
+          reads += .25;
+          return textureGrad(atlas, uv, dx, dy);
+        }
+        out vec4 color;
+        ${night}
+        void main() {
+          vec2 vUv = gl_FragCoord.xy / 16.;
+          ${cities.replaceAll('textureGrad(map,', 'traceCity(map,')}
+          color = vec4(nightCol + nightGlowCol, reads);
+        }`);
+      gl.linkProgram(program);
+      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program));
+      gl.useProgram(program);
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,1,1,0,gl.RED,gl.UNSIGNED_BYTE,new Uint8Array([128]));
+      const lights = [[-.13,1], [0,1], [.025,1], [.6,1], [-.13,0]].map(([height, available]) => {
+        gl.uniform1i(gl.getUniformLocation(program,'hasNight'),available);
+        gl.uniform1f(gl.getUniformLocation(program,'sunHeight'),height);
         gl.drawArrays(gl.TRIANGLES,0,3);
         const pixel = new Uint8Array(4);
         gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,pixel);
@@ -229,9 +277,13 @@ const night = kernels.split('export const nightRadianceGLSL')[1].split('`')[1];
         gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,pixel);
         return [...pixel];
       });
-      return { ...terrain, ambient, failures, lighting, sea, paths, crowns };
-    }, { helpers, edges, weather, moonlight, night, ocean, cloudColumn, terrainAO });
+      return { ...terrain, lights, ambient, failures, lighting, sea, paths, crowns };
+    }, { helpers, cities, edges, weather, moonlight, night, ocean, cloudColumn, terrainAO });
     console.log(result);
+    const [lit, twilight, ...dark] = result.lights;
+    assert.ok(lit[0] > twilight[0] && twilight[0] > 0);
+    assert.deepEqual(result.lights.map(p => Math.round(p[3] / 64)), [3,3,0,0,0]);
+    for (const sample of dark) assert.deepEqual(sample,[0,0,0,0], 'daylight or missing city atlas');
     const { sea, paths: [incoming, foreground, clear] } = result;
     assert.deepEqual(clear.slice(0,3), [255,255,255]);
     assert.ok(incoming[1] === 255 && incoming[2] < 120, 'moonward cloud only blocks incoming light');
@@ -258,6 +310,12 @@ const night = kernels.split('export const nightRadianceGLSL')[1].split('`')[1];
     assert.equal(plain, 255);
     assert.equal(remote, plain, 'distant mountains cannot shade local terrain');
     assert.ok(nearby < farther && farther < plain, 'local ambient occlusion falls with distance');
+    // Fractional shoreline keeps the Sobel kernel. Open water is radial,
+    // including over a ridge in the height map. Green counts executed reads.
+    const [land, coast, water] = result.shore;
+    assert.deepEqual(result.shore.map(pixel => Math.round(pixel[1] / 16)), [8, 8, 0]);
+    assert.ok(land[0] > coast[0] && coast[0] > 0);
+    assert.deepEqual(water, [0,0,255,255]);
     assert.equal(result.flat[0], 0, 'flat terrain must preserve the radial normal');
     for (const key of ['far','away','pole','grazing']) assert.equal(result[key][1],255,key);
     for (const key of ['near','opposite','north']) assert.ok(result[key][1] < 240,key);

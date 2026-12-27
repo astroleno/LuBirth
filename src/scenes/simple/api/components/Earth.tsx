@@ -417,20 +417,26 @@ export function Earth({
           return mat3(east, cross(up, east), up);
         }
 
-        // DEM法线计算 - Sobel边缘检测
-        vec3 calculateDEMNormal(vec2 uv, sampler2D heightMap, float strength) {
-          vec2 texelSize = demTexel;
-          
-          // Sobel算子
-          float h00 = texture2D(heightMap, uv + texelSize * vec2(-1.0, -1.0)).r;
-          float h10 = texture2D(heightMap, uv + texelSize * vec2( 0.0, -1.0)).r;
-          float h20 = texture2D(heightMap, uv + texelSize * vec2( 1.0, -1.0)).r;
-          float h01 = texture2D(heightMap, uv + texelSize * vec2(-1.0,  0.0)).r;
-          float h21 = texture2D(heightMap, uv + texelSize * vec2( 1.0,  0.0)).r;
-          float h02 = texture2D(heightMap, uv + texelSize * vec2(-1.0,  1.0)).r;
-          float h12 = texture2D(heightMap, uv + texelSize * vec2( 0.0,  1.0)).r;
-          float h22 = texture2D(heightMap, uv + texelSize * vec2( 1.0,  1.0)).r;
-          
+        // The sea has its own wave normals. Avoid eight elevation reads on
+        // open water, but preserve the mip footprint on either side of land.
+        vec3 calculateDEMNormal(vec2 uv, sampler2D heightMap, float strength, float water) {
+          #if __VERSION__ >= 300
+            vec2 gx = dFdx(uv), gy = dFdy(uv);
+            if (water >= 1.) return vec3(0., 0., 1.);
+            #define DEM_AT(i,j) textureGrad(heightMap, uv + demTexel * vec2(i,j), gx, gy).r
+          #else
+            #define DEM_AT(i,j) texture2D(heightMap, uv + demTexel * vec2(i,j)).r
+          #endif
+          float h00 = DEM_AT(-1., -1.);
+          float h10 = DEM_AT( 0., -1.);
+          float h20 = DEM_AT( 1., -1.);
+          float h01 = DEM_AT(-1.,  0.);
+          float h21 = DEM_AT( 1.,  0.);
+          float h02 = DEM_AT(-1.,  1.);
+          float h12 = DEM_AT( 0.,  1.);
+          float h22 = DEM_AT( 1.,  1.);
+          #undef DEM_AT
+
           // 计算梯度
           float dx = (h20 - h00) + 2.0 * (h21 - h01) + (h22 - h02);
           float dy = (h02 - h00) + 2.0 * (h12 - h10) + (h22 - h20);
@@ -440,7 +446,7 @@ export function Earth({
           dy = sign(dy) * pow(abs(dy), 1.2);
           
           // A flat height field must leave the radial surface normal unchanged.
-          return normalize(vec3(-0.5 * strength * vec2(dx, dy), 1.0));
+          return normalize(vec3(-0.5 * strength * (1.0 - water) * vec2(dx, dy), 1.0));
         }
 
         float calculateDirectionalShadow(vec2 uv, vec3 lightDir, vec3 normal, sampler2D heightMap,
@@ -602,6 +608,11 @@ export function Earth({
           vec3 viewDir = normalize(vViewW);
           vec3 sunDir = normalize(lightDir);
           float viewCosine = clamp(dot(radialNormal, viewDir), 0.0, 1.0);
+          // Let the mip filter handle the oblique footprint. Use the same
+          // shoreline in highlight, terrain shading and surface-color blends.
+          float nearView = smoothstep(.10, .52, viewCosine);
+          float waterMask = hasSpec == 1 ? texture2D(specMap, vUv, .16 * (1.0 - nearView)).r : 0.0;
+          float water = smoothstep(.08, .92, waterMask);
           vec3 n = radialNormal;
           // 传统法线贴图已禁用，只使用DEM法线
           if (false) { // 永远不执行传统法线贴图逻辑
@@ -621,7 +632,7 @@ export function Earth({
           
           // DEM法线计算 - 基于高度贴图的地形法线
           if (enableDEMNormal == 1) {
-            vec3 demNormal = calculateDEMNormal(vUv, displacementMap, demNormalStrength);
+            vec3 demNormal = calculateDEMNormal(vUv, displacementMap, demNormalStrength, water);
             vec3 demNormalWorld = terrainFrame(n) * demNormal;
 
             // 混合DEM法线与现有法线
@@ -632,10 +643,7 @@ export function Earth({
           float ndl_d = ndl + (noise - 0.5) * edge * 0.055;
           float f = smoothstep(-edge, edge, ndl_d);
           float dayW = f;
-          
-          // Let the mip filter handle the oblique footprint. Use the same
-          // shoreline in highlight, terrain shading and surface-color blends.
-          float nearView = smoothstep(.10, .52, viewCosine);
+
           float surfaceBias = mix(.14, -.56, nearView);
           vec3 baseDay = texture2D(dayMap, vUv, surfaceBias).rgb;
           vec3 dayTex = baseDay;
@@ -648,8 +656,6 @@ export function Earth({
             dayTex = mix(baseDay, texture2D(dayStrip, localUV, surfaceBias).rgb, detailWeight);
           #endif
           float dayLight = max(ndl, 0.0);
-          float waterMask = hasSpec == 1 ? texture2D(specMap, vUv, .16 * (1.0 - nearView)).r : 0.0;
-          float water = smoothstep(.08, .92, waterMask);
           float shadowMask = 1.0;
           // 暂时禁用WebGL阴影系统，使用DEM自阴影替代
           // if (enableShadow == 1) {
@@ -725,17 +731,27 @@ export function Earth({
           
           vec3 nightCol = vec3(0.0);
           vec3 nightGlowCol = vec3(0.0);
-          if (hasNight == 1) {
-            float cityNight = 1.0 - smoothstep(-.12, .025, sunHeight);
+          float cityNight = 1.0 - smoothstep(-.12, .025, sunHeight);
+          bool sampleCities = hasNight == 1;
+          // Core and halo both fade to zero in daylight. Preserve the atlas
+          // footprint across twilight, including the two-stop coarser mean.
+          #if __VERSION__ >= 300
+            vec2 cityDx = dFdx(vUv), cityDy = dFdy(vUv);
+            sampleCities = sampleCities && cityNight > 0.;
+            #define CITY_SAMPLE(map,bias) textureGrad(map, vUv, cityDx * exp2(bias), cityDy * exp2(bias))
+          #else
+            #define CITY_SAMPLE(map,bias) texture2D(map, vUv, bias)
+          #endif
+          if (sampleCities) {
           #ifdef NIGHT_LUMA
             const float closeBias = -.48;
           #else
             const float closeBias = -1.13;
           #endif
             float lightBias = mix(-.22, closeBias, smoothstep(.05, .38, viewCosine));
-            float radiance = nightRadiance(texture2D(nightMap, vUv, lightBias).rgb);
+            float radiance = nightRadiance(CITY_SAMPLE(nightMap, lightBias).rgb);
           #ifdef NIGHT_DETAIL
-            float localMean = nightRadiance(texture2D(nightMap, vUv, lightBias + 2.0).rgb);
+            float localMean = nightRadiance(CITY_SAMPLE(nightMap, lightBias + 2.0).rgb);
             // Keep the atlas's individual light peaks and dark spaces between them.
             float detail = clamp((radiance - localMean) * 1.24, -.68 * radiance, .58 * radiance);
             radiance += detail * smoothstep(.07, .28, viewCosine);
@@ -746,13 +762,14 @@ export function Earth({
             float emitted = lightSignal * nightW * nightBoost * cityNight;
             float range = 1.0 - smoothstep(.0, .31, viewCosine);
             float core = 1.0 - exp(-1.30 * emitted);
-            vec3 cityTint = mix(vec3(1.0, .365, .083), vec3(1.0, .825, .52), smoothstep(.16, 2.92, emitted));
+            // Let the brightest lights turn ivory within a warmer amber halo.
+            vec3 cityTint = mix(vec3(1.0, .442, .147), vec3(1.0, .92, .74), smoothstep(.16, 2.65, emitted));
             vec3 extinction = mix(vec3(1.0), vec3(.75, .61, .46), range);
             // Limit broad coastal spill without removing offshore points entirely.
             nightCol = cityTint * core * viewTransmission * extinction * (1. - .55 * water);
 
             if (nightGlowBlur > 0.0 && nightGlowOpacity > 0.0) {
-              float glowLuma = surfaceCacheReady ? texture2D(surfaceCache, vUv).r : 0.0;
+              float glowLuma = surfaceCacheReady ? CITY_SAMPLE(surfaceCache, 0.).r : 0.0;
               // Broad halos come from the blurred source map, including over
               // adjacent unlit pixels. Limit them so valleys stay distinct.
             #ifdef NIGHT_DETAIL
@@ -764,7 +781,7 @@ export function Earth({
               float nightGlowW = pow(1.0 - f, max(nightFalloff * .30, .20));
               // A small fraction of the glow can scatter through cloud cover.
               float glowTransmission = mix(.20, 1.0, viewTransmission);
-              nightGlowCol = vec3(1.0, .39, .105) * glow * nightGlowW * nightBoost
+              nightGlowCol = vec3(1.0, .43, .14) * glow * nightGlowW * nightBoost
                 * nightGlowOpacity * cityNight * .74 * glowTransmission * extinction * (1. - .40 * water);
             }
 
@@ -773,6 +790,8 @@ export function Earth({
             nightGlowCol *= nightHemisphereBrightness;
           }
           
+          #undef CITY_SAMPLE
+
           // 月光下地球贴图叠加：在夜半球叠加正常地球贴图，降低亮度
           vec3 nightEarthCol = vec3(0.0);
           if (nightEarthMapIntensity > 0.0) {
