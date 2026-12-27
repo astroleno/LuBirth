@@ -388,8 +388,24 @@
   .birth-story .moment-actions { gap:0 12px; }
   .birth-story .moment-actions button { font-size: 13px; }
 }
-@media (max-height:650px) {
-  .moment-caption:has(.birth-story) { overflow-y:auto; pointer-events:auto; padding-right:8px; }
+@media (max-height:700px) {
+  .moment-caption:has(.birth-story) {
+    overflow: visible; background: none; bottom: max(6px, env(safe-area-inset-bottom)); padding: 0;
+  }
+  .birth-story { overflow-y:auto; max-height:calc(100svh - 92px); pointer-events:auto; font-size:15px; line-height:1.6; }
+  .story-moons { margin:10px 0 6px; }
+  .story-reading .story-details { margin:6px 0 2px; }
+}
+@media (max-height:700px) and (orientation:portrait) {
+  .birth-story { max-height:calc(62svh - max(6px,env(safe-area-inset-bottom))); }
+  .story-reading h2 { font-size:19px; margin-bottom:3px; }
+  .story-reading .story-span { font-size:14px; letter-spacing:.015em; }
+}
+@media (max-width:355px) and (orientation:portrait) {
+  .story-moons small { font-size:11px; }
+  .story-moons > div { line-height:1.3; }
+  .story-moons { margin-top:6px; }
+  .story-quote { font-size:14px; }
 }
 @media (prefers-reduced-motion:no-preference) {
   .moment-intro .moon-invitation { animation: moment-reveal 1.1s .55s both; }

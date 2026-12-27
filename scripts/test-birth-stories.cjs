@@ -12,11 +12,13 @@ async function test(browser, width) {
     locale: 'zh-CN', timezoneId: 'Asia/Shanghai',
   });
   const errors = [];
+  let delayed = false;
   // Deliberately deliver the invitation after the original idle interval.
   if (width < 360) {
     await page.route(/\/birthStories[-.].*js$/, async route => {
       await page.locator('[data-reveal=intro] .moment-caption').waitFor();
       await page.waitForTimeout(8100);
+      delayed = true;
       await route.continue();
     });
   }
@@ -70,6 +72,11 @@ async function test(browser, width) {
     assert.match(await story.innerText(), /月圆了 [\d,]+ 回/);
     assert.equal(await story.locator('svg').count(), 2);
     assert.ok(await story.evaluate(e => e.scrollWidth <= innerWidth && e.getBoundingClientRect().right <= innerWidth + 1));
+    if (width < 360) {
+      assert.ok(delayed, 'the production chunk was actually delayed');
+      assert.ok(await story.evaluate(e => e.getBoundingClientRect().top >= innerHeight * .37 && e.scrollHeight <= e.clientHeight + 1),
+        'keep the entire short story below the Moon on the 320px portrait');
+    }
     await shot('reading');
     if (mobile) {
       await click('换一篇');

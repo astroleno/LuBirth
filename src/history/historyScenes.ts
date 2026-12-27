@@ -11,7 +11,7 @@ export type HistoryScene = {
 export const historyScenes: Record<string, HistoryScene> = {
   'dsh:H031': { title: '王羲之的兰亭春日', place: '绍兴', line: '春三月，王羲之与谢安、孙绰等人相聚兰亭。' },
   'dsh:H032': { title: '柳宗元眼中的暮色', place: '永州', line: '柳宗元登上西山，看着暮色从远处一点点漫来。', arrival: '至無所見，而猶不欲歸。' },
-  'dsh:H033': { title: '苏轼的黄州之夜', place: '黄州', line: '苏轼已解衣欲睡。见月光入户，便出门去找张怀民。', arrival: '相與步於中庭。庭下如積水空明' },
+  'dsh:H033': { title: '苏轼的黄州之夜', place: '黄州', line: '苏轼去承天寺寻张怀民。怀民也还没睡。', arrival: '相與步於中庭。庭下如積水空明' },
   'dsh:H037': { title: '袁宏道的满井春水', place: '北京', line: '袁宏道和几位朋友出城，满井的冰刚化，水面泛起细纹。', arrival: '柳条将舒未舒，柔梢披风。' },
   'dsh:H038': { title: '徐霞客出宁海的那天', place: '宁海', line: '农历三月的最后一天，徐霞客走出宁海西门。' },
   'dsh:H040': { title: '赫歇尔的后花园', place: '巴斯', line: '巴斯的后花园里，赫歇尔望见了一颗星点。那是天王星。' },
