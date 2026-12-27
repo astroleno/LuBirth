@@ -1,6 +1,6 @@
 import type { HistoryScene } from './historyScenes';
 
-// Retold from the records and site notes in reference/history/{night,echo,home}-sources.md.
+// Retold from the records and site notes in reference/history/{night,echo,home,ink}-sources.md.
 export const nightScenes: Record<string, HistoryScene> = {
   'curated:shizhong-boat': {
     title: '石钟山下的小舟', place: '湖口',
@@ -81,5 +81,20 @@ export const nightScenes: Record<string, HistoryScene> = {
     title: '十来串花环', place: '希洛湾',
     line: '安妮一停步，姑娘们就从身后给她套上花环，笑着跑远了看。',
     arrival: '戴了十来串，怕她们伤心，热也没摘。夜里回船，星月间还有一朵火山映红的云。',
+  },
+  'curated:luyou-lamp': {
+    title: '江那边的塔灯', place: '瓜洲',
+    line: '船帆旧了，船家去姑苏买帆，这天才到。陆游记下了帆的大小，足有二十六幅。',
+    arrival: '船泊瓜洲。白天望金山，近得仿佛能辨出人的眉目。到了夜里，他看塔上的灯。',
+  },
+  'curated:bingxin-letter': {
+    title: '案头的水仙', place: '韦尔斯利',
+    line: '窗外风雨交加。冰心写信给弟弟们，想起在北京，隔着院墙就听见他们的笑声。',
+    arrival: '父亲今年种了多少菊花呢？她告诉弟弟们，自己桌上只有水仙，还没开。',
+  },
+  'curated:moon-goodnight': {
+    title: '给地球的晚安', place: '休斯顿',
+    line: '休斯顿的平安夜。阿波罗八号还在绕月飞行，舷窗外，月面将迎来日出。',
+    arrival: '电视直播快结束了。博尔曼替三个人道了声晚安。那一声，送给地球上的每个人。',
   },
 };

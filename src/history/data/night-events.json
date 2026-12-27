@@ -1130,5 +1130,231 @@
       "recordHash": "30190b0202f43e76d4170d065d792cf92f5633ecec98a0f4f5fcb8b9eba84264",
       "productionReady": false
     }
+  },
+  {
+    "id": "curated:luyou-lamp",
+    "originalId": "luyou-lamp",
+    "kind": "event",
+    "name": "陆游泊瓜洲，夜看金山塔灯",
+    "period": "宋代",
+    "region": "china",
+    "date": {
+      "original": "乾道六年六月二十九日",
+      "originalCalendar": "chinese-historical",
+      "iso": "1170-08-20",
+      "jdn": 2148625,
+      "status": "calculated_agreement",
+      "note": "《入蜀记》卷一六月二十九日。历表六月二十四日为儒略历 1170 年 8 月 8 日，顺推五天到八月十三日，前推格里高利历为八月二十日。"
+    },
+    "time": {
+      "precision": "window",
+      "example": "21:00",
+      "original": "夜，观金山塔灯。",
+      "note": "陆游没有记下望灯的更次，选晚九时演示。",
+      "scope": "event",
+      "source": {
+        "title": "陆游《入蜀记》卷一，六月二十九日",
+        "url": "https://zh.wikisource.org/zh-hans/入蜀記/卷1"
+      },
+      "clockBasis": {
+        "kind": "unverified",
+        "note": "原文只记夜晚，演示取参考地点的地方平太阳时。"
+      }
+    },
+    "place": {
+      "original": "瓜洲江上",
+      "role": "event-site",
+      "precision": "area",
+      "note": "以今瓜洲一带代表诗人停舟的江面。江岸有变迁，未考定当年的泊位。",
+      "observer": {
+        "name": "瓜洲附近代表点",
+        "latitude": 32.25299,
+        "longitude": 119.38361,
+        "precision": "representative",
+        "note": "以今瓜洲一带代表诗人停舟的江面。江岸有变迁，未考定当年的泊位。",
+        "source": "https://mapcarta.com/zh/15964934"
+      }
+    },
+    "sources": [
+      {
+        "title": "陆游《入蜀记》卷一，六月二十九日",
+        "url": "https://zh.wikisource.org/zh-hans/入蜀記/卷1"
+      },
+      {
+        "title": "中国哲学书电子化计划《乾道六年六月》历表",
+        "url": "https://ctext.org/date.pl?day=+9&entityid=238521&if=gb&month=6&remap=gb&year=6"
+      },
+      {
+        "title": "Mapcarta · 扬州瓜洲地区",
+        "url": "https://mapcarta.com/zh/15964934"
+      }
+    ],
+    "notes": "陆游在瓜洲望金山，观测地点取瓜洲一侧。",
+    "remainingChecks": [
+      "陆游没有记下望灯的更次，选晚九时演示。"
+    ],
+    "provenance": {
+      "dataset": "curated-events-v1",
+      "file": "src/history/data/night-events.json",
+      "recordHash": "52b82fed790d77d472be94a14a697c381b5cb78706df7c9b79283a86ac5c5365",
+      "productionReady": false
+    }
+  },
+  {
+    "id": "curated:bingxin-letter",
+    "originalId": "bingxin-letter",
+    "kind": "event",
+    "name": "冰心在闭璧楼写给弟弟们的信",
+    "period": "世界其他地区",
+    "region": "world",
+    "date": {
+      "original": "一九二三年十月二十四日夜，闭璧楼。",
+      "originalCalendar": "gregorian",
+      "iso": "1923-10-24",
+      "jdn": 2423717,
+      "status": "gregorian_documented",
+      "note": "依《寄小读者》通讯八《湖畔归来》信末所署日期。"
+    },
+    "time": {
+      "precision": "window",
+      "example": "21:00",
+      "original": "十月二十四日夜",
+      "note": "原信落款只记夜。晚九时为写信演示时刻，信中回忆的家事另有其时。",
+      "scope": "event",
+      "source": {
+        "title": "冰心《寄小读者》通讯八《湖畔归来》",
+        "url": "https://www.mj.org.cn/hszl/mrys/202207/t20220718_253838.htm"
+      },
+      "clockBasis": {
+        "kind": "unverified",
+        "note": "原文只记夜晚，演示取参考地点的地方平太阳时。"
+      }
+    },
+    "place": {
+      "original": "美国马萨诸塞州韦尔斯利学院闭璧楼（Beebe Hall）",
+      "role": "event-site",
+      "precision": "area",
+      "note": "据冰心所记楼名及学校地图，取闭璧楼一带的地图标记，未推定她当时的房间。",
+      "observer": {
+        "name": "韦尔斯利学院闭璧楼附近代表点",
+        "latitude": 42.29517,
+        "longitude": -71.30829,
+        "precision": "representative",
+        "note": "据冰心所记楼名及学校地图，取闭璧楼一带的地图标记，未推定她当时的房间。",
+        "source": "https://mapcarta.com/W43360014"
+      }
+    },
+    "sources": [
+      {
+        "title": "冰心《寄小读者》通讯八《湖畔归来》",
+        "url": "https://www.mj.org.cn/hszl/mrys/202207/t20220718_253838.htm"
+      },
+      {
+        "title": "冰心《寄小读者》所记闭璧楼英文名",
+        "url": "https://www.mj.org.cn/hszl/mrys/202210/t20221018_256026.htm"
+      },
+      {
+        "title": "韦尔斯利学院校园地图 · Beebe",
+        "url": "https://www1.wellesley.edu/sites/default/files/assets/departments/humanresources/files/benefits/wellesley_printable_campus_map.pdf"
+      },
+      {
+        "title": "Mapcarta · Beebe Hall",
+        "url": "https://mapcarta.com/W43360014"
+      }
+    ],
+    "notes": "信里写窗外风雨交加。星位按无遮挡天空演示。",
+    "remainingChecks": [
+      "原信落款只记夜。晚九时为写信演示时刻，信中回忆的家事另有其时。"
+    ],
+    "provenance": {
+      "dataset": "curated-events-v1",
+      "file": "src/history/data/night-events.json",
+      "recordHash": "db581ae9b0ed79b1cd853b10cbd4e3fceac18b95752f43d5ae210f96c8eb8bc7",
+      "productionReady": false
+    }
+  },
+  {
+    "id": "curated:moon-goodnight",
+    "originalId": "moon-goodnight",
+    "kind": "event",
+    "name": "阿波罗八号的博尔曼向地球道晚安",
+    "period": "世界其他地区",
+    "region": "world",
+    "date": {
+      "original": "24 December 1968, Christmas Eve (Houston)",
+      "originalCalendar": "gregorian",
+      "iso": "1968-12-24",
+      "jdn": 2440215,
+      "status": "gregorian_documented",
+      "note": "按休斯顿当地日期。NASA 表中第四次电视直播为格林尼治时间 12 月 25 日 02:34:03 至 03:00:46，休斯顿仍是 24 日晚。"
+    },
+    "time": {
+      "precision": "window",
+      "example": "21:00",
+      "original": "第四次电视直播结束前，博尔曼向地球道晚安",
+      "note": "任务表记录这句告别始于休斯顿 20:59:36。选直播中的 21:00 演示，不把信号接收时刻精确到秒。",
+      "scope": "event",
+      "source": {
+        "title": "NASA · 阿波罗八号平安夜直播实录",
+        "url": "https://nssdc.gsfc.nasa.gov/planetary/lunar/apollo8_xmas.html"
+      },
+      "clockBasis": {
+        "kind": "fixed-offset",
+        "offsetMinutes": -360,
+        "note": "休斯顿当年十月底恢复中部标准时间 CST，按 UTC−06:00 换算。",
+        "sources": [
+          {
+            "title": "NASA · 阿波罗八号任务时间表，第四次电视直播",
+            "url": "https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_08i_Timeline.htm"
+          },
+          {
+            "title": "休斯顿 1968 年时制沿革",
+            "url": "https://www.horlogeparlante.com/time-change-history-houston-united-states/?city=4699066"
+          }
+        ]
+      }
+    },
+    "place": {
+      "original": "美国得克萨斯州休斯顿，阿波罗任务控制中心",
+      "role": "event-site",
+      "precision": "area",
+      "note": "取 NASA 建筑记录所列任务控制中心坐标，代表地球上的接收一方。飞船正在绕月。",
+      "observer": {
+        "name": "休斯顿任务控制中心附近代表点",
+        "latitude": 29.558195,
+        "longitude": -95.088562,
+        "precision": "representative",
+        "note": "取 NASA 建筑记录所列任务控制中心坐标，代表地球上的接收一方。飞船正在绕月。",
+        "source": "https://www.nasa.gov/wp-content/uploads/2025/09/apollomc-habshaer.pdf#page=2"
+      }
+    },
+    "sources": [
+      {
+        "title": "NASA · 阿波罗八号平安夜直播实录",
+        "url": "https://nssdc.gsfc.nasa.gov/planetary/lunar/apollo8_xmas.html"
+      },
+      {
+        "title": "NASA · 阿波罗八号任务时间表，第四次电视直播",
+        "url": "https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_08i_Timeline.htm"
+      },
+      {
+        "title": "NASA · 阿波罗八号进入月球轨道",
+        "url": "https://www.nasa.gov/history/50-years-ago-apollo-8-in-lunar-orbit/"
+      },
+      {
+        "title": "NASA · 休斯顿阿波罗任务控制中心建筑记录，第 2 页",
+        "url": "https://www.nasa.gov/wp-content/uploads/2025/09/apollomc-habshaer.pdf#page=2"
+      }
+    ],
+    "notes": "地月画面从地球一侧演示，未模拟飞船轨道和机舱视野。",
+    "remainingChecks": [
+      "任务表记录这句告别始于休斯顿 20:59:36。选直播中的 21:00 演示，不把信号接收时刻精确到秒。"
+    ],
+    "provenance": {
+      "dataset": "curated-events-v1",
+      "file": "src/history/data/night-events.json",
+      "recordHash": "0e0efb1abef88b7fe1adf8ccd02ebbc3c4c3aa934187eb669d78cbaa70407669",
+      "productionReady": false
+    }
   }
 ]

@@ -21,7 +21,7 @@ try {
   const passages = new Map();
   const originalText = text => text.replace(/\s/g, '');
   const stories = Object.entries(historyScenes);
-  assert.equal(stories.length, 54);
+  assert.equal(stories.length, 57);
   for (const [id, scene] of stories) {
     const record = records.find(r => r.id === id);
     assert.ok(record.kind === 'event' || record.kind === 'birth' && record.time.precision === 'window');

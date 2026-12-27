@@ -46,7 +46,7 @@ try {
     onDraftChange: noop, onObserve: noop, onCulture: noop,
   }));
 
-  assert.equal(byId.size, 172);
+  assert.equal(byId.size, 175);
   let dates = 0;
   for (const original of [...raw, ...supplements]) {
     const current = byId.get(original.id);
@@ -241,7 +241,11 @@ try {
   assert.equal(historicalCalendarText(qiBaishi), qiBaishi.date.evidence.originalLabel);
   assert.equal(historicalCalendarText(library), undefined);
   const unexpandedChineseDates = records.filter(record => record.date.originalCalendar === 'chinese-historical' && !record.date.evidence);
-  assert.equal(unexpandedChineseDates.length, 44);
+  assert.equal(unexpandedChineseDates.length, 45);
+  assert.equal(historicalCalendarText(byId.get('curated:luyou-lamp')), '乾道六年六月二十九日');
+  const goodnight = byId.get('curated:moon-goodnight');
+  assert.equal(goodnight.time.clockBasis.offsetMinutes, -360);
+  assert.equal(confirm(goodnight).timeSelection.origin, 'history-window-example');
   assert.ok(unexpandedChineseDates.every(record => historicalCalendarText(record) === record.date.original));
   assert.match(markup(suShi), /journey-watch-date"><strong>景祐三年十二月十九日（中国原历）<\/strong><span>换算公历 1037 年 1 月 14 日/);
   assert.match(markup(qiBaishi), /journey-watch-date"><strong>同治二年（癸亥）十一月廿二<\/strong><span>换算公历 1864 年 1 月 1 日/);

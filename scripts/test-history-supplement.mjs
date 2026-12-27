@@ -64,7 +64,7 @@ try {
   const { default: HistoricalObservation } = await server.ssrLoadModule('/src/history/HistoricalObservation.tsx');
   const { default: JourneyPanel } = await server.ssrLoadModule('/src/history/JourneyPanel.tsx');
 
-  assert.equal(historyCatalog.count, 172);
+  assert.equal(historyCatalog.count, 175);
   assert.deepEqual(historyCatalog.records.slice(base.length, base.length + 2), curated.slice(0, 2));
   assert.deepEqual(historyCatalog.records.map(record => record.id), [...base, ...curated].map(record => record.id));
   const { defaultPhaseObservation } = await server.ssrLoadModule('/src/history/historyMoonPhase.ts');
@@ -86,7 +86,7 @@ try {
   const old = mergeHistoryCatalog(base, []);
   const counts = (rows, options) => selectHistory(rows, options).length;
   assert.equal(historyCatalog.monthDays, new Set([...base, ...curated].map(record => record.date.iso.slice(5))).size);
-  assert.equal(counts(historyCatalog.records, { filter: 'event' }), 82);
+  assert.equal(counts(historyCatalog.records, { filter: 'event' }), 85);
   assert.equal(counts(historyCatalog.records, { filter: 'birth' }), 90);
   const baseReady = selectHistory(base, { filter: 'ready' }).map(record => record.id);
   const ready = selectHistory(historyCatalog.records, { filter: 'ready' }).map(record => record.id);
@@ -95,14 +95,14 @@ try {
     'dsh:H001', 'dsh:H021', 'dsh:H023', 'dsh:H024', 'dsh:H040', 'dsh:H041',
     'dsh:H054', 'dsh:H055', 'dsh:N50-033', 'dsh:N50-034', 'dsh:N50-048',
   ].sort());
-  assert.equal(counts(historyCatalog.records, { period: EARLY_PERIODS }), counts(base, { period: EARLY_PERIODS }) + 5);
-  assert.equal(historyCatalog.periods[WORLD_PERIOD], old.periods[WORLD_PERIOD] + 14);
+  assert.equal(counts(historyCatalog.records, { period: EARLY_PERIODS }), counts(base, { period: EARLY_PERIODS }) + 6);
+  assert.equal(historyCatalog.periods[WORLD_PERIOD], old.periods[WORLD_PERIOD] + 16);
   assert.equal(historyCatalog.periods['隋唐'], old.periods['隋唐'] + 1);
   assert.throws(() => mergeHistoryCatalog(base, [curated[0], curated[0]]), /Duplicate history record ID/);
   assert.throws(() => mergeHistoryCatalog(base, [base[0]]), /Invalid history record ID/);
   const noop = () => {};
   const catalogMarkup = renderToStaticMarkup(React.createElement(JourneyPanel, { onClose: noop, onObserve: noop, onCulture: noop }));
-  assert.match(catalogMarkup, new RegExp(`172 条资料，覆盖 ${historyCatalog.monthDays} 个公历月日`));
+  assert.match(catalogMarkup, new RegExp(`175 条资料，覆盖 ${historyCatalog.monthDays} 个公历月日`));
   assert.match(catalogMarkup, new RegExp(`世界资料<small>${historyCatalog.periods[WORLD_PERIOD]}</small>`));
   assert.match(catalogMarkup, new RegExp(`魏晋至明<small>${counts(historyCatalog.records, { period: EARLY_PERIODS })}</small>`));
   assert.match(catalogMarkup, new RegExp(`可直接看<small>${counts(historyCatalog.records, { filter: 'ready' })}</small>`));
@@ -110,8 +110,11 @@ try {
   const coordinates = await fs.readFile('public/data/全国各地方省市经纬度及地方行政区号simple.csv', 'utf8');
   assert.match(coordinates, /^西安市,西安,108\.948024,34\.263161\s*$/m);
   const nights = curated.filter(r => r.provenance.file === 'src/history/data/night-events.json');
-  assert.equal(nights.length, 16);
+  assert.equal(nights.length, 19);
   for (const [key, utc] of [
+    ['luyou-lamp', '1170-08-20T13:02:28.000Z'],
+    ['bingxin-letter', '1923-10-25T01:45:14.000Z'],
+    ['moon-goodnight', '1968-12-25T03:00:00.000Z'],
     ['zhang-feast', '1634-10-06T12:57:40.000Z'],
     ['pepys-hill', '1665-01-03T02:30:19.000Z'],
     ['shen-qixi', '1780-08-06T12:57:31.000Z'],

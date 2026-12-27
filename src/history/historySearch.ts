@@ -4,6 +4,7 @@ import { historyReadings } from './historyReadings';
 // These are search equivalents only. Keep the record, source title and calendar
 // spellings intact, including distinct historical names such as 修 and 脩.
 const variants: Record<string, string> = {
+  陸:'陆', 燈:'灯', 閉:'闭', 讀:'读', 樓:'楼',
   復:'复', 憶:'忆', 閏:'闰', 閨:'闺', 灣:'湾', 環:'环', 湯:'汤', 燭:'烛',
   調:'调', 詞:'词', 轍:'辙', 嬰:'婴', 蘿:'萝', 鏡:'镜', 潔:'洁',
   蒼:'苍', 遠:'远', 無:'无', 見:'见', 猶:'犹', 歸:'归', 戶:'户', 鱗:'鳞', 層:'层', 於:'于',
@@ -44,6 +45,9 @@ const links = new Map<string, Link[]>([
   // https://m.hnzx.gov.cn/2023/02-10/4314143.html
   ['dsh:H041', [{ terms: ['李世民', '唐太宗'], label: '相关人物' }]],
   // Alternate spellings in the linked primary texts and archive catalogues.
+  ['curated:luyou-lamp', [{ terms: ['船帆', '塔灯', '金山塔灯', '江那边的塔灯'], label: '文中所记' }]],
+  ['curated:bingxin-letter', [{ terms: ['水仙', '菊花', '案头的水仙', '湖畔归来'], label: '信中所记' }]],
+  ['curated:moon-goodnight', [{ terms: ['frank', 'borman', '弗兰克·博尔曼'], label: '姓名' }, { terms: ['apollo', 'apollo 8', '平安夜', '给地球的晚安'], label: '相关事件' }]],
   ['curated:shen-qixi', [{ terms: ['七夕', '朱文', '白文', '印章', '两方印章'], label: '文中所记' }]],
   ['curated:zhang-feast', [{ terms: ['红毡', '大锅', '借一口大锅'], label: '文中所记' }]],
   ['curated:pepys-hill', [{ terms: ['samuel', 'pepys'], label: '姓名' }]],
