@@ -10,9 +10,9 @@ export const oceanReflectionGLSL = /* glsl */ `
     float mismatch = dot(offset, offset) + 4.65 * across * across;
     // Smooth patches return more light close to the mirror normal and
     // less off-axis. Keep a broad, dim shoulder for rougher water.
-    float core = 1. / (1. + mismatch * shininess * (1.7 * sharpness));
+    float core = 1. / (1. + mismatch * shininess * (2.05 * sharpness));
     float veil = 1. / (1. + mismatch * broadShiny * sharpness);
-    return specStrength * sharpness * core * core + .58 * broadStrength * veil * veil;
+    return 1.21 * specStrength * sharpness * core * core + .58 * broadStrength * veil * veil;
   }
 
   vec3 oceanReflection(vec3 n, vec3 view, vec3 sun, float nv, float nl, float water, float shadow, float moonPath) {
@@ -20,31 +20,46 @@ export const oceanReflectionGLSL = /* glsl */ `
     float wind = 0.;
     float textureGain = 1.;
     #ifdef CLOUD_SAMPLES
-      // Reuse the mip-filtered slope atlas. Integer U repeats and whole
-      // turns of the existing motion clock keep both seams continuous.
+      float moon = moonPath * moonlightAt(n) * (1. - smoothstep(-.18, 0., nl));
+      bool unlit = water < .001 || (nl <= -.09 && moon <= .0001);
+      // Capture the footprint before diverging at the shore. On WebGL 2
+      // neither land nor unlit water needs the wave atlas at all.
+      const mat2 ripples = mat2(26., -5., 14., 72.);
+      const vec2 longWave = vec2(8., 4.);
+      #if __VERSION__ >= 300
+        vec2 dx = dFdx(vUv);
+        vec2 dy = dFdy(vUv);
+        if (unlit) return vec3(0.);
+      #endif
+      // Integer longitude repeats and whole turns of the motion clock
+      // keep the slope pattern continuous at both seams.
       #if CLOUD_SAMPLES <= 2
         vec4 swell = vec4(0.);
+      #elif __VERSION__ >= 300
+        vec4 swell = textureGrad(cloudRelief, vUv * longWave,
+          dx * longWave * 1.4142, dy * longWave * 1.4142) * 2. - 1.;
       #else
-        vec4 swell = texture2D(cloudRelief, vUv * vec2(8., 4.), .5) * 2. - 1.;
+        vec4 swell = texture2D(cloudRelief, vUv * longWave, .5) * 2. - 1.;
       #endif
-      // Shear the fine pattern off the geographic grid without opening the seam.
-      vec2 uv = mat2(24., -2., 13., 64.) * vUv + cloudField.z * vec2(7., -4.);
-      vec4 chop = texture2D(cloudRelief, uv + .012 * swell.gb, .16) * 2. - 1.;
-    #endif
-    // Keep the mip derivatives above this branch valid at coastlines.
-    if (water < .001) return vec3(0.);
-    #ifdef CLOUD_SAMPLES
-      // Phase, eclipse and cloud transmission all precede the glossy work.
-      // Night water away from a risen Moon can skip the facet calculation.
-      float moon = moonPath * moonlightAt(n) * (1. - smoothstep(-.18, 0., nl));
-      if (nl <= -.09 && moon <= .0001) return vec3(0.);
+      vec2 uv = ripples * vUv + cloudField.z * vec2(7., -4.) + .012 * swell.gb;
+      #if __VERSION__ >= 300
+        vec4 chop = textureGrad(cloudRelief, uv, ripples * dx, ripples * dy) * 2. - 1.;
+      #else
+        // Implicit LOD on WebGL 1 needs neighbouring fragments as well.
+        vec4 chop = texture2D(cloudRelief, uv) * 2. - 1.;
+        if (unlit) return vec3(0.);
+      #endif
       vec3 east = vEast / max(length(vEast), .05);
-      vec2 slope = (.009 * swell.gb + .024 * chop.gb) * smoothstep(.03, .35, nv);
+      vec2 slope = (.011 * swell.gb + .028 * chop.gb) * smoothstep(.03, .35, nv);
       facet = normalize(n + east * slope.x + cross(n, east) * slope.y);
-      wind = .7 * swell.r + .3 * chop.r;
-      textureGain = clamp(1. + .58 * chop.b + .46 * chop.a - .24 * wind, .31, 1.83);
+      // Calm patches are silver inside the mirror path and dark outside it.
+      // Modulate their lobe width, not the brightness of the whole ocean.
+      wind = .63 * swell.r + .64 * chop.r;
+      textureGain = clamp(1. + .87 * chop.b + .65 * chop.a, .31, 2.18);
+    #else
+      if (water < .001) return vec3(0.);
     #endif
-    float sharpness = 1.06 - .57 * wind;
+    float sharpness = max(.36, 1.12 - wind);
     float grazing = 1. - nv;
     float fresnel = specFresnelK > 0. ? .19 + .81 * pow(grazing, specFresnelK) : 1.;
     float horizon = .25 + .75 * grazing * grazing;
@@ -71,7 +86,9 @@ export const oceanReflectionGLSL = /* glsl */ `
       if (moon > .0001) {
         float lunar = seaGlitter(n, view, moonHaze.xyz, facet, sharpness);
         lunar *= textureGain * (1.19 + fresnel);
-        color += vec3(.78, .89, 1.) * moon * lunar / (1. + 1.15 * lunar);
+        float light = lunar / (1. + 1.15 * lunar);
+        vec3 silver = mix(vec3(.61, .78, 1.), vec3(.98, .98, 1.), smoothstep(.05, .82, light));
+        color += silver * moon * light;
       }
     #endif
     return color * water;
