@@ -65,9 +65,72 @@ const holdoutCases = [
   ['魯迅 1863/11/22', []],
 ];
 
+// Hand-labeled against the full 153-row catalog, including evidence titles.
+// Compare the same records with the prior implementation using --previous.
+const connectionCases = [
+  ['王羲之', ['H031']],
+  ['蘭亭序', ['H031']],
+  ['謝安、蘭亭', ['H031']],
+  ['孫綽 會稽', ['H031']],
+  ['蘇東坡', ['H002', 'H033']],
+  ['蘇子瞻 黃州', ['H033']],
+  ['蘇軾《記承天寺夜遊》', ['H033']],
+  ['趙匡胤', ['H012', 'H043']],
+  ['宋太祖 陈桥驿', ['H043']],
+  ['朱元璋 濠州', ['H013']],
+  ['李世民 西安', ['H041']],
+  ['唐太宗，玄武門', ['H041']],
+  ['周樟寿', ['H052']],
+  ['周樹人 紹興', ['H052']],
+  ['玄燁 景仁宮', ['H006']],
+  ['弘曆', ['H007']],
+  ['顒琰', ['H008']],
+  ['旻寧', ['H009']],
+  ['福臨', ['H010']],
+  ['胤禛 紫禁城', ['H015']],
+  ['奕詝', ['H016']],
+  ['載淳', ['H017']],
+  ['載湉', ['H018']],
+  ['溥儀', ['H019']],
+  ['月色入户', ['H033']],
+  ['月色入戶，欣然起行。', ['H033']],
+  ['苏东坡 月色入户欣然起行', ['H033']],
+  ['苍然暮色', ['H032']],
+  ['柳宗元，至无所见', ['H032']],
+  ['鳞浪层层 清澈见底', ['H037']],
+  ['於時冰皮始解', ['H037']],
+  ['徐霞客 寧海出西門', ['H038']],
+  ['宋代 蒼然暮色', []],
+  ['月色入户 袁宏道', []],
+  ['NASA，伽利略', ['H056']],
+  ["Galileo Jupiter's", ['H056']],
+  ['赫歇爾 巴斯', ['H040']],
+  ['觀象臺', ['S15-09', 'N50-039']],
+  ['西安', ['tang-founding', 'H041']], // not the 陕西安康 in S15-03
+  ['《舊唐書》 卷二', ['H041']],
+  ['353年', ['H031']],
+  ['１１月３０日', ['H033']],
+  ['１月１４號', ['H002', 'S15-02']],
+  ['1083.11.30', ['H033']],
+  ['03530423', ['H031']],
+  ['１０８３年１１月３０号', ['H033']],
+  ['１８６４年１月', ['N50-003']],
+  ['蘇東坡 1083.11.30', ['H033']],
+  ['周樹人 廣州', []],
+  ['趙匡胤 朱元璋', []],
+  ['蘇東坡 03530423', []],
+  ['王羲之 北京', []],
+  ['光緒帝 1871.08.14', []], // alternative date, not the adopted ISO day
+  ['1863.11.22', []], // lunar transcription must not become a Gregorian match
+  ['1940.5.14', []], // a death date in a birth record
+  ['1月30日', []],
+  ['11月3日 承天寺', []],
+  ['东坡', []],
+];
+
 // These checks use the same evidence-enriched catalog as the directory. The
 // original 48 search cases above retain their fixed catalog and recall checks.
-async function checkEffectiveCatalog(server, selectHistory, matchedHistorySource) {
+async function checkEffectiveCatalog(server, selectHistory, matchedHistorySource, historyMatchLabel, evaluate) {
   const { historyCatalog } = await server.ssrLoadModule('/src/history/historyCatalog.ts');
   const { records } = historyCatalog;
   assert.equal(records.length, 153);
@@ -111,12 +174,45 @@ async function checkEffectiveCatalog(server, selectHistory, matchedHistorySource
   for (const [options, expected] of filterCases) assert.deepEqual(ids(options), expected, JSON.stringify(options));
   assert.deepEqual(ids({ query: ' \t\n' }), [...records].sort((a, b) => a.date.iso.localeCompare(b.date.iso)).map(record => record.originalId));
 
-  return { records: records.length, orderedQueries: orderedQueries.length, filterQueries: filterCases.length };
+  const connections = evaluate(connectionCases, records);
+  if (!previous) {
+    const label = (id, query) => historyMatchLabel(byId.get(id), query);
+    assert.deepEqual(ids({ query: '蘇東坡' }), ['H002', 'H033']);
+    assert.deepEqual(ids({ query: '趙匡胤' }), ['H012', 'H043']);
+    assert.deepEqual(ids({ query: '趙匡胤', filter: 'event' }), ['H043']);
+    assert.equal(label('H031', '王羲之'), '与会者 · 王羲之');
+    assert.equal(label('H031', '蘭亭序'), '相关作品 · 兰亭序');
+    assert.equal(label('H002', '蘇東坡'), '别称 · 苏东坡');
+    assert.equal(label('H033', '蘇東坡 黃州'), '出处 · 苏轼《记承天寺夜游》');
+    assert.equal(label('H033', '蘇軾《記承天寺夜遊》'), '出处 · 苏轼《记承天寺夜游》');
+    assert.equal(label('H033', '1083年11月30号 承天寺'), undefined);
+    assert.equal(label('H033', '月色入户，欣然起行。'), '原文 · 月色入戶，欣然起行。');
+    assert.match(label('H032', '苍然暮色'), /^原文 · 蒼然暮色/);
+    assert.equal(label('H037', '鳞浪层层 清澈见底'), '原文 · 于时冰皮始解，波色乍明，鳞浪层层，清澈见底。');
+    assert.equal(label('H038', '宁海出西门'), '原文 · 癸丑之三月晦自寧海出西門');
+    assert.equal(label('H043', '趙匡胤'), '相关人物 · 赵匡胤');
+    assert.equal(label('H031', '王羲之 北京'), undefined);
+    assert.match(label('N50-003', '1863年11月22日'), /农历1863年11月22日/);
+    assert.match(label('H041', '西安'), /地区代表点/);
+    assert.match(label('H040', 'Account 巴斯'), /Account of a Comet/);
+    assert.equal(label('H033', '蘇軾 黃州 西安'), undefined);
+    assert.deepEqual(ids({ query: '1月3' }), ids({ query: '1月3日' }));
+    assert.deepEqual(ids({ query: '陕西安康' }), ['S15-03']);
+    assert.deepEqual(ids({ query: '蘇東坡', filter: 'ready' }), ['H033']);
+    const phaseQuery = { similarMoonPhase: true, birth: { utc: '2000-01-01T12:00:00Z' } };
+    const full = ids({ ...phaseQuery, moonLimit: records.length });
+    assert.ok(full.length > 3);
+    assert.deepEqual(ids(phaseQuery), full.slice(0, 3));
+    assert.deepEqual(ids({ ...phaseQuery, moonLimit: 5 }), full.slice(0, 5));
+  }
+  return { records: records.length, orderedQueries: orderedQueries.length, filterQueries: filterCases.length, connections };
 }
 
 const modulePath = '/src/history/historyRelations.ts';
 const baseline = process.argv.includes('--baseline');
-const readBaseline = file => execFileSync('git', ['show', `529054b2:${file}`], { encoding: 'utf8' });
+const previous = process.argv.includes('--previous');
+const revision = baseline ? '529054b2' : previous ? 'c33690c1' : null;
+const readBaseline = file => execFileSync('git', ['show', `${revision}:${file}`], { encoding: 'utf8' });
 const recordsPath = 'src/history/data/records.json';
 const records = JSON.parse(baseline ? readBaseline(recordsPath) : await fs.readFile(recordsPath, 'utf8'));
 const server = await createServer({
@@ -125,7 +221,7 @@ const server = await createServer({
   server: { middlewareMode: true, hmr: false, ws: false },
   appType: 'custom',
   logLevel: 'error',
-  plugins: baseline ? [{
+  plugins: revision ? [{
     name: 'history-search-baseline',
     enforce: 'pre',
     transform(_, id) {
@@ -135,7 +231,7 @@ const server = await createServer({
 });
 
 try {
-  const { selectHistory, matchedHistorySource } = await server.ssrLoadModule(modulePath);
+  const { selectHistory, matchedHistorySource, historyMatchLabel } = await server.ssrLoadModule(modulePath);
   const recordById = new Map(records.map(record => [record.originalId, record]));
   const queryIds = query => selectHistory(records, { query }).map(record => record.originalId);
   const firstRuns = [];
@@ -146,15 +242,16 @@ try {
     selectHistory(fresh, { query: '蘭亭雅集' });
     firstRuns.push(performance.now() - start);
   }
-  function evaluate(group) {
+  function evaluate(group, catalog = records) {
+    const catalogIds = new Set(catalog.map(record => record.originalId));
     const expectedTargets = group.reduce((sum, [, ids]) => sum + ids.length, 0);
     let foundTargets = 0;
     let extraHits = 0;
     let emptyQueryLeaks = 0;
     const differences = [];
     for (const [query, ids] of group) {
-      for (const id of ids) assert.ok(recordById.has(id), id);
-      const found = queryIds(query);
+      for (const id of ids) assert.ok(catalogIds.has(id), id);
+      const found = selectHistory(catalog, { query }).map(record => record.originalId);
       foundTargets += found.filter(id => ids.includes(id)).length;
       extraHits += found.filter(id => !ids.includes(id)).length;
       if (!ids.length && found.length) emptyQueryLeaks++;
@@ -189,9 +286,9 @@ try {
     sameQueryRuns.push((performance.now() - sameQueryStart) / 500);
   }
   const median = values => [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)];
-  const effectiveCatalog = baseline ? undefined : await checkEffectiveCatalog(server, selectHistory, matchedHistorySource);
+  const effectiveCatalog = baseline ? undefined : await checkEffectiveCatalog(server, selectHistory, matchedHistorySource, historyMatchLabel, evaluate);
   console.log(JSON.stringify({
-    revision: baseline ? '529054b2' : 'working tree',
+    revision: revision ?? 'working tree',
     records: records.length,
     targeted,
     regressions,
@@ -203,6 +300,7 @@ try {
   }, null, 2));
 
   if (!baseline) {
+    if (!previous) assert.deepEqual(effectiveCatalog.connections.differences, []);
     assert.deepEqual(targeted.differences, []);
     assert.deepEqual(regressions.differences, []);
     assert.deepEqual(holdout.differences, []);
