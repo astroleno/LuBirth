@@ -18,7 +18,7 @@ const terrainAO = kernels.split('export const terrainAOGLSL')[1].split('`')[1];
 const night = kernels.split('export const nightRadianceGLSL')[1].split('`')[1];
 
 (async () => {
-  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH, args: ['--enable-unsafe-swiftshader'] });
+  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH, args: process.env.LUBIRTH_METAL ? ['--use-angle=metal', '--enable-gpu'] : ['--enable-unsafe-swiftshader'] });
   try {
     const page = await browser.newPage();
     const result = await page.evaluate(({ helpers, edges, weather, moonlight, night, ocean, cloudColumn, terrainAO }) => {
@@ -185,7 +185,18 @@ const night = kernels.split('export const nightRadianceGLSL')[1].split('`')[1];
         if (gl.getError() !== gl.NO_ERROR) throw Error('Failed to evaluate ocean shader');
         return pixel[2];
       }
+      // Move the reflecting half-normal by the same 3° along the viewing
+      // plane and across it. The path should taper more sharply across.
+      const tilt = 3 * Math.PI / 180;
+      function reflectedFrom(half) {
+        const cosine = mirror.reduce((sum, n, i) => sum + n * half[i], 0);
+        return half.map((n, i) => 2 * n * cosine - mirror[i]);
+      }
+      const along = reflectedFrom([Math.sin(tilt), 0, Math.cos(tilt)]);
+      const across = reflectedFrom([0, Math.sin(tilt), Math.cos(tilt)]);
       const sea = {
+        along: blue(below,along,1), across: blue(below,across,1),
+        coast: blue(below,above,1,.5),
         day: blue(above,above,0), dayMoon: blue(above,above,1), land: blue(above,above,1,0),
         shade: blue(above,above,0,1,.2), off: blue(above,above,0,1,1,above),
         full: blue(below,above,1), quarter: blue(below,above,.25), eclipsed: blue(below,above,0),
@@ -227,6 +238,9 @@ const night = kernels.split('export const nightRadianceGLSL')[1].split('`')[1];
     assert.ok(foreground[1] < 120 && foreground[2] === 255, 'foreground cloud only blocks the view');
     assert.deepEqual([sea.land, sea.nightLand, sea.eclipsed, sea.set], [0,0,0,0]);
     assert.equal(sea.blocked, 0, 'opaque clouds block moonlight');
+    assert.ok(sea.full > sea.along && sea.along > sea.across && sea.across > sea.nightOff,
+      'glitter follows the viewing plane and falls away from the mirror normal');
+    assert.ok(Math.abs(2 * sea.coast - sea.full) <= 1, 'partial water coverage scales reflected light');
     assert.ok(Math.abs(2 * sea.hazy - sea.full) <= 1, 'halve the reflection, not the surface roughness');
     assert.equal(sea.day, sea.dayMoon, 'no moon path in daylight');
     assert.ok(sea.day > sea.off && sea.day > sea.shade && sea.day < 255, 'solar reflection, clouds and rolloff');

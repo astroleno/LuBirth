@@ -7,10 +7,12 @@ export const oceanReflectionGLSL = /* glsl */ `
     h *= inversesqrt(max(dot(h, h), 1.e-6));
     vec3 offset = h - facet;
     float across = dot(offset, cross(n, view));
-    float mismatch = dot(offset, offset) + 2.15 * across * across;
-    float core = 1. / (1. + mismatch * shininess * sharpness);
+    float mismatch = dot(offset, offset) + 4.65 * across * across;
+    // Smooth patches return more light close to the mirror normal and
+    // less off-axis. Keep a broad, dim shoulder for rougher water.
+    float core = 1. / (1. + mismatch * shininess * (1.7 * sharpness));
     float veil = 1. / (1. + mismatch * broadShiny * sharpness);
-    return specStrength * core * core + broadStrength * veil * veil;
+    return specStrength * sharpness * core * core + .58 * broadStrength * veil * veil;
   }
 
   vec3 oceanReflection(vec3 n, vec3 view, vec3 sun, float nv, float nl, float water, float shadow, float moonPath) {
@@ -26,16 +28,23 @@ export const oceanReflectionGLSL = /* glsl */ `
         vec4 swell = texture2D(cloudRelief, vUv * vec2(8., 4.), .5) * 2. - 1.;
       #endif
       // Shear the fine pattern off the geographic grid without opening the seam.
-      vec2 uv = mat2(59., -7., 12., 83.) * vUv + cloudField.z * vec2(7., -4.);
-      vec4 chop = texture2D(cloudRelief, uv + .021 * swell.gb, .80) * 2. - 1.;
-      vec3 east = vEast / max(length(vEast), .05);
-      vec2 slope = (.010 * swell.gb + .016 * chop.gb) * smoothstep(.03, .35, nv);
-      facet = normalize(n + east * slope.x + cross(n, east) * slope.y);
-      wind = swell.r;
-      textureGain = clamp(1. + .21 * chop.b + .16 * chop.a - .14 * wind, .66, 1.36);
+      vec2 uv = mat2(24., -2., 13., 64.) * vUv + cloudField.z * vec2(7., -4.);
+      vec4 chop = texture2D(cloudRelief, uv + .012 * swell.gb, .16) * 2. - 1.;
     #endif
+    // Keep the mip derivatives above this branch valid at coastlines.
     if (water < .001) return vec3(0.);
-    float sharpness = .73 + .18 * wind;
+    #ifdef CLOUD_SAMPLES
+      // Phase, eclipse and cloud transmission all precede the glossy work.
+      // Night water away from a risen Moon can skip the facet calculation.
+      float moon = moonPath * moonlightAt(n) * (1. - smoothstep(-.18, 0., nl));
+      if (nl <= -.09 && moon <= .0001) return vec3(0.);
+      vec3 east = vEast / max(length(vEast), .05);
+      vec2 slope = (.009 * swell.gb + .024 * chop.gb) * smoothstep(.03, .35, nv);
+      facet = normalize(n + east * slope.x + cross(n, east) * slope.y);
+      wind = .7 * swell.r + .3 * chop.r;
+      textureGain = clamp(1. + .58 * chop.b + .46 * chop.a - .24 * wind, .31, 1.83);
+    #endif
+    float sharpness = 1.06 - .57 * wind;
     float grazing = 1. - nv;
     float fresnel = specFresnelK > 0. ? .19 + .81 * pow(grazing, specFresnelK) : 1.;
     float horizon = .25 + .75 * grazing * grazing;
@@ -55,17 +64,14 @@ export const oceanReflectionGLSL = /* glsl */ `
         float solar = seaGlitter(n, view, sun, facet, sharpness);
         solar *= textureGain * sunI * fresnel * 2.48 * shadow * shadow * smoothstep(0., .11, nl);
         vec3 tint = mix(vec3(1., .58, .32), lightColor, smoothstep(.01, .35, nl));
-        color += tint * solar / (1. + 1.59 * solar);
+        color += tint * solar / (1. + 1.33 * solar);
       }
     }
     #ifdef CLOUD_SAMPLES
-      // Apparent phase and Earth's shadow are already in moonHaze.w.
-      // Below the horizon of *this patch of ocean* there is no moon path.
-      float moon = moonPath * moonlightAt(n) * (1. - smoothstep(-.18, 0., nl));
       if (moon > .0001) {
         float lunar = seaGlitter(n, view, moonHaze.xyz, facet, sharpness);
         lunar *= textureGain * (1.19 + fresnel);
-        color += vec3(.63, .80, 1.) * moon * lunar / (1. + 2.06 * lunar);
+        color += vec3(.78, .89, 1.) * moon * lunar / (1. + 1.15 * lunar);
       }
     #endif
     return color * water;
