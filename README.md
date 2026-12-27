@@ -19,7 +19,7 @@
 
 腾讯源站的现有维护入口是腾讯云控制台「轻量云 → 服务器 → 上海 Ubuntu-W5AD（122.51.59.89）→ 登录」，在 OrcaTerm 选择「免密连接（TAT）」、用户 `ubuntu`。发布可通过该已登录会话完成源站暂存、哈希校验和版本链接切换；本机 SSH 不可用时继续使用此入口。`deploy/apply-origin-release.mjs` 的 SSH 目标也固定为腾讯源站，沿用现有可用身份，维护时保留其他项目及回滚版本。
 
-最新核验见[两地的一颗星](docs/deployment/lubirth-tides-20261227.md)。上版见[两地同望与海上月径](docs/deployment/lubirth-moonpath-20261227.md)。[古今月色与地月过渡](docs/deployment/lubirth-history-20261227.md)。[海面反光与真实月位](docs/deployment/lubirth-sea-20261226.md)。[从此刻的地月进入星空](docs/deployment/lubirth-opening-20261226.md)。[云海、暮光与星宿聚焦](docs/deployment/lubirth-trio-20261225.md)。[云顶、海岸与暮色](docs/deployment/lubirth-depth-20261225.md)。[近地云海与昼夜曝光](docs/deployment/lubirth-clouds-20261225.md)。[近地弧光与月海层次](docs/deployment/lubirth-orbit-20261225.md)。[月面与连续大气渐变](docs/deployment/lubirth-moon-gradient-20261225.md)。[二十八宿演示与观测视野恢复](docs/deployment/lubirth-sky-preview-20261224.md)。[二十八宿同看与地月暮光](docs/deployment/lubirth-mansions-20261224.md)。[地月视觉调整](docs/deployment/lubirth-visual-20261224.md)。[地表光照和大气边缘](docs/deployment/lubirth-lighting-20261224.md)。[地月合影动效](docs/deployment/lubirth-motion-20261224.md)。[地月居中和真实月位](docs/deployment/lubirth-center-20261224.md)。[史料校正与公网验收](docs/deployment/lubirth-history-20261214.md)。[沉浸与音乐发布记录](docs/deployment/lubirth-immersion-20261212.md)、[上一版同日观天](docs/deployment/lubirth-epoch-20261212.md)和[早期迁移记录](docs/deployment/tencent-origin-migration-20261026.md)供追溯，勿用旧 Nginx 模板覆盖现网。
+最新核验见[循星读往事](docs/deployment/lubirth-stars-20261227.md)。上版见[两地的一颗星](docs/deployment/lubirth-tides-20261227.md)。更早版本见[两地同望与海上月径](docs/deployment/lubirth-moonpath-20261227.md)。[古今月色与地月过渡](docs/deployment/lubirth-history-20261227.md)。[海面反光与真实月位](docs/deployment/lubirth-sea-20261226.md)。[从此刻的地月进入星空](docs/deployment/lubirth-opening-20261226.md)。[云海、暮光与星宿聚焦](docs/deployment/lubirth-trio-20261225.md)。[云顶、海岸与暮色](docs/deployment/lubirth-depth-20261225.md)。[近地云海与昼夜曝光](docs/deployment/lubirth-clouds-20261225.md)。[近地弧光与月海层次](docs/deployment/lubirth-orbit-20261225.md)。[月面与连续大气渐变](docs/deployment/lubirth-moon-gradient-20261225.md)。[二十八宿演示与观测视野恢复](docs/deployment/lubirth-sky-preview-20261224.md)。[二十八宿同看与地月暮光](docs/deployment/lubirth-mansions-20261224.md)。[地月视觉调整](docs/deployment/lubirth-visual-20261224.md)。[地表光照和大气边缘](docs/deployment/lubirth-lighting-20261224.md)。[地月合影动效](docs/deployment/lubirth-motion-20261224.md)。[地月居中和真实月位](docs/deployment/lubirth-center-20261224.md)。[史料校正与公网验收](docs/deployment/lubirth-history-20261214.md)。[沉浸与音乐发布记录](docs/deployment/lubirth-immersion-20261212.md)、[上一版同日观天](docs/deployment/lubirth-epoch-20261212.md)和[早期迁移记录](docs/deployment/tencent-origin-migration-20261026.md)供追溯，勿用旧 Nginx 模板覆盖现网。
 
 
 ## 🚀 快速开始
@@ -48,6 +48,8 @@
 
 首页和地月合影默认让地球与月亮沿画面中线排列。进入观天时自动使用真实月位，拖动视角时月亮随星空移动，返回地月时恢复居中合影。手动切换只在当前场景生效。「画面设置／画面 → 月球位置」可切换为「真实位置」。真实模式保持物理位置、月距和尺寸比例，可能不在当前画面中；点「定位月球」主动转向当地天空，地平线下会提示。两种模式共用月相与天文状态；月面姿态和纹理仍有近似，真实位置不代表完整模拟天平动。
 
+可以试试上海 1998 年 7 月 1 日 22:00。等合照下方出现题记，轻触「先看我出生时的天津四」，再点「循天津四」。从苏轼父子夜航的湖口，沿着同一颗星读到米切尔的屋顶、鲁迅的中秋和哈勃的玻璃底片。整条路有十二站。星位按各地的演示时刻推算，不能证明当事人曾望向这颗星。
+
 如果题记写着「同一颗星」，可以先看自己出生时的星空。轻触右下角的「循…」，镜头会跟着同一颗恒星去往另一年、另一处地方。左上角可以读出处，左下角可回到上一夜。轻触「我出生时」对照两地，轻点星空可隐去文字。一条路走完，点「回到首夜」重新开始。只有日期、缺少时段的史料不会用默认钟点生成同星邀请。[新增题记与出处](reference/history/night-sources.md)
 
 古今同源中，只有缺少时刻的具体事件默认按所选地点晚上 20:00 演示，并明确标记「默认演示」；人物出生及个人出生输入不自动补时刻。默认沿用地方平太阳时解释，也可指定 UTC 偏移。默认演示不会改写史料记录，地点与日期确认仍然必需。
@@ -66,7 +68,7 @@
 
 例如上海 1998 年 1 月 1 日 19:30，点「同一颗参宿七」。从黄州题记进入观天，切换「1083 年」和「我出生时」，镜头会对准两片天空里的参宿七。点月亮的仰角可以改看月亮，点星名再回来。另试上海 1998 年 4 月 5 日 05:05，读芭蕉启程的黎明。见[转述、引文与日期依据](reference/history/tides-sources.md)。
 
-例如输入上海 1998 年 10 月 5 日 19:30，点「苏轼的黄州之夜」，再点「去黄州看天空」。在黄州点「从此地观天」，切换「1083 年」和「我出生时」，看月亮从东南高处换到东方。点顶部的地月返回键，回到所选时刻的合照。历史观测均为天文演示，原文只描述作者写下的经历。
+例如输入上海 1998 年 10 月 4 日 19:30，点「苏轼的黄州之夜」，再点「去黄州看天空」。在黄州点「从此地观天」，切换「1083 年」和「我出生时」，对照两地月亮的高度。点顶部的地月返回键，回到所选时刻的合照。历史观测均为天文演示，原文只描述作者写下的经历。
 
 「相近月相」按日月黄经差比较一轮月相的进度。浏览器从有观测点的事件中选出盈亏方向相同、进度相差不超过 30° 的事件。相近月相列表先展示最多三条，保留最接近的一条。若你出生时太阳已完全在地平线下、月面全部升起，优先展示也满足这一条件的记录，先看有原文的故事。点「查看全部相近月相」可按进度差浏览所有符合条件的事件。列表用资料钟点或默认演示值，详情和合影按实际选择的地点、时制和钟点重算。
 
@@ -138,6 +140,8 @@ npm run build
 运行 `node scripts/test-history-search.mjs` 验证检索、排序和命中说明，追加 `--previous` 对照旧实现。运行 `node scripts/test-history-pairing.mjs` 可对 1,095 个模拟出生时刻逐一检查月相最近的记录和日月相对地平线的位置。配置浏览器后，`node scripts/test-history-journey.cjs <URL>` 覆盖出生、古今、改时、原文检索、地月合影、观天和返回，同时校验白昼转场的地面颜色和手动视角恢复。
 
 首页和合影都锁定所选地点与时刻的地表朝向。地球与月亮沿画面中线排列，背景镜头每秒转 0.18°，云层按纬度漂移。此动效不改变共享 UTC、真实月位或观天坐标。沉浸合影静置时，均衡和细腻档以 15 FPS 更新，省电档为 6 FPS。真实月位静置时仅更新云层，分别为 6 和 2 FPS。开启减少动态效果时停止自动流动和静置定时重绘。体感跟随期间保持交互帧率。可用 `getLuBirthPerformance()` 查看 `resting` 与 `targetFps`。
+
+在生产预览中，用 `SLOW_BACKGROUND=1 SCENARIOS=granted node scripts/test-landing.cjs <URL>` 暂停星空模块，确认地月合照可先显示，留念会等星图。用 `SLOW_SKY_CSS=1 SCENARIOS=hangzhou node scripts/test-landing.cjs <URL>` 延迟观天样式并检查首次挂载。用 `SLOW_READING=1 node scripts/test-star-transfers.cjs <URL>` 等控件自动隐去再放行题记，核对操作区恢复和六次古今切换的星表上传量。
 
 运行 `node scripts/test-current-location.mjs` 验证时间、位置与会话恢复，`node scripts/test-cloud-relief.mjs` 验证云层细节的无缝拼接与缓存。安装 playwright-core 并设置 `CHROMIUM_PATH` 后，使用 `node scripts/test-landing.cjs <URL>` 在本地生产预览模拟定位授权、超时、无权限和更改时刻，使用 `node scripts/test-portrait-lighting.cjs <URL>` 检查横竖屏构图、月相和光照。
 
