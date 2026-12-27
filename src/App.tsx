@@ -63,6 +63,7 @@ export default function App() {
   const stories = invitations && invitations.birth === state.birth ? invitations.stories : undefined;
   const [historyOpened, setHistoryOpened] = React.useState(panel === 'history');
   const [controlsHost, setControlsHost] = React.useState<HTMLDivElement | null>(null);
+  const [passageNotes, setPassageNotes] = React.useState<HTMLDivElement | null>(null);
   const [skyImmersed, setSkyImmersed] = React.useState(false);
   const [appFullscreen, setAppFullscreen] = React.useState(false);
   const [musicHost, setMusicHost] = React.useState<HTMLSpanElement | null>(null);
@@ -332,7 +333,7 @@ export default function App() {
                 celestial={celestial} observerState={observer} cultureVersion={state.culture}
                 moonPlacement={state.moonPlacement} onMoonPlacementChange={journeyStore.setMoonPlacement} onEnterSky={() => enterSky()} onLocateMoon={locateMoon}
                 chrome={sceneUI} onUIReady={registerEarthUI} onPresented={onEarthPresented} />
-                : <SkyView onPresented={presentSky} immersed={skyImmersed} trace={almanac ? trace : undefined} observation={observation}
+                : <SkyView passageNotes={passageNotes} onPresented={presentSky} immersed={skyImmersed} trace={almanac ? trace : undefined} observation={observation}
                   birthSky={birthSky} cultureVersion={state.culture} onCultureChange={journeyStore.setCulture}
                   celestial={celestial} moonPlacement={skyPlacement} onMoonPlacementChange={setSkyMoon} entryTransfer={transfer}
                   onEditObservation={() => openPanel('birth')} initialState={skyViews.current[scope]} onStateChange={saveSkyView} chrome={sceneUI} />}
@@ -370,7 +371,7 @@ export default function App() {
           stories={stories} onRead={revealMoment} onIntroReady={onIntroReady} portrait={state.moonPlacement === 'portrait'} mode={caption} lastComparison={lastComparison} onRevisit={enterComparison} onChange={setCaption} onSky={enterSky} onCompare={showPairing} onReturn={returnToPersonal} />
       </React.Suspense>}
       {almanac && <React.Suspense fallback={null}>
-        <SkyAlmanac targetId={transfer?.targetId} origin={state.current} birth={state.birth} anchor={birthSky} current={observation} observer={observer}
+        <SkyAlmanac onNoteTarget={setPassageNotes} targetId={transfer?.targetId} origin={state.current} birth={state.birth} anchor={birthSky} current={observation} observer={observer}
           onTravel={(moment, hip) => {
             setComparison(undefined);
             setLastComparison(moment);

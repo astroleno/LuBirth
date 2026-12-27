@@ -19,7 +19,8 @@ import { formatCivilDate } from '../../utils/formatCivilDate';
 
 export type SkyTrace = 'modern' | 'mansions' | 'clear';
 
-export default function SkyAlmanac({ targetId, origin, birth, anchor, current, observer, trace, onTrace, onYear, onLocate, onTravel }: {
+export default function SkyAlmanac({ targetId, origin, birth, anchor, current, observer, trace, onTrace, onYear, onLocate, onTravel, onNoteTarget }: {
+  onNoteTarget: (node: HTMLDivElement | null) => void;
   onTravel: (moment: Observation, hip: number) => void;
   targetId?: string; origin: Observation; birth: Observation | null; anchor?: ObserverState; current: Observation; observer: ObserverState;
   trace: SkyTrace; onTrace: (mode: SkyTrace) => void;
@@ -101,7 +102,7 @@ export default function SkyAlmanac({ targetId, origin, birth, anchor, current, o
       {([['modern','星座'], ['mansions','二十八宿'], ['clear','留白']] as const).map(([value, name]) =>
         <button key={value} onClick={() => onTrace(value)} aria-pressed={trace === value}>{name}</button>)}
     </div>
-    {night && historicalView && <StarPassage key={night.record.id} night={night} moment={origin} />}
+    {night && historicalView && <StarPassage onNoteTarget={onNoteTarget} key={night.record.id} night={night} moment={origin} />}
     <section className="sky-almanac" data-trail={!!trail || undefined} data-pair={comparison ? true : undefined} data-sky-obstruction aria-label="此地观天">
       <div className="sky-epoch" data-tracking={tracking || undefined} aria-live="polite">
         <p>{lunar ? lunarDateLabel(lunar) : historicalView

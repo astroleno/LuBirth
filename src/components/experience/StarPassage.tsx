@@ -4,7 +4,9 @@ import { historyReadings } from '../../history/historyReadings';
 import type { Observation } from '../../history/observation';
 import { observerPlaceLabel } from '../../history/historyModel';
 
-export function StarPassage({ night, moment }: { night: Night; moment: Observation }) {
+export function StarPassage({ night, moment, onNoteTarget }: {
+  night: Night; moment: Observation; onNoteTarget: (node: HTMLDivElement | null) => void;
+}) {
   const { record, scene } = night;
   const [expanded, setExpanded] = useState(false);
   const quote = historyReadings[record.id];
@@ -20,8 +22,9 @@ export function StarPassage({ night, moment }: { night: Night; moment: Observati
       {continuation && <p className="passage-tail">{continuation}</p>}
     </div>
     <button type="button" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
-      {quote ? quote.author + '《' + quote.work + '》' : '据史料转述'}　{expanded ? '收起 －' : '出处 ＋'}
+      {quote ? quote.author + '《' + quote.work + '》' : '据史料转述'}　{expanded ? '收起 －' : <>出处<span className="with-moon">与月位</span> ＋</>}
     </button>
+    <div ref={onNoteTarget} className="passage-moon" hidden={!expanded} />
     {expanded && <div className="passage-sources">
       <p>{record.name}</p>
       <p>{record.date.original} · {record.date.status === 'conditional_gregorian_interpretation' && '暂按公历 '}

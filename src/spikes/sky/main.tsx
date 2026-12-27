@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom';
 import type { ObserverState } from '../../astro/celestialState';
 import { apparentHorizonDisk } from '../../astro/apparentHorizon';
 import { angleDegrees } from '../../astro/referenceFrames';
@@ -162,12 +163,12 @@ class SkyBoundary extends Component<{ children: React.ReactNode }, { failed: boo
 export type SkyViewState = { settings: Settings; orientation: SkyView; pane: Pane };
 type DemoOrigin = Pick<SkyViewState, 'settings' | 'orientation'> & { showPair: boolean };
 export default function SkySpike({ observation, cultureVersion, onCultureChange, onEditObservation, initialState, onStateChange, onPresented,
-  celestial, moonPlacement: controlledPlacement, onMoonPlacementChange, entryTransfer, chrome, trace: comparisonTrace, birthSky, immersed = false,
+  celestial, moonPlacement: controlledPlacement, onMoonPlacementChange, entryTransfer, chrome, passageNotes, trace: comparisonTrace, birthSky, immersed = false,
 }: {
   observation?: Observation; cultureVersion?: CultureVersion; onCultureChange?: (version: CultureVersion) => void;
   onEditObservation?: () => void; onPresented?: (capture: CaptureTransition) => void; initialState?: SkyViewState; onStateChange?: (value: SkyViewState) => void;
   celestial?: CelestialState; moonPlacement?: MoonPlacement; onMoonPlacementChange?: (value: MoonPlacement) => void; entryTransfer?: ViewTransfer;
-  chrome?: SceneUIHost; immersed?: boolean; trace?: SkyTrace; birthSky?: ObserverState;
+  chrome?: SceneUIHost; passageNotes?: HTMLDivElement | null; immersed?: boolean; trace?: SkyTrace; birthSky?: ObserverState;
 } = {}) {
   const mobile = useMobileLayout();
   const [settings, setSettings] = useState<Settings>(() => ({ ...INITIAL, ...initialState?.settings, system: cultureVersion || initialState?.settings.system || INITIAL.system })), [utcDraft, setUtcDraft] = useState(INITIAL.utc);
@@ -572,7 +573,9 @@ export default function SkySpike({ observation, cultureVersion, onCultureChange,
       {demoControls}
     </header>}
     {chrome && !chrome.section && demoControls}
-    {chrome && hasMoonNotes && !foldMoonNotes && <div className="experience-sky-notes" role="status" data-sky-obstruction>{skyNotes}</div>}
+    {chrome && hasMoonNotes && !foldMoonNotes && (passageNotes
+      ? createPortal(skyNotes, passageNotes)
+      : <div className="experience-sky-notes" role="status" data-sky-obstruction>{skyNotes}</div>)}
     <SceneControlsOutlet host={chrome ? chrome.target : undefined} active={!!chrome?.section}>
     <section className={chrome ? 'sky-controls-embedded' : 'sky-dock'} ref={dock} data-expanded={!!pane} data-artwork={pane === 'detail' && !!selectedArtwork || undefined} aria-label="星空控制">
       {pane && <div className="sky-pane" id="sky-pane">

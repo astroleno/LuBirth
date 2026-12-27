@@ -76,6 +76,8 @@ async function test(browser, width) {
       const name = await page.locator('.sky-guide').innerText();
       console.log(width, id, locked, name, await page.locator('.step-on').innerText());
       assert.ok(await original.evaluate(node => node.isConnected), 'canvas kept through travel');
+      assert.equal(await page.locator('.experience-sky-notes:visible').count(), 0,
+        'a separate lunar notice must never cover the story');
       assert.equal(locked, stops[0]?.locked ?? (summer ? 'hip:102098' : 'hip:24436'));
       assert.match(name, summer ? /天津四/ : /参宿七/);
       assert.equal(await page.locator('.sky-guide').getAttribute('aria-pressed'), 'true');
@@ -104,10 +106,16 @@ async function test(browser, width) {
         await hop();
         const id = await check();
         if (['curated:tycho-star','curated:mitchell-comet','curated:luxun-moon','curated:hubble-plate'].includes(id)) {
-          await page.locator('.star-passage button').click();
+          await page.locator('.star-passage > button').click();
+          if (id === 'curated:mitchell-comet') {
+            await page.locator('.passage-moon .sky-feature-link').waitFor();
+            await shot('moon-note');
+            await page.locator('.passage-moon .sky-feature-link').click();
+            assert.match(await page.locator('.passage-moon').innerText(), /已关闭地平线遮挡/);
+          }
           const ref = page.locator('.passage-sources a').first();
           assert.match(await ref.getAttribute('href'), /^https:/);
-          await page.locator('.star-passage button').click();
+          await page.locator('.star-passage > button').click();
           await shot(id.split(':')[1]);
         }
       }
@@ -126,7 +134,7 @@ async function test(browser, width) {
     }
     assert.equal(await check(), 'dsh:H033');
     await shot('start');
-    await page.locator('.star-passage button').click();
+    await page.locator('.star-passage > button').click();
     await page.locator('.passage-sources a').first().waitFor();
     await shot('source');
     await hop();
@@ -138,7 +146,7 @@ async function test(browser, width) {
       await page.waitForTimeout(350);
       await check(false);
       await shot('landscape');
-      await page.locator('.star-passage button').click();
+      await page.locator('.star-passage > button').click();
       await shot('landscape-ref');
       await page.setViewportSize({width: 320, height: 568});
     }

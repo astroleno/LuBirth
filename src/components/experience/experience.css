@@ -509,3 +509,8 @@
 @media(max-height:690px), (max-height:780px) and (max-width:359px) {
   .star-passage:not([data-expanded]) .passage-tail { display:none; }
 }
+
+/* The lunar status and its horizon action share the passage's scroll area. */
+.star-passage:not(:has(.passage-moon > p)) .with-moon { display:none; }
+.passage-moon .sky-help { font:13px/1.7 var(--song); color:#deebff; margin:0 0 8px; }
+.passage-moon .sky-feature-link { display:block; margin:0; color:#ffe4b3; }
