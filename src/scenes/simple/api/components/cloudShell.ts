@@ -173,8 +173,13 @@ export const cloudShellFragment = /* glsl */ `
     float sunlitCloud = smoothstep(.04, .25, nl);
     vec3 ambientCloud = mix(vec3(.024, .033, .049), vec3(.086, .113, .154), sunlitCloud);
     vec3 moonScatter = vec3(.213, .262, .323) * (moon * moonFace);
-    vec3 tint = mix(vec3(1., .77, .61), vec3(.98, .99, 1.), smoothstep(-.055, .33, nl));
-    vec3 day = lightColor * tint * (0.52 + 0.48 * sqrt(max(nl, 0.0)));
+    // Long paths through dense air warm direct sunlight. The diffuse
+    // skylight in the shadow of a cloud stays cool even near sunset.
+    float lowSun = 1. - smoothstep(-.055, .33, nl);
+    vec3 tint = mix(vec3(.98, .99, 1.), vec3(1.23, .75, .43), lowSun);
+    vec3 day = lightColor * (0.52 + 0.48 * sqrt(max(nl, 0.0)));
+    day *= .76 + .24 * smoothstep(0., .23, nl);
+    vec3 fill = mix(vec3(.25, .34, .47) * tint, vec3(.16, .24, .39), lowSun);
     float opacity = 0.0;
     vec3 radiance = vec3(0.0);
     float deck = mix(.40, .97, smoothstep(.13, .83, bank + .23 * detail)) + .19 * cell.x;
@@ -201,14 +206,13 @@ export const cloudShellFragment = /* glsl */ `
       // Direct light picks out the sunward face and crown. Scattered sky
       // light holds a cooler floor on the lower and leeward layers.
       float direct = lit * mix(.87, sunFace, .22 + .78 * core);
-      float crown = core * upper * direct;
       float thin = (1.0 - core) * lit * (.02 + .19 * forwardScatter);
-      vec3 body = mix(vec3(.25, .34, .47), vec3(.98, 1.01, 1.04), direct);
-      body += crown * vec3(.45, .42, .37) + thin * vec3(1.0, .96, .85);
+      vec3 litCloud = vec3(.98, 1.01, 1.04) + core * upper * vec3(.45, .42, .37);
+      vec3 body = mix(fill, litCloud * tint, direct);
+      body += thin * tint * vec3(1.0, .96, .85);
       // At grazing incidence a higher cloud can still see the Sun after sunset.
       float horizon = sqrt(h * (2.0 + h)) / (1.0 + h);
       float daylight = smoothstep(-0.032, 0.066, nl + horizon);
-      daylight *= 0.76 + 0.24 * smoothstep(0.0, 0.23, nl);
       // Moonlit crowns retain a silver edge. Lower cloud receives weaker,
       // cooler fill, leaving depth within even a fully opaque bank.
       float moonThrough = 1.0 - smoothstep(0.0, .43, amount * overhead);

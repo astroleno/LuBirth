@@ -13,66 +13,31 @@ export const nightRadianceGLSL = `
 
 // Evaluate these once in UV space, reuse in the Earth material.
 export const terrainAOGLSL = `
-        float calculateAO(vec2 uv, sampler2D heightMap, int steps, float stepDistance, float heightThreshold, float distanceAttenuation, float maxOcclusion, float smoothFactor) {
-          if (steps <= 0) return 1.0;
-
-          // 使用8个方向进行采样，计算平均高度差
-          vec2 directions[8];
-          directions[0] = vec2(1.0, 0.0);
-          directions[1] = vec2(0.7071, 0.7071);
-          directions[2] = vec2(0.0, 1.0);
-          directions[3] = vec2(-0.7071, 0.7071);
-          directions[4] = vec2(-1.0, 0.0);
-          directions[5] = vec2(-0.7071, -0.7071);
-          directions[6] = vec2(0.0, -1.0);
-          directions[7] = vec2(0.7071, -0.7071);
-
-          float currentHeight = texture2D(heightMap, uv).r;
-          float totalOcclusion = 0.0;
-          float validSamples = 0.0;
-
-          // 对每个方向计算AO
-          for (int dir = 0; dir < 8; dir++) {
-            float dirOcclusion = 0.0;
-            float maxHeightDiff = 0.0;
-
-            for (int i = 1; i <= steps; i++) {
-              if (i > steps) break;
-
-              vec2 sampleUV = uv + directions[dir] * stepDistance * float(i);
-              float sampleHeight = texture2D(heightMap, sampleUV).r;
-
-              // 计算高度差
-              float heightDiff = sampleHeight - currentHeight;
-              maxHeightDiff = max(maxHeightDiff, heightDiff);
-
-              if (heightDiff > heightThreshold) {
-                // 距离衰减 - 使用更强的衰减
-                float distanceFactor = pow(1.0 - (float(i) / float(steps)), distanceAttenuation);
-                // 遮挡强度 - 增强效果
-                float occlusion = clamp(heightDiff * distanceFactor * maxOcclusion * 8.0, 0.0, maxOcclusion);
-
-                // 平滑处理 - 更锐利的过渡
-                occlusion *= smoothstep(heightThreshold, heightThreshold * 1.5, heightDiff);
-
-                dirOcclusion += occlusion;
-              }
-            }
-
-            // 如果该方向有明显的地势升高，增加额外的遮挡
-            if (maxHeightDiff > heightThreshold * 2.0) {
-              dirOcclusion += maxHeightDiff * maxOcclusion * 2.0;
-            }
-
-            totalOcclusion += dirOcclusion;
-            validSamples += 1.0;
-          }
-
-          // 计算平均AO并应用平滑因子
-          float avgOcclusion = totalOcclusion / max(validSamples, 1.0);
-          float ao = 1.0 - smoothstep(0.0, smoothFactor, avgOcclusion);
-          return max(ao, 0.15); // 确保最小亮度
-        }
+  float calculateAO(vec2 uv, sampler2D heightMap, vec2 cacheTexel, float heightThreshold,
+      float distanceAttenuation, float maxOcclusion, float smoothFactor) {
+    // The cache footprint is coarser than the DEM. Work in local map cells,
+    // compensating for narrower longitude cells away from the equator. Bound
+    // the correction at the poles where all meridians converge.
+    float latitudeScale = max(.25, sin(3.14159265 * uv.y));
+    vec2 stepUV = cacheTexel / vec2(latitudeScale, 1.);
+    float base = texture2D(heightMap, uv).r;
+    float blocked = 0.;
+    for (int ring = 0; ring < 3; ++ring) {
+      float distanceCells = exp2(float(ring));
+      float falloff = pow(1. - distanceCells / 8., distanceAttenuation);
+      // Eight bearings, one/two/four cells from the center. Each bearing
+      // contributes a height excess, never a shadow from another continent.
+      vec2 dir = vec2(1., 0.);
+      for (int j = 0; j < 8; ++j) {
+        vec2 p = uv + dir * stepUV * distanceCells;
+        float rise = texture2D(heightMap, p).r - base;
+        float occlusion = clamp((rise - heightThreshold) * 8., 0., 1.);
+        blocked += occlusion * falloff;
+        dir = .70710678 * vec2(dir.x - dir.y, dir.x + dir.y);
+      }
+    }
+    return 1. - min(.85, maxOcclusion * blocked / (8. * max(.01, smoothFactor)));
+  }
 `;
 
 export const nightGlowGLSL = `

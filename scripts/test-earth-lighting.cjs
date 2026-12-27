@@ -14,13 +14,14 @@ const cloudColumn = shell.split('export const cloudShellFragment')[1].split('`')
 const moonlight = shell.slice(shell.indexOf('float moonlightAt'), shell.indexOf('float shellDistance'));
 const ocean = readFileSync('src/scenes/simple/api/components/oceanReflection.ts', 'utf8').split('`')[1];
 const kernels = readFileSync('src/scenes/simple/api/components/earthSurfaceKernels.ts', 'utf8');
+const terrainAO = kernels.split('export const terrainAOGLSL')[1].split('`')[1];
 const night = kernels.split('export const nightRadianceGLSL')[1].split('`')[1];
 
 (async () => {
-  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH, executablePath: process.env.CHROMIUM_PATH, args: ['--enable-unsafe-swiftshader'] });
+  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH, args: ['--enable-unsafe-swiftshader'] });
   try {
     const page = await browser.newPage();
-    const result = await page.evaluate(({ helpers, edges, weather, moonlight, night, ocean, cloudColumn }) => {
+    const result = await page.evaluate(({ helpers, edges, weather, moonlight, night, ocean, cloudColumn, terrainAO }) => {
       const canvas = document.createElement('canvas');
       canvas.width = 360; canvas.height = 180;
       const gl = canvas.getContext('webgl2');
@@ -40,13 +41,16 @@ const night = kernels.split('export const nightRadianceGLSL')[1].split('`')[1];
         uniform vec3 up, sun;
         out vec4 color;
         ${helpers}
+        ${terrainAO}
         void main(){
           vec2 uv = vec2(1024.5/2048.,512.5/1024.);
           vec3 z = calculateDEMNormal(uv,dem,3.);
           vec3 blended = normalize(mix(vec3(0,0,1),z,0.05));
           vec3 viewNormal = up, vViewDirection = -sun;
           float shade = calculateDirectionalShadow(uv,sun,up,dem,16,0.0035,1.1,5.,1.5);
+          float ao = calculateAO(uv, dem, demTexel * 2., .011, 5., .1, 1.);
           color = vec4(length(blended.xy)*10.,shade,${edges.join(',')});
+          if (sun.z < 0.) color = vec4(ao);
         }`);
       gl.linkProgram(program);
       if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program));
@@ -73,6 +77,9 @@ const night = kernels.split('export const nightRadianceGLSL')[1].split('`')[1];
         opposite:draw(-2,0,[0,0,-1],east), away:draw(2,0,[0,0,-1],east),
         north:draw(0,2,front,[0,1,0]), pole:draw(0,0,[0,1,0],[0,1,0])
       };
+      // The AO cache is half the width of this DEM. A ridge two texels
+      // away is local. A ridge at the former 0.1 UV step must have no effect.
+      const ambient = [0, 2, 4, 205].map(dx => draw(dx, 0, front, [0,0,-1])[0]);
       // Exercise the actual coordinate mapping, including longitude, the
       // polar blend and wraparound of the animation clock. The former wind
       // field could squeeze clouds into streaks or even fold over itself.
@@ -157,7 +164,7 @@ const night = kernels.split('export const nightRadianceGLSL')[1].split('`')[1];
           if (surface.z < 0.) {
             float sunPath, viewPath, moonPath;
             vec4 clouds = cloudColumn(vec3(0,0,1),eye,source,sunPath,viewPath,moonPath);
-            color = vec4(sunPath, viewPath, moonPath, clouds.a);
+            color = surface.z < -1. ? clouds : vec4(sunPath, viewPath, moonPath, clouds.a);
             return;
           }
           color = vec4(oceanReflection(vec3(0,0,1),eye,source,eye.z,source.z,surface.x,surface.y,surface.z),1.);
@@ -202,8 +209,17 @@ const night = kernels.split('export const nightRadianceGLSL')[1].split('`')[1];
         gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,pixel);
         return [...pixel];
       });
-      return { ...terrain, failures, lighting, sea, paths };
-    }, { helpers, edges, weather, moonlight, night, ocean, cloudColumn });
+      // Use one optically thick deck under noon, low and absent sunlight.
+      // The shift in crown tint must leave its optical depth unchanged.
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,1,1,0,gl.RED,gl.UNSIGNED_BYTE,new Uint8Array([255]));
+      const crowns = [front, [1,0,.03], below].map(source => {
+        blue(source,below,0,1,1,front,-2);
+        const pixel = new Uint8Array(4);
+        gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,pixel);
+        return [...pixel];
+      });
+      return { ...terrain, ambient, failures, lighting, sea, paths, crowns };
+    }, { helpers, edges, weather, moonlight, night, ocean, cloudColumn, terrainAO });
     console.log(result);
     const { sea, paths: [incoming, foreground, clear] } = result;
     assert.deepEqual(clear.slice(0,3), [255,255,255]);
@@ -219,6 +235,15 @@ const night = kernels.split('export const nightRadianceGLSL')[1].split('`')[1];
     assert.deepEqual(result.lighting[1].slice(0,3), [0,0,0], 'Moon fully eclipsed');
     assert.ok(Math.abs(result.lighting[0][3] - 127.5) < 1, 'retain brighter city signal');
     assert.deepEqual(result.failures, [0,0,0], 'Weather area, longitude seam and drift loop');
+    const [noon, dusk, nightCloud] = result.crowns;
+    assert.ok(noon[0] > dusk[0] && dusk[0] > nightCloud[0]);
+    assert.ok(dusk[0] > dusk[1] && dusk[1] > dusk[2], 'warm low sunlight');
+    assert.ok(nightCloud[0] < nightCloud[2], 'cool night cloud');
+    assert.ok(noon[3] > 0 && noon[3] === dusk[3] && dusk[3] === nightCloud[3]);
+    const [plain, nearby, farther, remote] = result.ambient;
+    assert.equal(plain, 255);
+    assert.equal(remote, plain, 'distant mountains cannot shade local terrain');
+    assert.ok(nearby < farther && farther < plain, 'local ambient occlusion falls with distance');
     assert.equal(result.flat[0], 0, 'flat terrain must preserve the radial normal');
     for (const key of ['far','away','pole','grazing']) assert.equal(result[key][1],255,key);
     for (const key of ['near','opposite','north']) assert.ok(result[key][1] < 240,key);

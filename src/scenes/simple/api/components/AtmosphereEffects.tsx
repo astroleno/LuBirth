@@ -399,11 +399,13 @@ export function AtmosphereEffects({
           float dense = exp(-height * 2.3);
           // Give warm light a longer, quiet tail on the sunset side.
           float warmDusk = smoothstep(-.224, -.068, ndl) * (1.0 - smoothstep(.025, .21, ndl));
-          float warmBand = warmDusk * exp(-height * 2.35);
+          // Use the existing density profile so the warm line stays below
+          // the pale blue layer rather than tinting the entire halo.
+          float warmBand = warmDusk * dense;
           float amber = smoothstep(.0, .063, height) * exp(-height * 1.45);
-          vec3 warmTint = mix(vec3(1.50, .68, .20), vec3(1.72, 1.05, .45), amber);
+          vec3 warmTint = mix(vec3(1.78, .66, .16), vec3(1.94, 1.18, .45), amber);
           vec3 tint = mix(limbTint(color, .46 + .48 * dense), warmTint, warmBand);
-          vec3 finalColor = tint * finalIntensity * (1.24 + .42 * dense + .48 * warmBand);
+          vec3 finalColor = tint * finalIntensity * (1.24 + .42 * dense + .84 * warmBand);
           #ifdef CLOUD_LIMB
             finalColor = cloudLimb(rd, b / earthRadius, finalColor);
           #endif

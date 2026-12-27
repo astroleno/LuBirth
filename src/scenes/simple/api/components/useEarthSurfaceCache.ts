@@ -48,6 +48,7 @@ export function useEarthSurfaceCache(inputs: SurfaceInputs) {
       defines: nightMap.format === THREE.RedFormat ? { NIGHT_LUMA: 1 } : {},
       uniforms: {
         heightMap: { value: heightMap }, nightMap: { value: nightMap },
+        cacheTexel: { value: new THREE.Vector2(1 / target.width, 1 / target.height) },
         aoEnabled: { value: aoEnabled }, blur: { value: blur },
         heightThreshold: { value: heightThreshold }, distanceAttenuation: { value: distanceAttenuation },
         maxOcclusion: { value: maxOcclusion }, smoothFactor: { value: smoothFactor },
@@ -57,12 +58,13 @@ export function useEarthSurfaceCache(inputs: SurfaceInputs) {
         varying vec2 vUv;
         uniform sampler2D heightMap, nightMap;
         uniform bool aoEnabled;
+        uniform vec2 cacheTexel;
         ${nightRadianceGLSL}
         uniform float blur, heightThreshold, distanceAttenuation, maxOcclusion, smoothFactor;
         ${terrainAOGLSL}
         ${nightGlowGLSL}
         void main() {
-          float ao = aoEnabled ? calculateAO(vUv, heightMap, 16, 0.1,
+          float ao = aoEnabled ? calculateAO(vUv, heightMap, cacheTexel,
             heightThreshold, distanceAttenuation, maxOcclusion, smoothFactor) : 1.0;
           float glow = nightRadiance(sampleNightGlow(nightMap, vUv, blur));
           gl_FragColor = vec4(vec3(glow), ao);

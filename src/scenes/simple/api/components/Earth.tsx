@@ -249,8 +249,10 @@ export function Earth({
     }
     const hasNormal = false; // 禁用传统法线贴图，只使用DEM
     const hasDisp = !!earthDisplacement && (displacementScaleRel ?? 0) !== 0;
-    if (earthDisplacement) {
-      try { (earthDisplacement as any).colorSpace = THREE.NoColorSpace; (earthDisplacement as any).needsUpdate = true; } catch {}
+    // A new day strip, night atlas or light must not re-upload an unchanged DEM.
+    if (earthDisplacement && earthDisplacement.colorSpace !== THREE.NoColorSpace) {
+      earthDisplacement.colorSpace = THREE.NoColorSpace;
+      earthDisplacement.needsUpdate = true;
     }
     
     const material = new THREE.ShaderMaterial({
