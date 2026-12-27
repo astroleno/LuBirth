@@ -1,6 +1,6 @@
 import type { HistoryScene } from './historyScenes';
 
-// Retold from the records and site notes in reference/history/{night,echo}-sources.md.
+// Retold from the records and site notes in reference/history/{night,echo,home}-sources.md.
 export const nightScenes: Record<string, HistoryScene> = {
   'curated:shizhong-boat': {
     title: '石钟山下的小舟', place: '湖口',
@@ -61,5 +61,25 @@ export const nightScenes: Record<string, HistoryScene> = {
     title: '喝咖啡的工夫', place: '拉斯坎帕纳斯',
     line: '凌晨两点左右，杜阿尔德歇下来喝杯咖啡，走到天文台外。',
     arrival: '大麦哲伦云旁，那颗常用来调焦的亮星，他太熟了。今晚又多了一颗。',
+  },
+  'curated:zhang-feast': {
+    title: '借一口大锅', place: '绍兴',
+    line: '这一年有两个中秋。过第二个，张岱和朋友们沿山铺开七十多张红毡。',
+    arrival: '夜深，客人饿了。借来寺里的大锅煮饭，拿大桶挑着送，还是赶不上。',
+  },
+  'curated:pepys-hill': {
+    title: '绕着山跑了一圈', place: '伦敦',
+    line: '凌晨两点多，门房来报，塔山上看得见彗星。皮普斯放下手里的旧纸，和汤姆赶去。',
+    arrival: '霜重，月亮很明。两人绕着山跑了一圈，没找见彗星，回家睡了。',
+  },
+  'curated:shen-qixi': {
+    title: '两方印章', place: '苏州',
+    line: '新婚那年的七夕，陈芸摆好香烛瓜果，和沈复一起拜织女星。',
+    arrival: '沈复刻了两方印，愿生生世世都做夫妻。往后写信，他用朱文，芸用白文。',
+  },
+  'curated:brassey-hilo': {
+    title: '十来串花环', place: '希洛湾',
+    line: '安妮一停步，姑娘们就从身后给她套上花环，笑着跑远了看。',
+    arrival: '戴了十来串，怕她们伤心，热也没摘。夜里回船，星月间还有一朵火山映红的云。',
   },
 };

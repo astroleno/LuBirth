@@ -65,7 +65,7 @@ const holdoutCases = [
   ['魯迅 1863/11/22', []],
 ];
 
-// Hand-labeled against the full 168-row catalog, including evidence titles.
+// Hand-labeled against the full 172-row catalog, including evidence titles.
 // Compare the same records with the prior implementation using --previous.
 const connectionCases = [
   ['王羲之', ['H031']],
@@ -83,6 +83,13 @@ const connectionCases = [
   ['周樟寿', ['H052']],
   ['周樹人 上海', ['luxun-roof']],
   ['蘇轍 密州', ['mizhou-moon']],
+  ['張岱 閏中秋', ['zhang-feast']],
+  ['陶庵夢憶 紹興', ['zhang-feast']],
+  ['沈復 陳芸', ['shen-qixi']],
+  ['浮生六記 印章', ['shen-qixi']],
+  ['Samuel Pepys', ['pepys-hill']],
+  ['Annie Brassey', ['brassey-hilo']],
+  ['希洛灣 花環', ['brassey-hilo']],
   ['Caroline Herschel', ['caroline-comet']],
   ['Dorothy Wordsworth', ['dorothy-lake']],
   ['SN1987A Duhalde', ['duhalde-coffee']],
@@ -138,7 +145,7 @@ const connectionCases = [
 async function checkEffectiveCatalog(server, selectHistory, matchedHistorySource, historyMatchLabel, evaluate) {
   const { historyCatalog } = await server.ssrLoadModule('/src/history/historyCatalog.ts');
   const { records } = historyCatalog;
-  assert.equal(records.length, 168);
+  assert.equal(records.length, 172);
   const byId = new Map(records.map(record => [record.originalId, record]));
   const ids = options => selectHistory(records, options).map(record => record.originalId);
   const orderedQueries = [

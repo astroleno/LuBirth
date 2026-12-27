@@ -854,5 +854,281 @@
       "recordHash": "5424faca311edf1697333cd48e4560192e5828dad36e5ead79a0ef2dad077010",
       "productionReady": false
     }
+  },
+  {
+    "id": "curated:zhang-feast",
+    "originalId": "zhang-feast",
+    "kind": "event",
+    "name": "张岱与众人在蕺山过闰中秋",
+    "period": "明代",
+    "region": "china",
+    "date": {
+      "original": "崇祯七年闰中秋",
+      "originalCalendar": "chinese-historical",
+      "iso": "1634-10-06",
+      "jdn": 2318145,
+      "status": "calculated_agreement",
+      "note": "崇祯七年闰八月初一甲申为公历 1634-09-22。闰八月十五戊戌对应 10 月 6 日。"
+    },
+    "time": {
+      "precision": "window",
+      "example": "21:00",
+      "original": "夜深客饥，四鼓方散",
+      "note": "记夜深煮饭、四鼓散席，取闰八月十五晚九时示意聚会，未推定开饭或散席的钟点。",
+      "scope": "event",
+      "source": {
+        "title": "张岱《陶庵梦忆》卷七《闰中秋》",
+        "url": "https://zh.wikisource.org/wiki/陶庵夢憶/卷07#閏中秋"
+      },
+      "clockBasis": {
+        "kind": "unverified",
+        "note": "原时制未核定，画面以参考地点的地方平太阳时近似。"
+      }
+    },
+    "place": {
+      "original": "绍兴蕺山亭",
+      "role": "event-site",
+      "precision": "area",
+      "note": "蕺山在绍兴古城内。铺毡沿山而坐，取绍兴市区代表点，未定位亭址或各席。",
+      "observer": {
+        "name": "绍兴代表点",
+        "latitude": 29.997117,
+        "longitude": 120.582112,
+        "precision": "representative",
+        "note": "蕺山在绍兴古城内。铺毡沿山而坐，取绍兴市区代表点，未定位亭址或各席。",
+        "source": "public/data/全国各地方省市经纬度及地方行政区号simple.csv"
+      }
+    },
+    "sources": [
+      {
+        "title": "张岱《陶庵梦忆》卷七《闰中秋》",
+        "url": "https://zh.wikisource.org/wiki/陶庵夢憶/卷07#閏中秋"
+      },
+      {
+        "title": "中国哲学书电子化计划《崇祯甲戌年闰八月》",
+        "url": "https://ctext.org/date.pl?entityid=964437&if=en&month=r8&year=g11"
+      },
+      {
+        "title": "绍兴文明网所记绍兴古城八山",
+        "url": "https://zjsx.wenming.cn/whsx/202308/t20230814_8211644.html"
+      }
+    ],
+    "notes": "",
+    "remainingChecks": [
+      "记夜深煮饭、四鼓散席，取闰八月十五晚九时示意聚会，未推定开饭或散席的钟点。"
+    ],
+    "provenance": {
+      "dataset": "curated-events-v1",
+      "file": "src/history/data/night-events.json",
+      "recordHash": "5bec3fb1eaf735953b52ee980dacc1b5f1e6dced056efa08d7b0e6944120dcd2",
+      "productionReady": false
+    }
+  },
+  {
+    "id": "curated:pepys-hill",
+    "originalId": "pepys-hill",
+    "kind": "event",
+    "name": "皮普斯和汤姆半夜到伦敦塔山找彗星",
+    "period": "世界其他地区",
+    "region": "world",
+    "date": {
+      "original": "24 December 1664",
+      "originalCalendar": "julian",
+      "iso": "1665-01-03",
+      "jdn": 2329192,
+      "status": "historical_julian_conversion",
+      "note": "英格兰当时使用儒略历。日记十二月二十四日凌晨，对应前推格里高利历 1665-01-03。"
+    },
+    "time": {
+      "precision": "window",
+      "example": "02:30",
+      "original": "过了凌晨两点，门房来报信",
+      "note": "据日记凌晨两点过后报信的一节，取两点半示意上山寻星，未记抵达时刻。",
+      "scope": "event",
+      "source": {
+        "title": "塞缪尔·皮普斯日记，1664 年 12 月 24 日",
+        "url": "https://www.gutenberg.org/cache/epub/4152/pg4152-images.html"
+      },
+      "clockBasis": {
+        "kind": "unverified",
+        "note": "原时制未核定，画面以参考地点的地方平太阳时近似。"
+      }
+    },
+    "place": {
+      "original": "伦敦塔山（Tower Hill）",
+      "role": "event-site",
+      "precision": "area",
+      "note": "以今伦敦塔山纪念碑附近代表塔山一带。未考定两人当时的行走路线。",
+      "observer": {
+        "name": "伦敦塔山附近代表点",
+        "latitude": 51.50975,
+        "longitude": -0.07768,
+        "precision": "representative",
+        "note": "以今伦敦塔山纪念碑附近代表塔山一带。未考定两人当时的行走路线。",
+        "source": "https://mapcarta.com/W1182295535"
+      }
+    },
+    "sources": [
+      {
+        "title": "塞缪尔·皮普斯日记，1664 年 12 月 24 日",
+        "url": "https://www.gutenberg.org/cache/epub/4152/pg4152-images.html"
+      },
+      {
+        "title": "英国改用格里高利历的时间",
+        "url": "https://www.timeanddate.com/calendar/julian-gregorian-switch.html"
+      },
+      {
+        "title": "Mapcarta 伦敦塔山纪念碑坐标",
+        "url": "https://mapcarta.com/W1182295535"
+      }
+    ],
+    "notes": "日记同日稍晚另记看见彗星。这里取凌晨扑空的一趟，星图未复原彗星。",
+    "remainingChecks": [
+      "据日记凌晨两点过后报信的一节，取两点半示意上山寻星，未记抵达时刻。"
+    ],
+    "provenance": {
+      "dataset": "curated-events-v1",
+      "file": "src/history/data/night-events.json",
+      "recordHash": "fdb0feff2480ea977989fd3f6f6f0d247184730e2952fcf36357605e35bb8c0f",
+      "productionReady": false
+    }
+  },
+  {
+    "id": "curated:shen-qixi",
+    "originalId": "shen-qixi",
+    "kind": "event",
+    "name": "陈芸与沈复在苏州同拜织女星",
+    "period": "清代及清末",
+    "region": "china",
+    "date": {
+      "original": "乾隆庚子年七夕",
+      "originalCalendar": "chinese-historical",
+      "iso": "1780-08-06",
+      "jdn": 2371410,
+      "status": "calculated_agreement",
+      "note": "乾隆四十五年七月丁丑朔，初七癸未。按日干支换算，七月初七对应公历 1780-08-06。"
+    },
+    "time": {
+      "precision": "window",
+      "example": "21:00",
+      "original": "是年七夕，是夜月色颇佳",
+      "note": "据七夕同拜天孙、月下并坐水窗的记述，取晚九时示意，未记行礼或刻印钟点。",
+      "scope": "event",
+      "source": {
+        "title": "沈复《浮生六记》卷一《闺房记乐》",
+        "url": "https://zh.wikisource.org/wiki/浮生六記/卷一_閨房記樂"
+      },
+      "clockBasis": {
+        "kind": "unverified",
+        "note": "原时制未核定，画面以参考地点的地方平太阳时近似。"
+      }
+    },
+    "place": {
+      "original": "苏州沧浪亭旁我取轩",
+      "role": "event-site",
+      "precision": "area",
+      "note": "据沈复自述家居苏州沧浪亭畔，取苏州市区代表点。我取轩水窗位置未详。",
+      "observer": {
+        "name": "苏州代表点",
+        "latitude": 31.299379,
+        "longitude": 120.619585,
+        "precision": "representative",
+        "note": "据沈复自述家居苏州沧浪亭畔，取苏州市区代表点。我取轩水窗位置未详。",
+        "source": "public/data/全国各地方省市经纬度及地方行政区号simple.csv"
+      }
+    },
+    "sources": [
+      {
+        "title": "沈复《浮生六记》卷一《闺房记乐》",
+        "url": "https://zh.wikisource.org/wiki/浮生六記/卷一_閨房記樂"
+      },
+      {
+        "title": "《杨浦时报》所记沧浪亭与沈复夫妇",
+        "url": "https://yptimes.shyp.gov.cn/html/2019-07/16/content_7_4.htm"
+      },
+      {
+        "title": "中国哲学书电子化计划《乾隆四十五年》",
+        "url": "https://ctext.org/date.pl?day=&entityid=901967&if=en&month=&remap=gb&year=45"
+      }
+    ],
+    "notes": "原文记同拜天孙，未记两人当时能否直接看见织女星。",
+    "remainingChecks": [
+      "据七夕同拜天孙、月下并坐水窗的记述，取晚九时示意，未记行礼或刻印钟点。"
+    ],
+    "provenance": {
+      "dataset": "curated-events-v1",
+      "file": "src/history/data/night-events.json",
+      "recordHash": "2bddb96894466084f24e014e7a824cc039693dc0a6552525252503911bd6903b",
+      "productionReady": false
+    }
+  },
+  {
+    "id": "curated:brassey-hilo",
+    "originalId": "brassey-hilo",
+    "kind": "event",
+    "name": "安妮·布拉西在希洛湾看星光与火山映红的云",
+    "period": "世界其他地区",
+    "region": "world",
+    "date": {
+      "original": "Friday, December 22nd, 1876",
+      "originalCalendar": "gregorian",
+      "iso": "1876-12-22",
+      "jdn": 2406611,
+      "status": "gregorian_documented",
+      "note": "采用布拉西航海记中星期五的日期。同章三天后的圣诞节条明记 1876 年，星期与公历相合。"
+    },
+    "time": {
+      "precision": "window",
+      "example": "19:30",
+      "original": "回到船上之前天已黑，甲板上看见星月",
+      "note": "据当晚回船后在甲板所见取十九时半示意，未记返船钟点，船钟所据时制未明。",
+      "scope": "event",
+      "source": {
+        "title": "安妮·布拉西《阳光号航海记》1876 年 12 月 22 日条",
+        "url": "https://www.gutenberg.org/files/14836/14836-h/14836-h.htm"
+      },
+      "clockBasis": {
+        "kind": "unverified",
+        "note": "原时制未核定，画面以参考地点的地方平太阳时近似。"
+      }
+    },
+    "place": {
+      "original": "夏威夷岛希洛湾，阳光号甲板",
+      "role": "event-site",
+      "precision": "area",
+      "note": "以美国国家海洋和大气管理局希洛湾测站附近的水准点代表港湾，未定位当夜锚地。",
+      "observer": {
+        "name": "希洛湾附近代表点",
+        "latitude": 19.72939,
+        "longitude": -155.05533,
+        "precision": "representative",
+        "note": "以美国国家海洋和大气管理局希洛湾测站附近的水准点代表港湾，未定位当夜锚地。",
+        "source": "https://tidesandcurrents.noaa.gov/benchmarks/1617760.html"
+      }
+    },
+    "sources": [
+      {
+        "title": "安妮·布拉西《阳光号航海记》1876 年 12 月 22 日条",
+        "url": "https://www.gutenberg.org/files/14836/14836-h/14836-h.htm"
+      },
+      {
+        "title": "美国地质调查局地名表中的希洛湾",
+        "url": "https://edits.nationalmap.gov/apps/gaz-domestic/public/summary/359188"
+      },
+      {
+        "title": "美国国家海洋和大气管理局希洛湾潮位站水准点表",
+        "url": "https://tidesandcurrents.noaa.gov/benchmarks/1617760.html"
+      }
+    ],
+    "notes": "花环是白天上岸散步时收到的。火山映红的云见于游记，星图未复原云层。",
+    "remainingChecks": [
+      "据当晚回船后在甲板所见取十九时半示意，未记返船钟点，船钟所据时制未明。"
+    ],
+    "provenance": {
+      "dataset": "curated-events-v1",
+      "file": "src/history/data/night-events.json",
+      "recordHash": "30190b0202f43e76d4170d065d792cf92f5633ecec98a0f4f5fcb8b9eba84264",
+      "productionReady": false
+    }
   }
 ]

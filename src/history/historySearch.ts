@@ -4,6 +4,7 @@ import { historyReadings } from './historyReadings';
 // These are search equivalents only. Keep the record, source title and calendar
 // spellings intact, including distinct historical names such as 修 and 脩.
 const variants: Record<string, string> = {
+  復:'复', 憶:'忆', 閏:'闰', 閨:'闺', 灣:'湾', 環:'环', 湯:'汤', 燭:'烛',
   調:'调', 詞:'词', 轍:'辙', 嬰:'婴', 蘿:'萝', 鏡:'镜', 潔:'洁',
   蒼:'苍', 遠:'远', 無:'无', 見:'见', 猶:'犹', 歸:'归', 戶:'户', 鱗:'鳞', 層:'层', 於:'于',
   蘇:'苏', 軾:'轼', 歐:'欧', 陽:'阳', 記:'记', 遊:'游', 蘭:'兰', 紹:'绍', 興:'兴', 書:'书', 東:'东',
@@ -43,6 +44,10 @@ const links = new Map<string, Link[]>([
   // https://m.hnzx.gov.cn/2023/02-10/4314143.html
   ['dsh:H041', [{ terms: ['李世民', '唐太宗'], label: '相关人物' }]],
   // Alternate spellings in the linked primary texts and archive catalogues.
+  ['curated:shen-qixi', [{ terms: ['七夕', '朱文', '白文', '印章', '两方印章'], label: '文中所记' }]],
+  ['curated:zhang-feast', [{ terms: ['红毡', '大锅', '借一口大锅'], label: '文中所记' }]],
+  ['curated:pepys-hill', [{ terms: ['samuel', 'pepys'], label: '姓名' }]],
+  ['curated:brassey-hilo', [{ terms: ['annie', 'brassey'], label: '姓名' }, { terms: ['花环', '十来串花环'], label: '文中所记' }]],
   ['curated:mizhou-moon', [{ terms: ['子由', '苏辙', '苏子由'], label: '相关人物' }]],
   ['curated:caroline-comet', [{ terms: ['caroline', 'herschel'], label: '姓名' }]],
   ['curated:dorothy-lake', [{ terms: ['dorothy', 'wordsworth'], label: '姓名' }]],

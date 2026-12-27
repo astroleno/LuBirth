@@ -32,6 +32,18 @@ export function* requests(kind, body) {
   }
 }
 
+export async function verifiedResponse(file, code) {
+  const { signature, result } = await json(file);
+  assert.equal(signature.source, 'NASA/JPL Horizons API');
+  assert.equal(signature.version, '1.2', file + ': review the Horizons response format before importing a new version');
+  assert.ok(result?.includes('$$SOE') && result.includes('$$EOE'), file);
+  assert.match(result, /Target body name: .*\{source: DE441\}/);
+  assert.ok(result.split('Target body name:')[1].split('\n')[0].includes('(' + code + ')'));
+  assert.match(result, /Center body name: Earth \(399\).*DE441/);
+  assert.match(result, /Calendar mode\s*:\s*Gregorian/);
+  return result;
+}
+
 export async function horizons(file, code, jd) {
   if (process.argv.includes('--urls')) {
     const opts = { ...ref.options, TLIST: jd.join('\n'), COMMAND: code, OBJ_DATA: 'NO' };
@@ -39,14 +51,9 @@ export async function horizons(file, code, jd) {
     console.log(root + file, ref.endpoint + '?' + query);
     return;
   }
-  const { signature, result } = await json(file);
-  assert.equal(signature.source, 'NASA/JPL Horizons API');
-  assert.match(result, /Target body name: .*\{source: DE441\}/);
-  assert.ok(result.split('Target body name:')[1].split('\n')[0].includes('(' + code + ')'));
-  assert.match(result, /Center body name: Earth \(399\).*DE441/);
+  const result = await verifiedResponse(file, code);
   assert.match(result, /Center-site name: BODY CENTER/);
   assert.match(result, /Output units\s*:\s*KM-S/);
-  assert.match(result, /Calendar mode\s*:\s*Gregorian/);
   assert.match(result, /Reference frame\s*:\s*ICRF/);
   assert.match(result, /JDUT\s*,/);
   assert.match(result, /corrected for Newtonian down-leg \(receive\) light-time/);
