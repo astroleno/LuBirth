@@ -468,10 +468,28 @@ export function useTextureLoader(config: {
   const earthDisplacement = useManagedTexture(TEXTURE_PATHS.earthDisplacement, enabled && baseReady, { ...options, priority: 1 });
   // Upgrade one layer at a time. Keep the base scene usable during download or failure.
   const daylightDetail = closeupNightEnabled && baseReady && !!config.closeupDay;
-  const coastDetail = useManagedTexture(CLOSEUP_WATER_PATHS, daylightDetail && !!config.scalarMaps,
-    { maxSize: 4096, anisotropy: config.anisotropy, priority: 15, exclusive: true });
-  const baseSpecular = useManagedTexture(TEXTURE_PATHS.earthSpecular, enabled && baseReady && !coastDetail,
-    { ...options, priority: 2 });
+  // A 4096×2048 R8 coast and a 2048×1024 RGBA mask both occupy 8 MiB
+  // before mipmaps. On balanced devices load the former directly by day.
+  // Reuse it for moonlight across a change of date without making a cold
+  // night request, or retaining any additional atlas.
+  const compactCoast = enabled && baseReady && !!config.compactNight && !!config.scalarMaps;
+  const directCoast = compactCoast && !!config.closeupDay;
+  const [coastMissing, setCoastMissing] = React.useState(false);
+  const [coastSlow, setCoastSlow] = React.useState(false);
+  const coastDetail = useManagedTexture(CLOSEUP_WATER_PATHS, compactCoast || (daylightDetail && !!config.scalarMaps), {
+    maxSize: 4096, anisotropy: config.anisotropy, priority: compactCoast ? 2 : 15, exclusive: !compactCoast,
+    reuseOnly: compactCoast && !directCoast, optional: compactCoast, onUnavailable: setCoastMissing,
+  });
+  React.useEffect(() => {
+    setCoastSlow(false);
+    if (!directCoast || coastDetail || coastMissing) return;
+    // Do not leave the sea without a reflection for the entire 15s timeout.
+    const timer = setTimeout(() => setCoastSlow(true), 1200);
+    return () => clearTimeout(timer);
+  }, [directCoast, coastDetail, coastMissing]);
+  const baseSpecular = useManagedTexture(TEXTURE_PATHS.earthSpecular, enabled && baseReady && !coastDetail, {
+    ...options, priority: 2, reuseOnly: directCoast && !coastMissing && !coastSlow,
+  });
   const earthSpecular = coastDetail ?? baseSpecular;
   const stripIndex = config.stripLongitude === undefined ? -1 : Math.round((config.stripLongitude + 180) / 45) % 8;
   const closeupDay = useManagedTexture(DAY_STRIPS[stripIndex] ?? CLOSEUP_DAY_PATHS, daylightDetail,
