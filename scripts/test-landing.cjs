@@ -63,6 +63,18 @@ async function test(browser, mode) {
         },
       } });
     }
+    // Read both lines in one browser task. On a warm GPU the opening can
+    // finish between Playwright calls, detaching nodes from computed style.
+    const opening = new MutationObserver(() => {
+      const wordmark = document.querySelector('.opening-wordmark');
+      if (!wordmark?.querySelector('small')) return;
+      window.titleSample = ['b', 'small'].map(tag => {
+        const el = wordmark.querySelector(tag), style = getComputedStyle(el);
+        return { text: el.textContent, font: style.fontFamily, animation: style.animationName };
+      });
+      opening.disconnect();
+    });
+    if (mode !== 'ink') opening.observe(document, { childList: true, subtree: true });
     new MutationObserver(() => {
       if (window.firstObserver || !document.querySelector('[data-experience-root]:not([data-opening]):not([data-composing])')) return;
       window.firstObserver = window.getLuBirthSpatialState?.().observer;
@@ -92,17 +104,16 @@ async function test(browser, mode) {
   try {
     await page.clock.setFixedTime(new Date(instant));
     await page.goto(url + (mode === 'ink' ? '?opening=ink' : ''), { waitUntil: 'commit' });
-    await page.locator(mode === 'ink' ? '.loading-handwriting' : '.opening-title').first().waitFor({ state: 'attached' });
-    if (mode !== 'ink') {
-      const heading = page.locator('.opening-wordmark');
-      assert.equal(await heading.locator('b').textContent(), 'LuBirth');
-      assert.equal(await heading.locator('small').textContent(), 'Moon Earth You');
-      for (const tag of ['b', 'small']) {
-        const font = await heading.locator(tag).evaluate(el => getComputedStyle(el).fontFamily);
+    if (mode === 'ink') await page.locator('.loading-handwriting').first().waitFor({ state: 'attached' });
+    else {
+      const heading = await (await page.waitForFunction(() => window.titleSample)).jsonValue();
+      assert.equal(heading[0].text, 'LuBirth');
+      assert.equal(heading[1].text, 'Moon Earth You');
+      for (const { font } of heading) {
         assert.match(font, /sans-serif$/);
         assert.doesNotMatch(font, /Georgia|Times New Roman|(?:^|,\s*)serif\b/i);
       }
-      if (!motion) assert.equal(await heading.locator('b').evaluate(b => getComputedStyle(b).animationName), 'none');
+      if (!motion) assert.equal(heading[0].animation, 'none');
       if (motion) {
         await page.waitForFunction(() => {
           const tag = document.querySelector('.opening-wordmark small');

@@ -128,10 +128,64 @@ async function check(browser, width) {
     throw error;
   } finally { await page.close(); }
 }
+// At night a black gap in the snapshot can be hard to see. Use noon and
+// aim below the horizon to expose the sky surface's CSS background.
+async function checkDaylightReturn(browser) {
+  const page = await browser.newPage({
+    viewport: { width: 1152, height: 740 }, locale: 'zh-CN',
+    timezoneId: 'Asia/Shanghai', reducedMotion: 'no-preference',
+  });
+  try {
+    await page.route('**/*.mp3*', route => route.abort());
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    page.setDefaultTimeout(60000);
+    await page.clock.setFixedTime(new Date('2026-04-21T04:30:00Z'));
+    const earth = page.locator('[data-view=earth]:not([data-composing]):not([data-opening])');
+    const click = name => page.getByRole('button', { name, exact: true }).first().click();
+    const openSky = async () => {
+      await click('观天');
+      await page.waitForFunction(() => window.getLuBirthSkySpatialState?.().skyReady);
+      await page.locator('.moment-dissolve canvas').waitFor({ state: 'detached' });
+    };
+    const orientation = () => page.evaluate(() => window.__luBirthJourney.skyView.orientation);
+    await page.goto(url, { waitUntil: 'commit' });
+    await earth.waitFor();
+    await openSky();
+    await page.locator('.sky-canvas canvas').focus();
+    await page.keyboard.press('Home');
+    await page.keyboard.press('ArrowRight');
+    for (let i = 0; i < 12; i++) await page.keyboard.press('ArrowDown');
+    await page.waitForFunction(() => window.__luBirthJourney.skyView?.orientation.altitude === -30);
+    const before = await orientation();
+    const ground = await page.evaluate(() => {
+      const rgb = getComputedStyle(document.querySelector('.sky-spike')).backgroundColor;
+      const observer = new MutationObserver(() => {
+        const still = document.querySelector('.moment-dissolve canvas');
+        if (!still) return;
+        observer.disconnect();
+        window.returnPixel = [...still.getContext('2d')
+          .getImageData(Math.floor(still.width / 2), still.height - 3, 1, 1).data];
+      });
+      observer.observe(document.querySelector('.moment-dissolve'), { childList: true });
+      return rgb.match(/\d+/g).map(Number);
+    });
+    assert.ok(ground.some(channel => channel > 0));
+    await click('地月');
+    await earth.waitFor();
+    assert.deepEqual(await page.evaluate(() => window.returnPixel), [...ground, 255]);
+    await openSky();
+    assert.deepEqual(await orientation(), before);
+    assert.deepEqual(errors, []);
+    console.log('PASS daytime ground and restored camera', ground, before);
+  } finally { await page.close(); }
+}
+
 (async () => {
   const browser = await chromium.launch({executablePath: process.env.CHROMIUM_PATH, args: ['--mute-audio',
     ...(process.env.LUBIRTH_METAL ? ['--use-angle=metal', '--enable-gpu'] : ['--enable-unsafe-swiftshader'])]});
   try {
     for (const width of [390, 1200]) await check(browser, width);
+    await checkDaylightReturn(browser);
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });
