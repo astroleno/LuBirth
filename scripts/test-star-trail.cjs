@@ -57,6 +57,13 @@ async function test(browser, width) {
       await page.locator('.moment-intro .intro-sky').click();
       await verifySky(birth);
       await page.locator('.star-steps .step-on').waitFor();
+      const memory = page.locator('.birth-sky-reading');
+      await memory.waitFor();
+      if (summer) {
+        assert.match(await memory.innerText(), /再过约 37 分钟/);
+        assert.match(await memory.innerText(), /22:37/);
+      } else assert.match(await memory.innerText(), /相差不到一度/);
+      assert.equal(await page.evaluate(() => window.getLuBirthSkySpatialState().utc), birth);
       await shot('first');
       await page.locator('.star-steps .step-on').click();
     } else {
@@ -87,6 +94,17 @@ async function test(browser, width) {
           const r = n.getBoundingClientRect();
           return r.left >= -1 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1 && r.top >= -1;
         })), 'reading and controls inside viewport');
+      const hint = await page.locator('.step-on .star-thread').innerText();
+      assert.ok(hint.trim());
+      if (page.viewportSize().height > 510) {
+        const tail = page.locator('.star-passage .passage-tail');
+        if (await tail.count()) assert.ok(await tail.isVisible(), 'show the ending in portrait');
+      }
+      assert.ok(await page.locator('.star-destination').evaluate(n =>
+        n.getBoundingClientRect().height < 2 * parseFloat(getComputedStyle(n).fontSize)), 'destination and arrow stay together');
+      assert.ok(await page.locator('.step-on').evaluate(el =>
+        el.scrollWidth <= el.clientWidth + 1 && el.getBoundingClientRect().right <= innerWidth + 1));
+      assert.equal(await page.locator('.birth-sky-reading').count(), 0);
       if (remember) {
         assert.ok(!stops.some(n => n.id === id));
         stops.push({ id, locked, utc: moment.utc });
@@ -101,10 +119,13 @@ async function test(browser, width) {
     };
     if (summer) {
       assert.equal(await check(), 'curated:shizhong-boat');
+      assert.match(await page.locator('.star-thread').innerText(), /舟中的父子，海岛上的父女/);
       await shot('boat');
       while (!/回到首夜/.test(await page.locator('.step-on').innerText())) {
         await hop();
         const id = await check();
+        if (id.startsWith('curated:') && !['curated:tycho-star','curated:mitchell-comet','curated:luxun-moon','curated:hubble-plate'].includes(id))
+          await shot(id.split(':')[1]);
         if (['curated:tycho-star','curated:mitchell-comet','curated:luxun-moon','curated:hubble-plate'].includes(id)) {
           await page.locator('.star-passage > button').click();
           if (id === 'curated:mitchell-comet') {
@@ -119,9 +140,10 @@ async function test(browser, width) {
           await shot(id.split(':')[1]);
         }
       }
-      assert.equal(stops.length, 12);
-      assert.deepEqual(stops.filter(s => s.id.startsWith('curated:')).map(s => s.id.slice(8)),
-        ['shizhong-boat','tycho-star','walden','mitchell-comet','luxun-moon','hubble-plate']);
+      assert.equal(stops[1].id, 'curated:mitchell-comet');
+      assert.ok(stops.length === 14);
+      assert.ok(['shizhong-boat','tycho-star','walden','mitchell-comet','caroline-comet','mizhou-moon','luxun-moon','hubble-plate']
+        .every(id => stops.some(s => s.id === 'curated:' + id)));
       await click('我出生时');
       await verifySky(birth);
       await wake();
@@ -145,19 +167,24 @@ async function test(browser, width) {
       await page.setViewportSize({width: 568, height: 320});
       await page.waitForTimeout(350);
       await check(false);
+      assert.match(await page.locator('.star-passage button').first().innerText(), /续读/);
       await shot('landscape');
       await page.locator('.star-passage > button').click();
       await shot('landscape-ref');
       await page.setViewportSize({width: 320, height: 568});
     }
     await hop();
-    await check();
+    assert.equal(await check(), 'curated:dorothy-lake');
     await shot('third');
     await hop(true);
     assert.equal(await check(false), 'dsh:H054');
     await click('我出生时');
     await verifySky(birth);
     assert.equal(await page.locator('.star-passage').count(), 0);
+    const memory = page.locator('.birth-sky-reading');
+    await memory.waitFor();
+    assert.match(await memory.innerText(), /巴勒莫/);
+    assert.equal(await page.evaluate(() => window.__luBirthJourney.state.current.source.recordId), 'dsh:H054');
     await shot('home');
     await click('1801 年');
     await verifySky(stops[1].utc);
@@ -166,9 +193,10 @@ async function test(browser, width) {
     assert.equal(await check(false), stops[2].id);
     while (!/回到首夜/.test(await page.locator('.step-on').innerText())) {
       await hop();
-      await check();
+      const id = await check();
+      if (id === 'curated:luxun-roof') await shot('roof');
     }
-    assert.equal(stops.length, 5);
+    assert.ok(stops.length === 7);
     await hop();
     assert.equal(await check(false), stops[0].id);
     await click('我出生时');

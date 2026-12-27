@@ -11,8 +11,8 @@ import type { Observation } from '../../history/observation';
 import { historyScenes } from '../../history/historyScenes';
 import { moonInterval, localMoonLine } from '../../history/moonInterval';
 import type { Night, StarTrail } from '../../history/starTrail';
-import { StarPassage, StarSteps } from './StarPassage';
-import { bearing, sharedGuide, nightStars } from '../../history/skyConnections';
+import { BirthSkyReading, StarPassage, StarSteps } from './StarPassage';
+import { sharedGuide, nightStars } from '../../history/skyConnections';
 import { momentMoon } from '../../history/moonComparison';
 import { MoonGlyph } from './MoonGlyph';
 import { formatCivilDate } from '../../utils/formatCivilDate';
@@ -85,12 +85,7 @@ export default function SkyAlmanac({ targetId, origin, birth, anchor, current, o
   const otherStar = historical && trail && nightStars(origin).find(s => s.hip === trail.star.hip);
   const difference = otherStar && trail ? Math.abs(trail.star.altitudeDeg - otherStar.altitudeDeg)
     : guide ? Math.abs(guide.birth.altitudeDeg - guide.other.altitudeDeg) : undefined;
-  const direction = (s: StarTrail['star']) => s.altitudeDeg > 78 || s.azimuthDeg === null
-    ? '头顶附近' : bearing(s.azimuthDeg) + '方';
-  const aligned = trail && otherStar && direction(trail.star) === direction(otherStar);
-  const echo = trail && otherStar && (aligned
-    ? '你出生时，' + trail.star.name + '也在' + direction(trail.star)
-    : trail.star.name + '　出生时在' + direction(trail.star) + '，这一夜在' + direction(otherStar));
+  const echo = trail && night && trail.echo(night);
   const moon = observer.moon;
   const visible = apparentHorizonDisk(moon).visibility !== 'below';
   const constellation = useMemo(() => {
@@ -106,6 +101,8 @@ export default function SkyAlmanac({ targetId, origin, birth, anchor, current, o
       {([['modern','星座'], ['mansions','二十八宿'], ['clear','留白']] as const).map(([value, name]) =>
         <button key={value} onClick={() => onTrace(value)} aria-pressed={trace === value}>{name}</button>)}
     </div>
+    {trail && birth && !historicalView && tracking && <BirthSkyReading
+      trail={trail} birth={birth} night={night ?? trail.nights[0]} />}
     {night && historicalView && <StarPassage onNoteTarget={onNoteTarget} key={night.record.id} night={night} moment={origin} />}
     <section className="sky-almanac" data-trail={!!trail || undefined} data-pair={comparison ? true : undefined} data-sky-obstruction aria-label="此地观天">
       <div className="sky-epoch" data-tracking={tracking || undefined} aria-live="polite">
@@ -131,10 +128,10 @@ export default function SkyAlmanac({ targetId, origin, birth, anchor, current, o
           {moment === comparison ? '我出生时' : Number(origin.civilDate.slice(0, 4)) + ' 年'}
         </button>)}
         <p>{tracking && difference !== undefined
-          ? historicalView && echo ? echo : star.name + '在两地的仰角相差 ' + difference.toFixed(1) + '°'
+          ? historicalView && echo ? echo.line : star.name + '在两地的仰角相差 ' + difference.toFixed(1) + '°'
           : moonInterval(comparison, origin)}</p>
       </div>}
-      {trail && <StarSteps trail={trail} index={index} visit={visit} />}
+      {trail && <StarSteps inStory={historicalView} trail={trail} index={index} visit={visit} />}
       {!historical && years.length > 1 && <div className="sky-years" role="group" aria-label="同地月位对照">
         {years.map(moment => {
           const year = Number(moment.civilDate.slice(0, 4));

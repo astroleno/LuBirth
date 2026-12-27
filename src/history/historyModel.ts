@@ -16,6 +16,11 @@ export type ObserverPlace = {
   alternateTimeZone?: string;
 };
 
+export function atRecordSite(record: HistoryRecord, observer: ObserverPlace) {
+  const site = record.place.observer;
+  return site?.latitude === observer.latitude && site.longitude === observer.longitude;
+}
+
 export function observerPlaceLabel({ name, precision }: ObserverPlace) {
   if (precision !== 'representative' || /代表点[）)]$/.test(name)) return name;
   const placeName = name.replace(/\s*·\s*地区代表点$|代表点$/, '').trimEnd();

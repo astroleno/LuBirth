@@ -1,17 +1,28 @@
-import { angleDegrees } from '../astro/referenceFrames';
+import { dot } from '../astro/referenceFrames';
 import { birthStories, storyMoments } from './birthStories';
 import { nightStars, sharedGuide } from './skyConnections';
+import { atRecordSite } from './historyModel';
+import { stitchNights } from './nightThreads';
+import { starEcho, type StarEcho } from './starEcho';
 import type { Observation } from './observation';
 
 export type Night = typeof storyMoments[number];
 type Guide = ReturnType<typeof nightStars>[number];
-export type StarTrail = { star: Guide; nights: Night[] };
+export type StarTrail = {
+  star: Guide; nights: Night[]; bridges: string[];
+  echo: (night: Night) => StarEcho;
+};
 
-// The screen may have been entered from a hand-edited observation. Keep that
-// exact clock/site for the first stop. Subsequent stops require documentary
-// time evidence. The convenient default 20:00 clock cannot make a night.
-const dated = storyMoments.filter(n => n.record.time.precision !== 'date-only')
-  .sort((a,b) => a.observation.utc.localeCompare(b.observation.utc));
+// Index only the fixed historical skies, once, when the reader first
+// follows a star. Birthplaces and hand-edited times never enter the index.
+const byStar = new Map<number, { night: Night; guide: Guide }[]>();
+for (const night of storyMoments.filter(n => n.record.time.precision !== 'date-only')
+  .sort((a, b) => a.observation.utc.localeCompare(b.observation.utc))) {
+  for (const guide of nightStars(night.observation)) {
+    if (!byStar.has(guide.hip)) byStar.set(guide.hip, []);
+    byStar.get(guide.hip)!.push({ night, guide });
+  }
+}
 
 export function starTrail(birth: Observation, start: Observation, hip?: number): StarTrail | undefined {
   const atBirth = nightStars(birth);
@@ -22,31 +33,41 @@ export function starTrail(birth: Observation, start: Observation, hip?: number):
   const invitation = !historical && hip !== undefined ? birthStories(birth)[0] : undefined;
   const lock = hip ?? (historical ? sharedGuide(birth, start)?.birth.hip : undefined);
   if (historical && (!lock || !nightStars(start).some(s => s.hip === lock))) return;
-  let best: (StarTrail & { score: number }) | undefined;
-  for (const star of atBirth) {
-    if (lock !== undefined && star.hip !== lock) continue;
-    const candidates = dated.flatMap(n => {
-      if (seed?.record.id === n.record.id) return [];
-      const guide = nightStars(n.observation).find(s => s.hip === star.hip);
-      if (!guide) return [];
-      return [{ night: n, distance: angleDegrees(guide.direction, star.direction) }];
-    });
-    if (candidates.length < (seed ? 1 : 2)) continue;
-    // Prefer the closest direction for the first leap from birth. Once the
-    // reader has chosen a star, never re-rank that star at a new place.
-    const closest = candidates.reduce((a,b) => a.distance <= b.distance ? a : b);
-    const score = -closest.distance;
-    if (best && score <= best.score) continue;
-    const invited = invitation?.link?.hip === star.hip
-      ? candidates.find(c => c.night.record.id === invitation.record.id) : undefined;
-    const first = seed ? { ...seed, observation: start } : (invited ?? closest).night;
-    const others = candidates.map(c => c.night).filter(n => n !== first);
-    const later = others.filter(n => n.observation.utc > first.observation.utc);
-    const earlier = others.filter(n => n.observation.utc < first.observation.utc).reverse();
-    // Walk forward from an old night, backward from a recent one. Each stop
-    // appears only once. The next year and place are visible before moving.
-    const order = later.length >= earlier.length ? [...later, ...earlier] : [...earlier, ...later];
-    best = { star, nights: [first, ...order], score };
+  let star: Guide | undefined, closest: Night | undefined, best = -Infinity;
+  for (const candidate of atBirth) {
+    if (lock !== undefined && candidate.hip !== lock) continue;
+    const sites = byStar.get(candidate.hip);
+    if (!sites || sites.length < (seed ? 1 : 2)) continue;
+    for (const { night, guide } of sites) {
+      if (night === seed) continue;
+      // The largest dot product of two unit vectors is the smallest
+      // separation. Only rank the first night, never change stars mid-route.
+      const score = dot(guide.direction, candidate.direction);
+      if (score > best) { best = score; star = candidate; closest = night; }
+    }
   }
-  return best;
+  if (!star || !closest) return;
+  const chosen = star;
+  const sites = byStar.get(star.hip)!;
+  const invited = invitation?.link?.hip === star.hip
+    ? sites.find(c => c.night.record.id === invitation.record.id)?.night : undefined;
+  const first = seed ? { ...seed, observation: start } : invited ?? closest;
+  const others = sites.map(c => c.night).filter(n => n.record.id !== first.record.id);
+  const later = others.filter(n => n.observation.utc >= first.observation.utc);
+  const earlier = others.filter(n => n.observation.utc < first.observation.utc).reverse();
+  const order = later.length >= earlier.length ? [...later, ...earlier] : [...earlier, ...later];
+  // Resolve only a visited night's personal comparison. It remains valid
+  // across rereading, and is collected with this visit to the sky.
+  const echoes = new Map<Night, StarEcho>();
+  function echo(night: Night) {
+    let value = echoes.get(night);
+    if (!value) {
+      const target = nightStars(night.observation).find(s => s.hip === chosen.hip)!;
+      const place = atRecordSite(night.record, night.observation.observer) ? night.scene.place : '自选地点的';
+      value = starEcho(birth, chosen, target, place);
+      echoes.set(night, value);
+    }
+    return value;
+  }
+  return { star, ...stitchNights(first, order), echo };
 }

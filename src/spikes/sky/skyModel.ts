@@ -55,8 +55,11 @@ export function horizonToWorld(north: number, west: number, zenith: number): [nu
 
 // A catalog is an immutable snapshot. Each frame shares its ordered HIP lookup.
 const hipIndices = new WeakMap<SkyCatalog, ReadonlyMap<number, number>>();
-// Keep one private EQJ direction buffer per catalog for the active epoch.
-const epochDirections = new WeakMap<SkyCatalog, { epochYears: number | null; directions: Float64Array }>();
+// Two slots cover both sides of a birthday comparison. Directions are
+// private, immutable while in use, and independent of observer or camera.
+// A third epoch recycles the older slot. Never retain a visitor's location.
+type Epoch = { years: number | null; directions: Float64Array };
+const epochDirections = new WeakMap<SkyCatalog, { current: Epoch; previous?: Epoch }>();
 
 function catalogHipIndex(catalog: SkyCatalog) {
   const cached = hipIndices.get(catalog);
@@ -82,9 +85,10 @@ function projectCatalog(catalog: SkyCatalog, celestial: CelestialState, observer
   const years = celestial.years;
   const epochYears = motion ? years : null;
   const cached = epochDirections.get(catalog);
-  const recalculate = cached?.epochYears !== epochYears;
-  const directions = cached?.directions ?? new Float64Array(positions.length);
-  if (recalculate) epochDirections.delete(catalog);
+  const active = cached?.current.years === epochYears;
+  const recalculate = !active && cached?.previous?.years !== epochYears;
+  const directions = (active ? cached.current : cached?.previous)?.directions ?? new Float64Array(positions.length);
+  if (recalculate && cached) cached.previous = undefined;
   const [a, b, c] = transform;
   let aboveHorizon = 0;
   for (let index = 0, offset = 0; index < catalog.stars.length; index++, offset += 3) {
@@ -101,7 +105,9 @@ function projectCatalog(catalog: SkyCatalog, celestial: CelestialState, observer
     positions[offset + 2] = a[2] * x + b[2] * y + c[2] * z;
     if (height > 0) aboveHorizon++;
   }
-  if (recalculate) epochDirections.set(catalog, { epochYears, directions });
+  if (!active) epochDirections.set(catalog, {
+    current: { years: epochYears, directions }, previous: cached?.current,
+  });
   return { positions, hipIndex, aboveHorizon, sunAlt: observer.sun.altitudeDeg, date: celestial.date,
     apparentSun: apparentHorizonDisk(observer.sun), apparentMoon: apparentHorizonDisk(observer.moon),
     earthShadow: lunarShadow(celestial),

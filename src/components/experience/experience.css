@@ -462,7 +462,7 @@
 .passage-sources a { display:inline-flex; align-items:center; margin-right:18px; color:#ffe4b3; }
 .star-steps { display:flex; align-items:center; gap: 20px; }
 .star-steps .step-on {
-  color:#ffe3b0; display:flex; align-items:center; gap:14px;
+  color:#ffe3b0; display:grid; align-items:center; grid-template-columns:auto auto; gap:0 14px;
   font-size:16px; letter-spacing:.045em; text-align:right;
 }
 .step-on span:first-child { color:#c5d9f5; font-size:14px; }
@@ -506,11 +506,57 @@
 
 .moment-intro .moon-invitation + .intro-sky { display:block; margin:0 auto; color:#cbdcf0; font-size:14px; min-height:44px; }
 .star-passage .passage-tail { margin-top:4px; }
-@media(max-height:690px), (max-height:780px) and (max-width:359px) {
+.passage-more { display:none; }
+.star-destination { white-space:nowrap; }
+@media(max-height:510px) {
   .star-passage:not([data-expanded]) .passage-tail { display:none; }
+  .passage-more { display:inline; }
+  .star-steps .step-on { column-gap:4px; letter-spacing:0; }
+  .sky-almanac[data-trail] .sky-pair p { display:block; }
+}
+@media (min-height:511px) and (max-height:690px) {
+  .star-passage:not([data-expanded]) { font-size:15px; line-height:1.55; }
 }
 
 /* The lunar status and its horizon action share the passage's scroll area. */
 .star-passage:not(:has(.passage-moon > p)) .with-moon { display:none; }
 .passage-moon .sky-help { font:13px/1.7 var(--song); color:#deebff; margin:0 0 8px; }
 .passage-moon .sky-feature-link { display:block; margin:0; color:#ffe4b3; }
+
+
+/* A continuation belongs to the forward gesture, separate from the source. */
+.star-steps .step-on { justify-items:end; row-gap:1px; padding-block:5px; }
+.star-thread {
+  grid-column:1/-1; grid-row:1; color:#d4dfec; font:14px/1.6 var(--song);
+  text-wrap:balance; letter-spacing:.06em;
+}
+.star-steps .step-back { flex:none; }
+.birth-sky-reading {
+  position:fixed; z-index:23; pointer-events:none;
+  top:max(13svh,calc(72px + env(safe-area-inset-top))); left:max(28px,env(safe-area-inset-left));
+  max-width:min(20em,calc(100vw - 56px)); color:#ffefd4; text-shadow:0 1px 9px #000;
+  font:clamp(17px,2.2vh,22px)/1.9 var(--song); letter-spacing:.055em;
+}
+.birth-sky-reading p { margin:0; text-wrap:balance; }
+.star-hours { display:flex; align-items:center; gap:12px; margin-top:15px; color:#d5e0ef;
+  font:14px/1.6 var(--song); letter-spacing:.02em; font-variant-numeric:tabular-nums; }
+.star-hours i { height:1px; background:#dbc39573; position:relative; flex:1; max-width:68px; min-width:14px; }
+.star-hours i:before,.star-hours i:after { content:''; position:absolute; width:4px; height:4px;
+  top:-2px; border-radius:50%; background:#fbe3b8; box-shadow:0 0 6px #fff3cf; }
+.star-hours i:after { right:0; }
+@media(max-width:920px) {
+  .birth-sky-reading { left:20px; max-width:min(20em,calc(100vw - 40px)); }
+}
+@media(max-height:690px),(max-width:389px) {
+  .star-thread,.star-hours { font-size:12px; letter-spacing:.01em; }
+  .star-hours { gap:8px; margin-top:7px; }
+  .birth-sky-reading { font-size:16px; line-height:1.7; }
+}
+@media(max-height:510px) {
+  .birth-sky-reading { max-width:42vw; top:60px; font-size:14px; }
+  .star-hours { display:none; }
+  .star-steps .step-on { padding:0; }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .birth-sky-reading,.star-thread { animation:moment-reveal .55s ease-out; }
+}
