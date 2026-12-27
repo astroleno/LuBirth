@@ -36,7 +36,10 @@ import { lunarShadow } from './astro/lunarShadow';
 import './history/journey.css';
 import './components/experience/experience.css';
 
-const loadSky = () => import('./spikes/sky/main');
+// A second Vite import can skip a stylesheet that the first import is
+// still fetching. Warm-up and React.lazy must await the same CSS and JS.
+let skyModule: Promise<typeof import('./spikes/sky/main')> | undefined;
+const loadSky = () => skyModule ??= import('./spikes/sky/main');
 const SkyView = React.lazy(loadSky);
 const ObservationForm = React.lazy(() => import('./history/ObservationForm'));
 const loadHistory = () => import('./history/JourneyPanel');
@@ -371,7 +374,7 @@ export default function App() {
           stories={stories} onRead={revealMoment} onIntroReady={onIntroReady} portrait={state.moonPlacement === 'portrait'} mode={caption} lastComparison={lastComparison} onRevisit={enterComparison} onChange={setCaption} onSky={enterSky} onCompare={showPairing} onReturn={returnToPersonal} />
       </React.Suspense>}
       {almanac && <React.Suspense fallback={null}>
-        <SkyAlmanac onNoteTarget={setPassageNotes} targetId={transfer?.targetId} origin={state.current} birth={state.birth} anchor={birthSky} current={observation} observer={observer}
+        <SkyAlmanac onReadingReady={onIntroReady} onNoteTarget={setPassageNotes} targetId={transfer?.targetId} origin={state.current} birth={state.birth} anchor={birthSky} current={observation} observer={observer}
           onTravel={(moment, hip) => {
             setComparison(undefined);
             setLastComparison(moment);

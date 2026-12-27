@@ -21,6 +21,15 @@ async function test(browser, mode) {
   page.on('console', msg => { if (/Shader Error|VALIDATE_STATUS false/.test(msg.text())) errors.push(msg.text()); });
   await page.route('**/*.mp3*', route => route.abort());
   page.on('request', r => requests.push(r.url()));
+  // On production builds, warm-up starts as soon as the phase caption
+  // opens. The subsequent tap must not mount the sky without its stylesheet.
+  const slowSky = mode === 'hangzhou' && process.env.SLOW_SKY_CSS === '1';
+  let delayed = false;
+  if (slowSky) await page.route(/\/main-[^/]+\.css(?:\?.*)?$/, async route => {
+    await page.waitForTimeout(2300);
+    delayed = true;
+    await route.continue();
+  });
   let resumeClock;
   const overlapped = new Set();
   if (mode === 'timeout') {
@@ -62,6 +71,15 @@ async function test(browser, mode) {
             mode === 'timeout' ? 2500 : 20);
         },
       } });
+    }
+    if (mode === 'hangzhou') {
+      const sky = new MutationObserver(() => {
+        const el = document.querySelector('.sky-spike');
+        if (!el) return;
+        window.firstSkyStyle = getComputedStyle(el).position;
+        sky.disconnect();
+      });
+      sky.observe(document, { childList: true, subtree: true });
     }
     // Read both lines in one browser task. On a warm GPU the opening can
     // finish between Playwright calls, detaching nodes from computed style.
@@ -188,6 +206,14 @@ async function test(browser, mode) {
       }, fov);
       await aimed(25);
       await page.locator('.sky-moon-guide').waitFor();
+      const canvas = page.locator('.sky-canvas canvas[data-engine]').first();
+      const rect = await canvas.boundingBox();
+      if (slowSky) await shot('dusk-layout');
+      assert.equal(await page.evaluate(() => window.firstSkyStyle), 'relative',
+        'the first sky mount must already have its styles');
+      assert.ok(rect && rect.width >= width - 1 && rect.height >= height - 1,
+        'sky should fill the viewport on its first ready frame, got ' + JSON.stringify(rect));
+      if (slowSky) assert.ok(delayed, 'the sky CSS response must finish before presenting the Moon');
       const close = await page.evaluate(() => getLuBirthSkySpatialState());
       assert.equal(close.placement, 'physical');
       assert.match(await page.locator('.experience-moon-bearing').innerText(), /高度 \d+°/);
@@ -293,7 +319,11 @@ async function test(browser, mode) {
     console.log('failed', mode, errors, await page.evaluate(() => document.body.innerText.slice(0, 270)));
     await shot('failed-' + mode);
     throw error;
-  } finally { resumeClock?.(); await page.close(); }
+  } finally {
+    resumeClock?.();
+    if (slowSky) await page.unrouteAll({ behavior: 'wait' });
+    await page.close();
+  }
 }
 (async () => {
   const angle = process.env.LUBIRTH_METAL ? ['--use-angle=metal', '--enable-gpu'] : ['--enable-unsafe-swiftshader'];

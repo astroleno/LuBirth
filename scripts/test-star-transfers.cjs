@@ -19,6 +19,17 @@ async function test(browser) {
   page.on('pageerror', e => errors.push(e.message));
   page.on('console', m => { if (/Shader Error|VALIDATE_STATUS false/.test(m.text())) errors.push(m.text()); });
   await page.route('**/*.mp3*', r => r.abort());
+  const slowReading = process.env.SLOW_READING === '1';
+  let delayed = false;
+  let resumeReading;
+  if (slowReading) {
+    const pause = new Promise(resolve => { resumeReading = resolve; });
+    await page.route(/\/SkyAlmanac-[^/]+\.js$/, async route => {
+      delayed = true;
+      await pause;
+      await route.continue();
+    });
+  }
   await page.addInitScript(size => {
     // Only count complete attribute transfers matching this catalog. Both
     // position and tint are vec3, distinguished below by their contents.
@@ -72,6 +83,20 @@ async function test(browser) {
       return [state.birth.utc, state.current.utc];
     });
     const initial = await frameAt(then);
+    if (slowReading) {
+      // Wait for auto-hide after the first sky frame, even on a slow GPU.
+      await page.locator('[data-story][data-has-birth][data-quiet]').waitFor({ state: 'attached' });
+      assert.ok(delayed, 'the production reading must still be pending');
+      assert.equal(await page.locator('.sky-pair').count(), 0);
+      console.log('Sky controls auto-hidden before reading arrived');
+      resumeReading();
+    }
+    // Do not tap the background to wake a reading that has not mounted
+    // yet. Such a tap would instead deliberately hide the sky controls.
+    await page.locator('.sky-pair').waitFor({ state: 'attached' });
+    if (slowReading) {
+      await page.locator('[data-reveal]:not([data-quiet]) .sky-pair').waitFor({ timeout: 4000 });
+    }
     assert.ok(initial.starSamples.length);
     const samples = new Map([[then, initial.starSamples]]);
     const transfers = [];
@@ -103,7 +128,11 @@ async function test(browser) {
     console.error(errors, await page.locator('body').innerText().catch(() => ''));
     await shot('error');
     throw error;
-  } finally { await page.close(); }
+  } finally {
+    resumeReading?.();
+    if (slowReading) await page.unrouteAll({ behavior: 'wait' });
+    await page.close();
+  }
 }
 
 (async () => {

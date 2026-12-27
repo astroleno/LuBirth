@@ -19,13 +19,17 @@ import { formatCivilDate } from '../../utils/formatCivilDate';
 
 export type SkyTrace = 'modern' | 'mansions' | 'clear';
 
-export default function SkyAlmanac({ targetId, origin, birth, anchor, current, observer, trace, onTrace, onYear, onLocate, onTravel, onNoteTarget }: {
+export default function SkyAlmanac({ targetId, origin, birth, anchor, current, observer, trace, onTrace, onYear, onLocate, onTravel, onNoteTarget, onReadingReady }: {
+  onReadingReady: () => void;
   onNoteTarget: (node: HTMLDivElement | null) => void;
   onTravel: (moment: Observation, hip: number) => void;
   targetId?: string; origin: Observation; birth: Observation | null; anchor?: ObserverState; current: Observation; observer: ObserverState;
   trace: SkyTrace; onTrace: (mode: SkyTrace) => void;
   onYear: (observation: Observation, moonAbove: boolean, guide?: number) => void; onLocate: (guide?: number) => void;
 }) {
+  // The reading may arrive after the sky on a slow connection. The
+  // immersive timer ignores this notification after any user gesture.
+  useEffect(onReadingReady, [onReadingReady]);
   const [years, setYears] = useState<Observation[]>([]);
   const historical = origin.source.kind === 'history';
   const historicalView = current.source.kind === 'history';
