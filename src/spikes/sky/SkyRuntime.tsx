@@ -237,7 +237,9 @@ export function SkyRuntime({ view, revision, labels, overlay, obstructionKey, mi
       onPresented?.(() => {
         if (!gl.domElement.isConnected || gl.getContext().isContextLost()) return;
         gl.render(scene, camera);
-        return copyTransitionFrame(gl.domElement);
+        // Below the horizon the shader deliberately exposes the CSS ground.
+        const host = gl.domElement.closest('.sky-spike');
+        return copyTransitionFrame(gl.domElement, host ? getComputedStyle(host).backgroundColor : undefined);
       });
     }
     if (measuring && s.lastRender) s.frames.push(now - s.lastRender);

@@ -24,7 +24,13 @@ async function check(browser, width) {
   const button = name => page.getByRole('button', { name, exact: true }).first();
   const click = name => { console.log(width, name); return button(name).click({ timeout:15000 }); };
   const shot = async name => {
-    if (process.env.SHOTS) await page.screenshot({ path: join(process.env.SHOTS, name + '-' + width + '.png') });
+    if (!process.env.SHOTS) return;
+    if (name !== 'failed') {
+      await page.locator('.moment-dissolve canvas').waitFor({ state: 'detached' });
+      await page.evaluate(() => Promise.allSettled(Array.from(document.querySelectorAll('.moment-body, .experience-panel'))
+        .flatMap(el => el.getAnimations().map(animation => animation.finished))));
+    }
+    await page.screenshot({ path: join(process.env.SHOTS, name + '-' + width + '.png') });
   };
   const root = page.locator('[data-experience-root]:not([data-opening]):not([data-composing])');
   const checkPanel = async () => assert.ok(await page.locator('.experience-panel-content').evaluate(
