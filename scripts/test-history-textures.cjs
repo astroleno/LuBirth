@@ -9,6 +9,7 @@ async function check(browser, fallback) {
     reducedMotion: 'reduce', timezoneId: 'Asia/Shanghai', locale: 'zh-CN',
   });
   const errors = [], files = [];
+  const releases = new Set();
   page.setDefaultTimeout(60000);
   page.on('pageerror', error => errors.push(error.message));
   page.on('console', message => {
@@ -16,7 +17,11 @@ async function check(browser, fallback) {
   });
   page.on('request', request => {
     const path = new URL(request.url()).pathname;
-    if (path.includes('/textures/')) files.push(path.split('/').pop());
+    if (path.includes('/textures/')) {
+      files.push(path.split('/').pop());
+      const release = path.match(/\/releases\/aitoshuu-me\/(lubirth-[a-f0-9]{16})\//);
+      if (release) releases.add(release[1]);
+    }
   });
   await page.route('**/*.mp3*', route => route.abort());
   if (fallback) await page.route('**/nasa-moon-topo-128.glb', route => route.abort());
@@ -47,6 +52,8 @@ async function check(browser, fallback) {
     const sphere = fallback && page.waitForResponse('**/2k_moon.webp');
     await page.goto(url, { waitUntil: 'commit' });
     await root.waitFor();
+    console.log('Texture source', page.url(), [...releases], { fallback });
+    if (process.env.EXPECTED_RELEASE) assert.deepEqual([...releases], [process.env.EXPECTED_RELEASE]);
     if (fallback) {
       assert.ok((await sphere).ok());
       assert.ok(files.includes('2k_moon_displacement.webp'));
@@ -81,6 +88,9 @@ async function check(browser, fallback) {
     assert.ok((await page.evaluate(() => window.getLuBirthPerformance().moonTriangles)) > 1000);
     assert.ok(!files.includes('2k_moon.webp'));
     assert.deepEqual(cityMaps(), []);
+    // The upgrade timer plus network time can outlast the controls. A
+    // quiet caption remains in the DOM, so wake it by touch before tapping.
+    await open();
     await press('回到我的天空');
     await open();
     await stable(false);

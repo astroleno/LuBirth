@@ -82,7 +82,17 @@ async function test(browser, width) {
     await shot('reading');
     if (mobile) {
       await click('换一篇');
-      assert.doesNotMatch(await story.innerText(), /苏轼/);
+      const other = await story.innerText();
+      assert.doesNotMatch(other, /苏轼的黄州之夜|月色入戶|去黄州看天空/);
+      if (star) assert.doesNotMatch(other, /苏轼/);
+      else {
+        // The new Mid-Autumn entry is another night by the same writer.
+        assert.match(other, /密州月下的兄弟/);
+        assert.match(other, /1076\.09\.21/);
+        assert.match(other, /月亮都在东南方/);
+        assert.match(other, /去密州看天空/);
+      }
+      assert.equal(await page.evaluate(() => window.__luBirthJourney.state.birth.utc), birth);
       await shot('other');
       await click('‹ 回到出生题记');
       await page.locator('.moment-body .moon-invitation').click();
