@@ -430,5 +430,429 @@
       "recordHash": "c57daf9197559fc3cf1c0a4365ab9bb41026c31c9a3301c7b8335730c284cc6d",
       "productionReady": false
     }
+  },
+  {
+    "id": "curated:mizhou-moon",
+    "originalId": "mizhou-moon",
+    "kind": "event",
+    "name": "苏轼在密州过中秋，作《水调歌头》怀念苏辙",
+    "period": "宋代",
+    "region": "china",
+    "date": {
+      "original": "熙宁九年丙辰中秋",
+      "originalCalendar": "chinese-historical",
+      "iso": "1076-09-21",
+      "jdn": 2114325,
+      "status": "calculated_agreement",
+      "note": "熙宁九年八月十五为戊戌。八月有三十日，九月初一为前推格里高利历 1076-10-07，回推十六天得本日，合儒略历 9 月 15 日。"
+    },
+    "time": {
+      "precision": "window",
+      "example": "21:00",
+      "original": "中秋，欢饮达旦",
+      "note": "词序记饮至天明，取十五日晚九时示意，未推定作词钟点。",
+      "scope": "event",
+      "source": {
+        "title": "苏轼《水调歌头》及小序",
+        "url": "https://zh.wikisource.org/wiki/水調歌頭_(明月幾時有)"
+      },
+      "clockBasis": {
+        "kind": "unverified",
+        "note": "原时制未核定，画面以参考地点的地方平太阳时近似。"
+      }
+    },
+    "place": {
+      "original": "北宋密州，今山东诸城",
+      "role": "event-site",
+      "precision": "area",
+      "note": "据密州任职地点取今诸城区域代表点，未考定当晚饮酒之处。",
+      "observer": {
+        "name": "诸城代表点",
+        "latitude": 35.997093,
+        "longitude": 119.403182,
+        "precision": "representative",
+        "note": "据密州任职地点取今诸城区域代表点，未考定当晚饮酒之处。",
+        "source": "public/data/全国各地方省市经纬度及地方行政区号simple.csv"
+      }
+    },
+    "sources": [
+      {
+        "title": "苏轼《水调歌头》及小序",
+        "url": "https://zh.wikisource.org/wiki/水調歌頭_(明月幾時有)"
+      },
+      {
+        "title": "《中秋：嚼月》所考密州任职与兄弟离别",
+        "url": "https://www.ccdi.gov.cn/yaowen/201809/t20180923_180337.html"
+      },
+      {
+        "title": "中国哲学书电子化计划《熙宁九年》",
+        "url": "https://ctext.org/date.pl?day=&entityid=479677&if=en&month=&remap=gb&year=9"
+      },
+      {
+        "title": "中国哲学书电子化计划《熙宁九年九月》",
+        "url": "https://ctext.org/date.pl?entityid=479677&if=gb&month=9&year=9"
+      }
+    ],
+    "notes": "",
+    "remainingChecks": [
+      "词序记饮至天明，取十五日晚九时示意，未推定作词钟点。"
+    ],
+    "provenance": {
+      "dataset": "curated-events-v1",
+      "file": "src/history/data/night-events.json",
+      "recordHash": "6c0bec1ff7ca6bdfc071271795b7cae79419ecbfaa35233cf243e73976b60c9b",
+      "productionReady": false
+    }
+  },
+  {
+    "id": "curated:xu-cliff",
+    "originalId": "xu-cliff",
+    "kind": "event",
+    "name": "徐霞客夜看明岩新月",
+    "period": "明代",
+    "region": "china",
+    "date": {
+      "original": "万历四十一年癸丑四月初五",
+      "originalCalendar": "chinese-historical",
+      "iso": "1613-05-24",
+      "jdn": 2310340,
+      "status": "calculated_agreement",
+      "note": "《游天台山日记》四月初五记明岩。四月初一为公历 1613-05-20，顺数四日得 5 月 24 日。"
+    },
+    "time": {
+      "precision": "window",
+      "example": "20:30",
+      "original": "饭后云阴溃散，新月在天",
+      "note": "据入寺饭后见新月的情节取夜间八时半，未记具体钟点。",
+      "scope": "event",
+      "source": {
+        "title": "徐霞客《游天台山日记》初五日",
+        "url": "https://zh.wikisource.org/wiki/徐霞客遊記/遊天台山日記"
+      },
+      "clockBasis": {
+        "kind": "unverified",
+        "note": "原时制未核定，画面以参考地点的地方平太阳时近似。"
+      }
+    },
+    "place": {
+      "original": "浙江天台明岩",
+      "role": "event-site",
+      "precision": "area",
+      "note": "据游记和台州地方资料，取今天台县区域代表点，未定位明岩寺院或崖顶。",
+      "observer": {
+        "name": "天台代表点",
+        "latitude": 29.141126,
+        "longitude": 121.031227,
+        "precision": "representative",
+        "note": "据游记和台州地方资料，取今天台县区域代表点，未定位明岩寺院或崖顶。",
+        "source": "public/data/全国各地方省市经纬度及地方行政区号simple.csv"
+      }
+    },
+    "sources": [
+      {
+        "title": "徐霞客《游天台山日记》初五日",
+        "url": "https://zh.wikisource.org/wiki/徐霞客遊記/遊天台山日記"
+      },
+      {
+        "title": "浙江在线台州频道《即将到来的“中国旅游日”与天台渊源深厚》",
+        "url": "https://tz.zjol.com.cn/tzxw/202305/t20230517_25748265.shtml"
+      }
+    ],
+    "notes": "",
+    "remainingChecks": [
+      "据入寺饭后见新月的情节取夜间八时半，未记具体钟点。"
+    ],
+    "provenance": {
+      "dataset": "curated-events-v1",
+      "file": "src/history/data/night-events.json",
+      "recordHash": "892905b7bbe41d47e8aacbee4f7affa1f80ec1bce993170ecbbb401e1d7fc87c",
+      "productionReady": false
+    }
+  },
+  {
+    "id": "curated:caroline-comet",
+    "originalId": "caroline-comet",
+    "kind": "event",
+    "name": "卡罗琳·赫歇尔在斯劳发现彗星",
+    "period": "世界其他地区",
+    "region": "world",
+    "date": {
+      "original": "August 1, 1786",
+      "originalCalendar": "gregorian",
+      "iso": "1786-08-01",
+      "jdn": 2373596,
+      "status": "gregorian_documented",
+      "note": "据卡罗琳八月二日致布拉格登的信及附图，取当地公历八月一日。"
+    },
+    "time": {
+      "precision": "window",
+      "example": "22:00",
+      "original": "夜间约十时",
+      "note": "信中以约数记时，图上另有数次观测。取晚十时演示，原钟表时制待考。",
+      "scope": "event",
+      "source": {
+        "title": "《卡罗琳·赫歇尔回忆录与通信》1786 年 8 月 2 日信及观测图",
+        "url": "https://www.gutenberg.org/files/52923/52923-h/52923-h.htm"
+      },
+      "clockBasis": {
+        "kind": "unverified",
+        "note": "原时制未核定，画面以参考地点的地方平太阳时近似。"
+      }
+    },
+    "place": {
+      "original": "英国斯劳，赫歇尔兄妹的观测地",
+      "role": "event-site",
+      "precision": "area",
+      "note": "据旧版《大英百科全书》斯劳赫歇尔观测地经纬度，不区分院中各台仪器。",
+      "observer": {
+        "name": "斯劳观测地代表点",
+        "latitude": 51.505556,
+        "longitude": -0.6,
+        "precision": "representative",
+        "note": "据旧版《大英百科全书》斯劳赫歇尔观测地经纬度，不区分院中各台仪器。",
+        "source": "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Observatory"
+      }
+    },
+    "sources": [
+      {
+        "title": "《卡罗琳·赫歇尔回忆录与通信》1786 年 8 月 2 日信及观测图",
+        "url": "https://www.gutenberg.org/files/52923/52923-h/52923-h.htm"
+      },
+      {
+        "title": "1911 年版《大英百科全书》Observatory 条目",
+        "url": "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Observatory"
+      }
+    ],
+    "notes": "星图未重建当晚的彗星。",
+    "remainingChecks": [
+      "信中以约数记时，图上另有数次观测。取晚十时演示，原钟表时制待考。"
+    ],
+    "provenance": {
+      "dataset": "curated-events-v1",
+      "file": "src/history/data/night-events.json",
+      "recordHash": "a713bc244684e32f4a5b159276d7d87e6cee845bc52b515254f205fbe82b830b",
+      "productionReady": false
+    }
+  },
+  {
+    "id": "curated:dorothy-lake",
+    "originalId": "dorothy-lake",
+    "kind": "event",
+    "name": "多萝西·华兹华斯归途中看赖德尔湖月色",
+    "period": "世界其他地区",
+    "region": "world",
+    "date": {
+      "original": "Thursday, 18 March 1802",
+      "originalCalendar": "gregorian",
+      "iso": "1802-03-18",
+      "jdn": 2379303,
+      "status": "gregorian_documented",
+      "note": "日记中三月三十日星期二往前十二天的星期四。另有弗吉尼亚理工大学学位论文指出该条日期。"
+    },
+    "time": {
+      "precision": "window",
+      "example": "20:00",
+      "original": "天黑后，回家途中",
+      "note": "日记记夜色已至，取晚八时示意，未记步行经过湖畔的钟点。",
+      "scope": "event",
+      "source": {
+        "title": "《多萝西·华兹华斯日记》第一卷，第 102 页",
+        "url": "https://www.gutenberg.org/files/42856/42856-h/42856-h.htm"
+      },
+      "clockBasis": {
+        "kind": "unverified",
+        "note": "原时制未核定，画面以参考地点的地方平太阳时近似。"
+      }
+    },
+    "place": {
+      "original": "英国湖区，望见赖德尔湖的归途",
+      "role": "event-site",
+      "precision": "area",
+      "note": "取湖面中心附近代表点，未确定日记中望湖的山路位置。",
+      "observer": {
+        "name": "赖德尔湖代表点",
+        "latitude": 54.449722,
+        "longitude": -2.996111,
+        "precision": "representative",
+        "note": "取湖面中心附近代表点，未确定日记中望湖的山路位置。",
+        "source": "https://www.britishplacenames.uk/rydal-water-cumbria-ny355065"
+      }
+    },
+    "sources": [
+      {
+        "title": "《多萝西·华兹华斯日记》第一卷，第 102 页",
+        "url": "https://www.gutenberg.org/files/42856/42856-h/42856-h.htm"
+      },
+      {
+        "title": "Caroline Jean Liebel《多萝西·华兹华斯独特的声音》",
+        "url": "https://vtechworks.lib.vt.edu/bitstream/handle/10919/104063/Liebel_CJ_T_2021.pdf?sequence=1#page=43"
+      },
+      {
+        "title": "英国地名资料 Rydal Water",
+        "url": "https://www.britishplacenames.uk/rydal-water-cumbria-ny355065"
+      }
+    ],
+    "notes": "",
+    "remainingChecks": [
+      "日记记夜色已至，取晚八时示意，未记步行经过湖畔的钟点。"
+    ],
+    "provenance": {
+      "dataset": "curated-events-v1",
+      "file": "src/history/data/night-events.json",
+      "recordHash": "bcc0808228ad156eb7a68982104195a8a432b9805913ef9cdb6d3cccd80cf722",
+      "productionReady": false
+    }
+  },
+  {
+    "id": "curated:luxun-roof",
+    "originalId": "luxun-roof",
+    "kind": "event",
+    "name": "鲁迅与儿子海婴在上海屋顶放花炮",
+    "period": "民国",
+    "region": "china",
+    "date": {
+      "original": "民国二十二年一月二十五日，旧历除夕",
+      "originalCalendar": "gregorian",
+      "iso": "1933-01-25",
+      "jdn": 2427098,
+      "status": "gregorian_documented",
+      "note": "用日记所记公历日期，除夕是日记中的旧历节日。"
+    },
+    "time": {
+      "precision": "window",
+      "example": "20:00",
+      "original": "邀雪峰夜饭，饭后与海婴同登屋顶",
+      "note": "据除夕夜饭后的记述取晚八时演示，登屋顶的钟点未记。",
+      "scope": "event",
+      "source": {
+        "title": "中国新闻网所引《鲁迅日记》1933 年 1 月 25 日条",
+        "url": "https://www.chinanews.com/cul/2012/01-21/3620262.shtml"
+      },
+      "clockBasis": {
+        "kind": "fixed-offset",
+        "offsetMinutes": 480,
+        "note": "上海 1933 年使用 UTC+08:00。",
+        "sources": [
+          {
+            "title": "上海历史时制",
+            "url": "https://www.timeanddate.com/time/zone/china/shanghai?syear=1925"
+          }
+        ]
+      }
+    },
+    "place": {
+      "original": "上海，鲁迅与海婴登屋顶",
+      "role": "event-site",
+      "precision": "area",
+      "note": "据上海过年史料，取上海市区代表点。未把后来的鲁迅故居当作这座屋顶。",
+      "observer": {
+        "name": "上海市区代表点",
+        "latitude": 31.231706,
+        "longitude": 121.472644,
+        "precision": "representative",
+        "note": "据上海过年史料，取上海市区代表点。未把后来的鲁迅故居当作这座屋顶。",
+        "source": "public/data/全国各地方省市经纬度及地方行政区号simple.csv"
+      }
+    },
+    "sources": [
+      {
+        "title": "中国新闻网所引《鲁迅日记》1933 年 1 月 25 日条",
+        "url": "https://www.chinanews.com/cul/2012/01-21/3620262.shtml"
+      },
+      {
+        "title": "上海市虹口区《鲁迅在上海过年》",
+        "url": "https://www.shhk.gov.cn/xwzx/002008/002008040/20240210/5de2d6f0-d93e-4b30-8476-1540f0241ca3.html"
+      }
+    ],
+    "notes": "",
+    "remainingChecks": [
+      "据除夕夜饭后的记述取晚八时演示，登屋顶的钟点未记。"
+    ],
+    "provenance": {
+      "dataset": "curated-events-v1",
+      "file": "src/history/data/night-events.json",
+      "recordHash": "4c0067720c8d62d21e3beba532f2c8bfbeba480a321d4ea6dcd0e304e5146280",
+      "productionReady": false
+    }
+  },
+  {
+    "id": "curated:duhalde-coffee",
+    "originalId": "duhalde-coffee",
+    "kind": "event",
+    "name": "奥斯卡·杜阿尔德在拉斯坎帕纳斯看见超新星 SN 1987A",
+    "period": "世界其他地区",
+    "region": "world",
+    "date": {
+      "original": "February 24, 1987",
+      "originalCalendar": "gregorian",
+      "iso": "1987-02-24",
+      "jdn": 2446851,
+      "status": "gregorian_documented",
+      "note": "采用杜阿尔德访谈中二十四日凌晨的当地日期，亦即二十三日至二十四日的观测夜。"
+    },
+    "time": {
+      "precision": "window",
+      "example": "02:00",
+      "original": "凌晨约两时休息，外出看天",
+      "note": "两时是多年后口述的休息时段。演示不据此判定首次看见超新星的精确分钟或观测先后。",
+      "scope": "related",
+      "source": {
+        "title": "NPR《TED Radio Hour》奥斯卡·杜阿尔德口述，北方公共广播文字稿",
+        "url": "https://www.northcountrypublicradio.org/news/npr/978792972/emily-levesque-how-have-telescopes-transformed-our-understanding-of-the-universe"
+      },
+      "clockBasis": {
+        "kind": "fixed-offset",
+        "offsetMinutes": -180,
+        "note": "二月当地尚在夏令时，采用智利大陆 UTC−03:00。",
+        "sources": [
+          {
+            "title": "拉塞雷纳 1987 年夏令时起止",
+            "url": "https://www.timeanddate.com/time/change/chile/la-serena?year=1987"
+          },
+          {
+            "title": "智利大陆 1987 年时制",
+            "url": "https://www.timeanddate.com/time/zone/chile/santiago?year=1987"
+          }
+        ]
+      }
+    },
+    "place": {
+      "original": "智利拉斯坎帕纳斯天文台",
+      "role": "event-site",
+      "precision": "area",
+      "note": "采用天文台公布的园区坐标，未细分杜阿尔德休息时站立的位置。",
+      "observer": {
+        "name": "拉斯坎帕纳斯天文台代表点",
+        "latitude": -29.0146,
+        "longitude": -70.6926,
+        "precision": "representative",
+        "note": "采用天文台公布的园区坐标，未细分杜阿尔德休息时站立的位置。",
+        "source": "https://www.lco.cl/es/contacto/"
+      }
+    },
+    "sources": [
+      {
+        "title": "NPR《TED Radio Hour》奥斯卡·杜阿尔德口述，北方公共广播文字稿",
+        "url": "https://www.northcountrypublicradio.org/news/npr/978792972/emily-levesque-how-have-telescopes-transformed-our-understanding-of-the-universe"
+      },
+      {
+        "title": "欧洲南方天文台《SN1987A 发现二十周年》",
+        "url": "https://messenger.eso.org/public/news/eso0708/"
+      },
+      {
+        "title": "拉斯坎帕纳斯天文台园区坐标",
+        "url": "https://www.lco.cl/es/contacto/"
+      }
+    ],
+    "notes": "星图未绘制爆发时的超新星。",
+    "remainingChecks": [
+      "两时是多年后口述的休息时段。演示不据此判定首次看见超新星的精确分钟或观测先后。"
+    ],
+    "provenance": {
+      "dataset": "curated-events-v1",
+      "file": "src/history/data/night-events.json",
+      "recordHash": "5424faca311edf1697333cd48e4560192e5828dad36e5ead79a0ef2dad077010",
+      "productionReady": false
+    }
   }
 ]

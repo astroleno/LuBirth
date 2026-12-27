@@ -4,6 +4,7 @@ import { historyReadings } from './historyReadings';
 // These are search equivalents only. Keep the record, source title and calendar
 // spellings intact, including distinct historical names such as 修 and 脩.
 const variants: Record<string, string> = {
+  調:'调', 詞:'词', 轍:'辙', 嬰:'婴', 蘿:'萝', 鏡:'镜', 潔:'洁',
   蒼:'苍', 遠:'远', 無:'无', 見:'见', 猶:'犹', 歸:'归', 戶:'户', 鱗:'鳞', 層:'层', 於:'于',
   蘇:'苏', 軾:'轼', 歐:'欧', 陽:'阳', 記:'记', 遊:'游', 蘭:'兰', 紹:'绍', 興:'兴', 書:'书', 東:'东',
   啟:'启', 啓:'启', 魯:'鲁', 錢:'钱', 學:'学', 飛:'飞', 孫:'孙', 齊:'齐', 譚:'谭', 會:'会', 廣:'广',
@@ -41,6 +42,13 @@ const links = new Map<string, Link[]>([
   ['dsh:H013', [{ terms: ['朱元璋', '洪武皇帝'], label: '又称' }]],
   // https://m.hnzx.gov.cn/2023/02-10/4314143.html
   ['dsh:H041', [{ terms: ['李世民', '唐太宗'], label: '相关人物' }]],
+  // Alternate spellings in the linked primary texts and archive catalogues.
+  ['curated:mizhou-moon', [{ terms: ['子由', '苏辙', '苏子由'], label: '相关人物' }]],
+  ['curated:caroline-comet', [{ terms: ['caroline', 'herschel'], label: '姓名' }]],
+  ['curated:dorothy-lake', [{ terms: ['dorothy', 'wordsworth'], label: '姓名' }]],
+  ['curated:duhalde-coffee', [{ terms: ['duhalde', 'oscar'], label: '姓名' }, { terms: ['sn1987a'], label: '超新星' }]],
+  ['curated:luxun-moon', [{ terms: ['周树人'], label: '姓名' }]],
+  ['curated:luxun-roof', [{ terms: ['周树人'], label: '姓名' }]],
   // The Shaoxing local history article cited by H052 gives both names.
   ['dsh:H052', [{ terms: ['周樟寿', '周树人'], label: '姓名' }]],
 ]);

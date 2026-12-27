@@ -1,6 +1,6 @@
 import type { HistoryScene } from './historyScenes';
 
-// Retold from the records and site notes in reference/history/night-sources.md.
+// Retold from the records and site notes in reference/history/{night,echo}-sources.md.
 export const nightScenes: Record<string, HistoryScene> = {
   'curated:shizhong-boat': {
     title: '石钟山下的小舟', place: '湖口',
@@ -31,5 +31,35 @@ export const nightScenes: Record<string, HistoryScene> = {
     title: '惠灵顿天亮以前', place: '惠灵顿',
     line: '毛利新年的清晨，惠灵顿的人们把升起的热气献给群星。',
     arrival: '依照习俗，揭开地炉之前，人们会念起逝者的名字。',
+  },
+  'curated:mizhou-moon': {
+    title: '密州月下的兄弟', place: '密州',
+    line: '中秋，苏轼在密州饮酒，一直饮到天明。',
+    arrival: '他想起弟弟子由。隔着千里，愿两人都能望见这一轮月。',
+  },
+  'curated:xu-cliff': {
+    title: '山壁上的新月', place: '天台',
+    line: '溪上没有筏子。徐霞客过了水，又走三里，才到明岩。',
+    arrival: '饭后云散了。天上只一弯新月，清光却溢满石壁。',
+  },
+  'curated:caroline-comet': {
+    title: '哥哥不在家的夜晚', place: '斯劳',
+    line: '平日哥哥观星，卡罗琳在一旁记。哥哥去了德国，今夜她自己看星。',
+    arrival: '几颗星都清楚，偏有一点模糊。她把它和旁边的星一起画下来。',
+  },
+  'curated:dorothy-lake': {
+    title: '湖水亮了一头', place: '赖德尔湖',
+    line: '多萝西走在回家的路上。月亮从黑云里出来，湖的这一头亮了一道。',
+    arrival: '其余的水面都暗着。还没走到家，月亮又藏了几回，露了几回。',
+  },
+  'curated:luxun-roof': {
+    title: '父子俩的除夕', place: '上海',
+    line: '除夕，鲁迅备了几个菜，请冯雪峰来吃年夜饭。',
+    arrival: '饭后还有十几只花炮。他和儿子海婴一道上屋顶去放。',
+  },
+  'curated:duhalde-coffee': {
+    title: '喝咖啡的工夫', place: '拉斯坎帕纳斯',
+    line: '凌晨两点左右，杜阿尔德歇下来喝杯咖啡，走到天文台外。',
+    arrival: '大麦哲伦云旁，那颗常用来调焦的亮星，他太熟了。今晚又多了一颗。',
   },
 };

@@ -3,7 +3,7 @@
 // Re-check when a date, clock,
 // site longitude (local mean time) or historical time basis changes.
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { days, horizons, requests } from './prepare-story-ephemeris.mjs';
 import { MoonPhase } from 'astronomy-engine';
 import { createServer } from 'vite';
 
@@ -18,7 +18,8 @@ try {
   const { angleDegrees, subtract, applyFrame } = await load('astro/referenceFrames');
   const moments = records.filter(r => Object.hasOwn(historyScenes, r.id)).map(defaultPhaseObservation)
     .sort((a,b) => a.utc.localeCompare(b.utc));
-  assert.equal(moments.length, 44);
+  assert.deepEqual(moments.map(moment => moment.civilDate), days);
+  const byDate = new Map(moments.map(moment => [moment.civilDate, moment]));
   const urls = process.argv.includes('--urls');
   const { historicalVectors } = await load('astro/storyEphemeris');
   if (!urls) {
@@ -42,45 +43,32 @@ try {
       assert.equal(createCelestialState(when).cycleAngleDeg, MoonPhase(when));
     }
   }
-  const ref = JSON.parse(await readFile('reference/sky/celestial-validation.json'));
   const cases = [];
-  for (const [body, id] of [['sun', 10], ['moon', 301]]) {
-    // Reproduce the independent request with --urls (no network used in tests).
-    const jd = moment => Date.parse(moment.utc) / 86400000 + 2440587.5;
-    const options = { ...ref.options, COMMAND: id, OBJ_DATA: 'NO', TLIST: moments.map(jd).join('\n') };
-    if (urls) {
-      const params = new URLSearchParams(Object.entries(options).map(([k,v]) => [k, k === 'format' ? v : "'" + v + "'"]));
-      console.log(body, 'check', ref.endpoint + '?' + params);
-      continue;
-    }
-    const file = JSON.parse(await readFile('reference/sky/story-horizons-' + body + '-20261227.json'));
-    assert.equal(file.signature.source, 'NASA/JPL Horizons API');
-    assert.ok(file.result.includes('(' + id + ')') && file.result.includes('Earth (399)'));
-    assert.match(file.result, /Target body name: .*\{source: DE441\}/);
-    assert.match(file.result, /Reference frame\s*:\s*ICRF/);
-    assert.match(file.result, /corrected for Newtonian down-leg \(receive\) light-time/);
-    const rows = file.result.split('$$SOE')[1].split('$$EOE')[0].trim().split('\n');
-    assert.equal(rows.length, moments.length);
-    for (const [i, line] of rows.entries()) {
-      const moment = moments[i];
-      const [day, , x, y, z] = line.split(',');
-      assert.ok(Math.abs(Number(day) - jd(moment)) * 86400 < .001, moment.source.recordId);
-      const external = [x,y,z].map(Number);
-      const state = createCelestialState(moment.utc);
-      const observer = createObserverState(state, moment.observer);
-      const geoDeg = angleDegrees(external, state[body + 'EqjKm']);
-      // This additional projection reuses our own site and frame. It does
-      // not replace the independent airless observer table in compare-local-horizons.
-      const projected = applyFrame(observer.eqjToSky, subtract(external, observer.positionEqjKm));
-      const localDeg = angleDegrees(projected, observer[body].direction);
-      const relativeRange = Math.abs(Math.hypot(...external) / state[body + 'DistanceKm'] - 1);
-      const sample = { id: moment.source.recordId, utc: moment.utc, body, geoDeg, localDeg, relativeRange };
-      cases.push(sample);
-      assert.equal(historicalVectors(state.date)?.weight, 1);
-      const limit = body === 'sun' ? 1e-9 : 1e-6;
-      assert.ok(Math.max(geoDeg, localDeg) < limit && relativeRange < (body === 'moon' ? .001 : .00005), JSON.stringify(sample));
+  for (const [body, code] of [['sun', 10], ['moon', 301]]) {
+    for (const { file, dates } of requests('demo', body)) {
+      const batch = dates.map(date => byDate.get(date));
+      const jd = batch.map(moment => Date.parse(moment.utc) / 86400000 + 2440587.5);
+      const rows = await horizons(file, code, jd);
+      rows?.forEach((row, i) => {
+        const moment = batch[i];
+        const external = row.slice(0, 3);
+        const state = createCelestialState(moment.utc);
+        const observer = createObserverState(state, moment.observer);
+        const geoDeg = angleDegrees(external, state[body + 'EqjKm']);
+        // This additional projection reuses our own site and frame. It does
+        // not replace the independent airless observer table in compare-local-horizons.
+        const projected = applyFrame(observer.eqjToSky, subtract(external, observer.positionEqjKm));
+        const localDeg = angleDegrees(projected, observer[body].direction);
+        const relativeRange = Math.abs(Math.hypot(...external) / state[body + 'DistanceKm'] - 1);
+        const sample = { id: moment.source.recordId, utc: moment.utc, body, geoDeg, localDeg, relativeRange };
+        cases.push(sample);
+        assert.equal(historicalVectors(state.date)?.weight, 1);
+        const limit = body === 'sun' ? 1e-9 : 5e-8;
+        assert.ok(Math.max(geoDeg, localDeg) < limit && relativeRange < (body === 'moon' ? 1e-9 : 1e-10), JSON.stringify(sample));
+      });
     }
   }
+  if (!urls) assert.equal(cases.length, 2 * days.length);
   const summary = ['sun','moon'].map(body => {
     const sample = cases.filter(row => row.body === body);
     return { body, count: sample.length, maxDeg: Math.max(...sample.map(r => r.geoDeg)),

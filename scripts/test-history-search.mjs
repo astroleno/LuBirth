@@ -65,14 +65,14 @@ const holdoutCases = [
   ['魯迅 1863/11/22', []],
 ];
 
-// Hand-labeled against the full 162-row catalog, including evidence titles.
+// Hand-labeled against the full 168-row catalog, including evidence titles.
 // Compare the same records with the prior implementation using --previous.
 const connectionCases = [
   ['王羲之', ['H031']],
   ['蘭亭序', ['H031']],
   ['謝安、蘭亭', ['H031']],
   ['孫綽 會稽', ['H031']],
-  ['蘇東坡', ['H002', 'H033', 'shizhong-boat']],
+  ['蘇東坡', ['H002', 'mizhou-moon', 'H033', 'shizhong-boat']],
   ['蘇子瞻 黃州', ['H033']],
   ['蘇軾《記承天寺夜遊》', ['H033']],
   ['趙匡胤', ['H012', 'H043']],
@@ -81,7 +81,12 @@ const connectionCases = [
   ['李世民 西安', ['H041']],
   ['唐太宗，玄武門', ['H041']],
   ['周樟寿', ['H052']],
-  ['周樹人 紹興', ['H052']],
+  ['周樹人 上海', ['luxun-roof']],
+  ['蘇轍 密州', ['mizhou-moon']],
+  ['Caroline Herschel', ['caroline-comet']],
+  ['Dorothy Wordsworth', ['dorothy-lake']],
+  ['SN1987A Duhalde', ['duhalde-coffee']],
+  ['周樹人 紹興', ['H052', 'luxun-moon']], // 北京的绍兴会馆也是地名命中。
   ['玄燁 景仁宮', ['H006']],
   ['弘曆', ['H007']],
   ['顒琰', ['H008']],
@@ -133,7 +138,7 @@ const connectionCases = [
 async function checkEffectiveCatalog(server, selectHistory, matchedHistorySource, historyMatchLabel, evaluate) {
   const { historyCatalog } = await server.ssrLoadModule('/src/history/historyCatalog.ts');
   const { records } = historyCatalog;
-  assert.equal(records.length, 162);
+  assert.equal(records.length, 168);
   const byId = new Map(records.map(record => [record.originalId, record]));
   const ids = options => selectHistory(records, options).map(record => record.originalId);
   const orderedQueries = [
@@ -141,7 +146,7 @@ async function checkEffectiveCatalog(server, selectHistory, matchedHistorySource
     ['瓦尔登湖', ['walden']],
     ['帕克斯', ['parkes-apollo']],
     ['上海', ['B04-08', 'N50-036', 'N50-039', 'X01-04', 'N50-005', 'N50-040', 'N50-037', 'S15-01',
-      'S15-08', 'S15-15', 'N50-024', 'N50-031', 'N50-044', 'N50-038', 'B03-03', 'N50-026']],
+      'S15-08', 'S15-15', 'N50-024', 'N50-031', 'N50-044', 'N50-038', 'B03-03', 'luxun-roof', 'N50-026']],
     ['北京', ['H037', 'N50-049', 'N50-028', 'S15-09', 'S15-12', 'N50-035', 'luxun-moon', 'H042', 'H059']],
     ['观象台', ['S15-09', 'N50-039']], // Place before event title, despite the later date.
     ['大学', ['S15-07', 'S15-12', 'N50-026', 'N50-032']], // Record titles before source titles.
@@ -180,7 +185,7 @@ async function checkEffectiveCatalog(server, selectHistory, matchedHistorySource
   const connections = evaluate(connectionCases, records);
   if (!previous) {
     const label = (id, query) => historyMatchLabel(byId.get(id), query);
-    assert.deepEqual(ids({ query: '蘇東坡' }), ['H002', 'H033', 'shizhong-boat']);
+    assert.deepEqual(ids({ query: '蘇東坡' }), ['H002', 'mizhou-moon', 'H033', 'shizhong-boat']);
     assert.deepEqual(ids({ query: '趙匡胤' }), ['H012', 'H043']);
     assert.deepEqual(ids({ query: '趙匡胤', filter: 'event' }), ['H043']);
     assert.equal(label('H031', '王羲之'), '与会者 · 王羲之');
@@ -201,7 +206,7 @@ async function checkEffectiveCatalog(server, selectHistory, matchedHistorySource
     assert.equal(label('H033', '蘇軾 黃州 西安'), undefined);
     assert.deepEqual(ids({ query: '1月3' }), ids({ query: '1月3日' }));
     assert.deepEqual(ids({ query: '陕西安康' }), ['S15-03']);
-    assert.deepEqual(ids({ query: '蘇東坡', filter: 'ready' }), ['H033', 'shizhong-boat']);
+    assert.deepEqual(ids({ query: '蘇東坡', filter: 'ready' }), ['mizhou-moon', 'H033', 'shizhong-boat']);
     const phaseQuery = { similarMoonPhase: true, birth: { utc: '2000-01-01T12:00:00Z' } };
     const full = ids({ ...phaseQuery, moonLimit: records.length });
     assert.ok(full.length > 3);
