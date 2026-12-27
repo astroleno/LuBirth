@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
-import { cp, lstat, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { lstat, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -106,7 +106,7 @@ async function main() {
     const bytes = await readFile(file);
     if (!bytes.length) fail(`empty delivery object: ${path}`);
     await mkdir(dirname(join(output, packagePath)), { recursive: true });
-    await cp(file, join(output, packagePath));
+    await writeFile(join(output, packagePath), bytes);
     entries.push({ channel, packagePath, objectKey: `${objectPrefix}${path}`, bytes: bytes.length,
       sha256: sha(bytes), mime: mime[ext(path)], cacheControl: 'public, max-age=31536000, immutable' });
   }
@@ -129,6 +129,14 @@ async function main() {
     await writeFile(join(output, 'web', name), bytes);
     entries.push({ channel: 'origin', packagePath: `web/${name}`, bytes: bytes.length,
       sha256: sha(bytes), mime: contentType, cacheControl: 'no-cache' });
+  }
+  // Verify the final files, not just the build input. A failed transfer to
+  // removable media can leave a file with the right length and wrong bytes.
+  // Do this before issuing a manifest that downstream tools can consume.
+  for (const entry of entries) {
+    const saved = await readFile(join(output, entry.packagePath));
+    if (saved.length !== entry.bytes || sha(saved) !== entry.sha256)
+      fail(`release readback mismatch: ${entry.packagePath}`);
   }
   const manifest = { schemaVersion: 1, site: 'LuBirth', releaseId, gitHead: head,
     sourceMode: options['source-ref'] ? 'commit' : 'worktree', sourceDigest,
