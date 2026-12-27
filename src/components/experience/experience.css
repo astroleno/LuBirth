@@ -166,6 +166,8 @@
 .moment-toggle span:first-of-type { white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
 .moment-body { animation: experience-panel-in 320ms ease-out; }
 .moment-body p { margin: 0; font-size: 13px; line-height: 1.7; }
+.moment-body .moment-passage { max-width: 28em; color: #f5e8d2; font: 16px/1.65 var(--song); text-wrap: pretty; }
+.moment-passage span { color: #d6c6ad; font-size: 13px; white-space: nowrap; }
 .moment-body .moment-connection { color: #f1dcb5; font-variant-numeric: tabular-nums; }
 .moment-actions { display: flex; flex-wrap: wrap; gap: 0 22px; margin-top: 2px; }
 .moment-actions button { font: 15px var(--song); letter-spacing: .06em; }

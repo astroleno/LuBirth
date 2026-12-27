@@ -5,7 +5,7 @@ import type { RenderProfile } from './renderProfile';
 import { LiquidGlassRenderer } from './LiquidGlassRenderer';
 import { completedTap, movedBeyondTap, tapStart, type TapStart } from './momentGesture';
 import { projectCameraSphereBounds } from './glassMarkerLayout';
-import { captureIsReady, getSceneCapture, previewIsOpen, publishCaptureReady, subscribePreview, type SceneCapture, type SceneCapturePair } from './captureStatus';
+import { copyTransitionFrame, captureIsReady, getSceneCapture, previewIsOpen, publishCaptureReady, subscribePreview, type SceneCapture, type SceneCapturePair } from './captureStatus';
 import { adaptResolution, drawingDpr, resolutionCeiling, type ResolutionState } from './adaptiveResolution';
 import { FrameCadence, GpuTimer, percentile } from '../spikes/sky/skyPerformance';
 import type { Observation } from '../history/observation';
@@ -279,17 +279,7 @@ export function RenderRuntime({ profile, restingFps, presentation, expectedBackg
         highQualityMarker: !profile.mobile && profile.quality !== 'battery',
         moon: scene.getObjectByName('moonMesh'),
       });
-      if (mode === 'still') {
-        const source = gl.domElement;
-        const scale = Math.min(1, Math.sqrt(1_500_000 / (source.width * source.height)));
-        const still = document.createElement('canvas');
-        still.width = Math.round(source.width * scale);
-        still.height = Math.round(source.height * scale);
-        const context = still.getContext('2d', { alpha: false });
-        if (!context) return;
-        context.drawImage(source, 0, 0, still.width, still.height);
-        return still;
-      }
+      if (mode === 'still') return copyTransitionFrame(gl.domElement);
       const original = gl.domElement.toDataURL('image/png');
       return clean === undefined ? original : { original, clean };
     }

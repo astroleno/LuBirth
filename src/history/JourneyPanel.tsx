@@ -223,7 +223,7 @@ export default function JourneyPanel({ active = true, initialTab = 'history', pa
               <p>{formatCivilDate(state.birth.civilDate)} · 受光 {phasePercent(birthMoon.illumination)}</p>
             </div>
           </div>
-          <p className="journey-hint">同是{birthMoon.cycleAngleDeg < 180 ? '盈月' : '亏月'}，月相角差在 {CLOSE_PHASE}° 以内。{birthMoon.horizon.moonUpAtNight && '优先看日落后月亮仍在天上的时刻。'}</p>
+          <p className="journey-hint">从新月到下一次新月为 360°。同是{birthMoon.cycleAngleDeg < 180 ? '盈月' : '亏月'}，相差不超过 {CLOSE_PHASE}°。{birthMoon.horizon.moonUpAtNight && '优先看太阳在地平线下、月亮在天上的时刻。'}</p>
         </div> : <>
         <label className="journey-sr-only" htmlFor="history-search">搜索人物、事件、地点、年代或出处</label>
         <input ref={search} id="history-search" type="search" placeholder="搜人名、原文、地点或日期" value={query} onChange={e => setQuery(e.target.value)} />
@@ -252,7 +252,7 @@ export default function JourneyPanel({ active = true, initialTab = 'history', pa
           <p className="journey-coverage">{historyCatalog.count} 条资料，覆盖 {historyCatalog.monthDays} 个公历月日</p>
         </div>
         {similarMoonPhase && <p className="journey-hint">{state.birth
-          ? `盈亏方向相同，月相角差在 ${CLOSE_PHASE}° 以内，按角差从小到大排列。`
+          ? `按日月黄经差比较月相进度，满一轮为 360°。只看盈亏方向相同、相差不超过 ${CLOSE_PHASE}° 的事件。`
           : <>先填写出生时刻。<button className="journey-text-action" onClick={() => setTab('birth')}>填写出生信息 ↗</button></>}</p>}
         {filter === 'birthday' || filter === 'season' ? <p className="journey-hint">{state.birth ? filter === 'birthday' ? '按公历月日匹配。' : '公历生日前后 14 天。' : '先填写出生时刻。'}{!state.birth && !similarMoonPhase && <button className="journey-text-action" onClick={() => setTab('birth')}>填写出生信息 ↗</button>}</p>
           : filter === 'today' ? <p className="journey-hint">今天 · {today}</p> : null}
@@ -281,8 +281,8 @@ export default function JourneyPanel({ active = true, initialTab = 'history', pa
             </span>
             {referenceMoon && <span className="journey-pair-light">{phase.name} · 受光 {phasePercent(phase.illumination)} · {phaseDifference(referenceMoon, phase)}</span>}
             {referenceMoon && phase.horizon && <span className="journey-record-meta">
-              {phase.clock} {phase.estimated ? '演示' : '史载'} · {phase.horizon.moonUpAtNight ? '日落后，月在天上'
-                : phase.horizon.visibility === 'below' ? '月在地平线下' : phase.horizon.visibility === 'partial' ? '月面部分露出' : '太阳未落，月在天上'}
+              {phase.clock} {phase.estimated ? '演示' : '史载'} · {phase.horizon.moonUpAtNight ? '太阳在地平线下，月在天上'
+                : phase.horizon.visibility === 'below' ? '月在地平线下' : phase.horizon.visibility === 'partial' ? '月面部分露出' : '日月同在天上'}
             </span>}
             {!birthMoon && <span className="journey-record-meta">{record.place.original}</span>}
             {matchLabel && <span className="journey-record-source">{matchLabel}</span>}

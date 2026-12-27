@@ -1,16 +1,17 @@
 import { useCallback, useLayoutEffect, useRef } from 'react';
-import { captureIsReady, getSceneCapture } from '../../performance/captureStatus';
+import { type CaptureTransition, captureIsReady, getSceneCapture } from '../../performance/captureStatus';
 
 // Keep one still while the next sky and its Earth textures are being prepared.
 export function useMomentDissolve(earth: boolean, pending: boolean) {
   const cover = useRef<HTMLDivElement>(null);
   const release = useRef<() => void>();
+  const skyFrame = useRef<CaptureTransition>();
   const hold = useCallback(() => {
     const host = cover.current;
-    if (!host || !captureIsReady() || !host.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!host || !host.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     release.current?.();
     try {
-      const still = getSceneCapture()?.('still');
+      const still = skyFrame.current ? skyFrame.current() : captureIsReady() ? getSceneCapture()?.('still') : undefined;
       if (!still) return;
       host.replaceChildren(still);
       const timeout = window.setTimeout(() => release.current?.(), 3000);
@@ -32,9 +33,13 @@ export function useMomentDissolve(earth: boolean, pending: boolean) {
       fade.onfinish = release.current;
     }
   }, []);
-  const revealSky = useCallback(() => reveal(480), [reveal]);
+  const revealSky = useCallback((capture: CaptureTransition) => {
+    skyFrame.current = capture;
+    reveal(480);
+  }, [reveal]);
   useLayoutEffect(() => {
-    if (earth && !pending) reveal(1250);
+    if (earth) skyFrame.current = undefined;
+    if (earth && !pending) reveal(850);
   }, [earth, pending, reveal]);
   useLayoutEffect(() => () => release.current?.(), []);
   return { cover, hold, revealSky };

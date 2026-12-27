@@ -168,7 +168,7 @@ export default function App() {
     setEarthTransfer(pending => pending === applied ? undefined : pending);
   }, []);
   const enterComparison = React.useCallback((observation: Observation) => {
-    if (view === 'earth') hold();
+    if (view === 'earth' || earthViews.current[scope]?.quality !== 'battery') hold();
     if (observation.source.kind === 'forecast') {
       journeyStore.showForecast(observation);
     } else journeyStore.enterHistory(observation);
@@ -177,7 +177,7 @@ export default function App() {
     setEarthTransfer(createViewTransfer(observation, 'birth-point'));
     setCaption('quiet');
     setEarthHidden(true); setPanel(null); setView('earth');
-  }, [view, hold]);
+  }, [view, hold, scope]);
   const saveBirth = React.useCallback((observation: Observation) => {
     setLastComparison(undefined);
     journeyStore.setBirth(observation); setEarthTransfer(createViewTransfer(observation, 'birth-point'));
@@ -210,10 +210,11 @@ export default function App() {
   }, [earthHidden, state.current, observer, hold]);
   const showEarth = React.useCallback(() => {
     if (view === 'earth') return;
+    if (earthViews.current[scope]?.quality !== 'battery') hold();
     journeyStore.setMoonPlacement('portrait');
     setEarthPresented(null);
     setPanel(null); setView('earth');
-  }, [view]);
+  }, [view, hold, scope]);
   const returnToPersonal = React.useCallback(() => {
     if (view === 'earth') {
       hold();

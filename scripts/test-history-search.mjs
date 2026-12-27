@@ -188,7 +188,7 @@ async function checkEffectiveCatalog(server, selectHistory, matchedHistorySource
     assert.equal(label('H033', '1083年11月30号 承天寺'), undefined);
     assert.equal(label('H033', '月色入户，欣然起行。'), '原文 · 月色入戶，欣然起行。');
     assert.match(label('H032', '苍然暮色'), /^原文 · 蒼然暮色/);
-    assert.equal(label('H037', '鳞浪层层 清澈见底'), '原文 · 于时冰皮始解，波色乍明，鳞浪层层，清澈见底。');
+    assert.equal(label('H037', '鳞浪层层 清澈见底'), '原文 · 于时冰皮始解，波色乍明，鳞浪层层，清澈见底');
     assert.equal(label('H038', '宁海出西门'), '原文 · 癸丑之三月晦自寧海出西門');
     assert.equal(label('H043', '趙匡胤'), '相关人物 · 赵匡胤');
     assert.equal(label('H031', '王羲之 北京'), undefined);

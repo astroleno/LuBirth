@@ -49,3 +49,19 @@ export function holdSceneForPreview() {
     if (--previews === 0) previewListeners.forEach(listener => listener());
   };
 }
+
+// Copy a single rendered frame in the same task. Never retain a second
+// WebGL context or enable preserveDrawingBuffer for a view transition.
+export function copyTransitionFrame(source: HTMLCanvasElement) {
+  if (!source.width || !source.height) return;
+  const scale = Math.min(1, Math.sqrt(1_500_000 / (source.width * source.height)));
+  const still = document.createElement('canvas');
+  still.width = Math.round(source.width * scale);
+  still.height = Math.round(source.height * scale);
+  const context = still.getContext('2d', { alpha: false });
+  if (!context) return;
+  context.drawImage(source, 0, 0, still.width, still.height);
+  return still;
+}
+
+export type CaptureTransition = () => ReturnType<typeof copyTransitionFrame>;

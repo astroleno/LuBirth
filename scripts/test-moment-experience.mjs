@@ -81,9 +81,9 @@ try {
   assert.equal(recovered[0].originalId, 'S15-10');
   assert.equal(recovered[1].originalId, 'H053');
   const nightMoon = momentMoon(defaultPhaseObservation(invitation[0]));
-  assert.match(compareMoons(momentMoon(birth), nightMoon).comparison, /日落后/);
-  assert.doesNotMatch(compareMoons(momentMoon(noon), nightMoon).comparison, /日落后/);
-  assert.equal(phaseDifference({cycleAngleDeg: 359.7}, {cycleAngleDeg: .2}), '月相角差不足 1°');
+  assert.match(compareMoons(momentMoon(birth), nightMoon).comparison, /太阳在地平线下/);
+  assert.doesNotMatch(compareMoons(momentMoon(noon), nightMoon).comparison, /太阳在地平线下/);
+  assert.equal(phaseDifference({cycleAngleDeg: 359.7}, {cycleAngleDeg: .2}), '月相进度相差不足 1°');
   assert.ok(storyMatches([recovered[0]], noon).length === 0, 'a distant phase must not fill a vacant slot');
   console.log('PASS cited passages, closest phase, shared nights, angular wrap, clock changes and daytime fallback');
 

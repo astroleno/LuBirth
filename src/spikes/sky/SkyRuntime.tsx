@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
+import { copyTransitionFrame, type CaptureTransition } from '../../performance/captureStatus';
 import * as THREE from 'three';
 import { FrameCadence, GpuTimer, percentile, skyMetrics } from './skyPerformance';
 import { clipPolygon, layoutSkyLabels } from './skyLabelLayout';
@@ -13,7 +14,7 @@ export const NORTH_VIEW: SkyView = { azimuth: 0, altitude: 30, fov: 85 };
 export function SkyRuntime({ view, revision, labels, overlay, obstructionKey, minFov, measuring, ground, onView, onPresented }: {
   view: React.MutableRefObject<SkyView>; labels: SkyLabel[]; overlay: React.RefObject<HTMLDivElement>;
   revision: SkyView; obstructionKey: string; minFov: number;
-  measuring: boolean; ground: boolean; onPresented?: () => void; onView: (view: SkyView) => void;
+  measuring: boolean; ground: boolean; onPresented?: (capture: CaptureTransition) => void; onView: (view: SkyView) => void;
 }) {
   const { gl, invalidate, setFrameloop, size } = useThree();
   const clock = useMemo(() => new FrameCadence(), []);
@@ -233,7 +234,11 @@ export function SkyRuntime({ view, revision, labels, overlay, obstructionKey, mi
     if (measuring) timer.end();
     if (!presented.current && scene.userData.renderedFrameKey) {
       presented.current = true;
-      onPresented?.();
+      onPresented?.(() => {
+        if (!gl.domElement.isConnected || gl.getContext().isContextLost()) return;
+        gl.render(scene, camera);
+        return copyTransitionFrame(gl.domElement);
+      });
     }
     if (measuring && s.lastRender) s.frames.push(now - s.lastRender);
     s.lastRender = now; s.renders++; s.cpu.push(performance.now() - start);

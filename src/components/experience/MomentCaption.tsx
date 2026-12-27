@@ -4,6 +4,7 @@ import type { CelestialState, ObserverState } from '../../astro/celestialState';
 import { observationStory } from '../../astro/observationStory';
 import type { Observation } from '../../history/observation';
 import { formatCivilDate } from '../../utils/formatCivilDate';
+import { historyReadings } from '../../history/historyReadings';
 import { compareMoons, momentMoon } from '../../history/moonComparison';
 import { MoonGlyph } from './MoonGlyph';
 
@@ -27,6 +28,7 @@ export default function MomentCaption({ observation, birth, celestial, observer,
   const civil = formatCivilDate(observation.civilDate);
   const title = history ? observation.source.label : traditional && lunar ? lunarDateLabel(lunar) : civil;
   const place = observation.observer.name;
+  const passage = history && observation.source.recordId ? historyReadings[observation.source.recordId] : undefined;
   const date = observation.civilDate.replace(/-/g, '.').replace(/^0+/, '');
   const origin = observation.timeSelection.origin;
   const estimated = history && origin !== 'history-recorded-point';
@@ -40,6 +42,7 @@ export default function MomentCaption({ observation, birth, celestial, observer,
       <span className="moment-chevron" aria-hidden="true" />
     </button>
     {open && <div className="moment-body">
+      {passage && <p className="moment-passage">{passage.quote}　<span>— {passage.author}</span></p>}
       <button className="moment-date" aria-expanded={more} onClick={() => { onChange('open'); setMore(!more); }}>
         {history && <span>{date} · </span>}
         {history && observation.observer.precision === 'representative' ? place.replace(/代表点$/, '') : place}
@@ -54,9 +57,8 @@ export default function MomentCaption({ observation, birth, celestial, observer,
           {traditional ? civil : lunarDateLabel(lunar)} ⇄
         </button>}
         <p>{history && name + ' · '}{day}，{position}。{belowHorizon && portrait && '合影展示这一刻的月相。'}</p>
-        {name !== light && <p>{light}</p>}
+        {!connection && name !== light && <p>{light}</p>}
         {history && <p>{place} · {observation.timeSelection.label}</p>}
-
       </div>}
       <div className="moment-actions">
         <button onClick={onSky}>{forecast ? '按月位观天' : '从此地观天'}</button>

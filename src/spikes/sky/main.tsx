@@ -6,6 +6,7 @@ import React, { Component, memo, useEffect, useLayoutEffect, useMemo, useRef, us
 import { Canvas } from '@react-three/fiber';
 import * as THREE from 'three';
 import { resolutionCeiling } from '../../performance/adaptiveResolution';
+import type { CaptureTransition } from '../../performance/captureStatus';
 import { useMobileLayout } from '../../performance/renderProfile';
 import { createSkyFrame, cultureCenter, illustrationDirection, parseUtcInput, starDirection } from './skyModel';
 import type { SkyCulture, SkyFrame, SkyLocation } from './skyModel';
@@ -132,7 +133,7 @@ const Scene = memo(function Scene({ highlighted, diagramVisibility, frame, setti
   highlighted?: ReadonlySet<string>; diagramVisibility: number;
   frame: SkyFrame; settings: Settings; items: SkyCulture[]; light: SkyLight; dpr: number; view: React.MutableRefObject<SkyView>;
   orientation: SkyView; labels: SkyLabel[]; overlay: React.RefObject<HTMLDivElement>; obstructionKey: string; onView: (view: SkyView) => void;
-  moonPlacement: MoonPlacement; immersed: boolean; onPresented?: () => void;
+  moonPlacement: MoonPlacement; immersed: boolean; onPresented?: (capture: CaptureTransition) => void;
   IauLayer?: IauLayer; symbol?: string; birthSky?: ObserverState;
 }) {
   return <Canvas frameloop={settings.measuring ? 'always' : 'demand'} dpr={dpr} camera={CAMERA} gl={GL_OPTIONS}
@@ -164,7 +165,7 @@ export default function SkySpike({ observation, cultureVersion, onCultureChange,
   celestial, moonPlacement: controlledPlacement, onMoonPlacementChange, entryTransfer, chrome, trace: comparisonTrace, birthSky, immersed = false,
 }: {
   observation?: Observation; cultureVersion?: CultureVersion; onCultureChange?: (version: CultureVersion) => void;
-  onEditObservation?: () => void; onPresented?: () => void; initialState?: SkyViewState; onStateChange?: (value: SkyViewState) => void;
+  onEditObservation?: () => void; onPresented?: (capture: CaptureTransition) => void; initialState?: SkyViewState; onStateChange?: (value: SkyViewState) => void;
   celestial?: CelestialState; moonPlacement?: MoonPlacement; onMoonPlacementChange?: (value: MoonPlacement) => void; entryTransfer?: ViewTransfer;
   chrome?: SceneUIHost; immersed?: boolean; trace?: SkyTrace; birthSky?: ObserverState;
 } = {}) {
