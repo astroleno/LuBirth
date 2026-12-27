@@ -19,7 +19,7 @@
 
 腾讯源站的现有维护入口是腾讯云控制台「轻量云 → 服务器 → 上海 Ubuntu-W5AD（122.51.59.89）→ 登录」，在 OrcaTerm 选择「免密连接（TAT）」、用户 `ubuntu`。发布可通过该已登录会话完成源站暂存、哈希校验和版本链接切换；本机 SSH 不可用时继续使用此入口。`deploy/apply-origin-release.mjs` 的 SSH 目标也固定为腾讯源站，沿用现有可用身份，维护时保留其他项目及回滚版本。
 
-最新核验见[古今月色与地月过渡](docs/deployment/lubirth-history-20261227.md)。上版见[海面反光与真实月位](docs/deployment/lubirth-sea-20261226.md)。[从此刻的地月进入星空](docs/deployment/lubirth-opening-20261226.md)。[云海、暮光与星宿聚焦](docs/deployment/lubirth-trio-20261225.md)。[云顶、海岸与暮色](docs/deployment/lubirth-depth-20261225.md)。[近地云海与昼夜曝光](docs/deployment/lubirth-clouds-20261225.md)。[近地弧光与月海层次](docs/deployment/lubirth-orbit-20261225.md)。[月面与连续大气渐变](docs/deployment/lubirth-moon-gradient-20261225.md)。[二十八宿演示与观测视野恢复](docs/deployment/lubirth-sky-preview-20261224.md)。[二十八宿同看与地月暮光](docs/deployment/lubirth-mansions-20261224.md)。[地月视觉调整](docs/deployment/lubirth-visual-20261224.md)。[地表光照和大气边缘](docs/deployment/lubirth-lighting-20261224.md)。[地月合影动效](docs/deployment/lubirth-motion-20261224.md)。[地月居中和真实月位](docs/deployment/lubirth-center-20261224.md)。[史料校正与公网验收](docs/deployment/lubirth-history-20261214.md)。[沉浸与音乐发布记录](docs/deployment/lubirth-immersion-20261212.md)、[上一版同日观天](docs/deployment/lubirth-epoch-20261212.md)和[早期迁移记录](docs/deployment/tencent-origin-migration-20261026.md)供追溯，勿用旧 Nginx 模板覆盖现网。
+最新核验见[两地同望与海上月径](docs/deployment/lubirth-moonpath-20261227.md)。上版见[古今月色与地月过渡](docs/deployment/lubirth-history-20261227.md)。[海面反光与真实月位](docs/deployment/lubirth-sea-20261226.md)。[从此刻的地月进入星空](docs/deployment/lubirth-opening-20261226.md)。[云海、暮光与星宿聚焦](docs/deployment/lubirth-trio-20261225.md)。[云顶、海岸与暮色](docs/deployment/lubirth-depth-20261225.md)。[近地云海与昼夜曝光](docs/deployment/lubirth-clouds-20261225.md)。[近地弧光与月海层次](docs/deployment/lubirth-orbit-20261225.md)。[月面与连续大气渐变](docs/deployment/lubirth-moon-gradient-20261225.md)。[二十八宿演示与观测视野恢复](docs/deployment/lubirth-sky-preview-20261224.md)。[二十八宿同看与地月暮光](docs/deployment/lubirth-mansions-20261224.md)。[地月视觉调整](docs/deployment/lubirth-visual-20261224.md)。[地表光照和大气边缘](docs/deployment/lubirth-lighting-20261224.md)。[地月合影动效](docs/deployment/lubirth-motion-20261224.md)。[地月居中和真实月位](docs/deployment/lubirth-center-20261224.md)。[史料校正与公网验收](docs/deployment/lubirth-history-20261214.md)。[沉浸与音乐发布记录](docs/deployment/lubirth-immersion-20261212.md)、[上一版同日观天](docs/deployment/lubirth-epoch-20261212.md)和[早期迁移记录](docs/deployment/tencent-origin-migration-20261026.md)供追溯，勿用旧 Nginx 模板覆盖现网。
 
 
 ## 🚀 快速开始
@@ -58,7 +58,11 @@
 
 首次打开「填写时刻」时，日期和钟点留空。可选公历或农历，初始地点取自当前观察位置，未定位时为上海。点击「更改」选择出生地点，在「时区与坐标」核对当地的时间规则。若钟点落在时区切换跳过或重复的时段，面板会自动展开，需要修正钟点或选择对应的那一次。
 
-填写出生时刻后，镜头沿经线靠近出生地，约 4 秒后停下。进入沉浸后，日期与地点短暂出现，约三秒后淡出。轻触合影月亮或出生地微光打开题记，再点一次收起。也可以点空白处唤出工具，再点日期展开题记。点钟点一行可看真实月位和月面受光，并可把题记切换为农历干支日期。
+填写出生时刻后，镜头沿经线靠近出生地，约 4 秒后停下。进入沉浸后，日期和地点下方会出现一篇与出生月相相近的往事，停留约七秒。轻触合影月亮或出生地微光打开题记，再点一次收起。也可以点空白处唤出工具，再点日期展开题记。点钟点一行可看真实月位和月面受光，并可把题记切换为农历干支日期。
+
+轻触往事，可以留在自己的地月合照上，读一段史料，看两个地点的月亮各在何方。两列月相下方写出两个时刻之间经过了多少次满月。「换一篇」沿同一盈亏方向读下一段。确认日期、地点和钟点后可直接去看那里的天空，也可点「史料与钟点」查原文和调整演示条件。
+
+例如输入上海 1998 年 10 月 5 日 19:30，点「苏轼的黄州之夜」，再点「去黄州看天空」。在黄州点「从此地观天」，切换「1083 年」和「我出生时」，看月亮从东南高处换到东方。点顶部的地月返回键，回到所选时刻的合照。历史观测均为天文演示，原文只描述作者写下的经历。
 
 「相近月相」按日月黄经差比较一轮月相的进度。浏览器从有观测点的事件中选出盈亏方向相同、进度相差不超过 30° 的事件。题记最多推荐三条，保留最接近的一条。若你出生时太阳已完全在地平线下、月面全部升起，优先展示也满足这一条件的记录，先看有原文的故事。点「查看全部相近月相」可按进度差浏览所有符合条件的事件。列表用资料钟点或默认演示值，详情和合影按实际选择的地点、时制和钟点重算。
 
@@ -124,6 +128,8 @@ npm run build
 ### 性能诊断
 
 首页并行请求地月场景、星空背景和已获授权的定位结果。初始化镜头仍等待定位或超时，以免地点跳动。展开月况或题记后再预取观天，节省流量与 2G 环境跳过预取。地月与观天切换时保留一张不超过约 150 万像素的静帧，等下一幅画面就绪后淡出。省电和减少动态效果时直接切换。
+
+运行 `node scripts/test-birth-stories.mjs` 校验 19 条来源、1,460 个模拟生日和逐次满月计数。运行 `node scripts/prepare-story-ephemeris.mjs` 离线验证冻结星历，`node scripts/compare-story-horizons.mjs` 用独立取样的时刻核对插值。两者的 `--urls` 可列出 Horizons 原请求。配置 Chromium 后，`node scripts/test-birth-stories.cjs <URL>` 验证从题记直接进入往事及两地观天，`WIDTHS=320,390,1200` 可额外验证生产包的延迟加载。`node scripts/test-history-textures.cjs <URL>` 验证历史场景的夜光和月球备用贴图。
 
 运行 `node scripts/test-history-search.mjs` 验证检索、排序和命中说明，追加 `--previous` 对照旧实现。运行 `node scripts/test-history-pairing.mjs` 可对 1,095 个模拟出生时刻逐一检查月相最近的记录和日月相对地平线的位置。配置浏览器后，`node scripts/test-history-journey.cjs <URL>` 覆盖出生、古今、改时、原文检索、地月合影、观天和返回，同时校验白昼转场的地面颜色和手动视角恢复。
 
