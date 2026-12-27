@@ -207,7 +207,7 @@ export default function JourneyPanel({ active = true, initialTab = 'history', pa
         {relationLabel(selected, state.birth) && <p className="journey-relation">{relationLabel(selected, state.birth)}</p>}
         {scene && !readingPassage && <blockquote className="journey-passage">
           <p>{scene.line}</p>
-          <cite><a href={selected.sources[scene.source ?? 0].url} target="_blank" rel="noreferrer">据史料转述 · 查看出处 ↗</a></cite>
+          <cite><a href={scene.retellingUrl ?? selected.sources[scene.source ?? 0].url} target="_blank" rel="noreferrer">据史料转述 · 查看出处 ↗</a></cite>
         </blockquote>}
         {readingPassage && <blockquote className="journey-passage">
           <p>{readingPassage.quote}</p>

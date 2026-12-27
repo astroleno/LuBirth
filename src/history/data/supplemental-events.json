@@ -162,5 +162,227 @@
       "recordHash": "fadc7f258caf755b74275fe24aca66dcfa0fc1b1edaadbf3b8c7b11fa1516a41",
       "productionReady": false
     }
+  },
+  {
+    "id": "curated:basho-departure",
+    "originalId": "basho-departure",
+    "kind": "event",
+    "name": "松尾芭蕉从深川出发，踏上《奥之细道》之旅",
+    "period": "世界其他地区",
+    "region": "world",
+    "date": {
+      "original": "元禄二年三月二十七日",
+      "originalCalendar": "japanese-historical",
+      "iso": "1689-05-16",
+      "jdn": 2338091,
+      "status": "numeric_equivalence_verified",
+      "note": "沿用宫城县资料的两历对照。行旅的月色与景物按《奥之细道》叙述。"
+    },
+    "time": {
+      "precision": "window",
+      "example": "04:30",
+      "original": "《奥之细道》所写的黎明",
+      "note": "取黎明演示。纪行有文学加工，无法据此还原启程的确切钟点与天气。",
+      "scope": "event",
+      "source": {
+        "title": "青空文库 · 松尾芭蕉《おくのほそ道》与曾良随行日记",
+        "url": "https://www.aozora.gr.jp/cards/002240/files/61619_78128.html"
+      },
+      "clockBasis": {
+        "kind": "unverified",
+        "note": "据文字选取地方平太阳时作演示，没有史载钟点。"
+      }
+    },
+    "place": {
+      "original": "日本江户深川，隅田川畔",
+      "role": "event-site",
+      "precision": "area",
+      "note": "采用深川芭蕉庵遗址附近的地区代表点，登船处及船上位置未定。",
+      "observer": {
+        "name": "深川代表点",
+        "latitude": 35.684,
+        "longitude": 139.7943,
+        "precision": "representative",
+        "note": "采用深川芭蕉庵遗址附近的地区代表点，登船处及船上位置未定。",
+        "source": "https://visual.information.jp/geography/map/pl99254/"
+      }
+    },
+    "sources": [
+      {
+        "title": "青空文库 · 松尾芭蕉《おくのほそ道》与曾良随行日记",
+        "url": "https://www.aozora.gr.jp/cards/002240/files/61619_78128.html"
+      },
+      {
+        "title": "宫城县 · 旅程日期与原历对照",
+        "url": "https://www.pref.miyagi.jp/documents/4477/04hyakusensupo.pdf#page=15"
+      },
+      {
+        "title": "足立区 · 芭蕉与足立，深川至千住的水路",
+        "url": "https://www.city.adachi.tokyo.jp/bunka/20190401okunohosomichi.html"
+      },
+      {
+        "title": "東京お散歩切絵図 · 453 深川芭蕉庵跡",
+        "url": "https://visual.information.jp/geography/map/pl99254/"
+      }
+    ],
+    "notes": "",
+    "remainingChecks": [
+      "取黎明演示。纪行有文学加工，无法据此还原启程的确切钟点与天气。"
+    ],
+    "provenance": {
+      "dataset": "curated-events-v1",
+      "file": "src/history/data/supplemental-events.json",
+      "recordHash": "7b35a6ecbb4a53c6f3542e100705ea89b6fcc9697d8885aee5de91916c03f2f2",
+      "productionReady": false
+    }
+  },
+  {
+    "id": "curated:walden",
+    "originalId": "walden",
+    "kind": "event",
+    "name": "梭罗在瓦尔登湖畔开始独居",
+    "period": "世界其他地区",
+    "region": "world",
+    "date": {
+      "original": "Fourth of July, 1845",
+      "originalCalendar": "gregorian",
+      "iso": "1845-07-04",
+      "jdn": 2395117,
+      "status": "gregorian_documented",
+      "note": "梭罗自记这天开始在湖边过夜。"
+    },
+    "time": {
+      "precision": "window",
+      "example": "21:00",
+      "original": "梭罗所记在湖畔度过的第一夜",
+      "note": "取夜间演示，迁入和入睡的时刻未载。",
+      "scope": "event",
+      "source": {
+        "title": "梭罗《瓦尔登湖》Where I Lived, and What I Lived For",
+        "url": "https://www.gutenberg.org/files/205/205-h/205-h.htm"
+      },
+      "clockBasis": {
+        "kind": "unverified",
+        "note": "据文字选取地方平太阳时作演示，没有史载钟点。"
+      }
+    },
+    "place": {
+      "original": "美国马萨诸塞州康科德，瓦尔登湖西北岸",
+      "role": "event-site",
+      "precision": "area",
+      "note": "采用州立保护区地图的地区坐标，未用作木屋的精确位置。",
+      "observer": {
+        "name": "瓦尔登湖代表点",
+        "latitude": 42.4378,
+        "longitude": -71.3356,
+        "precision": "representative",
+        "note": "采用州立保护区地图的地区坐标，未用作木屋的精确位置。",
+        "source": "https://www.mass.gov/doc/walden-pond/download#page=1"
+      }
+    },
+    "sources": [
+      {
+        "title": "梭罗《瓦尔登湖》Where I Lived, and What I Lived For",
+        "url": "https://www.gutenberg.org/files/205/205-h/205-h.htm"
+      },
+      {
+        "title": "马萨诸塞州 · 瓦尔登湖保护规划与木屋沿革",
+        "url": "https://www.mass.gov/doc/walden-planning-unit-resource-management-plan/download#page=24"
+      },
+      {
+        "title": "马萨诸塞州 · 瓦尔登湖地图",
+        "url": "https://www.mass.gov/doc/walden-pond/download#page=1"
+      }
+    ],
+    "notes": "",
+    "remainingChecks": [
+      "取夜间演示，迁入和入睡的时刻未载。"
+    ],
+    "provenance": {
+      "dataset": "curated-events-v1",
+      "file": "src/history/data/supplemental-events.json",
+      "recordHash": "4575e6a94ab1fb76647e0c40af3ea91204dd327a40b87413dc3883d0641544d8",
+      "productionReady": false
+    }
+  },
+  {
+    "id": "curated:parkes-apollo",
+    "originalId": "parkes-apollo",
+    "kind": "event",
+    "name": "帕克斯射电望远镜接收阿波罗十一号月面电视信号",
+    "period": "世界其他地区",
+    "region": "world",
+    "date": {
+      "original": "21 July 1969 (AEST)",
+      "originalCalendar": "gregorian",
+      "iso": "1969-07-21",
+      "jdn": 2440424,
+      "status": "gregorian_documented",
+      "note": "按澳大利亚接收地的公历日期。"
+    },
+    "time": {
+      "precision": "window",
+      "example": "13:15",
+      "original": "澳大利亚东部标准时间午后，帕克斯向全球转播月面活动期间",
+      "note": "所选时刻在帕克斯转播期间。最初的登月脚步画面由别站接收。",
+      "scope": "event",
+      "source": {
+        "title": "CSIRO · 阿波罗十一号与帕克斯射电望远镜",
+        "url": "https://www.csiro.au/en/about/facilities-collections/ATNF/Parkes-radio-telescope-Murriyang/Apollo-11-Moon-landing"
+      },
+      "clockBasis": {
+        "kind": "fixed-offset",
+        "offsetMinutes": 600,
+        "note": "CSIRO 使用澳大利亚东部标准时间 AEST，按 UTC+10 换算。",
+        "sources": [
+          {
+            "title": "CSIRO · 阿波罗十一号与帕克斯射电望远镜",
+            "url": "https://www.csiro.au/en/about/facilities-collections/ATNF/Parkes-radio-telescope-Murriyang/Apollo-11-Moon-landing"
+          },
+          {
+            "title": "新南威尔士州 · 澳大利亚东部标准时间",
+            "url": "https://dcj.nsw.gov.au/about-us/daylight-saving/definitions-of-time-and-how-time-is-regulated.html"
+          }
+        ]
+      }
+    },
+    "place": {
+      "original": "澳大利亚新南威尔士州帕克斯天文台",
+      "role": "event-site",
+      "precision": "area",
+      "note": "按澳大利亚国家望远镜设施公布的天文台坐标取代表点。画面采用地面视角。",
+      "observer": {
+        "name": "帕克斯天文台代表点",
+        "latitude": -32.998403,
+        "longitude": 148.263514,
+        "precision": "representative",
+        "note": "按澳大利亚国家望远镜设施公布的天文台坐标取代表点。画面采用地面视角。",
+        "source": "https://www.narrabri.atnf.csiro.au/ods/ODS_API_doc.pdf#page=7"
+      }
+    },
+    "sources": [
+      {
+        "title": "CSIRO · 阿波罗十一号与帕克斯射电望远镜",
+        "url": "https://www.csiro.au/en/about/facilities-collections/ATNF/Parkes-radio-telescope-Murriyang/Apollo-11-Moon-landing"
+      },
+      {
+        "title": "新南威尔士州 · 澳大利亚东部标准时间",
+        "url": "https://dcj.nsw.gov.au/about-us/daylight-saving/definitions-of-time-and-how-time-is-regulated.html"
+      },
+      {
+        "title": "ATNF · Parkes Observatory 坐标",
+        "url": "https://www.narrabri.atnf.csiro.au/ods/ODS_API_doc.pdf#page=7"
+      }
+    ],
+    "notes": "",
+    "remainingChecks": [
+      "所选时刻在帕克斯转播期间。最初的登月脚步画面由别站接收。"
+    ],
+    "provenance": {
+      "dataset": "curated-events-v1",
+      "file": "src/history/data/supplemental-events.json",
+      "recordHash": "2e228d03bd52a03fec1bf88e9b8fc0f911e5fcabde2a8ceff0377bdf602e1ad0",
+      "productionReady": false
+    }
   }
 ]

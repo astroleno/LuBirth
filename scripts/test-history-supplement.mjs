@@ -63,29 +63,45 @@ try {
   const { default: HistoricalObservation } = await server.ssrLoadModule('/src/history/HistoricalObservation.tsx');
   const { default: JourneyPanel } = await server.ssrLoadModule('/src/history/JourneyPanel.tsx');
 
-  assert.equal(historyCatalog.count, 153);
+  assert.equal(historyCatalog.count, 156);
   assert.deepEqual(historyCatalog.records.slice(base.length, base.length + 2), curated.slice(0, 2));
   assert.deepEqual(historyCatalog.records.map(record => record.id), [...base, ...curated].map(record => record.id));
+  const { defaultPhaseObservation } = await server.ssrLoadModule('/src/history/historyMoonPhase.ts');
+  for (const [key, day, utc] of [
+    ['basho-departure','1689-05-16','1689-05-15T19:10:49.000Z'],
+    ['walden','1845-07-04','1845-07-05T01:45:21.000Z'],
+    ['parkes-apollo','1969-07-21','1969-07-21T03:15:00.000Z'],
+  ]) {
+    const record = historyCatalog.records.find(r => r.id === 'curated:' + key);
+    const { provenance, ...body } = record;
+    assert.equal(sha(JSON.stringify(byKey(body))), provenance.recordHash, key);
+    assert.equal(record.date.iso, day);
+    assert.equal(Date.parse(day) / 86400000 + 2440588, record.date.jdn);
+    assert.equal(defaultPhaseObservation(record).utc, utc);
+    assert.equal(record.time.precision, 'window');
+    assert.equal(record.place.observer.precision, 'representative');
+    assert.ok(record.sources.length >= 3 && record.sources.every(s => s.url.startsWith('https://')));
+  }
   const old = mergeHistoryCatalog(base, []);
   const counts = (rows, options) => selectHistory(rows, options).length;
   assert.equal(historyCatalog.monthDays, new Set([...base, ...curated].map(record => record.date.iso.slice(5))).size);
-  assert.equal(counts(historyCatalog.records, { filter: 'event' }), 63);
+  assert.equal(counts(historyCatalog.records, { filter: 'event' }), 66);
   assert.equal(counts(historyCatalog.records, { filter: 'birth' }), 90);
   const baseReady = selectHistory(base, { filter: 'ready' }).map(record => record.id);
   const ready = selectHistory(historyCatalog.records, { filter: 'ready' }).map(record => record.id);
   assert.deepEqual(ready.sort(), [
-    ...baseReady, ...evidence.map(sample => sample.id),
+    ...baseReady, ...curated.map(sample => sample.id),
     'dsh:H001', 'dsh:H021', 'dsh:H023', 'dsh:H024', 'dsh:H040', 'dsh:H041',
     'dsh:H054', 'dsh:H055', 'dsh:N50-033', 'dsh:N50-034', 'dsh:N50-048',
   ].sort());
   assert.equal(counts(historyCatalog.records, { period: EARLY_PERIODS }), counts(base, { period: EARLY_PERIODS }) + 1);
-  assert.equal(historyCatalog.periods[WORLD_PERIOD], old.periods[WORLD_PERIOD] + 2);
+  assert.equal(historyCatalog.periods[WORLD_PERIOD], old.periods[WORLD_PERIOD] + 5);
   assert.equal(historyCatalog.periods['隋唐'], old.periods['隋唐'] + 1);
   assert.throws(() => mergeHistoryCatalog(base, [curated[0], curated[0]]), /Duplicate history record ID/);
   assert.throws(() => mergeHistoryCatalog(base, [base[0]]), /Invalid history record ID/);
   const noop = () => {};
   const catalogMarkup = renderToStaticMarkup(React.createElement(JourneyPanel, { onClose: noop, onObserve: noop, onCulture: noop }));
-  assert.match(catalogMarkup, new RegExp(`153 条资料，覆盖 ${historyCatalog.monthDays} 个公历月日`));
+  assert.match(catalogMarkup, new RegExp(`156 条资料，覆盖 ${historyCatalog.monthDays} 个公历月日`));
   assert.match(catalogMarkup, new RegExp(`世界资料<small>${historyCatalog.periods[WORLD_PERIOD]}</small>`));
   assert.match(catalogMarkup, new RegExp(`魏晋至明<small>${counts(historyCatalog.records, { period: EARLY_PERIODS })}</small>`));
   assert.match(catalogMarkup, new RegExp(`可直接看<small>${counts(historyCatalog.records, { filter: 'ready' })}</small>`));

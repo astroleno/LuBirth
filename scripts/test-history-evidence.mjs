@@ -13,7 +13,7 @@ const [raw, supplements, overlay, manifest, calendars] = await Promise.all([
   read(data + 'manifest.json'), read('reference/history/qing-calendar-sample.json'),
 ]);
 assert.equal(await sha(data + 'records.json'), manifest.recordsSha256);
-assert.equal(await sha(data + 'supplemental-events.json'), 'f45172e9edac03264d564537fbf4fa84d852bc7c936e7ad2d37754c348a761b2');
+assert.equal(await sha(data + 'supplemental-events.json'), 'ee073064fab261c9ccd3e9a2dfe4b59ee42ef1bb3ec45d8690ed0ea6e133d5b6');
 const server = await createServer({
   configFile: false, optimizeDeps: { noDiscovery: true, include: [] }, server: { middlewareMode: true, hmr: false, ws: false },
   appType: 'custom', logLevel: 'error',
@@ -46,7 +46,7 @@ try {
     onDraftChange: noop, onObserve: noop, onCulture: noop,
   }));
 
-  assert.equal(byId.size, 153);
+  assert.equal(byId.size, 156);
   let dates = 0;
   for (const original of [...raw, ...supplements]) {
     const current = byId.get(original.id);

@@ -91,11 +91,11 @@ export function historyEvidenceSources(record: HistoryRecord): HistorySource[] {
 
 export function historicalCalendarText(record: HistoryRecord): string | undefined {
   const { original, originalCalendar, evidence } = record.date;
-  return evidence?.originalLabel ?? (originalCalendar === 'chinese-historical' || originalCalendar === 'julian' ? original : undefined);
+  return evidence?.originalLabel ?? (originalCalendar === 'chinese-historical' || originalCalendar === 'japanese-historical' || originalCalendar === 'julian' ? original : undefined);
 }
 
 export const ORIGINAL_CALENDAR_LABELS: Record<string, string> = {
-  'chinese-historical': '中国原历', gregorian: '格里高利历', julian: '儒略历', 'western-unspecified': '西历种类未明',
+  'chinese-historical': '中国原历', 'japanese-historical': '日本旧历', gregorian: '格里高利历', julian: '儒略历', 'western-unspecified': '西历种类未明',
 };
 
 export const CALENDAR_LABELS: Record<CalendarStatus, string> = {

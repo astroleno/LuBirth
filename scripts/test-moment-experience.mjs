@@ -62,7 +62,7 @@ try {
     assert.equal(new Set(records.map(record => record.id)).size, 3);
     const distanceTo = r => moonCycleDistance(phase, historyMoonPhase(r).cycleAngleDeg);
     const ordered = [...records].sort((a,b) => distanceTo(a) - distanceTo(b));
-    const all = selectHistory(historyCatalog.records, { birth: sample, similarMoonPhase: true, moonLimit: 153 });
+    const all = selectHistory(historyCatalog.records, { birth: sample, similarMoonPhase: true, moonLimit: historyCatalog.records.length });
     assert.ok(records.includes(all[0]), 'nearest match missing');
     const shared = isMoonUpAtNight(sample) && all.some(r => distanceTo(r) <= 30 && isMoonUpAtNight(defaultPhaseObservation(r)));
     if (shared) {
